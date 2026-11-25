@@ -28,6 +28,17 @@ TRACE_FINAL_SD = {
 }
 TRACE_MEAN = 88.85
 
+# TRACE with a random CNN backbone (N = 0 pretraining), Table 2.  Informational
+# only: WISDM is not reported for N = 0.
+TRACE_N0_FINAL = {
+    "har": 89.55,
+    "uwave": 92.79,
+    "dailysports": 98.69,
+    "grabmyo": 73.82,
+}
+# Mean over the four reported datasets (WISDM excluded).
+TRACE_N0_MEAN = round(sum(TRACE_N0_FINAL.values()) / len(TRACE_N0_FINAL), 2)
+
 # Retained memory, MiB (TRACE Table 2 / Figure 1).
 TRACE_MEMORY_MIB = {
     "har": 4.94,
@@ -68,6 +79,8 @@ def as_dict() -> dict:
         "trace_final": TRACE_FINAL,
         "trace_final_sd": TRACE_FINAL_SD,
         "trace_mean": TRACE_MEAN,
+        "trace_n0_final": TRACE_N0_FINAL,
+        "trace_n0_mean": TRACE_N0_MEAN,
         "trace_memory_mib": TRACE_MEMORY_MIB,
         "trace_memory_mean": TRACE_MEMORY_MEAN,
         "ts_acl_final": TS_ACL_FINAL,

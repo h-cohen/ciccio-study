@@ -37,12 +37,18 @@ def test_split_is_stratified_disjoint_and_complete():
 @pytest.mark.parametrize("name", sorted(DATASETS))
 def test_task_stream_class_counts(name):
     info = DATASETS[name]
+    expected_tasks = {"har": 3, "uwave": 4, "dailysports": 9, "wisdm": 9,
+                      "grabmyo": 8}
     order = class_order(name, run=0)
     tasks = task_classes(name, order, "all")
-    assert len(tasks) == info["n_tasks"]
+    assert len(tasks) == expected_tasks[name]
     assert all(len(t) == 2 for t in tasks)
     assert [c for t in tasks for c in t] == order
     assert sorted(c for t in tasks for c in t) == list(range(info["n_classes"]))
+
+
+def test_uwave_order0_class_order():
+    assert class_order("uwave", run=0) == [2, 1, 6, 0, 4, 5, 3, 7]
 
 
 @pytest.mark.parametrize("dataset", sorted(DATASETS))
