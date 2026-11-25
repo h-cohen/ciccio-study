@@ -1,0 +1,117 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Random convolutional features}
+\label{sec:features}
+
+Let $x \in \R^{C \times L}$ be a multivariate series. A random convolutional feature
+map $\phi : \R^{C \times L} \to \R^{d}$ applies a bank of kernels and pools each
+response, e.g.\ by proportional positive values (PPV) or by the maximum. ROCKET draws
+kernel weights, biases and dilations at random and uses both pooling operators
+\citep{dempster2020rocket}. MiniRocket fixes the kernel shapes and dilations and uses
+PPV \citep{dempster2021minirocket}; with $10^4$ requested kernels it returns a feature
+dimension that is a multiple of 84, i.e.\ $d = 9996$. MultiRocket adds further pooling
+statistics \citep{tan2022multirocket}. In all cases the transform is data-independent
+for ROCKET, and only mildly data-dependent for MiniRocket, whose biases and dilations
+are calibrated on a fitting set.
+
+We consider three feature conditions, described in Section~\ref{sec:conditions}. Once
+chosen, $\phi$ is frozen for the whole incremental sequence; only the classifier
+changes.
+
+\subsection{Frozen task-0 standardisation}
+\label{sec:standardisation}
+
+Raw feature scales differ by orders of magnitude. We compute a per-feature mean
+$\mu \in \R^{d}$ and standard deviation $\sigma \in \R^{d}$ on the task-0 fitting data
+only, replace any $\sigma_j < 10^{-8}$ by $1$, and freeze both vectors. Every later
+task reuses the same $(\mu,\sigma)$. We then append a constant column so that the
+design vector is
+\begin{equation}
+  \varphi(x) = \big[\,(\phi(x)-\mu)/\sigma,\; 1 \,\big] \in \R^{d'}, \qquad d' = d+1 .
+\end{equation}
+Freezing the standardisation is not cosmetic: it keeps the feature map identical
+across tasks, which is what makes the equivalence in Section~\ref{sec:equivalence}
+hold exactly for the classifier. Fitting statistics on later tasks would silently leak
+future information and break the recursion.
+
+\subsection{Recursive ridge with label expansion}
+\label{sec:recursive}
+
+Task $t$ contributes a fitting set $\{(\varphi_i, y_i)\}$ whose labels live in a global
+class index ordered by arrival. Write $\Phi_t \in \R^{n_t \times d'}$ for the stacked
+design matrix and $Y_t \in \{0,1\}^{n_t \times K_t}$ for the one-hot targets of the
+classes present in task $t$; $K_t$ is the number of classes seen so far, and columns
+of earlier tasks are zero-padded as $K_t$ grows. Ridge regression solves
+\begin{equation}
+  W_t = \arg\min_{W} \|\Phi_{1:t} W - Y_{1:t}\|_F^2 + \lambda \|W\|_F^2
+      = (G_t + \lambda I)^{-1} C_t ,
+  \label{eq:ridge}
+\end{equation}
+with sufficient statistics
+\begin{equation}
+  G_t = \sum_{s \le t} \Phi_s^{\top} \Phi_s \in \R^{d' \times d'}, \qquad
+  C_t = \sum_{s \le t} \Phi_s^{\top} Y_s \in \R^{d' \times K_t} .
+  \label{eq:sufficient}
+\end{equation}
+The update is additive,
+\begin{equation}
+  G_t = G_{t-1} + \Phi_t^{\top}\Phi_t, \qquad
+  C_t = \big[\,C_{t-1},\; \Phi_t^{\top} Y_t\,\big],
+  \label{eq:update}
+\end{equation}
+where the bracket denotes appending the new classes' columns; existing columns of
+$C_{t-1}$ are untouched. Prediction for a test point is
+$\hat{y} = \arg\max_{k \le K_t} (\varphi(x)^{\top} W_t)_k$, i.e.\ restricted to classes
+seen so far.
+
+Because $G_t$ is symmetric positive definite after the first task, we solve
+Equation~\eqref{eq:ridge} by Cholesky factorisation. When several regularisation
+strengths must be scored (Section~\ref{sec:lambda}), a single eigendecomposition
+$G_t = U S U^{\top}$ yields $W(\lambda)$ for every $\lambda$ in the grid at negligible
+extra cost.
+
+\subsection{Equivalence to joint ridge}
+\label{sec:equivalence}
+
+\begin{proposition}
+Let $\Phi = [\Phi_1;\dots;\Phi_T]$ and $Y = [Y_1;\dots;Y_T]$ be the row-stacked design
+and zero-padded target matrices over all tasks, and let $G_T, C_T$ be produced by
+Equation~\eqref{eq:update}. Then $G_T = \Phi^{\top}\Phi$, $C_T = \Phi^{\top} Y$, and
+therefore the recursive head after task $T$ equals the joint ridge solution on all data
+seen so far.
+\end{proposition}
+
+\begin{proof}
+Both statements follow by induction on $T$ from the additivity of the sums in
+Equation~\eqref{eq:sufficient} and from zero-padding the target columns of earlier
+tasks, which leaves their contribution to $C_T$ unchanged. Substituting into
+Equation~\eqref{eq:ridge} gives the joint normal equations.
+\end{proof}
+
+Two consequences matter. First, the head cannot forget in the parameter-overwriting
+sense: the fitted map on old classes is the one that a batch solve would produce, so any
+accuracy decline on old classes can only come from competition with new classes in the
+$\arg\max$, not from destroyed weights. Second, the equivalence is exact only because
+$\varphi$ is frozen; a drifting feature map or a re-fitted standardisation would break
+it.
+
+\subsection{Memory cost of the sufficient statistics}
+\label{sec:memory}
+
+Retained state is dominated by $G_t$, which has $d'^2$ entries and is independent of the
+number of tasks and samples. $C_t$ adds $d' K_t$ entries, and the frozen statistics add
+$2d$ entries plus the transform parameters. With $d \approx 10^4$, $G$ alone is
+$\approx 0.38$~GiB in float32 and $\approx 0.76$~GiB in float64, which is the price of
+exactness. Section~\ref{sec:limitations} contrasts this with the per-class memory of
+rehearsal-free deep baselines.
+
+\subsection{Regularisation selection}
+\label{sec:lambda}
+
+The legitimate protocol fits the head on task 0 with a grid
+$\lambda \in \mathrm{logspace}(-3,4,15)$, selects the value that maximises accuracy on
+task-0 validation data, and freezes it for all later tasks. Ties go to the larger
+$\lambda$. We additionally report an oracle variant that selects $\lambda$ on the
+validation data of all tasks using the final head; it is labelled ORACLE and is not a
+legitimate continual method.

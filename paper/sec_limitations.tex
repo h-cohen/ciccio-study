@@ -1,0 +1,37 @@
+\section{Limitations}
+\label{sec:limitations}
+
+\paragraph{Quadratic memory in the feature dimension.}
+The exactness of the recursive head is paid for by the Gram matrix $G$, which stores
+$d'^2$ entries regardless of how many samples or tasks are seen. At $d = 9996$ this is
+about 380~MiB in float32 and twice that in float64, whereas TRACE retains roughly
+9~MiB by keeping compact per-class modules \citep{mao2026trace}. The comparison is
+therefore not only about accuracy: our head trades a large, task-independent matrix for
+a small, class-dependent one. Low-rank, sketched or diagonal approximations would
+reduce the footprint but forfeit the exact equivalence to joint ridge.
+
+\paragraph{Head fitted on 80\% of the development data.}
+The protocol reserves 10\% of each class for early stopping and 10\% for validation, but
+only the fitting part trains the head; the early-stopping part is unused because ridge
+regression is closed-form. The head therefore sees less data than a joint offline
+baseline that trains on the full development pool, which mildly disadvantages all
+conditions. The validation part cannot be merged back without either re-tuning on
+future tasks or accepting a fixed $\lambda$ chosen before the merge, so we keep the
+conservative split.
+
+\paragraph{One-step feature calibration.}
+MiniRocket calibrates its biases and dilations on a fitting set. In the legitimate
+condition this happens once, on task~0, and the transform is then frozen. If later
+classes have different scales, durations or channel statistics, the task-0 calibration
+is stale. The oracle C2 quantifies this drift but cannot remove it: it is an upper
+bound that uses future data. ROCKET avoids calibration entirely at the cost of a larger
+random kernel bank, and a fully data-free variant of MiniRocket would require a
+different bias rule. Relatedly, the frozen task-0 standardisation is a deliberate
+protocol choice; re-estimating it per task would track drift but break the exact
+equivalence and leak future statistics.
+
+\paragraph{Scope.}
+We study one feature family and one head. The conclusions about forgetting-free
+behaviour are statements about the classifier given a fixed feature map; they do not
+imply that the features themselves are optimal, nor that the approach closes the gap to
+deep incremental methods on datasets where random kernels are weak.

@@ -1,0 +1,48 @@
+\section{Introduction}
+\label{sec:intro}
+
+Sensors, wearables and clinical monitors produce labelled time series in a stream: new
+activities, gestures or fault modes appear after a model has already been deployed.
+Class-incremental learning (CIL) formalises this setting. A learner sees one task at a
+time, each task contributing a small set of new classes, and must classify among all
+classes observed so far without access to earlier data. The benchmark of
+\citet{qiao2024tscil} made this setting concrete for time series and showed that
+rehearsal-free methods degrade sharply as the class space grows.
+
+Two costs dominate existing solutions. First, a deep encoder must be trained, which is
+expensive and needs careful regularisation to avoid catastrophic forgetting. Second,
+methods that store prototypes, generators or per-class autoencoders add memory that
+scales with the number of classes rather than with the difficulty of the problem; the
+strong TRACE baseline, for example, keeps per-class autoencoders
+\citep{mao2026trace}. Analytic heads remove the second problem in part: a closed-form
+classifier can be updated recursively and, under mild conditions, its solution equals
+the joint optimum \citep{zhuang2022acil,zhuang2024gacl}. What remains is the feature
+extractor.
+
+This paper asks how far one can go with no learned encoder at all. Random convolutional
+kernels are a mature, training-free feature map for time series. ROCKET
+\citep{dempster2020rocket} draws random weights, biases and dilations and pools the
+convolutions; MiniRocket \citep{dempster2021minirocket} fixes the kernel shapes
+deterministically and is an order of magnitude faster; MultiRocket
+\citep{tan2022multirocket} adds pooling variants. These transforms are competitive with
+deep networks on static benchmarks while requiring no gradient step. Because the
+transform can be frozen at the first task, the feature space never drifts, and a
+recursive ridge head on top of it becomes exactly the joint ridge solution.
+
+We therefore study the combination ``frozen random convolutional features + exact
+recursive ridge'' on the TSCIL benchmark. Our contributions are:
+\begin{itemize}
+  \item We give the recursive ridge update with label expansion, prove its equivalence
+        to a joint ridge solve over all tasks, and state the memory cost of the
+        sufficient statistics.
+  \item We define three feature conditions that separate legitimate continual
+        behaviour from oracle behaviour: MiniRocket fitted on task~0 only, MiniRocket
+        fitted on all tasks, and data-free ROCKET.
+  \item We evaluate all five TSCIL datasets under the TRACE protocol with 5 class
+        orders $\times$ 5 seeds, with hyperparameters selected on task-0 validation
+        data only, and we validate the pipeline against a reproduced Offline CNN
+        anchor before reading incremental results.
+  \item We report the accuracy/memory trade-off against reported TRACE numbers and
+        discuss where the approach is limited by the feature map rather than by the
+        head.
+\end{itemize}

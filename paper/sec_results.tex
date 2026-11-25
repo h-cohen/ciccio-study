@@ -1,0 +1,36 @@
+\section{Results}
+\label{sec:results}
+
+Table~\ref{tab:main} reports final test accuracy after all tasks for the three feature
+conditions, alongside the values reported in TRACE. Table~\ref{tab:memory} gives the
+retained memory of the recursive head in float32 and float64. Table~\ref{tab:drift}
+isolates calibration drift as the difference between the oracle C2 and the legitimate
+C1, and the effect of replacing the calibrated transform by data-free ROCKET (C3).
+
+% RESULTS TEXT PENDING
+
+\begin{table}[t]
+\centering
+\input{tab_main.tex}
+\caption{Final test accuracy after all tasks (\%). C1 is the primary legitimate
+condition; C2 is an oracle that fits the transform on all tasks; C3 is data-free
+ROCKET. TRACE values are as reported in \citet{mao2026trace}, not measured here.}
+\label{tab:main}
+\end{table}
+
+\begin{table}[t]
+\centering
+\input{tab_memory.tex}
+\caption{Retained memory (MiB) of the recursive ridge head, counting $G$, $C$, the
+frozen standardisation statistics and the transform parameters, in float32 and
+float64. TRACE memory is as reported in \citet{mao2026trace}.}
+\label{tab:memory}
+\end{table}
+
+\begin{table}[t]
+\centering
+\input{tab_drift.tex}
+\caption{Calibration drift: C2 $-$ C1 per dataset, flagged when the absolute gap
+exceeds 2 points, and the data-free C3 $-$ C1 gap.}
+\label{tab:drift}
+\end{table}

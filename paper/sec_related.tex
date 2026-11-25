@@ -1,0 +1,42 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Class-incremental learning for time series.}
+\citet{qiao2024tscil} introduced a unified benchmark and evaluation protocol for
+time-series CIL, covering five datasets with per-dataset input normalisation and a
+shared CNN backbone. Their study showed that rehearsal-based methods transfer from
+vision but that rehearsal-free CIL remains difficult when the class space grows.
+\citet{li2024tsacl} proposed TS-ACL, a closed-form classifier on frozen pretrained CNN
+features, which removes gradient-based forgetting in the head but still depends on a
+pretrained encoder and stores a relatively large feature covariance.
+\citet{mao2026trace} introduced TRACE, which pairs a frozen CNN with per-class
+autoencoders and reports strong final accuracy at a small retained memory, and is the
+reference point for our accuracy and memory comparisons. \citet{liu2026hada} proposed
+HADA, an analytic dynamic adaptation method for time-series CIL that updates a
+closed-form classifier while adapting to distribution shift, again on learned features.
+\citet{momeni2025klda} proposed KLDA, a kernel-based continual learner with random
+Fourier features and a linear discriminant head, originally evaluated on vision and
+text and used as a TSCIL baseline inside TRACE's tables. Our work differs from all of
+these in the feature map: we use random convolutional kernels rather than a trained
+CNN or a generic random projection.
+
+\paragraph{Analytic and closed-form continual learning.}
+ACIL \citep{zhuang2022acil} showed that a recursively updated regularised least-squares
+classifier can achieve absolute memorisation of old classes without storing exemplars,
+by keeping the Gram matrix of the feature map. GACL \citep{zhuang2024gacl} generalises
+the analytic update to exemplar-free general continual learning. RanPAC
+\citep{mcdonnell2023ranpac} combines a random-projection layer with a class-prototype
+ridge classifier over pretrained vision transformers, and LoRanPAC
+\citep{peng2025loranpac} extends the idea with low-rank updates.
+Our head is the same family of recursive ridge estimators; the difference is that we
+apply it to a fixed random convolutional feature map for time series and analyse the
+resulting memory profile explicitly.
+
+\paragraph{Random convolutional kernels.}
+ROCKET \citep{dempster2020rocket} uses random convolutions with random dilations and
+pooling to obtain features that train a linear classifier in seconds.
+MiniRocket \citep{dempster2021minirocket} replaces random kernel parameters by a
+deterministic set of fixed shapes, keeping accuracy while cutting computation, and
+MultiRocket \citep{tan2022multirocket} extends the pooling to multiple statistics.
+These transforms are used as static featurisers; to our knowledge they have not been
+combined with an analytic class-incremental head on the TSCIL benchmark.
