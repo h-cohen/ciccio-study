@@ -62,3 +62,5 @@
 - 2026-11-27: N2 non-GrabMyo done (25 runs each): HAR A 82.39/B 88.34; UWave 94.09/95.59; DailySports 96.09/97.78; WISDM 59.49/46.33. All 50 GrabMyo jobs crashed in torch.linalg.eigh (GPU PCA); debugger dispatched (CPU float64 PCA, same math).
 - 2026-11-27: N2 CONFIRMATORY GrabMyo variant A (whitened bias-free MiniRocket MPV + per-class GMM K=32 PCA64, training-free, exemplar-free): 90.17 +- 0.94 over 25 runs, 95% CI [88.95, 91.38] (order-level, t df=4) -> WIN vs TRACE 82.46 (pre-registered rule). Variant B (BIC) 72.56 [71.14, 73.97] -> LOSS. Other datasets: N2 A/B below ridge recipes (HAR 82.4/88.3, UWave 94.1/95.6, DailySports 96.1/97.8, WISDM 59.5/46.3).
 - 2026-11-27: x25 WISDM launched (leak-free task-0 MiniRocket features + PPV/MPV + recursive-ridge lift ensembles with per-task GCV); goal: win WISDM vs TRACE 80.02.
+- 2026-11-27: x25 F2+H3 WISDM 5 orders s0: 83.58 +- 1.27. PREREG_N3_WISDM committed (2fc6425); confirmatory 25-run launched.
+- 2026-11-27: N3-WISDM CONFIRMATORY (PREREG_N3_WISDM): 83.48 over 25 runs, 95% CI [81.72, 85.24] -> WIN vs TRACE 80.02; seeds 1-4 only 83.46. Both target datasets now won (GrabMyo 90.17 [88.95, 91.38]).
