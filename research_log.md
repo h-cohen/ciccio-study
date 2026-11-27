@@ -64,3 +64,4 @@
 - 2026-11-27: x25 WISDM launched (leak-free task-0 MiniRocket features + PPV/MPV + recursive-ridge lift ensembles with per-task GCV); goal: win WISDM vs TRACE 80.02.
 - 2026-11-27: x25 F2+H3 WISDM 5 orders s0: 83.58 +- 1.27. PREREG_N3_WISDM committed (2fc6425); confirmatory 25-run launched.
 - 2026-11-27: N3-WISDM CONFIRMATORY (PREREG_N3_WISDM): 83.48 over 25 runs, 95% CI [81.72, 85.24] -> WIN vs TRACE 80.02; seeds 1-4 only 83.46. Both target datasets now won (GrabMyo 90.17 [88.95, 91.38]).
+- 2026-11-27: x26 dual-head exploration launched (one rule for all 5 datasets: selection / z-fusion / rank / log-posterior; spec experiments/specs/x26_dualhead.md).
