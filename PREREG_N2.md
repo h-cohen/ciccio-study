@@ -33,3 +33,7 @@ No SGD, no backprop, no stored exemplars, no data or labels outside task 0 for a
   WISDM 80.02).
 - 5-dataset mean compared with TRACE 88.85 and TS-ACL 84.61.
 - Variant A is the primary method. Variant B is reported alongside. If they disagree in verdict, both are reported.
+
+## Amendment 1 (2026-11-27, before any confirmatory result)
+GrabMyo (order 0, seed 0) is a regular run of the fixed configuration and is INCLUDED in the primary means
+(25 runs per dataset). The 24-run mean excluding it is reported alongside as a robustness check. Decision rules unchanged.
