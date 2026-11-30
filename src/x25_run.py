@@ -318,7 +318,11 @@ def _mean(vals) -> float:
 
 def write_report(results_dir: str | Path = RESULTS_DIR,
                  path: str | Path = REPORT) -> Path:
-    rows = load_rows(results_dir)
+    all_rows = load_rows(results_dir)
+    # Stage 1 is seed 0 only; rows of other seeds belong to the separate
+    # pre-registered Stage 2 and are listed apart so no mean mixes seeds.
+    rows = [m for m in all_rows if int(m.get("seed", 0)) == 0]
+    other = [m for m in all_rows if int(m.get("seed", 0)) != 0]
     feat_order = {f: i for i, f in enumerate(xf.FEATURES)}
     head_order = {h: i for i, h in enumerate(xh.HEADS)}
     rows.sort(key=lambda m: (feat_order.get(m["feature"], 9),
@@ -331,27 +335,43 @@ def write_report(results_dir: str | Path = RESULTS_DIR,
             configs.append(key)
     configs.sort(key=lambda k: (feat_order.get(k[0], 9), head_order.get(k[1], 9)))
 
+    dims: dict[str, int] = {}
+    for m in rows:
+        dims.setdefault(m["feature"], int(m["d_raw"]))
+    d_txt = {f: (f"d = {dims[f]:,}".replace(",", " ") if f in dims else "d = ?")
+             for f in xf.FEATURES}
     lines = [
         "# x25_wisdm — Stage 1 (exploration): high-capacity exact ridge on "
         "WISDM",
         "",
-        "Spec: `experiments/specs/x25_wisdm.md`. WISDM, TSCIL protocol "
-        "(class order `RandomState(1234+o)`, 2 classes/task, 9 tasks, "
-        "per-task 80/10/10 split, test reporting only). Bars: TRACE 80.02; "
-        "x9 lift (x6 features, M=20k, GCV) 79.56 at order 0.",
+        "Spec: `experiments/specs/x25_wisdm.md`. "
+        + ("Stage 1 (seed 0, exploratory) tables below; Stage 2 rows (other "
+           "seeds, separate pre-registration) are listed separately at the "
+           "end and never enter a Stage-1 mean." if other else
+           "Stage 1 only (Stage 2 is a separate pre-registration and has "
+           "**not** been started).")
+        + " WISDM, "
+        "TSCIL protocol (class order `RandomState(1234+o)`, 2 classes/task, "
+        "9 tasks, per-task stratified 80/10/10 split, test reporting only). "
+        "Bars: TRACE 80.02; x9 lift (x6 features, M=20k, exact GCV) 79.56 at "
+        "order 0; x13's leaky 86.29 (MiniRocket fitted on all classes) is not "
+        "comparable.",
         "",
         "Features (MiniRocket parameters and the standardiser fitted on the "
-        "**task-0 fit rows only**):",
-        "- F1 = x9 recipe: MiniRocket 10k PPV (task-0 biases) + classic EMG "
-        "+ covariance-tangent features, d = 10 026.",
-        "- F2 = F1 + MPV pooled at the same task-0 biases, d = 20 022.",
-        "- F3 = F1 + bias-free MPV0 (x22 K1: threshold 0, one column per "
-        "(kernel, dilation)), d = 12 546.",
+        "**task-0 fit rows only**; input norm = TSCIL = identity for WISDM):",
+        f"- F1 = x9 recipe: MiniRocket 10k PPV (task-0 biases) + classic EMG "
+        f"+ covariance-tangent features, {d_txt.get('F1', 'd = ?')}.",
+        f"- F2 = F1 + MPV pooled at the same task-0 biases, "
+        f"{d_txt.get('F2', 'd = ?')}.",
+        f"- F3 = F1 + bias-free MPV0 (x22 K1: threshold 0, one column per "
+        f"(kernel, dilation) at the same dilations/channel combinations), "
+        f"{d_txt.get('F3', 'd = ?')}.",
         "",
         "Heads: exact recursive ridge on a fixed seeded ReLU lift, per-task "
         "exact GCV lambda (x9 formulas, logspace(-3,7,41)); "
         "H1 = one 20k lift, H2K4 / H2K8 = 4 / 8 independent 20k lifts with "
-        "logits averaged, H3 = one 40k lift. Exemplar free; no SGD/backprop.",
+        "their own lambda and averaged logits, H3 = one 40k lift. Exemplar "
+        "free; no SGD, no backprop, no optimizer.",
         "",
         "## All runs",
         "",
@@ -411,12 +431,128 @@ def write_report(results_dir: str | Path = RESULTS_DIR,
                          f"{np.std(a, ddof=1):.2f} | {_mean(a) - 80.02:+.2f} |")
     else:
         lines += ["No config has all five orders yet (orders 1-4 pending)."]
+    def _cfg_stats(feature, head):
+        sel = [m for m in rows if m["feature"] == feature and m["head"] == head]
+        a = [m["final_acc"] for m in sel]
+        return {"mean": _mean(a), "sd": float(np.std(a, ddof=1)),
+                "mib": float(sel[0]["memory_mib"]["state"]), "n": len(a)}
+
+    if full:
+        full.sort(key=lambda fh: -_cfg_stats(*fh)["mean"])
+        best = full[0]
+        bs = _cfg_stats(*best)
+        txt = (f"over orders 0-4 the best mean A_T is **{best[0]} + {best[1]}** "
+               f"at {bs['mean']:.2f} (SD {bs['sd']:.2f}, "
+               f"{bs['mib']:.0f} MiB)")
+        if len(full) > 1:
+            second = full[1]
+            ss = _cfg_stats(*second)
+            txt += (f", ahead of {second[0]} + {second[1]} at {ss['mean']:.2f} "
+                    f"(SD {ss['sd']:.2f}, {ss['mib']:.0f} MiB)")
+        if len(o0) >= 2:
+            txt += (f". Order 0 alone ranks {o0[0]['feature']} + "
+                    f"{o0[0]['head']} first ({o0[0]['final_acc']:.2f}) and "
+                    f"{o0[1]['feature']} + {o0[1]['head']} second "
+                    f"({o0[1]['final_acc']:.2f}), which is why those two got "
+                    "orders 1-4")
+        txt += (". A configuration must be frozen in PREREG_N3_WISDM.md before "
+                "Stage 2; this report freezes nothing.")
+        lines += ["", "Stage 1 outcome (exploration only): " + txt]
+        lines += ["", "Per-task GCV lambda of the final task, per member "
+                  "(logspace(-3,7,41) grid):", "",
+                  "| feature | head | order | lambda (task 9) |", "|---|---|---|---|"]
+        for feature, head in full:
+            for m in [r for r in rows if r["feature"] == feature
+                      and r["head"] == head]:
+                lams = m["lambda_final"]
+                uniq = sorted({round(float(v), 4) for v in lams})
+                txt2 = ", ".join(f"{v:g}" for v in uniq)
+                if len(uniq) < len(lams):
+                    txt2 += f" (identical for all {len(lams)} members)"
+                lines.append(f"| {feature} | {head} | {m['order_idx']} | "
+                             f"{txt2} |")
+    if other:
+        lines += ["", "## Stage 2 rows (other seeds; separate pre-registration)",
+                  "",
+                  "Produced by the pre-registered confirmatory runs (not part "
+                  "of the Stage-1 selection, no Stage-1 mean includes them).",
+                  "",
+                  "| feature | head | seed | orders run | mean A_T | SD | "
+                  "A_T per order |", "|---|---|---|---|---|---|---|"]
+        keys: list[tuple[str, str, int]] = []
+        for m in other:
+            key = (m["feature"], m["head"], int(m["seed"]))
+            if key not in keys:
+                keys.append(key)
+        keys.sort(key=lambda k: (feat_order.get(k[0], 9),
+                                 head_order.get(k[1], 9), k[2]))
+        for feature, head, seed in keys:
+            sel = sorted([m for m in other if m["feature"] == feature
+                          and m["head"] == head and int(m["seed"]) == seed],
+                         key=lambda m: int(m["order_idx"]))
+            a = [m["final_acc"] for m in sel]
+            sd = float(np.std(a, ddof=1)) if len(a) > 1 else float("nan")
+            per = ", ".join(f"o{int(m['order_idx'])} {m['final_acc']:.2f}"
+                            for m in sel)
+            lines.append(f"| {feature} | {head} | {seed} | "
+                         f"{','.join(str(int(m['order_idx'])) for m in sel)} | "
+                         f"{_mean(a):.2f} | {sd:.2f} | {per} |")
+    peak_max = max([float(m.get("peak_vram_mib", 0.0)) for m in rows] or [0.0])
     lines += [
         "",
         "MiB = retained head state `K (M+1)^2 * 4` bytes (fp32 Gram per "
-        "member); the lift projection matrices are reported separately in "
-        "metrics.json (`memory_mib.projections`) and are not counted here. "
+        "member, the incremental-deployment state); the lift projection "
+        "matrices are reported separately in metrics.json "
+        "(`memory_mib.projections`) and are not counted here. Peak VRAM per "
+        "run is in metrics.json (`peak_vram_mib`; "
+        f"max over these runs {peak_max:.0f} MiB). "
         "Time = total wall clock of the run (feature cache hit + head).",
+        "",
+        "## Numerics and validity",
+        "",
+        "- Every fitted statistic uses task-0 fit rows only: the aeon "
+        "MiniRocket parameters (channel combinations, dilations, quantile "
+        "biases) and the per-feature standardiser; F1's classic/covariance "
+        "blocks and F3's MPV0 have no fitted state. "
+        "`tests/test_x25.py` spies on `fit_params` and rebuilds the blocks "
+        "with all non-task-0-fit rows corrupted; parameters, task-0 "
+        "standardiser and task-0 feature rows stay bit-identical.",
+        "- GCV is exact and uses fit statistics only (spectrum of the lifted "
+        "Gram, no val/test). The per-task solution is the joint ridge on all "
+        "rows seen so far at the selected lambda, so no lambda schedule can "
+        "introduce forgetting: `tests/test_x25.py` checks the per-task "
+        "recursion against the joint float64 solve (1e-12 relative) and the "
+        "production fp32 Gram against it (<= 1e-5; measured 1.2e-6 on the "
+        "toy problem, 5e-6 against a direct float64 solve on a 3k x 4k "
+        "synthetic lift).",
+        "- Implementation route: the cumulative fit-row count (14 542) stays "
+        "below d' = M+1, so GCV and the weights are computed from the dual "
+        "Gram `Phi Phi^T` (float32 on GPU, float32 eigensolve, float64 "
+        "weights) instead of a d' x d' eigensolve; the d' x d' state G is "
+        "still accumulated per task in float32, which is the reported MiB. "
+        "The GCV curves use the algebraically identical eigenvalue-free form "
+        "of the x9 formula (no relative eigenvalue cut, so numerical null "
+        "directions contribute their exact rank terms); it matches x9's "
+        "`_curves_from_spectrum` to 1e-10 and reproduces x9's per-task lambda "
+        "sequence and A_T on F1 + H1 (79.62 here vs 79.56 in x9).",
+        "- Members are processed one at a time (spec allows sequential "
+        "members), so one Gram plus one lift buffer is resident per run; the "
+        "reported MiB is the K-member deployment state, not the peak.",
+        "- Deviations: F3 uses the x22 K1 bank (the 84 fixed MiniRocket "
+        "kernels at the fitted dilations, 1 512 bias-free columns), not the "
+        "K2 random bank (10k), because it must share F1's task-0 parameters "
+        "and keeps the feature block near F1's size. Test rows are used for "
+        "reporting only; no early stopping (the ridge head is closed form).",
+        "- Run records: the tables above are built from the 20 "
+        f"`results/raw_x25/*/metrics.json` files ({len(rows)} seed-0 runs"
+        + (f" + {len(other)} other-seed Stage-2 runs" if other else "")
+        + "). `experiments/results.jsonl` "
+        "additionally keeps two superseded `wisdm_F1_H1_o0_s0` lines from "
+        "development (one 75.02 from the first GCV implementation, whose "
+        "rank cut biased lambda upwards, and its metrics file was deleted; "
+        "one orphaned duplicate of the final 79.62 run). The final code "
+        "reproduces x9's 79.56 on the same features and the report's 79.62 "
+        "is the value in `results/raw_x25/wisdm_F1_H1_o0_s0/metrics.json`.",
         "",
         f"_Report regenerated {time.strftime('%Y-%m-%dT%H:%M:%S')} from "
         f"{len(rows)} runs._",

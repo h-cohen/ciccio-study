@@ -347,12 +347,13 @@ def test_feature_block_layout():
         assert v.dtype == np.float32 and np.isfinite(v).all(), k
 
 
-def _fake_metrics(feature, head, order, acc, state=1600.0):
+def _fake_metrics(feature, head, order, acc, state=1600.0, seed=0):
     return {
-        "run_id": f"wisdm_{feature}_{head}_o{order}_s0", "feature": feature,
-        "head": head, "order_idx": order, "final_acc": acc,
+        "run_id": f"wisdm_{feature}_{head}_o{order}_s{seed}", "feature": feature,
+        "head": head, "order_idx": order, "seed": seed, "final_acc": acc,
         "avg_inc_acc": acc - 1.0, "avg_forgetting": 2.0,
         "memory_mib": {"state": state}, "time_sec": {"total": 100.0},
+        "d_raw": 10026, "peak_vram_mib": 5000, "lambda_final": [1000.0],
         "dry_run": False,
     }
 
@@ -360,7 +361,10 @@ def _fake_metrics(feature, head, order, acc, state=1600.0):
 def test_report_renders_stage1_tables(tmp_path):
     raw = tmp_path / "raw_x25"
     rows = [_fake_metrics("F1", "H1", o, 80.0 + o) for o in range(5)]
-    rows += [_fake_metrics("F2", "H2K8", 0, 85.0, state=12800.0)]
+    rows += [_fake_metrics("F2", "H2K8", o, 85.0 + o, state=12800.0)
+             for o in range(5)]
+    # Stage 2 row (another seed) must never enter a Stage-1 mean
+    rows += [_fake_metrics("F2", "H2K8", 1, 99.0, state=12800.0, seed=2)]
     for m in rows:
         d = raw / m["run_id"]
         d.mkdir(parents=True)
@@ -373,3 +377,8 @@ def test_report_renders_stage1_tables(tmp_path):
     assert "F1 | H1 | 82.00" in text
     assert "| 1 | F2 | H2K8 | 85.00 |" in text
     assert "No config has all five orders yet" not in text
+    # the seed-2 row is listed apart and its 99.00 never reaches a Stage-1 mean
+    assert "## Stage 2 rows" in text
+    assert "| F2 | H2K8 | 2 | 1 | 99.00 |" in text
+    assert "| F2 | H2K8 | 0,1,2,3,4 | 87.00 |" in text
+    assert "F2 + H2K8** at 87.00" in text

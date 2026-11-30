@@ -746,41 +746,59 @@ def render_report(verbose: bool = False) -> Path:
                          "within 0.5, so no orders 1-4 are run and order 0 "
                          "alone decides.")
 
-    # ---- orders 1-4 (tie-break phase) ---------------------------------- #
-    if len(tie["tied"]) >= 2:
-        rows14 = [r for r in rows if int(r["order"]) in (1, 2, 3, 4)]
-        g14 = group_runs(rows14)
-        lines += ["", "## Orders 1-4 seed 0 for the tied rules", ""]
-        tied = tie["tied"]
+    # ---- orders 1-4 ---------------------------------------------------- #
+    extra = [r for r in rows if int(r["order"]) in (1, 2, 3, 4)]
+    triggered = len(tie["tied"]) >= 2
+    if triggered or extra:
+        heading = ("## Orders 1-4 seed 0 for the tied rules (tie-break)"
+                   if triggered else
+                   "## Supplementary: orders 1-4 seed 0 (pre-launched; the "
+                   "tie rule did NOT fire)")
+        lines += ["", heading, ""]
+        if not triggered:
+            lines.append(
+                "The spec's tie condition did not fire (no second rule is "
+                "within 0.5 of the best order-0 mean), so the protocol stops "
+                "at order 0 and the rule below is the one the spec freezes. "
+                "These orders had been pre-launched while GrabMyo was still "
+                "running (its 40k lift is CPU-only here) in anticipation of a "
+                "tie; they are reported for robustness only and do not enter "
+                "the choice.")
         per_rule_orders = {}
-        for rule in tied:
+        for rule in RULES:
             per_order = {}
             for o in range(5):
                 g = groups.get((o, 0), {})
-                m = rule_means(g, rules=(rule,))
-                if rule in m:
-                    per_order[o] = m[rule]["mean"]
+                vals = [g[d]["rules"][rule]["final_acc"] for d in DATASETS
+                        if d in g and rule in g[d]["rules"]]
+                if len(vals) == len(DATASETS):
+                    per_order[o] = _mean(vals)
             if len(per_order) == 5:
                 per_rule_orders[rule] = per_order
         if not per_rule_orders:
-            lines.append("pending (tie-break runs queued)")
+            lines.append("pending (four-dataset coverage only so far)")
         else:
-            lines += ["| rule | o0 | o1 | o2 | o3 | o4 | mean over orders "
-                      "0-4 |", "|---|---|---|---|---|---|---|"]
+            lines += ["| rule | o0 | o1 | o2 | o3 | o4 | 5-dataset mean over "
+                      "orders 0-4 |", "|---|---|---|---|---|---|---|"]
             for rule, po in per_rule_orders.items():
                 lines.append(f"| {rule} | " + " | ".join(
                     f"{po[o]:.2f}" for o in range(5))
                     + f" | {_mean([po[o] for o in range(5)]):.2f} |")
-            complete = {r: _mean([v for v in po.values()])
-                        for r, po in per_rule_orders.items()}
-            best = max(complete, key=lambda r: complete[r])
-            lines += ["", f"Chosen rule on the mean over orders 0-4: "
-                          f"**{best}** at {complete[best]:.2f}."]
+            if triggered:
+                best = max(per_rule_orders,
+                           key=lambda r: _mean(list(per_rule_orders[r].values())))
+                lines += ["", f"Chosen rule on the mean over orders 0-4: "
+                              f"**{best}** at "
+                              f"{_mean(list(per_rule_orders[best].values())):.2f}."]
+            else:
+                lines += ["", "Order-0 choice (the spec's protocol): "
+                              f"**{tie['best']}** at {tie['best_mean']:.2f}."]
 
-        lines += ["", "Per-dataset mean over orders 0-4 (tied rules)", "",
+        focus = tie["tied"] if triggered else list(per_rule_orders)
+        lines += ["", "Per-dataset mean over orders 0-4", "",
                   "| rule | " + " | ".join(DATASETS) + " | 5-dataset mean |",
                   "|---|---|---|---|---|---|---|"]
-        for rule in tied:
+        for rule in focus:
             cells = []
             vals = []
             for d in DATASETS:

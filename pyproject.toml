@@ -4,11 +4,13 @@ version = "0.1.0"
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "aeon>=1.6",
+    "lightgbm>=4.7.0",
     "numpy>=2.4.6",
     "pandas>=2.0,<3.1",
     "pytest>=9.2.0",
     "scikit-learn>=1.9.1",
     "scipy>=1.17.1",
+    "xgboost>=3.2.0",
 ]
 
 [project.optional-dependencies]
