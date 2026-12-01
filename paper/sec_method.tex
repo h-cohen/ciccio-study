@@ -23,20 +23,19 @@ No parameter is updated by gradient descent.
 
 \paragraph{Input channels.}
 Let $\mu_0,\Sigma_0$ be the channel mean and covariance on task-0 fitting data, and $W=\Sigma_0^{-1/2}$ the ZCA
-whitening matrix. With $x_w = W(x-\mu_0)$ applied per time step, the branch stacks
+whitening matrix, with $\Sigma_0$ a Ledoit--Wolf estimate (regularised as $\Sigma_0+sI$). With $x_w = W(x-\mu_0)$ applied per time step, the branch stacks
 \begin{equation}
 u(x) = \big[\,x_w,\ |x|,\ \mathrm{MA}_8(|x|)\,\big]\in\R^{3C\times L},
 \end{equation}
 where $\mathrm{MA}_8$ is a length-8 moving average. The envelope channels use the unwhitened $x$.
 
 \paragraph{Features.}
-Fixed MiniRocket kernels \citep{dempster2021minirocket} are applied to $u(x)$ and each response is pooled by the mean of positive
-values with zero bias (bias-free MPV), which gives a feature vector $\phi_G(x)\in\R^{d_G}$. The dilations are fixed from the input
-length and the kernels are fixed. We standardise with task-0 statistics, $\tilde\phi = (\phi_G - m_0)/s_0$, and project onto the top-64
+The 84 fixed MiniRocket kernels (length 9, weights $-1$ at six and $+2$ at three positions) \citep{dempster2021minirocket} are applied to $u(x)$ with up to 32 dilations
+(parameters fitted by the reference implementation with 10{,}000 requested features). Each (kernel, dilation) response is pooled by $\frac1L\sum_t\max(\cdot,0)$, i.e.\ MPV with zero bias, which gives a feature vector $\phi_G(x)\in\R^{d_G}$ with $d_G=84\times n_{\text{dil}}$ ($d_G$ = 1260, 1764, 1176, 1512, 1260 for HAR, UWave, DailySports, WISDM, GrabMyo). We standardise with task-0 statistics, $\tilde\phi = (\phi_G - m_0)/s_0$, and project onto the top-64
 principal components of the task-0 features, $h = P^\top\tilde\phi\in\R^{64}$.
 
 \paragraph{Class model.}
-When class $c$ arrives, its fitting rows are projected to $h$ and a Gaussian mixture with full covariances is fitted by EM:
+When class $c$ arrives, its fitting rows are projected to $h$ and a Gaussian mixture with full covariances is fitted by EM (at most 10 iterations, tolerance $5\times10^{-4}$ on the log-likelihood, k-means++ initialisation, Ledoit--Wolf-shrunk covariances with a small diagonal jitter):
 \begin{equation}
 p(h\mid c)=\sum_{k=1}^{K_c}\pi_{ck}\,\mathcal N(h;\mu_{ck},\Sigma_{ck}),\qquad K_c=\min\!\big(32,\lfloor n_c/10\rfloor\big),
 \end{equation}
@@ -48,16 +47,14 @@ may cover several subjects, devices or motion styles (Section~\ref{sec:ablation}
 \label{sec:branchR}
 
 \paragraph{Features.}
-MiniRocket is fitted on task-0 fitting rows (dilations, and biases as data quantiles). Its PPV and MPV features on
-$[x,\ |x|,\ \mathrm{MA}_8(|x|)]$ are concatenated with per-channel EMG features and channel-covariance features, giving
-$\phi_R(x)\in\R^{d_R}$, which is standardised with task-0 statistics to $\tilde\phi_R$.
+MiniRocket (84 kernels, 10{,}000 requested features, 9996 after rounding) is fitted on task-0 fitting rows, so dilations and bias quantiles come from task-0 data only. On $[x,\ |x|,\ \mathrm{MA}_8(|x|)]$ (centred 8-sample moving average, edge-replicated) we compute PPV (fraction of values above the bias) and MPV (mean of the positive part above the bias). These are concatenated with two data-free blocks per raw channel set. The first is eight EMG features per raw channel: $\log(\overline{x^2}+10^{-12})$, mean $|x|$, waveform length $\sum_t|\Delta x_t|$, zero-crossing rate, and log power in four equal FFT bands. The second is the channel covariance $S=xx^\top/L+10^{-6}I$ mapped by the matrix logarithm, keeping its upper triangle ($C(C{+}1)/2$ entries). This gives $\phi_R(x)\in\R^{d_R}$ with $d_R=2\cdot 9996+8C+C(C{+}1)/2$ (20109, 20022, 21387, 20022, 20622 for HAR, UWave, DailySports, WISDM, GrabMyo), standardised with task-0 statistics to $\tilde\phi_R$.
 
 \paragraph{Random lift.}
 A fixed random layer maps to $M=40{,}000$ dimensions,
 \begin{equation}
 \varphi(x)=\big[\,\mathrm{ReLU}(A\,\tilde\phi_R(x))\,;\,1\,\big]\in\R^{M+1},
 \end{equation}
-where the entries of $A\in\R^{M\times d_R}$ are Gaussian and drawn from a seed. $A$ is data-free and regenerable from the seed.
+where $A\in\R^{M\times d_R}$ has i.i.d.\ $\mathcal N(0,1/d_R)$ entries drawn from a seed and there is no bias term; the last coordinate is a constant column. $A$ is data-free and regenerable from the seed.
 Up to scaling, $\tfrac1M\varphi(x)^\top\varphi(x')$ approximates the order-one arc-cosine kernel
 \citep{cho2009kernel}, so ridge regression on $\varphi$ approximates kernel ridge regression with that kernel, as random Fourier features do for shift-invariant kernels
 \citep{rahimi2007random}. The same random-lift-plus-ridge structure appears in RanPAC and TS-ACL
@@ -74,14 +71,14 @@ past row is revisited. The prediction weights are $B_t(\lambda)=(G_t+\lambda I)^
 $s_R(x;c)=\varphi(x)^\top B_t(\lambda)_{\cdot c}$.
 
 \paragraph{Regularisation by exact GCV.}
-The ridge strength $\lambda$ is re-chosen at every task by minimising the generalised cross-validation criterion
+The ridge strength $\lambda$ is re-chosen at every task over the grid $\mathrm{logspace}(-3,7,41)$ by minimising the generalised cross-validation criterion
 \citep{craven1979smoothing}
 \begin{equation}
 \mathrm{GCV}(\lambda)=\frac{n\,\|Y-\Phi B(\lambda)\|_F^2}{\big(n-\mathrm{tr}\,H(\lambda)\big)^2},\qquad H(\lambda)=\Phi(G+\lambda I)^{-1}\Phi^\top .
 \end{equation}
 The residual and the trace depend on the data only through $G$, $C$ and the counts: $\|Y-\Phi B\|_F^2=n-2\,\mathrm{tr}(B^\top C)+\mathrm{tr}(B^\top G B)$
 for one-hot $Y$, and $\mathrm{tr}\,H(\lambda)=\sum_i\ell_i/(\ell_i+\lambda)$ with $\ell_i$ the eigenvalues of $G$. The criterion is therefore
-exact and needs no stored rows or validation data.
+exact and needs no stored rows or validation data. Ties are broken toward the smallest $\lambda$.
 
 \subsection{Score fusion}
 \label{sec:fusion}
@@ -92,7 +89,7 @@ classes seen so far and standardise each score over $\mathcal S_t$:
 \zs(s)(c)=\frac{s(c)-\frac1{|\mathcal S_t|}\sum_{c'\in\mathcal S_t}s(c')}{\mathrm{sd}_{c'\in\mathcal S_t}\,s(c')},\qquad
 f(c)=w\,\zs(s_G)(c)+(1-w)\,\zs(s_R)(c).
 \end{equation}
-The prediction is $\arg\max_{c\in\mathcal S_t}f(c)$. The fusion weight $w=0.75$ is a hyperparameter fixed for all datasets.
+The standard deviation is the population SD (ddof $=0$); rows with SD below $10^{-12}$ are centred but not scaled. The class likelihood in branch G includes the mixture weights but no class prior. The prediction is $\arg\max_{c\in\mathcal S_t}f(c)$. The fusion weight $w=0.75$ is a hyperparameter fixed for all datasets.
 
 \subsection{Exemplar-free and training-free properties}
 No stored raw sample or feature of a past class is retained: branch G keeps per-class mixture parameters, and branch R keeps $(G,C,\text{counts})$,

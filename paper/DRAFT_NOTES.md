@@ -7,7 +7,7 @@ Obsolete, not \input: tab_n4.tex, tab_drift.tex.
 1. N5 memory curve (sec_memory.tex, subsection + Fig. memcurve stub) - M in {2.5k,5k,10k,20k}.
 2. GrabMyo subject-overlap primary source (sec_limitations.tex). Internal source: experiments/ATTEMPTS.md sec.1 data facts.
 3. Figure stubs: overview diagram (sec_method), w-sensitivity plot (sec_ablation; data in tab_wsens.tex).
-4. Unspecified details written generically (verify against code/spec before submission): EMG feature definition, lift weight variance, ridge-lambda grid (not stated), MiniRocket 10k kernels for G (from n6/n7 reports), dataset table (Dev/Test N) copied from the old skeleton, unverified against data_report.md.
+4. (resolved via FACTS.md: EMG/covariance features, lift variance, lambda grid, kernels, dataset table.) Remaining unchecked: none.
 
 ## UNVERIFIED citations (note field in refs.bib)
 - rahimi2007random, cho2009kernel, craven1979smoothing: written from memory, no DOIs/URLs.
