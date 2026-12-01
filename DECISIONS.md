@@ -1,0 +1,146 @@
+# Research decisions log
+
+Record only durable decisions that future sessions should not re-derive. Chronological detail: `research_log.md`.
+Format: date — decision; alternatives; rationale/evidence; implications. (U) = user ruling, (PI) = orchestrator.
+
+## Decision entries
+- 2026-11-25 — (PI) Pre-register N1 before any result (`PREREG.md`, b71f530); thresholds STRONG GO >= 88.85, GO > 84.61,
+  STOP <= 84.61; alternatives: none; rationale: fast-signal check per original brief; implications: N1 is the only
+  pre-registered test of plain MiniRocket + ridge.
+- 2026-11-25 — (PI) Fit head on the 80% fit split only (TRACE merges val back); stricter; logged as protocol deviation.
+- 2026-11-25 — (PI) Apply TSCIL per-sample input normalization (non-affine) before MiniRocket (LayerNorm HAR/DSports/
+  GrabMyo, InstanceNorm UWave, identity WISDM).
+- **D1** 2026-11-26 — (PI) N1 decision = **STOP**: C1 5-mean 82.27 [80.85, 83.68] <= 84.61; oracle-lambda 84.33 also
+  below. Lambda hit grid max 1e4 often; grid not changed (pre-registered).
+- **D2** 2026-11-26 — (PI) Continue C2/C3 as informational rows required by PREREG.
+- **D3** 2026-11-26 — (PI) Skip optional memory preview (only on GO).
+- **D4** 2026-11-26 — (PI) C3 (ROCKET d=20k) cut to UWave+HAR, then stopped after 2 UWave runs (budget; CPU moved to
+  user goal). C3 reported as anecdote only.
+- 2026-11-26 — (U) Goal after N1: win WISDM and GrabMyo with a rocket-style method.
+- 2026-11-26 — (U) Memory cost accepted for now; do MultiRocket/Hydra honestly with fixes. (U) GPUs allowed.
+- 2026-11-26 — (U) Discard Hydra (GrabMyo 55.3). (U) No TabPFN. (U) Aim for novelty.
+- 2026-11-26 — (PI) Trees/XGBoost only as offline ceilings (joint fit = replay).
+- 2026-11-27 — (PI) **Leakage ruling**: x17 GMM 82.21 invalid (MiniRocket biases fitted on all classes; ~8 pt leak,
+  x18 leak-free 73.95). All shared statistics task-0 only from here on. Evidence `experiments/reviews/x14_gmm_audit.md`.
+- 2026-11-27 — (PI) x13 lift/ensemble rows before the bias-column fix are invalid (`experiments/reviews/x13_audit.md`).
+- 2026-11-27 — (PI) x23 declared INVALID (chance-level outputs, pipeline bug).
+- 2026-11-27 — (U) **Training-free only**: SGD encoder (KESTREL, x20) rejected and stopped.
+- 2026-11-27 — (PI) FreeRocket-CIL PPV-saturation mechanism rejected (x22 Part M: 15.72% vs 16.91%).
+- 2026-11-27 — (PI) Pre-register N2 (f9e07b7): whitened bias-free MiniRocket MPV0 + per-class GMM K=32 PCA64 (A),
+  BIC-K (B). Chosen from x24 GrabMyo o0 s0 exploration.
+- 2026-11-27 — (U) **Exploration runs of the fixed method are included** in confirmatory means ("don't be holier than
+  the pope"); N2 Amendment 1 (b4c2d50); 24-run mean reported as robustness. Applied to N3 and N4 too.
+- 2026-11-27 — (PI) N2 GrabMyo PCA moved to CPU fp64 after GPU eigh crash (same math; technical fix).
+- 2026-11-27 — (PI) N2 result: GrabMyo A WIN (90.17 [88.95, 91.38]); B LOSS; N2 is not a 5-dataset method.
+- 2026-11-27 — (PI) Pre-register N3-WISDM (2fc6425): F2 + H3 (40k lift, per-task GCV) chosen from x25 seed-0 orders
+  0-4 (83.58). Result WIN 83.48 [81.72, 85.24].
+- 2026-11-27 — (PI) Pre-register N4 (d6bd50c): fusion rule R3 chosen from x26 (order-0 5-mean R3 93.18 > R2 92.57 >
+  ridge 90.53 > GMM 84.38; R1 head selection on task-0 VAL failed). See open issue on x26 extra runs.
+- 2026-11-27 — (PI) N4 GrabMyo LAPACK SSYEVD failure (MKL LWORK defect) fixed with scipy fp64 eigh `driver='evr'`;
+  verified to reproduce 89.63 / 83.13 (technical fix, spec `experiments/specs/n4_debug_fix.md`).
+- 2026-11-27 — (PI) N4 RAM near-OOM: killed 2 least-advanced GrabMyo jobs (PIDs 1805776, 1770647); launcher
+  skip-existing reruns them; RAM guard kills youngest `n4_run` job when free RAM < 15 GB. Killed runs are reruns, not
+  exclusions.
+- 2026-11-27 — (U) Migrate to the research-management system; the user is Research Director; orchestrator recommends,
+  user authorizes new experiments.
+- **D5** 2026-11-29 — (PI) N4 decision = **WIN** (pre-registered rule, CI lower bound vs TRACE): R3 z-fusion beats TRACE on
+  all 5 datasets — HAR 95.84 [95.04, 96.64], UWave 97.88 [97.77, 97.98], DailySports 99.52 [99.46, 99.58],
+  WISDM 82.87 [82.03, 83.71], GrabMyo 90.89 [89.97, 91.82] — and on the 5-dataset mean 93.40 [93.07, 93.73]
+  vs TRACE 88.85 and TS-ACL 84.61. 24-run (excl o0s0) mean 93.39, verdicts unchanged. Evidence:
+  `experiments/reports/n4_report.md` (independent numeric review approved, `experiments/reviews/n4_report_review.md`).
+  Open: x26 o1-4 s0 disclosure [NEEDS INPUT]; branch-R task-0 VAL near chance (`experiments/reports/n4_selection_diag.md`);
+  N4 code untracked — commit awaits user authorization (T6).
+- **D6** 2026-11-30 — (PI) **T6 is complete**: HEAD `f3a060c` tracks the N3/N4 code used for confirmatory runs
+  (`src/n4_run.py`, `src/n4_gpu.py`, `tests/test_n4.py`, `scripts/n4_launch.sh`); `paper/tab_n4.tex` exists. The
+  earlier "code untracked / awaits authorization" item was stale and is withdrawn.
+- **D7** 2026-11-30 — (PI) **Branch-R task-0 VAL near chance is a feature/label-indexing bug**, not an unknown
+  mechanism: `x26_br.py` indexes the full training matrix with positions inside the VAL block (`featcache.py`
+  returns `y_val = y_tr[val_idx]`), so VAL features and labels are mismatched. Test/A_T path is unaffected; all N4
+  numbers stand. Consequence: the `val_acc_R`/`w` table is not valid evidence. Separately, the task-0 z over two
+  classes is exactly ±1, so w=0.75 and w=1.0 are the same decision function at task 0; the pre-registered tie-break
+  alone selects 0.75. Recommendation: present `w=0.75` as a fixed design constant and drop "selected on VAL" language.
+- **D8** 2026-11-30 — (PI) GrabMyo branch-R collapse is diffuse as classes accumulate, not imbalance, a few hard
+  classes, forgetting, or rescaling: new-pair accuracy stays 96-99%, final A_T 75.75 (task-8 64.34); lambda
+  climbs 178-1000 -> 5623 in 25/25 runs (interior to the 1e-3..1e7 GCV grid). Feature weakness vs lambda
+  schedule vs shared-head competition to be separated by the user-authorized offline diagnostic
+  `experiments/specs/n4_grabmyo_r_diag.md`.
+- **D9** 2026-11-30 — (PI) Offline GrabMyo diagnostic settles the incremental question: joint all-class ridge
+  reproduces N4 branch-R A_T to 0.05 pt (75.788 vs 75.747) and every task to 0.20 pt; fixed lower lambda 316
+  does not recover (A_T 74.70). Incremental mechanics and lambda schedule are ruled out; the exact branch-R
+  feature/linear-head pair has a ~75.8 ceiling. Naive 0/1 OVR with per-class GCV is an invalid probe (15:1
+  imbalance drives lambda to 1.8e6-5.6e6 and A_T collapses to 46.78), so features-vs-head remains unresolved.
+  Report `experiments/reports/n4_grabmyo_r_diag.md`; no new method or continual result.
+- **D10** 2026-11-30 — (U) Rulings on N4 open items: (1) `w = 0.75` is a tunable hyperparameter, fixed for all
+  datasets; the paper says only that, with no further disclosure of the selection procedure. (2) x26 orders 1-4
+  seed-0 runs did NOT influence the choice of R3 (user); disclosure item closed. (3) Approved: Gate-0 read-only
+  exemplar-free/memory code audit of branch R; post-hoc analyses from cached `scores.npz` (w sensitivity sweep,
+  rank-fusion comparison, 20-run seed-0-excluded robustness) labelled post-hoc, never selection; one WISDM o0s0
+  determinism rerun; drafting `PREREG_N5.md` (memory scaling: lift width M=10k confirmatory 125 runs, M in
+  {2.5k, 5k, 20k} exploratory orders 0-4 x seed 0). N4 remains the headline. Execution via opencode, orchestrator
+  only (no other Claude agents).
+- **D11** 2026-11-30 — (PI) G0 audit (`experiments/reports/g0_audit.md`) verdict UNCLEAR: branch-R reported state
+  is honestly one fp32 Gram (6103.8 MiB) and GCV/solve are algebraically functions of retained (G, C), but the N4
+  implementation keeps the lifted rows of all past tasks (`mem.phi`) and solves via the dual route. The method is
+  exemplar-free in math, not literally in code. No leakage found (Q5). Action (technical fix inside authorized N5):
+  implement a primal state-only solver, verify dual==primal (E1 at M=10k all datasets; M=40k reproduction of N4
+  WISDM o0s0 83.13), and use primal for N5. Paper must not claim exemplar-free code for N4 until equivalence is
+  shown. Memory accounting going forward: state (Gram + C + standardizer + MiniRocket params) and data-free lift
+  weights (regenerable from seed; 3148 MiB at M=40k) reported separately. Also disclose GrabMyo identity input
+  norm (deviation from TSCIL LayerNorm) and the o0s0 CPU / other-runs GPU eigensolver mix in GrabMyo cells.
+- **D12** 2026-11-30 — (PI) N4 determinism confirmed: WISDM o0s0 rerun on GPU reproduces the run of record
+  bit-exactly (R3 83.1316, all per-task diffs 0; `results/n4_det/`, `exp_id: n4_det`). The x26 first-run 83.91 is
+  not run-to-run noise; most likely the documented fp32 eigensolver device route (CPU vs GPU can flip near-tied GCV
+  lambdas, up to ~0.7 A_T on WISDM, G0 Q8). Item closed; disclose device sensitivity in the paper.
+- **D13** 2026-11-30 — (PI) N4 post-hoc (`experiments/reports/n4_posthoc.md`, test-data sensitivity only, no
+  selection; sanity 125/125 exact). (a) w: 5-mean >= 92.93 for every w in [0.50, 0.80] (>= +4.08 vs TRACE),
+  post-hoc peak 93.44 at w=0.70 vs 93.40 at 0.75; w=0 90.77, w=1 84.45. Per dataset the optimum splits (GrabMyo wants
+  G-heavy, HAR/WISDM R-heavy) — fusion is a robust compromise, not per-dataset optimal. Paper: w = tunable
+  hyperparameter, fixed 0.75, sensitivity figure. (b) rank fusion is much worse (5-mean 86.49, -6.91): score
+  magnitudes (z-calibration) matter. (c) seeds 1-4 only (20 runs): 5-mean 93.37 [93.03, 93.71], WIN 5/5 vs TRACE —
+  x26 seed-0 runs have no effect on any verdict.
+- **D14** 2026-12-01 — (PI) N5-IMPL done: `src/n5_primal.py` state-only primal branch R (G fp32, C, counts; 0 rows
+  retained), `src/n5_run.py` (--m/--solver/--out-dir, w=0.75 fixed), `tests/test_n5.py`, `scripts/n5_launch.sh`;
+  294 fast tests pass. E1 (dev check, M=10k, o0s0, not a result): primal vs dual A_T max |diff| 0.07; o0s0 5-mean
+  ~91.9 (WISDM 78.7 < TRACE 80.02) at 383 MiB state + 787 MiB data-free lift weights. Defect: fp32-Gram primal GCV
+  ill-conditioned for n < d (17/33 lambda flips; WISDM t6 grid edge). Fix delegated (N5-FIX, state stays fp32),
+  then E2 (primal M=40k reproduces N4 WISDM/HAR o0s0), then independent review, then commit PREREG_N5 and launch.
+  E1/E1b/E2 dev runs are excluded from all N5 means.
+- **D15** 2026-12-01 — (U) Minimal-method principle: always try to reduce complexity; cheap simplification
+  ablations authorized, first K=1 for branch G. (PI) Pre-registered as N6 (`PREREG_N6.md`): K=1 per-class Gaussian,
+  w=0.75 fixed, branch-R scores reused from N4; ADOPT K=1 as main method if 5/5 + mean WIN vs TRACE and 5-mean
+  >= 92.90. PREREG_N5 stays uncommitted until N6 decides K.
+- **D16** 2026-12-01 — (PI) N6 result (`experiments/reports/n6_report.md`, 125 runs, sanity 5/5 exact):
+  R3 with K=1 5-mean 88.28 [87.89, 88.67] = LOSS vs TRACE (N4 K=32: 93.40). Per dataset: HAR 96.68, UWave 98.14,
+  DailySports 99.50 (all WIN, slightly above K=32), WISDM 79.71 TIE, GrabMyo 67.38 LOSS. G-only K=1 GrabMyo 47.35
+  vs 90.17 at K=32. Pre-registered rule -> KEEP K=32; K=1 reported as ablation. Interpretation: per-class
+  multimodality is the load-bearing part of branch G (GrabMyo); K is not a removable complexity. N5 uses K=32.
+- **D17** 2026-12-01 — (U) Authorized branch-G input simplification ablations. (PI) Pre-registered as N7
+  (`PREREG_N7.md`): arms A no whitening, B raw x_w only, AB raw x only; K=32, w=0.75, R scores reused from N4;
+  ADOPT simplest qualifying arm (5/5 + mean WIN vs TRACE, 5-mean >= 92.90).
+- **D18** 2026-12-01 — (PI) N7 result (`experiments/reports/n7_report.md`, 375 runs, sanity 5/5 exact): all three
+  arms qualify (5/5 WIN vs TRACE). R3 5-mean: AB 92.93 [92.70, 93.16], A 93.13, B 93.02, N4 93.40. Pre-registered
+  rule -> **ADOPT AB**: branch G input = input-normalized raw channels `[x]` only (no ZCA whitening, no |x|,
+  no MA(|x|,8)). Margin over the 92.90 threshold is 0.03 pt (point estimate). Cost vs N4: -0.47 5-mean, GrabMyo
+  88.57 vs 90.89. Main method for the paper = N4 with G-input AB ("minimal"); N4 full reported as a variant.
+  N5 uses G = AB, K=32.
+- **D19** 2026-12-01 — (PI) N5-FIX accepted. Fix: exact identity rss0 := 0 for n <= d (full row rank), stable
+  form unchanged for n > d; 295 fast tests. Misses accepted as numerical lambda sensitivity, not bugs: E1b lambda
+  agreement 24/33 (remaining flips on flat GCV curves, A_T unchanged except WISDM -0.07 pre-existing); E2 M=40k
+  primal HAR 95.64 = N4, WISDM 83.81 vs N4 83.13 (final-task lambda one grid step, same magnitude as the known
+  CPU/GPU route sensitivity). Paper: N4 estimator is a function of (G, C) only; dual vs state-only primal
+  implementations agree up to GCV-lambda sensitivity (disclosed with these numbers). Full 125-run primal rerun at
+  M=40k not done (E2 cost 5-12 h/run). Reviewer to check the rss0 := 0 identity when rank < n (duplicate rows).
+  results.jsonl mtime 08:04 = N7 appends (explained). The N5-FIX worker overwrote HANDOFF.md with stale items;
+  orchestrator will rewrite it at pause.
+- **D20** 2026-12-01 — (PI) N5 review r1 (`experiments/reviews/n5_code_review.md`): CHANGES REQUIRED (rss0 := 0 keyed
+  on n <= d, not rank == n) + 5 minors, all fixed (N5-RFIX, 304 tests). Strict rank key backfired: fp32 numerical
+  rank is unreliable both ways (WISDM t6 lost 29/9740 directions -> grid-edge lambda returns). Final rule (N5-RANK):
+  rss0 := 0 iff n <= d and no data evidence of rank deficiency; stateless per-task guard for duplicate /
+  proportional pre-lift rows (sticky boolean, no rows or hashes retained) -> stable fallback; offline duplicate
+  audit over the N5 grid. Justification: Gaussian ReLU random features of distinct non-proportional inputs have full
+  row rank a.s. for n <= d. Then review r2 (last round).
+- **D21** 2026-12-01 — (U) Main method must be a clear, CI-clearing winner with no meaningful accuracy compromise;
+  simplicity is preferred only when it does not cost the win. (PI) Consequence: **main method = N4 full (R3, branch G
+  K=32 with whitened [x_w, |x|, MA(|x|,8)] input), 93.40 [93.07, 93.73], WIN 5/5.** N7-AB (92.93, cleared the
+  92.90 adoption threshold only on the point estimate, CI lower 92.70) is demoted to an ablation; the N7 ADOPT
+  outcome is recorded but overridden by user ruling. N5 uses branch G = N4 input (`--g-input n4`).

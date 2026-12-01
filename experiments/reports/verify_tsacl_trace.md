@@ -1,0 +1,22 @@
+# Verification: TS-ACL (arXiv 2410.15954v3) vs TRACE (arXiv 2610.35727v1)
+
+## 1. TS-ACL: extractor, expansion, stored state, ~525 MiB
+- Extractor: a **trained 1D-CNN encoder** — not random convolutional kernels, not ROCKET/MiniRocket. §III-B: "training an encoder network f(·) on the initial task using gradient descent optimization". §V-A "Selected encoder": "We adopt the same 1D-CNN encoder network structure as in [5] ... four convolutional blocks, each containing a 1D convolutional layer, a normalization layer, a max-pooling layer, and a dropout layer." Trained on Task 1 (Eq. 1, cross-entropy), then frozen.
+- Multi-scale fusion: concatenates AvgPool features of all K layers (Eq. 5).
+- Random expansion before the analytic head: YES. §IV-A: "we add a Randomly-initialized Hidden Layer (RHL) and use ReLU as activation"; Eq. 6: U_E = ReLU(U_stack · Φ_E) with expansion dimension d_E = **8000** (§V-A: "set the feature expansion size to 8000, and use n=5 RHL layers"). Remark 2: "nonlinearly mapping features to a high-dimensional space can increase the probability of features being linearly separable."
+- Stored state: Ψ_t ∈ R^{d_E×d_E} (Eq. 13, the "aggregated temporal inverse correlation matrix", i.e. 8000×8000) plus ridge weights Φ̂_t ∈ R^{d_E×Σd_yi}; space complexity "O(d_E² + d_E Σd_yi)" (§IV-C).
+- ~525 MiB: TS-ACL itself reports no byte figure; 525.23–526.19 MiB is TRACE's Table 2 measurement. Dominant term: the 8000×8000 matrix = 64M entries ≈ 244 MiB (FP32) / 488 MiB (FP64) — my arithmetic, not stated in either paper — plus Φ̂_t (8000×classes), n=5 RHL matrices, frozen CNN. TRACE §1: ACL methods "dramatically expand feature dimensions (e.g., 5,000 to 8,000) ... maintaining such massive covariance matrices demands hundreds of megabytes of persistent memory."
+
+## 2. Does TRACE describe TS-ACL as ROCKET-based?
+- No. TRACE describes TS-ACL only as analytic continual learning: "Recently, analytic continual learning (ACL) (e.g., KLDA, TS-ACL, and HADA) addressed forgetting by freezing the backbone and dramatically expanding feature dimensions (e.g., 5,000 to 8,000)." (§1). No sentence in TRACE describes TS-ACL or any baseline as ROCKET-based.
+
+## 3. TRACE: features, classifier, memory argument
+- Features: frozen four-block 1D CNN (kernel size 5; widths 64,128,256,128) on temporal-spectral input — raw signal concatenated with rFFT magnitude (Eq. 2) — multi-scale GAP concat per block (Eq. 3), "default 576-dimensional features" (§3.4), standardized by frozen Task-0 statistics (Eq. 4). CNN + temporary linear head trained on D_0; head discarded; backbone frozen (§3.2).
+- Classifier: per-class deterministic symmetric bottleneck autoencoders, d→128→r=20→128→d with "153,428 AE parameters" ≈ "0.5853 MiB (FP32)" per class (§3.3–3.4); prediction = argmin dimension-averaged feature reconstruction MSE (Eq. 6). TRACE total: 9.17 MiB macro avg (Table 2).
+- Memory vs analytic baselines: "maintaining such massive covariance matrices demands hundreds of megabytes of persistent memory, rendering them intractable for resource-constrained edge architectures" (§1); "high-dimensional feature expansion and the associated statistical matrices can introduce substantial retained memory overhead, exceeding 400 MiB" (§4.2); "reducing retained memory by approximately 98.26% (9.17 versus 525.68 MiB)" vs "TS-ACL, the strongest analytical baseline" (§4.2; abstract: "98.26% compared with TS-ACL, the strongest evaluated analytical baseline").
+
+## 4. ROCKET / MiniRocket / MultiRocket / Hydra mentions
+- TS-ACL: NONE. No occurrence of ROCKET, MiniRocket, MultiRocket or Hydra anywhere (full text and reference list).
+- TRACE: only as TSC related-work citations in §2.1: "random convolutional transformations offer efficient alternatives (Dempster et al., 2020; Dempster et al., 2021)", plus the bibliography entries "ROCKET: exceptionally fast and accurate time series classification using random convolutional kernels" and "MiniRocket: a very fast (almost) deterministic transform for time series classification". No MultiRocket, no Hydra. Neither paper's method nor any evaluated baseline is described as ROCKET-based.
+
+**Bottom line:** TS-ACL = trained-then-frozen CNN → random 8000-d ReLU expansion (RHL) → recursive ridge head storing an 8000×8000 inverse-correlation matrix (dominant term of its ~525 MiB, as measured by TRACE). TRACE = frozen temporal-spectral CNN (576-d) + per-class r=20-bottleneck AEs (9.17 MiB). ROCKET/MiniRocket appear only as citations in TRACE's related work; TS-ACL never mentions them.
