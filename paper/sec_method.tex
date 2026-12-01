@@ -1,117 +1,101 @@
 \section{Method}
 \label{sec:method}
 
-\subsection{Random convolutional features}
-\label{sec:features}
+\method{} processes a stream of tasks $t=0,\dots,T-1$, each adding two classes. An input is a multichannel
+series $x\in\R^{C\times L}$ after the benchmark's non-trainable per-sample normalisation. At each task the method sees only that task's
+training data, with no stored samples of earlier classes. It has two branches, a generative branch G and a discriminative branch R,
+whose class scores are fused at test time (Figure~\ref{fig:overview}).
+Everything shared across tasks is fitted on the task-0 fitting data or is data-free. We call such a quantity \emph{task-0 frozen}.
+No parameter is updated by gradient descent.
 
-Let $x \in \R^{C \times L}$ be a multivariate series. A random convolutional feature
-map $\phi : \R^{C \times L} \to \R^{d}$ applies a bank of kernels and pools each
-response, e.g.\ by proportional positive values (PPV) or by the maximum. ROCKET draws
-kernel weights, biases and dilations at random and uses both pooling operators
-\citep{dempster2020rocket}. MiniRocket fixes the kernel shapes and dilations and uses
-PPV \citep{dempster2021minirocket}; with $10^4$ requested kernels it returns a feature
-dimension that is a multiple of 84, i.e.\ $d = 9996$. MultiRocket adds further pooling
-statistics \citep{tan2022multirocket}. In all cases the transform is data-independent
-for ROCKET, and only mildly data-dependent for MiniRocket, whose biases and dilations
-are calibrated on a fitting set.
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.92\linewidth}{\centering\small
+\textbf{[Overview diagram stub]} $x \to$ (G) whitened channels $\to$ MiniRocket MPV $\to$ std+PCA-64 $\to$ per-class GMM $\to s_G$;
+\ $x \to$ (R) MiniRocket PPV+MPV + EMG + covariance $\to$ std $\to$ ReLU lift $\to$ recursive ridge $\to s_R$;
+\ $f=w\,\zs(s_G)+(1-w)\,\zs(s_R)$.}}
+\caption{Overview of \method{}. Both branches are closed-form and exemplar-free.}
+\label{fig:overview}
+\end{figure}
 
-We consider three feature conditions, described in Section~\ref{sec:conditions}. Once
-chosen, $\phi$ is frozen for the whole incremental sequence; only the classifier
-changes.
+\subsection{Branch G: per-class Gaussian mixtures on whitened MiniRocket features}
+\label{sec:branchG}
 
-\subsection{Frozen task-0 standardisation}
-\label{sec:standardisation}
-
-Raw feature scales differ by orders of magnitude. We compute a per-feature mean
-$\mu \in \R^{d}$ and standard deviation $\sigma \in \R^{d}$ on the task-0 fitting data
-only, replace any $\sigma_j < 10^{-8}$ by $1$, and freeze both vectors. Every later
-task reuses the same $(\mu,\sigma)$. We then append a constant column so that the
-design vector is
+\paragraph{Input channels.}
+Let $\mu_0,\Sigma_0$ be the channel mean and covariance on task-0 fitting data, and $W=\Sigma_0^{-1/2}$ the ZCA
+whitening matrix. With $x_w = W(x-\mu_0)$ applied per time step, the branch stacks
 \begin{equation}
-  \varphi(x) = \big[\,(\phi(x)-\mu)/\sigma,\; 1 \,\big] \in \R^{d'}, \qquad d' = d+1 .
+u(x) = \big[\,x_w,\ |x|,\ \mathrm{MA}_8(|x|)\,\big]\in\R^{3C\times L},
 \end{equation}
-Freezing the standardisation is not cosmetic: it keeps the feature map identical
-across tasks, which is what makes the equivalence in Section~\ref{sec:equivalence}
-hold exactly for the classifier. Fitting statistics on later tasks would silently leak
-future information and break the recursion.
+where $\mathrm{MA}_8$ is a length-8 moving average. The envelope channels use the unwhitened $x$.
 
-\subsection{Recursive ridge with label expansion}
-\label{sec:recursive}
+\paragraph{Features.}
+Fixed MiniRocket kernels \citep{dempster2021minirocket} are applied to $u(x)$ and each response is pooled by the mean of positive
+values with zero bias (bias-free MPV), which gives a feature vector $\phi_G(x)\in\R^{d_G}$. The dilations are fixed from the input
+length and the kernels are fixed. We standardise with task-0 statistics, $\tilde\phi = (\phi_G - m_0)/s_0$, and project onto the top-64
+principal components of the task-0 features, $h = P^\top\tilde\phi\in\R^{64}$.
 
-Task $t$ contributes a fitting set $\{(\varphi_i, y_i)\}$ whose labels live in a global
-class index ordered by arrival. Write $\Phi_t \in \R^{n_t \times d'}$ for the stacked
-design matrix and $Y_t \in \{0,1\}^{n_t \times K_t}$ for the one-hot targets of the
-classes present in task $t$; $K_t$ is the number of classes seen so far, and columns
-of earlier tasks are zero-padded as $K_t$ grows. Ridge regression solves
+\paragraph{Class model.}
+When class $c$ arrives, its fitting rows are projected to $h$ and a Gaussian mixture with full covariances is fitted by EM:
 \begin{equation}
-  W_t = \arg\min_{W} \|\Phi_{1:t} W - Y_{1:t}\|_F^2 + \lambda \|W\|_F^2
-      = (G_t + \lambda I)^{-1} C_t ,
-  \label{eq:ridge}
+p(h\mid c)=\sum_{k=1}^{K_c}\pi_{ck}\,\mathcal N(h;\mu_{ck},\Sigma_{ck}),\qquad K_c=\min\!\big(32,\lfloor n_c/10\rfloor\big),
 \end{equation}
-with sufficient statistics
+with $n_c$ the number of fitting rows of class $c$. The class model is fitted once and never updated. The score is
+$s_G(h;c)=\log p(h\mid c)$. The state retained per class is the mixture parameters. Multimodality matters because a class
+may cover several subjects, devices or motion styles (Section~\ref{sec:ablation}).
+
+\subsection{Branch R: random ReLU lift with exact recursive ridge}
+\label{sec:branchR}
+
+\paragraph{Features.}
+MiniRocket is fitted on task-0 fitting rows (dilations, and biases as data quantiles). Its PPV and MPV features on
+$[x,\ |x|,\ \mathrm{MA}_8(|x|)]$ are concatenated with per-channel EMG features and channel-covariance features, giving
+$\phi_R(x)\in\R^{d_R}$, which is standardised with task-0 statistics to $\tilde\phi_R$.
+
+\paragraph{Random lift.}
+A fixed random layer maps to $M=40{,}000$ dimensions,
 \begin{equation}
-  G_t = \sum_{s \le t} \Phi_s^{\top} \Phi_s \in \R^{d' \times d'}, \qquad
-  C_t = \sum_{s \le t} \Phi_s^{\top} Y_s \in \R^{d' \times K_t} .
-  \label{eq:sufficient}
+\varphi(x)=\big[\,\mathrm{ReLU}(A\,\tilde\phi_R(x))\,;\,1\,\big]\in\R^{M+1},
 \end{equation}
-The update is additive,
+where the entries of $A\in\R^{M\times d_R}$ are Gaussian and drawn from a seed. $A$ is data-free and regenerable from the seed.
+Up to scaling, $\tfrac1M\varphi(x)^\top\varphi(x')$ approximates the order-one arc-cosine kernel
+\citep{cho2009kernel}, so ridge regression on $\varphi$ approximates kernel ridge regression with that kernel, as random Fourier features do for shift-invariant kernels
+\citep{rahimi2007random}. The same random-lift-plus-ridge structure appears in RanPAC and TS-ACL
+\citep{mcdonnell2023ranpac,li2024tsacl}.
+
+\paragraph{Recursive ridge from sufficient statistics.}
+After task $t$ with $n_t$ accumulated rows, the head retains only
 \begin{equation}
-  G_t = G_{t-1} + \Phi_t^{\top}\Phi_t, \qquad
-  C_t = \big[\,C_{t-1},\; \Phi_t^{\top} Y_t\,\big],
-  \label{eq:update}
+G_t=\sum_{i\le n_t}\varphi_i\varphi_i^\top,\qquad C_t=\sum_{i\le n_t}\varphi_i\,y_i^\top,\qquad \text{class counts},
 \end{equation}
-where the bracket denotes appending the new classes' columns; existing columns of
-$C_{t-1}$ are untouched. Prediction for a test point is
-$\hat{y} = \arg\max_{k \le K_t} (\varphi(x)^{\top} W_t)_k$, i.e.\ restricted to classes
-seen so far.
+where $y_i$ is the one-hot label over the classes seen so far. A new task adds its own outer products to $G$ and appends columns to $C$; no
+past row is revisited. The prediction weights are $B_t(\lambda)=(G_t+\lambda I)^{-1}C_t$, which equals the ridge solution on all data seen up to task $t$
+(a forgetting-free recursion in the sense of ACIL \citep{zhuang2022acil}). $G_t$ is symmetric and is stored as a packed triangle. The score is
+$s_R(x;c)=\varphi(x)^\top B_t(\lambda)_{\cdot c}$.
 
-Because $G_t$ is symmetric positive definite after the first task, we solve
-Equation~\eqref{eq:ridge} by Cholesky factorisation. When several regularisation
-strengths must be scored (Section~\ref{sec:lambda}), a single eigendecomposition
-$G_t = U S U^{\top}$ yields $W(\lambda)$ for every $\lambda$ in the grid at negligible
-extra cost.
+\paragraph{Regularisation by exact GCV.}
+The ridge strength $\lambda$ is re-chosen at every task by minimising the generalised cross-validation criterion
+\citep{craven1979smoothing}
+\begin{equation}
+\mathrm{GCV}(\lambda)=\frac{n\,\|Y-\Phi B(\lambda)\|_F^2}{\big(n-\mathrm{tr}\,H(\lambda)\big)^2},\qquad H(\lambda)=\Phi(G+\lambda I)^{-1}\Phi^\top .
+\end{equation}
+The residual and the trace depend on the data only through $G$, $C$ and the counts: $\|Y-\Phi B\|_F^2=n-2\,\mathrm{tr}(B^\top C)+\mathrm{tr}(B^\top G B)$
+for one-hot $Y$, and $\mathrm{tr}\,H(\lambda)=\sum_i\ell_i/(\ell_i+\lambda)$ with $\ell_i$ the eigenvalues of $G$. The criterion is therefore
+exact and needs no stored rows or validation data.
 
-\subsection{Equivalence to joint ridge}
-\label{sec:equivalence}
+\subsection{Score fusion}
+\label{sec:fusion}
 
-\begin{proposition}
-Let $\Phi = [\Phi_1;\dots;\Phi_T]$ and $Y = [Y_1;\dots;Y_T]$ be the row-stacked design
-and zero-padded target matrices over all tasks, and let $G_T, C_T$ be produced by
-Equation~\eqref{eq:update}. Then $G_T = \Phi^{\top}\Phi$, $C_T = \Phi^{\top} Y$, and
-therefore the recursive head after task $T$ equals the joint ridge solution on all data
-seen so far.
-\end{proposition}
+The two scores have different scales (a log-likelihood and a regression output). For a test sample, let $\mathcal S_t$ be the set of
+classes seen so far and standardise each score over $\mathcal S_t$:
+\begin{equation}
+\zs(s)(c)=\frac{s(c)-\frac1{|\mathcal S_t|}\sum_{c'\in\mathcal S_t}s(c')}{\mathrm{sd}_{c'\in\mathcal S_t}\,s(c')},\qquad
+f(c)=w\,\zs(s_G)(c)+(1-w)\,\zs(s_R)(c).
+\end{equation}
+The prediction is $\arg\max_{c\in\mathcal S_t}f(c)$. The fusion weight $w=0.75$ is a hyperparameter fixed for all datasets.
 
-\begin{proof}
-Both statements follow by induction on $T$ from the additivity of the sums in
-Equation~\eqref{eq:sufficient} and from zero-padding the target columns of earlier
-tasks, which leaves their contribution to $C_T$ unchanged. Substituting into
-Equation~\eqref{eq:ridge} gives the joint normal equations.
-\end{proof}
-
-Two consequences matter. First, the head cannot forget in the parameter-overwriting
-sense: the fitted map on old classes is the one that a batch solve would produce, so any
-accuracy decline on old classes can only come from competition with new classes in the
-$\arg\max$, not from destroyed weights. Second, the equivalence is exact only because
-$\varphi$ is frozen; a drifting feature map or a re-fitted standardisation would break
-it.
-
-\subsection{Memory cost of the sufficient statistics}
-\label{sec:memory}
-
-Retained state is dominated by $G_t$, which has $d'^2$ entries and is independent of the
-number of tasks and samples. $C_t$ adds $d' K_t$ entries, and the frozen statistics add
-$2d$ entries plus the transform parameters. With $d \approx 10^4$, $G$ alone is
-$\approx 0.38$~GiB in float32 and $\approx 0.76$~GiB in float64, which is the price of
-exactness. Section~\ref{sec:limitations} contrasts this with the per-class memory of
-rehearsal-free deep baselines.
-
-\subsection{Regularisation selection}
-\label{sec:lambda}
-
-The legitimate protocol fits the head on task 0 with a grid
-$\lambda \in \mathrm{logspace}(-3,4,15)$, selects the value that maximises accuracy on
-task-0 validation data, and freezes it for all later tasks. Ties go to the larger
-$\lambda$. We additionally report an oracle variant that selects $\lambda$ on the
-validation data of all tasks using the final head; it is labelled ORACLE and is not a
-legitimate continual method.
+\subsection{Exemplar-free and training-free properties}
+No stored raw sample or feature of a past class is retained: branch G keeps per-class mixture parameters, and branch R keeps $(G,C,\text{counts})$,
+which are sums over rows and do not contain individual samples. Fitting uses EM for the mixtures and linear algebra for the ridge. There is no SGD and no backpropagation, and the
+feature extractors are random or data-quantile based. Leakage control: whitening, kernel biases and dilations, standardisation, PCA and the
+lift weights are fixed on task-0 data or by seed. $\lambda$ is chosen from $(G,C)$ at each task using only data of the tasks seen so far.

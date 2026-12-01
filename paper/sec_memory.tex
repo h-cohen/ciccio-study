@@ -1,0 +1,33 @@
+\section{Memory}
+\label{sec:memory}
+
+Memory is the main cost of \method{}. Branch R retains the Gram matrix $G\in\R^{(M+1)\times(M+1)}$, stored as a packed symmetric fp32 triangle:
+$(M{+}1)(M{+}2)/2$ entries, that is 3052\,MiB at $M=40{,}000$, plus $C$, the class counts and the standardiser (a few MiB).
+Branch G retains 1.4--9.5\,MiB by dataset. The random lift weights $A$ (3148\,MiB) are data-free and regenerable from a seed, so they are not part of the state that must be kept between
+tasks; we report them separately. For reference, TRACE retains about 9\,MiB and TS-ACL about 525\,MiB \citep{mao2026trace}.
+\method{} therefore retains roughly 300 times the memory of TRACE and six times that of TS-ACL, in exchange for the accuracy in Section~\ref{sec:results}.
+The retained state does not grow with the number of tasks, classes or samples, and holds no exemplar.
+Table~\ref{tab:memory} lists the components.
+
+\begin{table}[t]
+\centering
+\caption{Retained state of \method{} and the baselines.}
+\label{tab:memory}
+\small
+\input{tab_memory.tex}
+\end{table}
+
+\subsection{Memory scaling with lift width}
+\label{sec:memscale}
+\NI{N5 memory curve} The memory of branch R scales quadratically in the lift width $M$. A study of accuracy and retained memory for
+$M\in\{2.5\text{k},5\text{k},10\text{k},20\text{k}\}$ is pending. This subsection will report whether a memory-matched configuration remains above TS-ACL (and, if so, above TRACE) and
+where accuracy degrades.
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.9\linewidth}{\centering\small
+\textbf{[Figure stub] \NI{N5 memory curve}}: five-dataset mean $A_T$ versus retained MiB (log scale) for $M\in\{2.5\text{k},5\text{k},10\text{k},20\text{k},40\text{k}\}$,
+with TRACE (9\,MiB, 88.85) and TS-ACL (525\,MiB, 84.61) marked.}}
+\caption{Accuracy versus retained memory (stub, pending).}
+\label{fig:memcurve}
+\end{figure}

@@ -1,48 +1,40 @@
 \section{Introduction}
 \label{sec:intro}
 
-Sensors, wearables and clinical monitors produce labelled time series in a stream: new
-activities, gestures or fault modes appear after a model has already been deployed.
-Class-incremental learning (CIL) formalises this setting. A learner sees one task at a
-time, each task contributing a small set of new classes, and must classify among all
-classes observed so far without access to earlier data. The benchmark of
-\citet{qiao2024tscil} made this setting concrete for time series and showed that
-rehearsal-free methods degrade sharply as the class space grows.
+Class-incremental learning (CIL) for time series receives new classes in sequential tasks and must classify among
+all classes seen so far, without task identity at test time \citep{qiao2024tscil}. Wearable sensing and
+human-activity recognition are typical settings. There, data cannot always be retained and the model runs on
+constrained devices. Recent TSCIL methods freeze a convolutional encoder after training it on the first task.
+They then attach a light head: per-class autoencoders in TRACE \citep{mao2026trace}, or an analytic
+recursive ridge head on a random expansion in TS-ACL \citep{li2024tsacl}.
 
-Two costs dominate existing solutions. First, a deep encoder must be trained, which is
-expensive and needs careful regularisation to avoid catastrophic forgetting. Second,
-methods that store prototypes, generators or per-class autoencoders add memory that
-scales with the number of classes rather than with the difficulty of the problem; the
-strong TRACE baseline, for example, keeps per-class autoencoders
-\citep{mao2026trace}. Analytic heads remove the second problem in part: a closed-form
-classifier can be updated recursively and, under mild conditions, its solution equals
-the joint optimum \citep{zhuang2022acil,zhuang2024gacl}. What remains is the feature
-extractor.
+Random convolutional kernels (ROCKET, MiniRocket) give strong time-series features without any
+training \citep{dempster2020rocket,dempster2021minirocket}. A frozen feature map removes feature drift, and closed-form heads remove
+gradient-based forgetting. A natural question is whether a method with \emph{no} learned encoder and \emph{no}
+SGD can match trained TSCIL systems.
+A plain MiniRocket with a recursive ridge head does so on three datasets but fails on the
+long, noisy WISDM and GrabMyo streams. The two heads we combine fail on different datasets, and their fusion
+covers all five.
 
-This paper asks how far one can go with no learned encoder at all. Random convolutional
-kernels are a mature, training-free feature map for time series. ROCKET
-\citep{dempster2020rocket} draws random weights, biases and dilations and pools the
-convolutions; MiniRocket \citep{dempster2021minirocket} fixes the kernel shapes
-deterministically and is an order of magnitude faster; MultiRocket
-\citep{tan2022multirocket} adds pooling variants. These transforms are competitive with
-deep networks on static benchmarks while requiring no gradient step. Because the
-transform can be frozen at the first task, the feature space never drifts, and a
-recursive ridge head on top of it becomes exactly the joint ridge solution.
+We present \method{}, a training-free, exemplar-free TSCIL method with two closed-form heads on random-kernel features.
+All statistics shared across tasks (whitening, kernel biases, standardisation, PCA, regularisation selection data)
+are fitted on task-0 data only or are data-free. Test data is never used for any choice.
 
-We therefore study the combination ``frozen random convolutional features + exact
-recursive ridge'' on the TSCIL benchmark. Our contributions are:
+\paragraph{Contributions.}
 \begin{itemize}
-  \item We give the recursive ridge update with label expansion, prove its equivalence
-        to a joint ridge solve over all tasks, and state the memory cost of the
-        sufficient statistics.
-  \item We define three feature conditions that separate legitimate continual
-        behaviour from oracle behaviour: MiniRocket fitted on task~0 only, MiniRocket
-        fitted on all tasks, and data-free ROCKET.
-  \item We evaluate all five TSCIL datasets under the TRACE protocol with 5 class
-        orders $\times$ 5 seeds, with hyperparameters selected on task-0 validation
-        data only, and we validate the pipeline against a reproduced Offline CNN
-        anchor before reading incremental results.
-  \item We report the accuracy/memory trade-off against reported TRACE numbers and
-        discuss where the approach is limited by the feature map rather than by the
-        head.
+  \item A dual-head TSCIL method on MiniRocket features with no gradient-based training and no stored
+        exemplars: a per-class Gaussian-mixture head fitted once per class, and an exact recursive ridge head on a
+        random ReLU lift, fused by per-sample score standardisation (Section~\ref{sec:method}).
+  \item An exemplar-free recursive ridge with per-task regularisation chosen by exact generalised
+        cross-validation computed from the stored sufficient statistics, interpreted as a random-feature approximation of
+        arc-cosine kernel ridge regression.
+  \item A pre-registered evaluation on the five TSCIL benchmarks (HAR, UWave, DailySports, WISDM, GrabMyo; 125
+        runs): one fixed configuration exceeds TRACE with a confidence-interval lower bound above the TRACE
+        value on every dataset, and reaches a five-dataset mean of 93.40 against 88.85 (TRACE) and 84.61 (TS-ACL)
+        (Section~\ref{sec:results}).
+  \item Ablations showing that per-class multimodality (a Gaussian mixture, $K{=}32$, instead of $K{=}1$) is essential, that
+        the generative head tolerates simpler inputs, and that $z$-score fusion is robust in the fusion weight and far
+        better than rank fusion (Section~\ref{sec:ablation}).
+  \item An explicit memory accounting. The ridge head retains about 3.0\,GiB, much more than TRACE and TS-ACL;
+        we state this as a limitation and give a memory-scaling study in Section~\ref{sec:memory}.
 \end{itemize}

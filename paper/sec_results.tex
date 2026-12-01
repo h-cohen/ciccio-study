@@ -1,36 +1,44 @@
 \section{Results}
 \label{sec:results}
 
-Table~\ref{tab:main} reports final test accuracy after all tasks for the three feature
-conditions, alongside the values reported in TRACE. Table~\ref{tab:memory} gives the
-retained memory of the recursive head in float32 and float64. Table~\ref{tab:drift}
-isolates calibration drift as the difference between the oracle C2 and the legitimate
-C1, and the effect of replacing the calibrated transform by data-free ROCKET (C3).
-
-% RESULTS TEXT PENDING
+\paragraph{Main result.}
+Table~\ref{tab:main} gives final accuracy $A_T$. \method{} exceeds TRACE on all five datasets, with the CI lower bound above the TRACE value in each case.
+The largest gains are on GrabMyo (+8.43) and HAR (+5.78). The smallest is on DailySports (+1.00), where TRACE is already at 98.52.
+The five-dataset mean is 93.40 [93.07, 93.73], against 88.85 for TRACE (+4.55) and 84.61 for TS-ACL (+8.79); the CI lower bound is above both.
+TS-ACL is above TRACE on UWave and WISDM but below it on GrabMyo (61.80). \method{} is above TS-ACL on every dataset.
+The same configuration is used for all datasets. The results do not depend on the five reused order-0 seed-0 runs: excluding them gives a five-dataset mean of 93.39,
+and using seeds 1--4 only gives 93.37 [93.03, 93.71]; in both cases every dataset still exceeds TRACE.
 
 \begin{table}[t]
 \centering
-\input{tab_main.tex}
-\caption{Final test accuracy after all tasks (\%). C1 is the primary legitimate
-condition; C2 is an oracle that fits the transform on all tasks; C3 is data-free
-ROCKET. TRACE values are as reported in \citet{mao2026trace}, not measured here.}
+\caption{Final accuracy $A_T$ (\%) over 25 runs per dataset (5 orders $\times$ 5 seeds). 95\,\% CI: $t$-distribution (df $=4$) over order-level means.
+TRACE and TS-ACL values are taken from the TRACE paper.}
 \label{tab:main}
+\small
+\input{tab_main.tex}
 \end{table}
 
+\paragraph{Incremental metrics.}
+Table~\ref{tab:incr} gives average incremental accuracy and forgetting. Forgetting is below 1.3 points on HAR, UWave and DailySports,
+3.47 on GrabMyo and 5.60 on WISDM, the hardest stream. The WISDM figures are consistent with its lower final accuracy (82.87).
+We do not report TRACE or TS-ACL incremental metrics, since we did not re-run them.
 \begin{table}[t]
 \centering
-\input{tab_memory.tex}
-\caption{Retained memory (MiB) of the recursive ridge head, counting $G$, $C$, the
-frozen standardisation statistics and the transform parameters, in float32 and
-float64. TRACE memory is as reported in \citet{mao2026trace}.}
-\label{tab:memory}
+\caption{Incremental metrics and wall-clock time per run (mean $\pm$ SD over 25 runs).}
+\label{tab:incr}
+\small
+\input{tab_incr.tex}
 \end{table}
 
+\paragraph{The two branches are complementary.}
+Table~\ref{tab:branch} reports each branch alone. Branch G alone is weak on WISDM (59.52) and HAR (82.40), and branch R alone is weak on GrabMyo
+(76.08, 6.4 points below TRACE). The branches fail on different datasets. Fusion lifts GrabMyo from 76.08 (R) to 90.89, and the five-dataset mean from 90.77 (R) and 84.45 (G) to 93.40.
+Fusion is not free: it costs 1.05 points on HAR and 0.62 on WISDM relative to R alone, and is within 0.05 of R on UWave and DailySports.
+Fusion is what allows one configuration to cover all five datasets. Branch G alone exceeds TRACE only on UWave and GrabMyo, and branch R alone on HAR, UWave, DailySports and WISDM.
 \begin{table}[t]
 \centering
-\input{tab_drift.tex}
-\caption{Calibration drift: C2 $-$ C1 per dataset, flagged when the absolute gap
-exceeds 2 points, and the data-free C3 $-$ C1 gap.}
-\label{tab:drift}
+\caption{Branch-only versus fused final accuracy $A_T$ (\%), mean over 25 runs. ``G only'' is $w=1$, ``R only'' is $w=0$.}
+\label{tab:branch}
+\small
+\input{tab_branch.tex}
 \end{table}

@@ -1,21 +1,17 @@
 \section{Experimental Setup}
 \label{sec:setup}
 
-\subsection{Data and protocol}
-\label{sec:data}
-
-We use the five datasets of the TSCIL benchmark \citep{qiao2024tscil} with its official
-preprocessing, train/test splits and per-dataset input normalisation. Every input
-passes through the non-trainable, per-sample normalisation layer of the benchmark
-(InstanceNorm over time for UWave, LayerNorm over channels for HAR, DailySports and
-GrabMyo, identity for WISDM) before entering the feature map. Table~\ref{tab:data}
-summarises the arrays.
+\paragraph{Data and protocol.}
+We use the five datasets of the TSCIL benchmark \citep{qiao2024tscil} with its official preprocessing and train/test splits
+(Table~\ref{tab:data}), and the TRACE protocol \citep{mao2026trace}: two classes per task, all classes streamed (3, 4, 9, 9 and 8 tasks).
+Each dataset is evaluated over 5 class orders $\times$ 5 seeds (25 runs). For order index $o$ the class permutation is
+\texttt{np.random.RandomState(1234+$o$).permutation}. Within each task, training data is split per class into 80\% fit, 10\% early-stop and
+10\% validation. The heads are fitted on the 80\% fit split only. The official test split is used for evaluation only.
+Inputs use the benchmark's per-sample normalisation, except GrabMyo, where we use identity normalisation instead of the TSCIL default.
 
 \begin{table}[t]
 \centering
-\caption{TSCIL datasets used in this study. ``Dev'' is the pool from which fitting,
-early-stopping and validation subsets are drawn; ``test'' is used for evaluation only.
-Task counts follow the TRACE protocol, which streams all classes two at a time.}
+\caption{TSCIL datasets. Dev is the pool from which per-class fit/early-stop/validation subsets are drawn; test is used only for evaluation.}
 \label{tab:data}
 \begin{tabular}{lccccc}
 \toprule
@@ -30,63 +26,23 @@ GrabMyo     & $28 \times 128$ & 36{,}120 & 12{,}040 & 16 & 8 \\
 \end{tabular}
 \end{table}
 
-We follow the TRACE protocol \citep{mao2026trace}: each task introduces exactly two new
-classes and all classes are streamed, giving 3, 4, 9, 9 and 8 tasks respectively.
-Every dataset is evaluated over 5 class orders $\times$ 5 seeds, i.e.\ 25 runs. For
-order index $o$ the class permutation is drawn as
-\texttt{np.random.RandomState(1234 + $o$).permutation($C$)}, matching the benchmark's
-class-order generator; the seed also seeds MiniRocket and ROCKET.
+\paragraph{Metrics.}
+The primary metric is the TSCIL final accuracy $A_T$ (accuracy over all seen classes after the last task).
+We also report average incremental accuracy, forgetting, retained memory (MiB) and wall-clock time. We give mean $\pm$ SD over the 25 runs
+and a 95\% confidence interval from the $t$-distribution (df $=4$) over the five order-level means. The five-dataset mean is
+computed per order and the CI taken over the five order values. A result exceeds a reference if the CI lower bound is above it.
 
-Within each task, the development data is split per class into 80\% fitting, 10\%
-early-stopping and 10\% validation, stratified and seeded. The head is fitted on the
-fitting part only. Because ridge regression has no iterative training, the
-early-stopping part is recorded but unused. The validation part is used only for
-regularisation selection on task~0. Test data is never used for any choice.
+\paragraph{Baselines.}
+TRACE \citep{mao2026trace} and TS-ACL \citep{li2024tsacl} are compared using the numbers reported in the TRACE paper (not re-run). Per dataset
+(HAR, UWave, DailySports, WISDM, GrabMyo): TRACE 90.06, 93.22, 98.52, 80.02, 82.46 (mean 88.85); TS-ACL 89.81, 93.83, 97.41, 80.22, 61.80 (mean 84.61).
+Retained memory is about 9\,MiB for TRACE and about 525\,MiB for TS-ACL, as measured in the TRACE paper.
 
-\subsection{Feature conditions}
-\label{sec:conditions}
+\paragraph{Pre-registration.}
+The confirmatory runs were pre-registered in a committed document before execution, including the method, the grid, the statistic and the decision rule.
+Five order-0 seed-0 runs of the fixed method that were made during method comparison are reused as regular runs and included in all means;
+excluding them changes no per-dataset mean by more than 0.03 points and no conclusion. A secondary analysis on seeds 1--4 only is given in Section~\ref{sec:results}.
 
-All conditions share the same head. They differ only in how the transform is obtained:
-\begin{description}
-  \item[C1 (MiniRocket, task-0).] MiniRocket with $10^4$ requested kernels
-        \citep{dempster2021minirocket}, fitted on the task-0 fitting data only and then
-        frozen. This is the primary, legitimate continual condition.
-  \item[C2 (MiniRocket, all tasks).] The same transform fitted on the union of all
-        tasks' fitting data. This is an oracle condition: it uses future data and is
-        not a legitimate continual method. Its gap to C1 measures calibration drift,
-        the cost of estimating MiniRocket biases and dilations from task~0 alone.
-  \item[C3 (ROCKET, random).] Original ROCKET with $10^4$ kernels, PPV and max pooling
-        \citep{dempster2020rocket}. Its fit reads only the input shape, never the data
-        values, so it is legitimate and data-free.
-\end{description}
-Features are cast to float64 after the transform, and the task-0 standardisation of
-Section~\ref{sec:standardisation} is applied in all conditions.
-
-\subsection{Regularisation}
-\label{sec:lambda-setup}
-
-The ridge strength is selected once, on task-0 validation data, from
-$\lambda \in \mathrm{logspace}(-3,4,15)$ and then frozen. An ORACLE variant that selects
-$\lambda$ on all tasks' validation data with the final head is reported separately and
-never mixed with legitimate numbers.
-
-\subsection{Sanity anchor}
-\label{sec:anchor}
-
-Before interpreting any incremental result we reproduced the benchmark's Offline CNN
-on UWave (batch normalisation, InstanceNorm input, 100 epochs, batch size 64). Five
-runs gave a mean test accuracy of $96.42 \pm 0.81$ (SD over runs), within 2 points of
-the reference $96.6 \pm 0.7$ reported by \citet{qiao2024tscil}, and consistent with the
-offline UWave number in TRACE. The anchor ran on CPU with 8 threads.
-
-\subsection{Metrics and decision rule}
-\label{sec:metrics}
-
-We report final average accuracy after the last task (primary), average incremental
-accuracy (mean over tasks of the accuracy after each task), average forgetting, and
-retained memory in MiB for float32 and float64 state. Accuracies are means over 25 runs;
-we also give the 95\% confidence interval over the five order-level means
-($t$-distribution, $\mathrm{df}=4$), matching TRACE. The pre-registered decision rule
-applied to C1 with the task-0 $\lambda$ is: STRONG GO if the five-dataset mean reaches
-88.85 (the TRACE level), GO if it exceeds 84.61 (the TS-ACL level), and STOP otherwise.
-Thresholds were fixed before any run and are not revised.
+\paragraph{Implementation and compute.}
+Branch G uses MiniRocket with 10{,}000 requested kernels. Branch R uses a lift of $M=40{,}000$. HAR, UWave, DailySports and WISDM take 2.1--8.1 minutes per run on
+average (124--488\,s). GrabMyo takes 4.3\,h per run on average (15{,}601\,s), dominated by branch R. Most runs used a GPU and 8 of 125 runs
+ran on CPU. A repeated WISDM run reproduced its accuracy exactly.

@@ -1,0 +1,52 @@
+\section{Ablations and Sensitivity}
+\label{sec:ablation}
+
+Table~\ref{tab:ablation} summarises the ablations of branch G and of the fusion rule. Only the stated component changes; branch R and the fusion weight are unchanged.
+The $K{=}1$ and input ablations were pre-registered and run on the full 125-run grid. The rank-fusion and $w$-sensitivity analyses are post-hoc analyses on test data,
+reported as sensitivity and not used for any choice.
+
+\begin{table}[t]
+\centering
+\caption{Ablations. Fused $A_T$ (\%), mean over 25 runs, $w=0.75$.}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\input{tab_ablation.tex}
+\end{table}
+
+\paragraph{Per-class multimodality is essential.}
+Replacing the 32-component mixture by one Gaussian per class (quadratic discriminant analysis in the PCA space) lowers the five-dataset mean from 93.40 to 88.28 [87.89, 88.67],
+below TRACE (88.85). The loss is concentrated on GrabMyo (90.89 to 67.38) and WISDM (82.87 to 79.71). On HAR and UWave the $K{=}1$ variant is slightly higher
+(96.68 and 98.14), so the benefit of the mixture is not uniform. Branch G alone drops from 84.45 to 73.43.
+
+\paragraph{Simpler generative inputs cost little.}
+Removing task-0 whitening gives 93.13, using the whitened channels $x_w$ only gives 93.02, and using the raw normalised channels $x$ only gives 92.93, against 93.40 for the full input stack.
+All three simpler variants still exceed TRACE on every dataset. The drop of 0.27--0.47 points is mostly on GrabMyo (88.57--89.59 against 90.89).
+We keep the full stack as the main configuration because it has the highest mean; the simpler variants may suit settings in which whitening or additional channels are expensive.
+
+\paragraph{Fusion rule.}
+Replacing per-sample $z$-score standardisation by per-sample rank normalisation, with the same $w$, lowers the five-dataset mean from 93.40 to 86.49 ($-6.91$), with the largest drops on
+WISDM ($-16.68$) and HAR ($-11.23$). A plausible reason is that rank normalisation discards score margins; we did not test this.
+
+\paragraph{Sensitivity to the fusion weight.}
+Table~\ref{tab:wsens} and Figure~\ref{fig:wsens} show accuracy as a function of $w$. The five-dataset mean is at least 92.93 for every $w\in[0.50,0.80]$, which is above TRACE (88.85).
+It peaks at 93.44 at $w=0.70$, which is 0.04 above the value at the setting used. At the extremes the mean falls to 90.77 ($w=0$, R only) and 84.45 ($w=1$, G only).
+The best $w$ differs by dataset: GrabMyo prefers a high weight on G (best at 0.85), while HAR, DailySports and WISDM prefer a lower one.
+We report this as a sensitivity analysis on test data, not as a way to choose $w$.
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.9\linewidth}{\centering\small
+\textbf{[Figure stub]} Five-dataset mean $A_T$ and per-dataset $A_T$ versus $w\in[0,1]$, with horizontal lines at TRACE (88.85) and TS-ACL (84.61).
+Data: Table~\ref{tab:wsens}. Plot to be generated from the table.}}
+\caption{Fusion-weight sensitivity (stub; data in Table~\ref{tab:wsens}).}
+\label{fig:wsens}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Fusion-weight sensitivity (post-hoc, test split). Mean $A_T$ over 25 runs; the bold row is the setting used.}
+\label{tab:wsens}
+\small
+\input{tab_wsens.tex}
+\end{table}

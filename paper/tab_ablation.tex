@@ -1,0 +1,17 @@
+% Sources: full = n4_report.md; K=1 = n6_report.md; inputs = n7_report.md; rank fusion = n4_posthoc.md sec. B.
+% All rows: fused A_T at w = 0.75, 25 runs per dataset. 5-mean CI = t(df=4) over 5 order means (rank fusion: CI not reported).
+\begin{tabular}{lcccccc}
+\toprule
+Variant & HAR & UWave & DSports & WISDM & GrabMyo & 5-mean [95\% CI] \\
+\midrule
+Full (\method{}) & 95.84 & 97.88 & 99.52 & 82.87 & 90.89 & 93.40 [93.07, 93.73] \\
+\midrule
+G with $K{=}1$                       & 96.68 & 98.14 & 99.50 & 79.71 & 67.38 & 88.28 [87.89, 88.67] \\
+G input: raw $x$ only                & 96.29 & 97.94 & 99.54 & 82.33 & 88.57 & 92.93 [92.70, 93.16] \\
+G input: no whitening                & 96.24 & 97.77 & 99.53 & 82.62 & 89.51 & 93.13 [92.80, 93.47] \\
+G input: $x_w$ only        & 95.64 & 97.95 & 99.53 & 82.38 & 89.59 & 93.02 [92.76, 93.28] \\
+Rank fusion    & 84.61 & 95.03 & 96.78 & 66.20 & 89.86 & 86.49 [--] \\
+\midrule
+TRACE (reference)                    & 90.06 & 93.22 & 98.52 & 80.02 & 82.46 & 88.85 \\
+\bottomrule
+\end{tabular}
