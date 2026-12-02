@@ -1,0 +1,1 @@
+Objective: compile pitch/pitch.tex to pitch/pitch.pdf with pdflatex (run twice). Allowed: only files in pitch/. Do not edit pitch.tex content except to fix compile errors (report any). Acceptance: PDF exists, at most 2 pages A4, no overfull/missing-package errors. Report (<=10 lines): page count, warnings, any edits.
