@@ -14,3 +14,15 @@ __pycache__/
 *.pyc
 .pytest_cache/
 *.egg-info/
+rolling_status.md
+rolling_status.html
+
+# large / machine-local artifacts (private study repo keeps only text run records)
+cache/
+gpu/.venv/
+results/**/*.npz
+results/**/*.npy
+experiments/locks/
+*.lock
+!uv.lock
+!gpu/uv.lock
