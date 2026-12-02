@@ -1,6 +1,6 @@
 # Draft notes (paper/)
 
-Method name: RKF (Random-Kernel Fusion); alternative MiraF-style name "MiRaF" in a comment in main.tex. Draft compiles (12 pages, pdflatex, no pgfplots/hyperref available; figures are stubs).
+Method name: CICCIO (Class-Incremental Classification with Closed-form, Iteration-free Optimization); user ruling 2026-12-02. Paper only; not in the advisor note (pitch/). Draft compiles (12 pages, pdflatex, no pgfplots/hyperref available; figures are stubs).
 Obsolete, not \input: tab_n4.tex, tab_drift.tex.
 
 ## [NEEDS INPUT]
