@@ -1,0 +1,28 @@
+{
+  "run_id": "GATE_none_s0",
+  "part": "GATE",
+  "dataset": "grabmyo",
+  "variant": "\u2014",
+  "features": "\u2014",
+  "calibration": "leak-check",
+  "head": "gate",
+  "order": 0,
+  "seed": 0,
+  "val_acc": null,
+  "test_acc": null,
+  "final_acc": null,
+  "retained_mib": 0.0,
+  "time_sec": 0.0,
+  "gpu": {
+    "device": "cpu"
+  },
+  "leak_check": {
+    "0": true,
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true
+  },
+  "triggered": false,
+  "timestamp": "2026-11-27T00:54:22"
+}

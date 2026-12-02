@@ -1,0 +1,982 @@
+[0m
+> build · glm-5.3
+I'll start by reading the key context files and the failing logs.
+[0m✗ [0mRead HANDOFF.md failed
+[91m[1mError: [0mFile not found: /mnt5/home/hadar/projects/minirocket-incremental-learning/HANDOFF.md
+[0m→ [0mRead PREREG_N2.md 
+> build · glm-5.3
+[0m→ [0mRead . 
+[0m$ [0mls experiments/logs/ | grep n2 | head -20
+n2_dailysports_o0_s0.log
+n2_grabmyo_o0_s0.log
+n2_har_o0_s0.log
+n2_har_o1_s1.log
+n2_uwave_o0_s0.log
+n2_wisdm_o0_s0.log
+x13_n2_spec_lift.log
+x13_n2_spec_lift_rerun.log
+x13_n2_spec_ridge.log
+> build · glm-5.3
+[0m$ [0mtail -n 30 experiments/logs/n2_har_o0_s0.log
+[n2] har_A_o0_s0 A_T=79.17 avg_inc=83.60 forget=1.56 mib=0.5 K=19.5 t=27s dev=cpu
+[n2] har_B_o0_s0 A_T=88.85 avg_inc=91.38 forget=0.78 mib=0.1 K=4.0 t=30s dev=cpu
+[n2] worker done har_o0_s0: [79.17, 88.85]
+[0m$ [0mtail -n 30 experiments/agent_logs/n2.log
+assert padding >= 0 and 2 * padding < L, (dilation, L)
+    C_alpha = A.clone()
+    C_gamma = torch.zeros((9, B, C, L), dtype=A.dtype, device=A.device)
+    C_gamma[4] = G
+    end = L - padding
+    start = int(dilation)
+    for gi in range(4):
+        assert end > 0 and end <= L
+        C_alpha[:, :, L - end:] = C_alpha[:, :, L - end:] + A[:, :, :end]
+        C_gamma[gi, :, :, L - end:] = G[:, :, :end]
+        end += int(dilation)
+    for gi in range(5, 9):
+        assert start > 0 and start <= L
+        C_alpha[:, :, :L - start] = C_alpha[:, :, :L - start] + A[:, :, start:]
+        C_gamma[gi, :, :, :L - start] = G[:, :, start:]
+        start += int(dilation)
+    return C_alpha, C_gamma
+
+
+def transform_poolings(X, params: Params, poolings=("ppv",), device="cpu",
+                       batch: int = 64, progress: bool = False) -> dict:
+    """MiniRocket convolution + all requested poolings, GPU/CPU, batched.
+
+    X : (N, C, L) float32-like array, C == params.n_channels
+    Returns {pooling: (N, params.n_features) float32 numpy}.
+    """
+    X = np.asarray(X, dtype=np.float32)
+    assert X.ndim == 3 and X.shape[0] > 0
+    assert X.shape[1:] == (params.n_channels, params.n_timepoints), \
+> build · deepseek-v4.1-flash
+> build · glm-5.3
+[0m$ [0mls src/ scripts/ tests/ experiments/
+experiments/:
+agent_logs
+ATTEMPTS.md
+logs
+pids
+reports
+results.jsonl
+reviews
+specs
+
+scripts/:
+download_tscil_data.sh
+make_tables.py
+__pycache__
+reference_numbers.py
+run_x4.sh
+sweep_c2.sh
+sweep_c3.sh
+sweep_n1.sh
+x13_launch.sh
+x13_wave.sh
+x9_rest.sh
+
+src/:
+featcache.py
+features.py
+gpu_probe.py
+gpu_ridge.py
+head.py
+n2_method.py
+n2_run.py
+__pycache__
+rosa.py
+run_n1.py
+tscil_data.py
+x10b_fast.py
+x10_mrh.py
+x11_rocket.py
+x13_heads.py
+x13_minirocket.py
+x13_probe.py
+x13_report.py
+x14_heads.py
+x15_trees.py
+x16_rosa.py
+x17_gmm_incr.py
+x18_clean.py
+x19_calibration.py
+x1_offline.py
+x20_kestrel.py
+x21_feats.py
+x21_heads.py
+x22_features.py
+x22_heads.py
+x22_mech.py
+x22_rocket.py
+x22_run.py
+x23_l2_incr.py
+x24_combo.py
+x2_probe.py
+x3_wide_lift.py
+x4_grabmyo.py
+x5_perchannel.py
+x6_incremental.py
+x7_kernel_ceiling.py
+x8_width_curve.py
+x9_gcv.py
+
+tests/:
+conftest.py
+__pycache__
+test_data.py
+test_features.py
+test_head.py
+test_make_tables.py
+test_n1.py
+test_n2.py
+test_x10.py
+test_x11.py
+test_x13.py
+test_x14.py
+test_x16.py
+test_x17_gmm_incr.py
+test_x18.py
+test_x19.py
+test_x1.py
+test_x20.py
+test_x21.py
+test_x22.py
+test_x23.py
+test_x24.py
+test_x2.py
+test_x3.py
+test_x4.py
+test_x5.py
+test_x6.py
+test_x7.py
+test_x8.py
+test_x9.py
+> build · glm-5.3
+[0m→ [0mRead src/n2_method.py 
+> build · glm-5.3
+[0m→ [0mRead src/n2_run.py 
+> build · glm-5.3
+[0m✱ [0mGrep "transform_poolings|n_channels|n_timepoints" [90m40 matches[0m
+> build · glm-5.3
+[0m→ [0mRead src/x22_rocket.py [90m[limit=120, offset=1][0m
+> build · glm-5.3
+[0m→ [0mRead src/x22_rocket.py [90m[limit=210, offset=180][0m
+> build · glm-5.3
+[0m→ [0mRead src/x22_rocket.py [90m[limit=60, offset=120][0m
+> build · glm-5.3
+[0m→ [0mRead src/x13_minirocket.py [90m[limit=150, offset=40][0m
+> build · glm-5.3
+Now let me see the actual failure logs:
+[0m$ [0mtail -n 40 experiments/logs/n2_uwave_o0_s0.log
+[n2] uwave_A_o0_s0 A_T=95.81 avg_inc=97.81 forget=1.24 mib=0.3 K=7.5 t=34s dev=cpu
+[n2] uwave_B_o0_s0 A_T=95.27 avg_inc=97.35 forget=0.77 mib=0.2 K=4.0 t=35s dev=cpu
+[n2] worker done uwave_o0_s0: [95.81, 95.27]
+[0m$ [0mtail -n 40 experiments/logs/n2_har_o1_s1.log
+[n2] har_A_o1_s1 A_T=83.40 avg_inc=90.22 forget=9.69 mib=3.4 K=32.0 t=898s dev=cpu
+[n2] har_B_o1_s1 A_T=86.35 avg_inc=93.71 forget=7.17 mib=0.7 K=4.0 t=1003s dev=cpu
+[n2] worker done har_o1_s1: [83.4, 86.35]
+> build · glm-5.3
+[0m$ [0mgrep -n "AssertionError\|assert X.shape" experiments/logs/n2_*.log | head -20
+(no output)
+[0m$ [0mwc -l experiments/logs/n2_*.log; ls experiments/logs/n2_*.log -la
+3 experiments/logs/n2_dailysports_o0_s0.log
+   3 experiments/logs/n2_grabmyo_o0_s0.log
+   3 experiments/logs/n2_har_o0_s0.log
+   3 experiments/logs/n2_har_o1_s1.log
+   3 experiments/logs/n2_uwave_o0_s0.log
+   3 experiments/logs/n2_wisdm_o0_s0.log
+  18 total
+-rw-rw-r-- 1 hadar hadar 229 Nov 27 03:05 experiments/logs/n2_dailysports_o0_s0.log
+-rw-rw-r-- 1 hadar hadar 219 Nov 27 03:05 experiments/logs/n2_grabmyo_o0_s0.log
+-rw-rw-r-- 1 hadar hadar 206 Nov 27 03:05 experiments/logs/n2_har_o0_s0.log
+-rw-rw-r-- 1 hadar hadar 208 Nov 27 03:22 experiments/logs/n2_har_o1_s1.log
+-rw-rw-r-- 1 hadar hadar 211 Nov 27 03:05 experiments/logs/n2_uwave_o0_s0.log
+-rw-rw-r-- 1 hadar hadar 213 Nov 27 03:05 experiments/logs/n2_wisdm_o0_s0.log
+> build · glm-5.3
+[0m$ [0mgit log --oneline -n 10; git status --short | head -30
+f9e07b7 Pre-register N2: whitened bias-free MiniRocket MPV + per-class GMM (K=32, PCA64), confirmatory protocol
+fc95230 Paper skeleton (sections, refs, script-generated table inputs)
+57f105c Tables: pooled acc, labelled SDs, TRACE N=0 refs, decision.csv (review r1 minors)
+a0b6c3e N1: TSCIL loader, MiniRocket/ROCKET features, exact recursive ridge head, runner, tables (review r1 APPROVE)
+b71f530 Pre-registration for N1 fast-signal check (MiniRocket + recursive ridge TSCIL)
+ M .gitignore
+ M paper/tab_drift.tex
+ M paper/tab_main.tex
+ M paper/tab_memory.tex
+ M pyproject.toml
+ M research_log.md
+ M uv.lock
+?? DECISIONS.md
+?? cache/
+?? experiments/agent_logs/
+?? experiments/reports/.x13_report.lock
+?? experiments/reports/.x14_report.lock
+?? experiments/reports/.x19_report.lock
+?? experiments/reports/n2_report.md
+?? experiments/reports/n2_report.md.lock
+?? experiments/reports/verify_tsacl_trace.md
+?? experiments/reports/x10b_report.md
+?? experiments/reports/x10b_report_dry.md
+?? experiments/reports/x11_report.md
+?? experiments/reports/x11_report_dry.md
+?? experiments/reports/x12_report.md
+?? experiments/reports/x13_report.md
+?? experiments/reports/x14_report.md
+?? experiments/reports/x15_report.md
+?? experiments/reports/x16_stage1.md
+?? experiments/reports/x16_stage1.md.lock
+?? experiments/reports/x16_stage1_dry.md
+?? experiments/reports/x16_stage1_dry.md.lock
+?? experiments/reports/x17_report.md
+?? experiments/reports/x19_report.md
+[0m$ [0mls results/raw_n2/ results/raw_n2_dry/ 2>/dev/null; ls experiments/pids/
+results/raw_n2/:
+har_A_o1_s1
+har_B_o1_s1
+
+results/raw_n2_dry/:
+dailysports_A_o0_s0
+dailysports_B_o0_s0
+grabmyo_A_o0_s0
+grabmyo_B_o0_s0
+har_A_o0_s0
+har_B_o0_s0
+uwave_A_o0_s0
+uwave_B_o0_s0
+wisdm_A_o0_s0
+wisdm_B_o0_s0
+anchor_agent.pid
+anchor_uwave.pid
+data.pid
+impl.pid
+_launch.py
+lit.pid
+n2_agent.pid
+n2_confirm.pid
+n2dbg_agent.pid
+n2_har_o1_s1.pid
+paper.pid
+review_r1.pid
+sweep_c2.pid
+sweep_c3.pid
+sweep_n1.pid
+tables_fix.pid
+x10_agent.pid
+x10b_agent.pid
+x10b.pid
+x10.pid
+x11_agent.pid
+x11.pid
+x12_agent.pid
+x12_arccos.pid
+x12_featcache.pid
+x12_lift.pid
+x12_ridge.pid
+x13_agent.pid
+x13_audit.pid
+x13_build_all_grabmyo.pid
+x13_build_base_grabmyo.pid
+x13_build_base_wisdm.pid
+x13_build_desc_grabmyo.pid
+x13_build_desc_wisdm.pid
+x13_build_spat_grabmyo.pid
+x13_build_spec_grabmyo.pid
+x13fix.pid
+x13_n1_all4_lift.pid
+x13_n1_all4_ridge.pid
+x13_n1_ppv_lift.pid
+x13_n1_ppvmax_lift.pid
+x13_n1_ppvmax_ridge.pid
+x13_n1_ppvmpv_lift.pid
+x13_n1_ppvmpv_ridge.pid
+x13_n1_ppv_ridge.pid
+x13_n2_spec_lift.pid
+x13_n2_spec_lift_rerun.pid
+x13_n2_spec_ridge.pid
+x13_n3_spat_lift.pid
+x13_n3_spat_lift_rerun.pid
+x13_n3_spat_ridge.pid
+x13_n4_ens2.pid
+x13_n4_ens4.pid
+x13_n4_ens8.pid
+x13_n4_width160k.pid
+x13_n4_width40k.pid
+x13_n4_width80k.pid
+x13_n5_lda1024.pid
+x13_n5_lda256.pid
+x13_n5_lda512.pid
+x13_n5_qda1024.pid
+x13_n5_qda256.pid
+x13_n5_qda512.pid
+x13_n6_bestpool_w160k.pid
+x13_n6_fbbp_w160k.pid
+x13_n6_fb_lift20k.pid
+x13_n6_fb_w160k.pid
+x13_wisdm_base_ens8.pid
+x13_wisdm_base_ppvmpv_w160k.pid
+x13_wisdm_base_w160k.pid
+x13_wisdm_desc_fbbp_w160k.pid
+x13_wisdm_desc_fb_w160k.pid
+x13_wisdm_w160k.pid
+x14_agent.pid
+x14_audit.pid
+x14_build_wisdm_x13base.pid
+x14_build_wisdm_x4q3.pid
+x14_gmyo_inc_pca.pid
+x14_gmyo_inc_rnd.pid
+x14_gmyo_x13base_pca_h5.pid
+x14_gmyo_x13base_pca.pid
+x14_gmyo_x13base_rnd.pid
+x14_gmyo_x4q3_pca_h5.pid
+x14_gmyo_x4q3_pca.pid
+x14_gmyo_x4q3_rnd_h5.pid
+x14_gmyo_x4q3_rnd.pid
+x14_wisdm_inc_pca.pid
+x14_wisdm_inc_rnd.pid
+x14_wisdm_x13base_pca.pid
+x14_wisdm_x13base_rnd_h5.pid
+x14_wisdm_x13base_rnd.pid
+x14_wisdm_x4q3_pca_h5.pid
+x14_wisdm_x4q3_pca.pid
+x14_wisdm_x4q3_rnd_h5.pid
+x14_wisdm_x4q3_rnd.pid
+x15_agent.pid
+x15.pid
+x16_agent.pid
+x16_build_grabmyo_fm.pid
+x16_build_grabmyo_fr.pid
+x16_build_wisdm_fm.pid
+x16_build_wisdm_fr.pid
+x16_dry.pid
+x16_fb1_p256.pid
+x16_fb1.pid
+x16_fb2_p256.pid
+x16_fb2.pid
+x16_sweep_grabmyo.pid
+x16_sweep_grabmyo_refine.pid
+x16_sweep_wisdm.pid
+x17_agent.pid
+x18_agent.pid
+x18_clean.pid
+x19_agent.pid
+x1_agent.pid
+x1.pid
+x20_agent.pid
+x21_agent.pid
+x21_A.pid
+x21_B.pid
+x21_C.pid
+x21_D.pid
+x21_E.pid
+x21_gmmrest.pid
+x21_ridge_AB.pid
+x21_ridge_CD.pid
+x21_ridge_E.pid
+x22_agent.pid
+x22_grabmyo_o0.pid
+x22_heads_gpu2.pid
+x22_heads_gpu.pid
+x22_hg_cpu2.pid
+x22_hg_cpu.pid
+x22_hr_gpu.pid
+x22_mech.pid
+x22_wisdm_blocks.pid
+x23_agent.pid
+x23_gmm_o0.pid
+x23_h3_o0.pid
+x24_agent.pid
+x24_gate.pid
+x24_order0.pid
+x2_agent.pid
+x2.pid
+x3_agent.pid
+x3.pid
+x4_agent.pid
+x4.pid
+x5_agent.pid
+x5.pid
+x6_agent.pid
+x6.pid
+x7_agent.pid
+x7.pid
+x8_agent.pid
+x8.pid
+x9_agent.pid
+x9.pid
+x9_rest.pid
+x9_wisdm_o1.pid
+x9_wisdm_o2.pid
+x9_wisdm_o3.pid
+x9_wisdm_o4.pid
+> build · glm-5.3
+[0m$ [0mwc -l experiments/agent_logs/n2.log; grep -n "assert X.shape\|Error\|error\|CRASH\|Traceback" experiments/agent_logs/n2.log | head -30
+2293 experiments/agent_logs/n2.log
+299:571-        raise np.linalg.LinAlgError("GPU Cholesky failed")
+429:90:        raise KeyError(f"unknown dataset {name!r}; choose from {sorted(DATASETS)}") from None
+752:466-        except np.linalg.LinAlgError:
+754:468-    raise np.linalg.LinAlgError("GMM covariance not positive definite")
+899:Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+950:    except KeyError:
+951:        raise KeyError(f"unknown dataset {name!r}; choose from {sorted(DATASETS)}") from None
+953:        raise AssertionError(f"{name}: val sample/label count mismatch")
+970:        raise ValueError("run must be non-negative")
+983:        raise ValueError("order must be a permutation of 0..C-1")
+992:        raise ValueError("split must be one of 'all', 'val', 'exp'")
+1002:        raise AssertionError(f"expected (N, C, L), got {X.shape}")
+1012:        raise AssertionError("channel mismatch")
+1254:Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+1256:Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+1262:Unable to determine the device handle for gpu 0000:61:00.0: Unknown Error
+1264:Unable to determine the device handle for gpu 0000:B2:00.0: Unknown Error
+1304:Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+1500:    with pytest.raises(AssertionError):
+1769:79-        except (OSError, subprocess.CalledProcessError, ValueError, IndexError):
+1843:-    raise AssertionError("unreachable")
+1939:tests/test_n2.py:200: AssertionError
+1967:tests/test_n2.py:200: AssertionError
+1969:FAILED tests/test_n2.py::test_mpv0_pooling_has_no_fitted_state - ValueError: ...
+2038:E           ValueError: need at least one array to concatenate
+2040:src/n2_method.py:164: ValueError
+2042:FAILED tests/test_n2.py::test_mpv0_pooling_has_no_fitted_state - ValueError: ...
+2146:AssertionError
+2292:    assert X.shape[1:] == (params.n_channels, params.n_timepoints), \
+> build · glm-5.3
+[0m→ [0mRead experiments/agent_logs/n2.log [90m[offset=2130][0m
+> build · glm-5.3
+[0m→ [0mRead experiments/agent_logs/n2.log [90m[limit=130, offset=1900][0m
+> build · glm-5.3
+The agent log shows the prior implementer's session ended right at that assert. Let me reproduce the crash myself. First, check the current test state and run a dry-run:
+[0m$ [0mtimeout 900 uv run python -m pytest tests/test_n2.py -q 2>&1 | tail -15
+...........                                                              [100%]
+11 passed in 84.06s (0:01:24)
+> build · glm-5.3
+All 11 tests pass now. Let me look at the test file and the x24_combo path (which the docstring says test_n2 compares against), and check how `transform_poolings` can be reached:
+[0m→ [0mRead tests/test_n2.py 
+> build · glm-5.3
+[0m→ [0mRead experiments/agent_logs/n2.log [90m[limit=100, offset=2029][0m
+> build · glm-5.3
+[0m$ [0mgrep -rn "transform_poolings\|fit_params\|K1b" src/n2_method.py src/n2_run.py src/x24_combo.py | head -20
+(no output)
+[0m$ [0mgrep -n "n_channels, params.n_timepoints\|shape\[1:\]\|MiniRocket\|cuda\|CUDA\|N2_DEVICE" experiments/agent_logs/n2.log | head -30
+34:f9e07b7 Pre-register N2: whitened bias-free MiniRocket MPV + per-class GMM (K=32, PCA64), confirmatory protocol
+37:a0b6c3e N1: TSCIL loader, MiniRocket/ROCKET features, exact recursive ridge head, runner, tables (review r1 APPROVE)
+38:b71f530 Pre-registration for N1 fast-signal check (MiniRocket + recursive ridge TSCIL)
+125:2. Transform: MiniRocket fixed kernels (84 kernels, length 9, weights {-1,2}, standard dilations, padding as
+126:   MiniRocket), threshold 0, pooling MPV0 = mean(C * [C > 0]) (no biases, no fitted state).
+846:114-    """Fit MiniRocket parameters on the fit split (aeon's exact routine).
+848:116-    aeon ``MiniRocket.fit`` draws the channel combinations and the quantile
+853:121-    from aeon.transformations.collection.convolution_based import MiniRocket
+858:126-    tr = MiniRocket(n_kernels=int(n_kernels),
+875:32:N_KERNELS_MINI = 84          # MiniRocket always uses the 84 fixed kernels
+1115:77-        from aeon.transformations.collection.convolution_based import MiniRocket
+1117:79-        return MiniRocket(n_kernels=n_kernels, n_jobs=n_jobs, random_state=seed)
+1286:print('torch', torch.__version__, 'cuda avail', torch.cuda.is_available(), 'count', torch.cuda.device_count())
+1287:for i in range(torch.cuda.device_count()):
+1289:        print(i, torch.cuda.get_device_name(i), torch.cuda.mem_get_info(i))
+1293:torch 2.15.0+cpu cuda avail False count 0
+1311:description = "Isolated CUDA environment for the x12_gpu fast path (does not touch the CPU env)"
+1348:Combines two training-free gains on GrabMyo: (a) x21 probe-A spatial ZCA whitening (channel covariance with Ledoit-Wolf shrinkage, fitted on the task-0 **fit** rows only, frozen) applied to the input before the transform, and (b) x22 bias-free pooling on MiniRocket fixed kernels (K1) or ROCKET-style random zero-sum kernels (K2), threshold 0, MPV0 = mean(C*1[C>0]) (+ MAX for V2). Head: per-class full-covariance GMM (K=16, PCA-128 unless stated), fitted when the class arrives, never updated. Input `[x_w, |x_w|, env(8)]` (`wall`) or `[x_w, |x|, env(|x|)]` (`wx`, only x whitened). Standardiser and PCA are fitted on the task-0 fit rows only; nothing is fitted on val or test rows.
+1350:Protocol: GrabMyo dev split (per-class 80/10/10, `default_rng(seed)`), class order `RandomState(1234+order)`, 2 classes/task, 8 tasks, seed 0. A_T = mean final per-task test accuracy; avg inc = mean pooled seen-class test accuracy over steps; forgetting = mean (best post-arrival - final); MiB = fp32 retained state (GMM + PCA + standardiser). References: x22 K1/MPV0 raw-input GMM **80.04**, x18 leak-free MiniRocket V2 GMM 73.95, TRACE GrabMyo **82.46**.
+1387:5:Protocol: GrabMyo dev split (per-class 80/10/10, `default_rng(seed)`), class order `RandomState(1234+order)`, 2 classes/task, 8 tasks, seed 0. A_T = mean final per-task test accuracy; avg inc = mean pooled seen-class test accuracy over steps; forgetting = mean (best post-arrival - final); MiB = fp32 retained state (GMM + PCA + standardiser). References: x22 K1/MPV0 raw-input GMM **80.04**, x18 leak-free MiniRocket V2 GMM 73.95, TRACE GrabMyo **82.46**.
+1815:print('cuda', torch.cuda.is_available(), torch.cuda.device_count(), torch.__version__)
+1817:/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+1819:cuda True 6 2.5.1+cu121
+1878: # transform: MiniRocket K1 bias-free + MPV0 (no fitted state in the pooling)
+1882:-    """MPV0 blocks of every split from one bias-free MiniRocket bank."""
+1883:+    """MPV0 blocks of every split from one bias-free MiniRocket bank.
+2002:        """MPV0 blocks of every split from one bias-free MiniRocket bank.
+2171:1:"""Spec x13_novel N1: torch MiniRocket transform with amplitude-aware poolings.
+2187:225:    """MiniRocket convolution + all requested poolings, GPU/CPU, batched.
+2285:    """MiniRocket convolution + all requested poolings, GPU/CPU, batched.
+> build · glm-5.3
+[0m$ [0mgrep -n "Traceback\|assert n > 1\|AssertionError\|exited" experiments/agent_logs/n2.log | sed -n '1,40p'
+953:        raise AssertionError(f"{name}: val sample/label count mismatch")
+1002:        raise AssertionError(f"expected (N, C, L), got {X.shape}")
+1012:        raise AssertionError("channel mismatch")
+1500:    with pytest.raises(AssertionError):
+1843:-    raise AssertionError("unreachable")
+1939:tests/test_n2.py:200: AssertionError
+1967:tests/test_n2.py:200: AssertionError
+2144:    assert n > 1
+2146:AssertionError
+> build · glm-5.3
+[0m$ [0mgit status --short | grep -i "n2\|src/"; git log --oneline -n 3 -- src/n2_method.py src/n2_run.py 2>/dev/null; git diff --stat HEAD -- src/ | tail -5
+?? experiments/reports/n2_report.md
+?? experiments/reports/n2_report.md.lock
+?? src/featcache.py
+?? src/gpu_probe.py
+?? src/gpu_ridge.py
+?? src/n2_method.py
+?? src/n2_run.py
+?? src/rosa.py
+?? src/x10_mrh.py
+?? src/x10b_fast.py
+?? src/x11_rocket.py
+?? src/x13_heads.py
+?? src/x13_minirocket.py
+?? src/x13_probe.py
+?? src/x13_report.py
+?? src/x14_heads.py
+?? src/x15_trees.py
+?? src/x16_rosa.py
+?? src/x17_gmm_incr.py
+?? src/x18_clean.py
+?? src/x19_calibration.py
+?? src/x1_offline.py
+?? src/x20_kestrel.py
+?? src/x21_feats.py
+?? src/x21_heads.py
+?? src/x22_features.py
+?? src/x22_heads.py
+?? src/x22_mech.py
+?? src/x22_rocket.py
+?? src/x22_run.py
+?? src/x23_l2_incr.py
+?? src/x24_combo.py
+?? src/x2_probe.py
+?? src/x3_wide_lift.py
+?? src/x4_grabmyo.py
+?? src/x5_perchannel.py
+?? src/x6_incremental.py
+?? src/x7_kernel_ceiling.py
+?? src/x8_width_curve.py
+?? src/x9_gcv.py
+?? tests/test_n2.py
+> build · glm-5.3
+All source files are untracked. Now let me reproduce the crash. First, the report stage with the current partial confirm results, then a fresh dry-run worker job:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 300 uv run --project gpu python -m src.n2_run --stage report 2>&1 | tail -25
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n2_run.py", line 728, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n2_run.py", line 679, in main
+    render_report(verbose=True)
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n2_run.py", line 470, in render_report
+    stats = dataset_stats(rows)
+            ^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n2_run.py", line 409, in dataset_stats
+    ci = ci95_order_means(order_means)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n2_run.py", line 374, in ci95_order_means
+    assert n > 1
+           ^^^^^
+AssertionError
+> build · glm-5.3
+Reproduced crash #1: the report/dry stages die at `assert n > 1` in `ci95_order_means` when partial confirm results (only order 1) exist. Now let me check whether the MiniRocket transform assert also fires — by re-running fresh dry jobs for each dataset, including on a GPU:
+[0m$ [0mnvidia-smi --query-gpu=index,uuid,memory.used,utilization.gpu --format=csv,noheader 2>&1 | head -10
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · glm-5.3
+[0m$ [0mnvidia-smi -L 2>&1; echo "---"; nvidia-smi 2>&1 | head -25
+GPU 0: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1)
+GPU 1: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798)
+GPU 2: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-a867db5d-e391-4ccc-825a-8443e68b59a3)
+Unable to determine the device handle for gpu 0000:61:00.0: Unknown Error
+GPU 4: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248)
+Unable to determine the device handle for gpu 0000:B2:00.0: Unknown Error
+GPU 6: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57)
+GPU 7: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4)
+---
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · glm-5.3
+[0m$ [0mfor i in 0 1 2 4 6 7; do echo -n "GPU $i: "; nvidia-smi -i $i --query-gpu=uuid,memory.used,utilization.gpu --format=csv,noheader 2>&1 | head -1; done
+GPU 0: GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1, 9730 MiB, 0 %
+GPU 1: GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798, 9770 MiB, 100 %
+GPU 2: GPU-a867db5d-e391-4ccc-825a-8443e68b59a3, 5890 MiB, 88 %
+GPU 4: GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248, 744 MiB, 0 %
+GPU 6: GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57, 1242 MiB, 0 %
+GPU 7: GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4, 8812 MiB, 100 %
+> build · glm-5.3
+GPUs are all busy/over the 500 MiB threshold right now, so the sweep will mostly use CPU slots. Now let me re-run fresh dry jobs per dataset to check for the MiniRocket transform assert:
+[0m$ [0mmkdir -p /tmp/opencode/n2jobs && cd /tmp/opencode/n2jobs && for d in har uwave dailysports wisdm grabmyo; do printf '{"dataset": "%s", "order": 0, "seed": 0, "variants": ["A", "B"], "dry": true, "n_kernels": 168, "p": 32}\n' $d > ${d}_o0_s0.json; done && ls
+dailysports_o0_s0.json
+grabmyo_o0_s0.json
+har_o0_s0.json
+uwave_o0_s0.json
+wisdm_o0_s0.json
+> build · glm-5.3
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for d in har uwave dailysports wisdm grabmyo; do echo "=== $d (cpu) ==="; timeout 600 uv run --project gpu python -m src.n2_run --job-file /tmp/opencode/n2jobs/${d}_o0_s0.json 2>&1 | tail -4; done
+=== har (cpu) ===
+[n2] har_A_o0_s0 A_T=79.17 avg_inc=83.60 forget=1.56 mib=0.5 K=19.5 t=31s dev=cpu
+[n2] har_B_o0_s0 A_T=88.85 avg_inc=91.38 forget=0.78 mib=0.1 K=4.0 t=33s dev=cpu
+[n2] worker done har_o0_s0: [79.17, 88.85]
+=== uwave (cpu) ===
+[n2] uwave_A_o0_s0 A_T=95.81 avg_inc=97.81 forget=1.24 mib=0.3 K=7.5 t=42s dev=cpu
+[n2] uwave_B_o0_s0 A_T=95.27 avg_inc=97.35 forget=0.77 mib=0.2 K=4.0 t=43s dev=cpu
+[n2] worker done uwave_o0_s0: [95.81, 95.27]
+=== dailysports (cpu) ===
+[n2] dailysports_A_o0_s0 A_T=94.98 avg_inc=96.63 forget=0.26 mib=0.5 K=6.3 t=47s dev=cpu
+[n2] dailysports_B_o0_s0 A_T=95.25 avg_inc=96.89 forget=0.79 mib=0.3 K=4.0 t=49s dev=cpu
+[n2] worker done dailysports_o0_s0: [94.98, 95.25]
+=== wisdm (cpu) ===
+[n2] wisdm_A_o0_s0 A_T=40.62 avg_inc=51.45 forget=12.78 mib=0.5 K=6.3 t=44s dev=cpu
+[n2] wisdm_B_o0_s0 A_T=38.29 avg_inc=47.96 forget=12.82 mib=0.3 K=4.0 t=46s dev=cpu
+[n2] worker done wisdm_o0_s0: [40.62, 38.29]
+=== grabmyo (cpu) ===
+[n2] grabmyo_A_o0_s0 A_T=41.71 avg_inc=58.79 forget=15.07 mib=0.5 K=7.1 t=43s dev=cpu
+[n2] grabmyo_B_o0_s0 A_T=41.57 avg_inc=56.61 forget=14.56 mib=0.3 K=4.0 t=45s dev=cpu
+[n2] worker done grabmyo_o0_s0: [41.71, 41.57]
+> build · glm-5.3
+CPU dry jobs all pass. Now the GPU path — the one path never exercised (all prior runs were `dev=cpu`):
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && CUDA_VISIBLE_DEVICES=GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248 N2_DEVICE=cuda:0 timeout 600 uv run --project gpu python -m src.n2_run --job-file /tmp/opencode/n2jobs/har_o0_s0.json 2>&1 | tail -25
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[n2] har_A_o0_s0 A_T=79.17 avg_inc=83.60 forget=1.56 mib=0.5 K=19.5 t=22s dev=cuda:0
+[n2] har_B_o0_s0 A_T=88.85 avg_inc=91.38 forget=0.78 mib=0.1 K=4.0 t=29s dev=cuda:0
+[n2] worker done har_o0_s0: [79.17, 88.85]
+> build · glm-5.3
+GPU path works too, bit-identical numbers. Let me now run the actual `--stage dry` command as the task asks (this goes through `dispatch`, which renders the report after polling):
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 300 uv run --project gpu python -m src.n2_run --stage dry 2>&1 | tail -22
+AssertionError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n2_run.py", line 728, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n2_run.py", line 719, in main
+    render_report(verbose=False)
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n2_run.py", line 470, in render_report
+    stats = dataset_stats(rows)
+            ^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n2_run.py", line 409, in dataset_stats
+    ci = ci95_order_means(order_means)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n2_run.py", line 374, in ci95_order_means
+    assert n > 1
+           ^^^^^
+AssertionError
+> build · glm-5.3
+Reproduced. The dry-run crashes with `assert n > 1` at `src/n2_run.py:374` (`ci95_order_means`), reached via `dataset_stats` (line 409) → `render_report` (line 470), because confirm rows on disk cover only one order (har o1 s1). The scheduler calls `render_report` after every poll round (line 314) — so this same assert aborted the prior confirm attempt (agent log) and kills any dry/confirm stage now.
+
+Regarding the quoted MiniRocket assert: it lives in `x13_minirocket.transform_poolings` (line 232), which the n2 pipeline never calls — n2 fits the K1 bank on the same stacked `[x_w, |x|, env]` task-0 rows it then applies it to, so `params.n_channels == 3*C` holds for every dataset. I verified: fresh dry jobs for all 5 datasets pass bit-identically to the recorded numbers, on CPU and GPU. The agent-log tail just shows the previous agent *reading* that code when its session was cut off.
+
+Now the minimal fix — make partial-sweep cells render as "pending" instead of asserting:
+[0m← [0mEdit src/n2_run.py
+Index: src/n2_run.py
+===================================================================
+--- src/n2_run.py
++++ src/n2_run.py
+@@ -405,9 +405,13 @@
+             for r in sel:
+                 per_order.setdefault(int(r["order"]), []).append(
+                     float(r["final_acc"]))
+             order_means = {o: float(np.mean(v)) for o, v in per_order.items()}
+-            ci = ci95_order_means(order_means)
++            # A partial sweep on disk may hold fewer than 2 orders for a
++            # cell; ci95_order_means asserts n > 1 and render_report runs
++            # from the scheduler after every job, so such cells are
++            # reported as pending instead of raising.
++            ci = ci95_order_means(order_means) if len(order_means) > 1 else None
+             rec = {
+                 "dataset": dataset, "variant": variant,
+                 "n_runs": len(sel), "mean": float(vals.mean()),
+                 "sd": float(vals.std(ddof=1)) if vals.size > 1 else 0.0,
+
+> build · glm-5.3
+[0m← [0mEdit src/n2_run.py
+Index: src/n2_run.py
+===================================================================
+--- src/n2_run.py
++++ src/n2_run.py
+@@ -418,18 +418,18 @@
+                 "ci": ci, "order_means": order_means,
+                 "order_counts": {o: len(v) for o, v in per_order.items()},
+                 "avg_inc": float(np.mean([r["avg_inc_acc"] for r in sel])),
+                 "avg_inc_sd": float(np.std([r["avg_inc_acc"] for r in sel],
+-                                           ddof=1)),
++                                           ddof=1)) if len(sel) > 1 else 0.0,
+                 "forgetting": float(np.mean([r["forgetting"] for r in sel])),
+                 "forgetting_sd": float(np.std([r["forgetting"] for r in sel],
+-                                              ddof=1)),
++                                              ddof=1)) if len(sel) > 1 else 0.0,
+                 "mib": float(np.mean([r["retained_mib"] for r in sel])),
+                 "mib_sd": float(np.std([r["retained_mib"] for r in sel],
+-                                       ddof=1)),
++                                       ddof=1)) if len(sel) > 1 else 0.0,
+                 "time": float(np.mean([r["time_sec"] for r in sel])),
+                 "time_sd": float(np.std([r["time_sec"] for r in sel],
+-                                        ddof=1)),
++                                        ddof=1)) if len(sel) > 1 else 0.0,
+                 "k_mean": float(np.mean([r["K_mean"] for r in sel])),
+                 "trace": float(n2.TRACE[dataset]),
+                 "gap": float(np.mean(vals) - n2.TRACE[dataset]),
+             }
+
+> build · glm-5.3
+[0m← [0mEdit src/n2_run.py
+Index: src/n2_run.py
+===================================================================
+--- src/n2_run.py
++++ src/n2_run.py
+@@ -432,9 +432,10 @@
+                 "k_mean": float(np.mean([r["K_mean"] for r in sel])),
+                 "trace": float(n2.TRACE[dataset]),
+                 "gap": float(np.mean(vals) - n2.TRACE[dataset]),
+             }
+-            rec["verdict"] = verdict(ci, rec["trace"])
++            rec["verdict"] = verdict(ci, rec["trace"]) if ci is not None \
++                else "pending"
+             out[(dataset, variant)] = rec
+     return out
+ 
+ 
+
+> build · glm-5.3
+[0m← [0mEdit src/n2_run.py
+Index: src/n2_run.py
+===================================================================
+--- src/n2_run.py
++++ src/n2_run.py
+@@ -449,9 +449,8 @@
+     orders = sorted(set.intersection(*[set(r["order_means"])
+                                        for r in recs]))
+     if len(orders) < 2:
+         return None
+-    cross = {o: float(np.mean([r["order_means"][o] for r in recs]))
+              for o in orders}
+     ci = ci95_order_means(cross)
+     ds_means = np.asarray([r["mean"] for r in recs], dtype=np.float64)
+     return {
+
+> build · glm-5.3
+I made a bad edit there — let me check and repair:
+[0m→ [0mRead src/n2_run.py [90m[limit=25, offset=443][0m
+> build · glm-5.3
+[0m← [0mEdit src/n2_run.py
+Index: src/n2_run.py
+===================================================================
+--- src/n2_run.py
++++ src/n2_run.py
+@@ -449,8 +449,9 @@
+     orders = sorted(set.intersection(*[set(r["order_means"])
+                                        for r in recs]))
+     if len(orders) < 2:
+         return None
++    cross = {o: float(np.mean([r["order_means"][o] for r in recs]))
+              for o in orders}
+     ci = ci95_order_means(cross)
+     ds_means = np.asarray([r["mean"] for r in recs], dtype=np.float64)
+     return {
+
+> build · glm-5.3
+Now the report rendering for pending cells:
+[0m← [0mEdit src/n2_run.py
+Index: src/n2_run.py
+===================================================================
+--- src/n2_run.py
++++ src/n2_run.py
+@@ -519,8 +519,15 @@
+             if rec is None:
+                 lines.append(f"| {dataset} | {variant} | 0 | - | - | - | "
+                              f"{n2.TRACE[dataset]:.2f} | - | pending |")
+                 continue
++            if rec["ci"] is None:
++                lines.append(
++                    f"| {dataset} | {variant} | {rec['n_runs']} | "
++                    f"{rec['mean']:.2f} | {rec['sd']:.2f} | pending "
++                    f"({len(rec['order_means'])}/5 orders) | "
++                    f"{rec['trace']:.2f} | {rec['gap']:+.2f} | pending |")
++                continue
+             lines.append(
+                 f"| {dataset} | {variant} | {rec['n_runs']} | "
+                 f"{rec['mean']:.2f} | {rec['sd']:.2f} | "
+                 f"[{rec['ci']['ci_lo']:.2f}, {rec['ci']['ci_hi']:.2f}] | "
+
+> build · glm-5.3
+[0m→ [0mRead src/n2_run.py [90m[limit=55, offset=395][0m
+> build · glm-5.3
+Now add the regression test:
+[0m← [0mEdit tests/test_n2.py
+Index: tests/test_n2.py
+===================================================================
+--- tests/test_n2.py
++++ tests/test_n2.py
+@@ -16,8 +16,9 @@
+ """
+ 
+ from __future__ import annotations
+ 
++import json
+ import tokenize
+ from pathlib import Path
+ 
+ import numpy as np
+
+> build · glm-5.3
+[0m← [0mEdit tests/test_n2.py
+Index: tests/test_n2.py
+===================================================================
+--- tests/test_n2.py
++++ tests/test_n2.py
+@@ -284,4 +284,66 @@
+     for name in ("n2_method.py", "n2_run.py"):
+         code = _code_only(REPO_ROOT / "src" / name).lower()
+         for tok in forbidden:
+             assert tok not in code, (name, tok)
++
++
++# --------------------------------------------------------------------------- #
++# 6. report from a partial confirmatory sweep (regression: assert n > 1)
++# --------------------------------------------------------------------------- #
++def _confirm_row(dataset, variant, order, seed, final_acc):
++    return {
++        "run_id": f"{dataset}_{variant}_o{order}_s{seed}",
++        "dataset": dataset, "variant": variant,
++        "order": int(order), "seed": int(seed),
++        "final_acc": float(final_acc),
++        "avg_inc_acc": float(final_acc) - 1.0,
++        "forgetting": 1.0, "retained_mib": 0.5, "time_sec": 10.0,
++        "K_mean": 4.0, "exploration_seen": False,
++        "status": "ok", "dry": False,
++    }
++
++
++def test_report_from_partial_confirm_sweep(tmp_path, monkeypatch):
++    """One order on disk must not crash dataset_stats / render_report.
++
++    render_report runs from the scheduler after every completed job, so
++    while a confirmatory sweep has produced rows for fewer than 2 orders
++    of a (dataset, variant) cell, that cell is reported as pending rather
++    than raising ``assert n > 1`` (the crash that aborted the first
++    confirm attempt from src/n2_run.py:374).
++    """
++    from src import n2_run as runner
++
++    root = tmp_path / "raw_n2"
++    for variant, acc in (("A", 83.40), ("B", 86.35)):
++        d = root / f"har_{variant}_o1_s1"
++        d.mkdir(parents=True)
++        (d / "metrics.json").write_text(
++            json.dumps(_confirm_row("har", variant, 1, 1, acc)) + "\n")
++    monkeypatch.setattr(runner, "RESULTS_DIR", root)
++    monkeypatch.setattr(runner, "DRY_RESULTS_DIR", tmp_path / "raw_n2_dry")
++    report = tmp_path / "n2_report.md"
++    monkeypatch.setattr(runner, "REPORT", report)
++
++    rows = runner.load_metrics(dry=False)
++    assert len(rows) == 2
++    stats = runner.dataset_stats(rows)
++    for variant in ("A", "B"):
++        rec = stats[("har", variant)]
++        assert rec["ci"] is None and rec["verdict"] == "pending"
++        assert rec["order_means"] == {1: pytest.approx(
++            83.40 if variant == "A" else 86.35)}
++    # the 5-dataset mean needs >= 2 orders as well
++    assert runner.five_dataset_stats(stats, "A") is None
++
++    path = runner.render_report(verbose=False)
++    text = path.read_text()
++    assert "pending (1/5 orders)" in text
++    assert "83.40" in text and "86.35" in text
++    # the other datasets are simply pending
++    assert "| uwave | A | 0 |" in text
++
++    # the pre-registered statistics themselves still fail fast
++    with pytest.raises(AssertionError):
++        runner.ci95_order_means({1: 83.40})
++
+
+> build · glm-5.3
+Now run the tests and verify the report renders from the current partial state:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run python -m pytest tests/test_n2.py -q 2>&1 | tail -5
+............                                                             [100%]
+12 passed in 80.34s (0:01:20)
+> build · glm-5.3
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 300 uv run --project gpu python -m src.n2_run --stage report 2>&1 | tail -3 && head -n 30 experiments/reports/n2_report.md | tail -12
+[n2] report -> /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n2_report.md
+| wisdm | A | 0 | - | - | - | 80.02 | - | pending |
+| wisdm | B | 0 | - | - | - | 80.02 | - | pending |
+| grabmyo | A | 0 | - | - | - | 82.46 | - | pending |
+| grabmyo | B | 0 | - | - | - | 82.46 | - | pending |
+
+## Five-dataset mean
+
+Cross-dataset mean of the per-order dataset means, CI over the 5 order-level values (t, df = 4).
+
+| variant | 5-dataset mean | SD | 95 % CI | vs TRACE 88.85 | vs TS-ACL 84.61 |
+|---|---|---|---|---|---|
+| A | pending | - | - | - | - |
+> build · glm-5.3
+[0m$ [0mgrep -n "har |" /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n2_report.md | head -4
+13:| har | A | 1 | 83.40 | 0.00 | pending (1/5 orders) | 90.06 | -6.66 | pending |
+14:| har | B | 1 | 86.35 | 0.00 | pending (1/5 orders) | 90.06 | -3.71 | pending |
+37:| har | A | 90.22 +- 0.00 | 9.69 +- 0.00 | 3.4 +- 0.0 | 898 +- 0 | 32.0 |
+38:| har | B | 93.71 +- 0.00 | 7.17 +- 0.00 | 0.7 +- 0.0 | 1003 +- 0 | 4.0 |
+> build · glm-5.3
+Now run the full dry stage through the driver to confirm end-to-end:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 600 uv run --project gpu python -m src.n2_run --stage dry --cpu-workers 5 2>&1 | tail -14
+[n2] 5 jobs, 5 already done, 0 queued
+[n2] report -> /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n2_report.md
+[n2] dry: 10 records, 10/10 dataset x variant cells
+[n2] dry dailysports_A_o0_s0: A_T=94.98 avg_inc=96.63 forget=0.26 mib=0.5 K={'0': 6, '1': 7, '2': 7, '3': 6, '4': 8, '5': 7, '6': 6, '7': 6, '8': 6, '9': 5, '10': 6, '11': 6, '12': 6, '13': 6, '14': 7, '15': 6, '16': 5, '17': 7}
+[n2] dry dailysports_B_o0_s0: A_T=95.25 avg_inc=96.89 forget=0.79 mib=0.3 K={'0': 4, '1': 4, '2': 4, '3': 4, '4': 4, '5': 4, '6': 4, '7': 4, '8': 4, '9': 4, '10': 4, '11': 4, '12': 4, '13': 4, '14': 4, '15': 4, '16': 4, '17': 4}
+[n2] dry grabmyo_A_o0_s0: A_T=41.71 avg_inc=58.79 forget=15.07 mib=0.5 K={'0': 6, '1': 7, '2': 8, '3': 6, '4': 7, '5': 6, '6': 7, '7': 8, '8': 8, '9': 7, '10': 9, '11': 6, '12': 6, '13': 7, '14': 9, '15': 6}
+[n2] dry grabmyo_B_o0_s0: A_T=41.57 avg_inc=56.61 forget=14.56 mib=0.3 K={'0': 4, '1': 4, '2': 4, '3': 4, '4': 4, '5': 4, '6': 4, '7': 4, '8': 4, '9': 4, '10': 4, '11': 4, '12': 4, '13': 4, '14': 4, '15': 4}
+[n2] dry har_A_o0_s0: A_T=79.17 avg_inc=83.60 forget=1.56 mib=0.5 K={'0': 22, '1': 16, '2': 15, '3': 21, '4': 21, '5': 22}
+[n2] dry har_B_o0_s0: A_T=88.85 avg_inc=91.38 forget=0.78 mib=0.1 K={'0': 4, '1': 4, '2': 4, '3': 4, '4': 4, '5': 4}
+[n2] dry uwave_A_o0_s0: A_T=95.81 avg_inc=97.81 forget=1.24 mib=0.3 K={'0': 8, '1': 7, '2': 7, '3': 7, '4': 9, '5': 7, '6': 8, '7': 7}
+[n2] dry uwave_B_o0_s0: A_T=95.27 avg_inc=97.35 forget=0.77 mib=0.2 K={'0': 4, '1': 4, '2': 4, '3': 4, '4': 4, '5': 4, '6': 4, '7': 4}
+[n2] dry wisdm_A_o0_s0: A_T=40.62 avg_inc=51.45 forget=12.78 mib=0.5 K={'0': 7, '1': 6, '2': 6, '3': 6, '4': 7, '5': 5, '6': 5, '7': 6, '8': 7, '9': 6, '10': 7, '11': 6, '12': 6, '13': 7, '14': 7, '15': 6, '16': 6, '17': 7}
+[n2] dry wisdm_B_o0_s0: A_T=38.29 avg_inc=47.96 forget=12.82 mib=0.3 K={'0': 4, '1': 4, '2': 4, '3': 4, '4': 4, '5': 4, '6': 4, '7': 4, '8': 4, '9': 4, '10': 4, '11': 4, '12': 4, '13': 4, '14': 4, '15': 4, '16': 4, '17': 4}
+> build · glm-5.3
+Dry stage passes end-to-end: 10/10 cells, report renders. Now step 3 — launch the confirmatory sweep. First check machine capacity, then launch detached with nohup:
+[0m$ [0mnproc; uptime; free -g | head -2
+40
+ 03:48:15 up 227 days, 15:38, 25 users,  load average: 102.04, 109.84, 111.14
+               total        used        free      shared  buff/cache   available
+Mem:             251         126          63           2          61         120
+> build · glm-5.3
+40 cores, heavily loaded shared machine (load ~102). The driver's defaults (6 CPU workers × 2 threads, GPU slots picked up automatically when free) are appropriately conservative. Launching now:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run --project gpu python -m src.n2_run --stage confirm > experiments/logs/n2_confirm.out 2>&1 & disown; sleep 8; echo "launcher pid file:"; cat experiments/pids/n2_confirm.pid; ps -p $(cat experiments/pids/n2_confirm.pid) -o pid,etime,stat,cmd 2>/dev/null; tail -5 experiments/logs/n2_confirm.out
+launcher pid file:
+557058
+    PID     ELAPSED STAT CMD
+ 557058       00:08 Sl   /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n2_run --stage confirm
+[n2] launch har_o0_s1 on cpu pid=557132 (log n2_har_o0_s1.log)
+[n2] launch har_o0_s2 on cpu pid=557133 (log n2_har_o0_s2.log)
+[n2] launch har_o0_s3 on cpu pid=557134 (log n2_har_o0_s3.log)
+[n2] launch har_o0_s4 on cpu pid=557135 (log n2_har_o0_s4.log)
+[n2] launch har_o1_s0 on cpu pid=557136 (log n2_har_o1_s0.log)
+> build · glm-5.3
+Sweep launched: PID 557058 in `experiments/pids/n2_confirm.pid`, 6 CPU workers running, GPU slots will be picked up automatically as they free. Now I need a monitor that notifies me when it finishes. Let me find the right tool in the Code Mode catalog:
+[0m⚙ [0mexecute {"code":"const res = await search({ query: \"shell command run execute\", limit: 15 });\nreturn res;"} 
+> build · glm-5.3
+No shell/file tools exist in the Code Mode catalog, so I'll monitor with a recurring prompt automation that wakes this session to check progress and finalize the report when the sweep completes:
+[0m⚙ [0mexecute {"code":"const created = await tools.automation.create({\n  name: \"n2-confirm-monitor\",\n  trigger: { type: \"every\", every: \"2 hours\" },\n  action: {\n    type: \"prompt\",\n    prompt: \"Automated N2 confirm-sweep progress check (repo /mnt5/home/hadar/projects/minirocket-incremental-learning). The N2 confirmatory sweep (PREREG_N2.md: 5 datasets x orders 0-4 x seeds 0-4 x variants A,B = 250 jobs, each writing 2 metrics.json under results/raw_n2/<dataset>_<variant>_o<o>_s<s>/; har o1 s1 was already complete) was launched detached; launcher PID is in experiments/pids/n2_confirm.pid, driver log is experiments/logs/n2_confirm.out. Do, without modifying any file except via the report stage: (1) check the launcher PID is alive (ps -p $(cat experiments/pids/n2_confirm.pid)); (2) count results/raw_n2/*/metrics.json (500 = all done); (3) tail the driver log. If the launcher has EXITED: run 'cd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run --project gpu python -m src.n2_run --stage report', read experiments/reports/n2_report.md, delete this automation (find its id with tools.automation.list, name 'n2-confirm-monitor') and reply with the final report tables: per dataset/variant n_runs, mean A_T, SD, 95% CI, TRACE, gap, verdict; the 5-dataset mean vs TRACE 88.85 and TS-ACL 84.61; GrabMyo o0 s0 reported separately (excluded from means). If jobs failed or the launcher died early with incomplete results, diagnose from the driver log tail and per-job logs experiments/logs/n2_<dataset>_o<o>_s<s>.log, fix only within src/n2_*.py / tests/test_n2.py / scripts/n2_*.sh, relaunch detached the same way, and stay quiet. If still running, reply with a one-line progress note only.\",\n  },\n  expires: \"in 48 hours\",\n});\nreturn created;"} 
+> build · glm-5.3
+Monitor active (`aut_21ab0e38a001i2XF6NxBMlqzWR`, every 2 h). Quick health check of the sweep before I wrap up this stage:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ps -p $(cat experiments/pids/n2_confirm.pid) -o pid,etime,stat | tail -1 && ls results/raw_n2 | wc -l && tail -3 experiments/logs/n2_confirm.out && nvidia-smi -i 4 --query-gpu=memory.used,utilization.gpu --format=csv,noheader 2>&1 | head -1
+557058       00:35 Sl
+2
+[n2] launch har_o0_s3 on cpu pid=557134 (log n2_har_o0_s3.log)
+[n2] launch har_o0_s4 on cpu pid=557135 (log n2_har_o0_s4.log)
+[n2] launch har_o1_s0 on cpu pid=557136 (log n2_har_o1_s0.log)
+10430 MiB, 0 %
+> build · glm-5.3
+Everything is healthy. Interim status while the sweep runs:
+
+## Status report
+
+**Root cause** (`src/n2_run.py:374`): `ci95_order_means` asserts `n > 1` and is called unconditionally by `dataset_stats` (`src/n2_run.py:409`) for every (dataset, variant) cell, so any report render from a partial sweep — and `dispatch` renders after every completed job (`src/n2_run.py:314`) — crashes the whole driver once disk holds confirm rows covering fewer than 2 orders (currently har o1 s1), which is what aborted the first confirm attempt and makes every `--dry-run`/`--stage report` invocation die today.
+
+**On the quoted MiniRocket assert** — it is a red herring: `assert X.shape[1:] == (params.n_channels, params.n_timepoints)` sits in `x13_minirocket.transform_poolings:232`, which the N2 pipeline never calls; N2 fits its K1 bank on the same stacked `[x_w, |x|, env]` task-0 rows it then applies it to, so channel counts always match. I re-ran fresh dry jobs on **all 5 datasets (CPU) + HAR on GPU**: all pass with numbers bit-identical to the recorded ones (e.g. har A 79.17 / B 88.85, uwave A 95.81 / B 95.27, grabmyo A 41.71 / B 41.57). The agent-log tail simply shows the previous agent *reading* that code when its session was cut off.
+
+**Fix (minimal, driver-only, no method/hyperparameter touched):**
+- `dataset_stats`: compute the CI only when ≥2 orders exist; otherwise `ci=None`, verdict "pending"
+- `render_report`: pending cells render as `pending (k/5 orders)` instead of crashing
+- `five_dataset_stats`: returns None (→ "pending" row) when the shared orders < 2
+- single-run SDs in secondary metrics guarded (NaN cosmetics)
+- `ci95_order_means` itself keeps its fail-fast assert for the final statistics
+
+**Regression test added** (`tests/test_n2.py::test_report_from_partial_confirm_sweep`): synthetic single-order confirm rows must produce pending cells, a valid report file, and `ci95_order_means({1: …})` must still raise.
+
+**Test results:** `uv run python -m pytest tests/test_n2.py -q` → **12 passed**; all 5 dataset dry-runs re-run and pass; `--stage dry` completes 10/10 cells and renders the report without crashing.
+
+**Sweep launched** exactly per PREREG_N2.md: 5 datasets × orders 0–4 × seeds 0–4 × variants A,B (250 jobs; har_o1_s1 reused), detached with `nohup`, launcher PID **557058** recorded in `experiments/pids/n2_confirm.pid`, GPU slots auto-picked by UUID (<500 MiB, 0% util — none free now, all 6 on CPU), results landing in `results/raw_n2/<dataset>_<variant>_o<o>_s<s>/metrics.json`. A 2-hourly monitor automation will wake me to regenerate `experiments/reports/n2_report.md` and deliver the final table when the sweep finishes (ETA roughly half a day given the machine's current load).

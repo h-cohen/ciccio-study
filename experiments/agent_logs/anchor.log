@@ -1,0 +1,275 @@
+[0m
+> build · glm-5.3-flash
+[0m$ [0mls; ls experiments; ls experiments/reports experiments/scripts 2>/dev/null | head -50
+CLAUDE.md
+configs
+data
+experiments
+paper
+PREREG.md
+pyproject.toml
+research_log.md
+results
+scripts
+src
+tests
+third_party
+uv.lock
+agent_logs
+logs
+pids
+reports
+reviews
+specs
+experiments/reports:
+data_report.md
+lit_report.md
+[0m$ [0msed -n '/## *6/,/## *7/p' experiments/reports/data_report.md 2>/dev/null || grep -n "Offline CNN" experiments/reports/data_report.md
+## 6. Offline CNN baseline on CPU
+
+Machine has no usable GPU (`nvidia-smi` driver error); torch sees CPU only. Measured with their CNN
+(4 conv blocks, 128 dims, batch 64, fwd+bwd, 20 threads): UWave 51 ms/batch → 0.67 s/epoch → **~1.1 min
+for 100 epochs**; HAR 26 ms/batch → 2.7 s/epoch → **~4.5 min for 100 epochs** (val eval adds ~10–30%).
+A 1-epoch smoke run of the official script completed in 3.6 s incl. data load. So **yes: either dataset
+is comfortably under 1 hour** (5 runs still < 35 min). Exact command (not yet run in full):
+
+```sh
+CUDA_VISIBLE_DEVICES="" PYTHONPATH=third_party/TSCIL \
+uv run --extra baseline python third_party/TSCIL/main_config.py \
+  --data uwave --agent Offline --norm BN --input_norm IN --runs 1 --batch_size 64 --epochs 100
+# HAR: --data har --input_norm LN
+```
+
+`uv sync --extra baseline` installs CPU torch/torchvision plus `tsai` (their data scripts import it),
+matplotlib/seaborn/numba/psutil; tsai 0.2.17 needs `pytz` and `ipython` (pinned in the extra).
+Caveats: `main_config.py` defaults `--batch_size 32` (paper uses 64) and `--patience 20`; it redirects
+stdout through a Logger whose `flush()` is a no-op, so `log.txt` may stay empty — read `result.pkl`
+(it records `acc_array_test`, accuracy after the single joint training).
+## 7. Blockers / discrepancies
+> build · glm-5.3-flash
+[0m$ [0mmkdir -p experiments/pids experiments/logs && nproc && grep -n "run(" third_party/TSCIL/main_config.py | head
+40
+> build · glm-5.3-flash
+[0m$ [0mgrep -rn "run\|set_num_threads" third_party/TSCIL/main_config.py | head -30
+6:from experiment.exp import experiment_multiple_runs
+54:    parser.add_argument('--runs', dest='runs', default=1, type=int,
+55:                        help='Number of runs')
+80:                        help='Fix the class order for different runs')
+175:    args.exp_path = exp_path  # One experiment with multiple runs
+178:    experiment_multiple_runs(args)
+> build · glm-5.3-flash
+[0m$ [0mOMP_NUM_THREADS=8 MKL_NUM_THREADS=8 nohup uv run --extra baseline python -c "
+import torch; torch.set_num_threads(8)
+import sys; sys.argv=['main_config.py','--data','uwave','--agent','Offline','--norm','BN','--input_norm','IN','--batch_size','64','--epochs','100','--runs','5']
+exec(open('third_party/TSCIL/main_config.py').read())
+" > experiments/logs/anchor_uwave.log 2>&1 &
+echo $! > experiments/pids/anchor_uwave.pid
+sleep 30; ps -p $(cat experiments/pids/anchor_uwave.pid) -o pid,etime,stat; tail -5 experiments/logs/anchor_uwave.log
+PID     ELAPSED STAT
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+  File "<string>", line 6, in <module>
+ModuleNotFoundError: No module named 'experiment'
+> build · glm-5.3-flash
+[0m$ [0mcd third_party/TSCIL && ls && head -20 main_config.py
+agents
+data
+environment.yml
+experiment
+LICENSE
+main_config.py
+main_tune.py
+models
+plot
+README.md
+shell
+utils
+import argparse
+import sys
+import os
+import torch
+import time
+from experiment.exp import experiment_multiple_runs
+from utils.utils import Logger, boolean_string
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description='Train the continual learning agent on task sequence')
+
+    # #################### Main setting for the experiment ####################
+    parser.add_argument('--agent', dest='agent', default='ER', type=str,
+                        choices=['SFT', 'Offline',
+                                 'LwF', 'EWC', 'SI', 'MAS', 'DT2W',
+                                 'ER', 'ASER', 'DER', 'Herding', 'CLOPS', 'ER_Sub'  # ER_Sub is only applicable to DSA
+                                 'Mnemonics', 'Inversion', 'GR',
+                                 'FastICARL'],
+                        help='Continual learning agent')
+> build · glm-5.3-flash
+[0m$ [0mOMP_NUM_THREADS=8 MKL_NUM_THREADS=8 nohup uv run --extra baseline python -c "
+import torch; torch.set_num_threads(8)
+import runpy, sys
+sys.argv=['main_config.py','--data','uwave','--agent','Offline','--norm','BN','--input_norm','IN','--batch_size','64','--epochs','100','--runs','5']
+runpy.run_path('third_party/TSCIL/main_config.py', run_name='__main__')
+" > experiments/logs/anchor_uwave.log 2>&1 &
+echo $! > experiments/pids/anchor_uwave.pid
+sleep 45; ps -p $(cat experiments/pids/anchor_uwave.pid) -o pid,etime,stat; tail -5 experiments/logs/anchor_uwave.log
+PID     ELAPSED STAT
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "third_party/TSCIL/main_config.py", line 6, in <module>
+    from experiment.exp import experiment_multiple_runs
+ModuleNotFoundError: No module named 'experiment'
+> build · glm-5.3-flash
+[0m$ [0mcat > experiments/pids/_launch.py <<'EOF'
+import torch, runpy, sys, os
+torch.set_num_threads(8)
+os.chdir('third_party/TSCIL')
+sys.argv=['main_config.py','--data','uwave','--agent','Offline','--norm','BN','--input_norm','IN','--batch_size','64','--epochs','100','--runs','5']
+runpy.run_path('main_config.py', run_name='__main__')
+EOF
+OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 nohup uv run --extra baseline python experiments/pids/_launch.py > experiments/logs/anchor_uwave.log 2>&1 &
+echo $! > experiments/pids/anchor_uwave.pid
+sleep 60; ps -p $(cat experiments/pids/anchor_uwave.pid) -o pid,etime,stat; tail -5 experiments/logs/anchor_uwave.log
+PID     ELAPSED STAT
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "main_config.py", line 6, in <module>
+    from experiment.exp import experiment_multiple_runs
+ModuleNotFoundError: No module named 'experiment'
+> build · glm-5.3-flash
+[0m$ [0msed -i "s|os.chdir('third_party/TSCIL')|os.chdir('third_party/TSCIL'); sys.path.insert(0, os.getcwd())|" experiments/pids/_launch.py
+OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 nohup uv run --extra baseline python experiments/pids/_launch.py > experiments/logs/anchor_uwave.log 2>&1 &
+echo $! > experiments/pids/anchor_uwave.pid
+sleep 90; ps -p $(cat experiments/pids/anchor_uwave.pid) -o pid,etime,stat; tail -5 experiments/logs/anchor_uwave.log
+PID     ELAPSED STAT
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/third_party/TSCIL/utils/utils.py", line 118, in load_pickle
+    file = open(path, 'rb')
+           ^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt5/home/hadar/projects/minirocket-incremental-learning/third_party/TSCIL/data/saved/UWave/x_train.pkl'
+> build · glm-5.3-flash
+[0m$ [0mls data/saved 2>/dev/null; ls data; find . -name "x_train.pkl" -not -path "*/node_modules/*" 2>/dev/null | head
+DailySports
+GRABMyo
+HAR_inertial
+UWave
+WISDM
+logs
+processed
+raw
+saved
+./data/processed/WISDM/x_train.pkl
+./data/processed/HAR_inertial/x_train.pkl
+./data/processed/DailySports/x_train.pkl
+./data/processed/GRABMyo/x_train.pkl
+./data/processed/UWave/x_train.pkl
+> build · glm-5.3-flash
+[0m$ [0mgrep -rn "data/saved\|saved" third_party/TSCIL/utils/utils.py | head; ls data/processed/UWave
+56:            path (str): Path for the checkpoint to be saved to.
+state_test.pkl
+state_train.pkl
+state_val.pkl
+x_test.pkl
+x_train.pkl
+x_val.pkl
+> build · glm-5.3-flash
+[0m$ [0mgrep -rn "UWave" third_party/TSCIL/data/*.py | head; grep -rn "saved" third_party/TSCIL/utils/*.py third_party/TSCIL/data/*.py 2>/dev/null | head
+third_party/TSCIL/data/uwave.py:11:http://www.timeseriesclassification.com/description.php?Dataset=UWaveGestureLibraryAll
+third_party/TSCIL/data/uwave.py:20:    uwx_path = path + 'UWaveGestureLibraryX/'
+third_party/TSCIL/data/uwave.py:21:    uwy_path = path + 'UWaveGestureLibraryY/'
+third_party/TSCIL/data/uwave.py:22:    uwz_path = path + 'UWaveGestureLibraryZ/'
+third_party/TSCIL/data/uwave.py:24:    x_train = arff.loadarff(uwx_path + 'UWaveGestureLibraryX_TRAIN.arff')
+third_party/TSCIL/data/uwave.py:25:    x_test  = arff.loadarff(uwx_path + 'UWaveGestureLibraryX_TEST.arff')
+third_party/TSCIL/data/uwave.py:26:    y_train = arff.loadarff(uwy_path + 'UWaveGestureLibraryY_TRAIN.arff')
+third_party/TSCIL/data/uwave.py:27:    y_test  = arff.loadarff(uwy_path + 'UWaveGestureLibraryY_TEST.arff')
+third_party/TSCIL/data/uwave.py:28:    z_train = arff.loadarff(uwz_path + 'UWaveGestureLibraryZ_TRAIN.arff')
+third_party/TSCIL/data/uwave.py:29:    z_test  = arff.loadarff(uwz_path + 'UWaveGestureLibraryZ_TEST.arff')
+third_party/TSCIL/utils/metrics.py:12:    Given test accuracy results from multiple runs saved in end_task_acc_arr,
+third_party/TSCIL/utils/setup_elements.py:10:    'har': content_root + '/data/saved/HAR_inertial/',
+third_party/TSCIL/utils/setup_elements.py:11:    'uwave': content_root + '/data/saved/UWave/',
+third_party/TSCIL/utils/setup_elements.py:12:    'dailysports': content_root + '/data/saved/DailySports/',
+third_party/TSCIL/utils/setup_elements.py:13:    'grabmyo': content_root + '/data/saved/GRABMyo/',
+third_party/TSCIL/utils/setup_elements.py:14:    'ninapro': content_root + '/data/saved/Ninapro/',
+third_party/TSCIL/utils/setup_elements.py:15:    'wisdm': content_root + '/data/saved/WISDM/',
+third_party/TSCIL/utils/setup_elements.py:16:    'sines': content_root + '/data/saved/sines/'
+third_party/TSCIL/utils/utils.py:56:            path (str): Path for the checkpoint to be saved to.
+third_party/TSCIL/data/daily_sports.py:84:    path = './saved/DailySports/'
+> build · glm-5.3-flash
+[0m$ [0msed -n 1,10p third_party/TSCIL/utils/setup_elements.py; diff -q data/processed/UWave/x_train.pkl data/raw 2>/dev/null; ls data/processed/UWave/ -la | head -3
+# -*- coding: UTF-8 -*-
+from data.grabmyo import window_len_grabmyo, input_channels_grabmyo
+from data.ninapro import window_len_ninapro
+from data.wisdm import window_len_wisdm
+import os
+
+content_root = os.path.abspath('.')
+
+data_path = {
+    'har': content_root + '/data/saved/HAR_inertial/',
+total 33120
+drwxrwxr-x 2 hadar hadar     4096 Sep 17  2023 .
+drwxrwxr-x 7 hadar hadar     4096 Nov 25 19:27 ..
+> build · glm-5.3-flash
+[0m$ [0mmkdir -p third_party/TSCIL/data && ln -sfn /mnt5/home/hadar/projects/minirocket-incremental-learning/data/processed third_party/TSCIL/data/saved
+ls third_party/TSCIL/data/saved/UWave | head -3
+state_test.pkl
+state_train.pkl
+state_val.pkl
+> build · glm-5.3-flash
+[0m$ [0mOMP_NUM_THREADS=8 MKL_NUM_THREADS=8 nohup uv run --extra baseline python experiments/pids/_launch.py > experiments/logs/anchor_uwave.log 2>&1 &
+echo $! > experiments/pids/anchor_uwave.pid
+sleep 90; ps -p $(cat experiments/pids/anchor_uwave.pid) -o pid,etime,stat; tail -5 experiments/logs/anchor_uwave.log
+PID     ELAPSED STAT
+2111932       01:30 Sl
+Epoch 43: training loss: 0.0035898389760404825, training accuracy: 100.0
+Epoch 44: training loss: 0.0032704684417694807, training accuracy: 100.0
+Epoch 45: training loss: 0.003513715462759137, training accuracy: 100.0
+Epoch 46: training loss: 0.003147783922031522, training accuracy: 100.0
+Epoch 47: training loss: 0.0035205495078116655, training accuracy: 100.0
+> build · glm-5.3-flash
+Running well (~epoch 47/100 in 90 s → ~10 min for all 5 runs). Waiting for completion.
+[0m$ [0mwhile kill -0 $(cat experiments/pids/anchor_uwave.pid) 2>/dev/null; do sleep 30; done; echo DONE; grep -c "Epoch 100" experiments/logs/anchor_uwave.log; find third_party/TSCIL -name result.pkl -newermt "10 minutes ago" | head
+Command moved to the background (shell ID: sh_213d03c8a001vwMVTwSHDkIUC0).
+PID: 2114094
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_213d03c8a001vwMVTwSHDkIUC0.out
+> build · glm-5.3-flash
+The sanity-anchor job is running in the background (PID 2111932, log at `experiments/logs/anchor_uwave.log`, ~10 min ETA). I'll parse `result.pkl` and write `experiments/reports/anchor_report.md` once it finishes.
+[90mwaiting for 1 background job[0m
+> build · glm-5.3-flash
+[0m$ [0mls third_party/TSCIL/result/exp/debug/CNN_uwave/Offline_BN_Nov-25-19-44-11/; uv run --extra baseline python - <<'EOF'
+import pickle, numpy as np
+r = pickle.load(open('third_party/TSCIL/result/exp/debug/CNN_uwave/Offline_BN_Nov-25-19-44-11/result.pkl','rb'))
+print(type(r))
+a = np.array(r['acc_array_test'] if isinstance(r,dict) else r)
+print(a, a.shape)
+print('mean %.2f sd %.2f' % (a.mean(), a.std(ddof=1)))
+EOF
+cf0.npy
+cf0.png
+cf1.npy
+cf1.png
+cf2.npy
+cf2.png
+cf3.npy
+cf3.png
+cf4.npy
+cf4.png
+ckpt_r0.pt
+ckpt_r1.pt
+ckpt_r2.pt
+ckpt_r3.pt
+ckpt_r4.pt
+log.txt
+result.pkl
+<class 'dict'>
+[96.00781686 97.04075935 96.95700726 96.90117253 95.17029592] (5,)
+mean 96.42 sd 0.81
+> build · glm-5.3-flash
+[0m← [0mWrite experiments/reports/anchor_report.md
+Created file successfully: experiments/reports/anchor_report.md
+> build · glm-5.3-flash
+Anchor run done: 5 runs, UWave Offline/BN/IN, batch 64, 100 epochs, CPU 8 threads (~7 min).
+Per-run test acc: 96.01, 97.04, 96.96, 96.90, 95.17 → **96.42 ± 0.81**.
+Verdict: REPRODUCED (mean within 0.2 pt of paper's 96.6 ± 0.7; near TRACE's 95.02).
+Report: `experiments/reports/anchor_report.md`; log `experiments/logs/anchor_uwave.log`, PID file in `experiments/pids/`.
+Note: `data/saved` symlinked to `data/processed` for TSCIL's loader; results from `Offline_BN_Nov-25-19-44-11/result.pkl`.

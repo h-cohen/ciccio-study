@@ -1,0 +1,1083 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m$ [0mls -la; echo; ls experiments 2>/dev/null; echo; ls src 2>/dev/null
+total 352
+drwxrwxr-x 16 hadar hadar   4096 Nov 26 22:10 .
+drwxrwxr-x  3 hadar hadar   4096 Nov 25 19:19 ..
+drwxrwxr-x  4 hadar hadar   4096 Nov 26 21:15 cache
+-rw-rw-r--  1 hadar hadar  15805 Nov 25 19:19 CLAUDE.md
+drwxrwxr-x  2 hadar hadar   4096 Nov 25 19:22 configs
+drwxrwxr-x  6 hadar hadar   4096 Nov 25 19:34 data
+-rw-rw-r--  1 hadar hadar   1673 Nov 26 04:37 DECISIONS.md
+drwxrwxr-x  8 hadar hadar   4096 Nov 26 04:22 experiments
+drwxrwxr-x  8 hadar hadar   4096 Nov 26 22:27 .git
+-rw-rw-r--  1 hadar hadar    290 Nov 26 19:52 .gitignore
+drwxrwxr-x  3 hadar hadar   4096 Nov 26 18:16 gpu
+drwxrwxr-x  2 hadar hadar   4096 Nov 25 21:48 paper
+-rw-rw-r--  1 hadar hadar   3593 Nov 25 19:22 PREREG.md
+-rw-rw-r--  1 hadar hadar    960 Nov 26 20:11 pyproject.toml
+drwxrwxr-x  3 hadar hadar   4096 Nov 25 19:29 .pytest_cache
+-rw-rw-r--  1 hadar hadar      5 Nov 25 19:33 .python-version
+-rw-rw-r--  1 hadar hadar   8609 Nov 26 22:39 research_log.md
+drwxrwxr-x 21 hadar hadar   4096 Nov 26 21:19 results
+-rw-rw-r--  1 hadar hadar   3247 Nov 26 19:52 rolling_status.html
+-rw-rw-r--  1 hadar hadar   1323 Nov 26 19:52 rolling_status.md
+drwxrwxr-x  3 hadar hadar   4096 Nov 26 19:31 scripts
+drwxrwxr-x  3 hadar hadar   4096 Nov 26 21:07 src
+drwxrwxr-x  3 hadar hadar   4096 Nov 26 21:04 tests
+drwxrwxr-x  3 hadar hadar   4096 Nov 25 19:36 third_party
+-rw-rw-r--  1 hadar hadar 234347 Nov 26 20:11 uv.lock
+drwxrwxr-x  5 hadar hadar   4096 Nov 25 19:33 .venv
+
+agent_logs
+logs
+pids
+reports
+results.jsonl
+reviews
+specs
+
+featcache.py
+features.py
+gpu_probe.py
+gpu_ridge.py
+head.py
+__pycache__
+rosa.py
+run_n1.py
+tscil_data.py
+x10b_fast.py
+x10_mrh.py
+x11_rocket.py
+x13_heads.py
+x13_minirocket.py
+x13_probe.py
+x13_report.py
+x14_heads.py
+x15_trees.py
+x16_rosa.py
+x1_offline.py
+x2_probe.py
+x3_wide_lift.py
+x4_grabmyo.py
+x5_perchannel.py
+x6_incremental.py
+x7_kernel_ceiling.py
+x8_width_curve.py
+x9_gcv.py
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x14_heads.py 
+[0m→ [0mRead src/tscil_data.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x14_heads.py [90m[offset=1268][0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/featcache.py 
+[0m$ [0mls results | head -50; echo; ls results/raw_x14 2>/dev/null | head -50; echo; grep -n "H3-full-K16\|h3f\|grabmyo" experiments/results.jsonl | tail -20
+agg
+raw
+raw_x1
+raw_x10
+raw_x10b
+raw_x10b_dry
+raw_x11
+raw_x12
+raw_x13
+raw_x14
+raw_x16
+raw_x2
+raw_x3
+raw_x4
+raw_x5
+raw_x6
+raw_x7
+raw_x8
+raw_x9
+registry.csv
+
+grabmyo_x13base_pca128_h2c_s0
+grabmyo_x13base_pca128_h2m_s0
+grabmyo_x13base_pca128_h3d_s0
+grabmyo_x13base_pca128_h3f_s0
+grabmyo_x13base_pca128_h4q_s0
+grabmyo_x13base_pca256_h2e_s0
+grabmyo_x13base_pca512_h1k_s0
+grabmyo_x13base_pca512_h1_s0
+grabmyo_x13base_pca512_h4l_s0
+grabmyo_x13base_rnd256_h2m_s0
+grabmyo_x13base_rnd256_h3f_s0
+grabmyo_x13base_rnd256_h4q_s0
+grabmyo_x13base_rnd512_h1k_s0
+grabmyo_x13base_rnd512_h1_s0
+grabmyo_x13base_rnd512_h2c_s0
+grabmyo_x13base_rnd512_h2e_s0
+grabmyo_x13base_rnd512_h3d_s0
+grabmyo_x13base_rnd512_h4l_s0
+grabmyo_x4q3_pca128_h2c_s0
+grabmyo_x4q3_pca128_h2m_s0
+grabmyo_x4q3_pca128_h3f_s0
+grabmyo_x4q3_pca256_h2e_s0
+grabmyo_x4q3_pca256_h3d_s0
+grabmyo_x4q3_pca256_h4q_s0
+grabmyo_x4q3_pca32_h1_inc_s0_dry
+grabmyo_x4q3_pca32_h1k_s0_dry
+grabmyo_x4q3_pca32_h1_s0_dry
+grabmyo_x4q3_pca32_h2e_s0_dry
+grabmyo_x4q3_pca32_h3d_s0_dry
+grabmyo_x4q3_pca32_h3f_s0_dry
+grabmyo_x4q3_pca32_h4q_s0_dry
+grabmyo_x4q3_pca512_h1k_s0
+grabmyo_x4q3_pca512_h1_s0
+grabmyo_x4q3_pca512_h4l_s0
+grabmyo_x4q3_rnd256_h2m_s0
+grabmyo_x4q3_rnd256_h4q_s0
+grabmyo_x4q3_rnd512_h1k_s0
+grabmyo_x4q3_rnd512_h1_s0
+grabmyo_x4q3_rnd512_h2c_s0
+grabmyo_x4q3_rnd512_h2e_s0
+grabmyo_x4q3_rnd512_h3d_s0
+grabmyo_x4q3_rnd512_h3f_s0
+grabmyo_x4q3_rnd512_h4l_s0
+
+319:{"run_id": "grabmyo_x4q3_pca512_h4l_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:38:28", "gpu": 1, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x4q3", "proj": "pca", "p": 512, "head": "LDA", "spec": {"kind": "h4", "variant": "lda"}, "seed": 0}, "metrics": {"val_acc": 60.65528634361234, "test_acc": 61.4202657807309, "macro_test": 61.41868695431042, "retained_mib": 36.78515625}, "duration_sec": 92.29499623179436, "status": "ok", "notes": "offline"}
+320:{"run_id": "x16_grabmyo_fm_a_p256_k32_r8_base_s0", "exp_id": "x16_rosa", "timestamp": "2026-11-26T22:38:33", "gpu": "GPU-a867db5d-e391-4ccc-825a-8443e68b59a3", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "F-M", "scaling": "a", "p": 256, "k": 32, "r": 8, "variant": "base", "seed": 0, "d": 10402, "n_fit": 28888, "a": null, "T": null, "h": null, "ridge_lambda": null}, "metrics": {"val_acc": 52.31277533039648, "test_acc": 52.159468438538205, "retained_mib": 4.501953125, "retained_with_R_mib": 14.66015625}, "duration_sec": 32.427076280117035, "status": "ok", "notes": "ROSA"}
+321:{"run_id": "grabmyo_x13base_pca512_h1_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:31", "gpu": 3, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "pca", "p": 512, "head": "H1-r64", "spec": {"kind": "h1", "r": 64}, "seed": 0}, "metrics": {"val_acc": 63.18832599118943, "test_acc": 61.802325581395344, "macro_test": 61.80017297829957, "retained_mib": 41.078125}, "duration_sec": 160.39315673708916, "status": "ok", "notes": "offline"}
+322:{"run_id": "grabmyo_x13base_pca512_h1k_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:31", "gpu": 3, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "pca", "p": 512, "head": "H1k-r64", "spec": {"kind": "h1k", "r": 64, "M": 4096, "seed": 100}, "seed": 0}, "metrics": {"val_acc": 72.3568281938326, "test_acc": 72.27574750830564, "macro_test": 72.27456530261931, "retained_mib": 63.328125}, "duration_sec": 65.50258587673306, "status": "ok", "notes": "offline"}
+323:{"run_id": "grabmyo_x13base_pca256_h2e_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:31", "gpu": 3, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "pca", "p": 256, "head": "H2-euclid-k64", "spec": {"kind": "h2", "variant": "euclid", "k": 64, "seed": 0}, "seed": 0}, "metrics": {"val_acc": 66.29955947136564, "test_acc": 66.0299003322259, "macro_test": 66.02921205249922, "retained_mib": 20.5234375}, "duration_sec": 21.835245829075575, "status": "ok", "notes": "offline"}
+324:{"run_id": "grabmyo_x13base_pca128_h2c_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:31", "gpu": 3, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "pca", "p": 128, "head": "H2-cosine-k64", "spec": {"kind": "h2", "variant": "cosine", "k": 64, "seed": 0}, "seed": 0}, "metrics": {"val_acc": 55.14867841409692, "test_acc": 55.946843853820596, "macro_test": 55.945764813088076, "retained_mib": 10.26171875}, "duration_sec": 18.061238072812557, "status": "ok", "notes": "offline"}
+325:{"run_id": "grabmyo_x13base_pca128_h2m_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:31", "gpu": 3, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "pca", "p": 128, "head": "H2-mahal-k64", "spec": {"kind": "h2", "variant": "mahal", "k": 64, "seed": 0}, "seed": 0}, "metrics": {"val_acc": 69.30066079295155, "test_acc": 69.42691029900332, "macro_test": 69.42590895284113, "retained_mib": 10.32421875}, "duration_sec": 42.244154185056686, "status": "ok", "notes": "offline"}
+326:{"run_id": "grabmyo_x13base_pca128_h3d_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:31", "gpu": 3, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "pca", "p": 128, "head": "H3-diag-K16", "spec": {"kind": "h3", "cov": "diag", "K": 16, "seed": 0, "max_iter": 15}, "seed": 0}, "metrics": {"val_acc": 63.73898678414097, "test_acc": 64.09468438538207, "macro_test": 64.09216855980334, "retained_mib": 10.0126953125}, "duration_sec": 20.700911670923233, "status": "ok", "notes": "offline"}
+327:{"run_id": "grabmyo_x13base_pca128_h3f_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:31", "gpu": 3, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "pca", "p": 128, "head": "H3-full-K16", "spec": {"kind": "h3", "cov": "full", "K": 16, "seed": 0, "max_iter": 10}, "seed": 0}, "metrics": {"val_acc": 84.00330396475772, "test_acc": 82.75747508305648, "macro_test": 82.75758888206039, "retained_mib": 25.8876953125}, "duration_sec": 34.76614749059081, "status": "ok", "notes": "offline"}
+328:{"run_id": "grabmyo_x13base_pca128_h4q_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:31", "gpu": 3, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "pca", "p": 128, "head": "QDA", "spec": {"kind": "h4", "variant": "qda"}, "seed": 0}, "metrics": {"val_acc": 56.47026431718062, "test_acc": 57.60797342192691, "macro_test": 57.60560373753214, "retained_mib": 10.76953125}, "duration_sec": 24.204861417412758, "status": "ok", "notes": "offline"}
+329:{"run_id": "grabmyo_x13base_pca512_h4l_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:31", "gpu": 3, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "pca", "p": 512, "head": "LDA", "spec": {"kind": "h4", "variant": "lda"}, "seed": 0}, "metrics": {"val_acc": 59.16850220264317, "test_acc": 59.94186046511628, "macro_test": 59.940159574468076, "retained_mib": 55.078125}, "duration_sec": 44.67748900875449, "status": "ok", "notes": "offline"}
+330:{"run_id": "grabmyo_x13base_rnd512_h1_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:56", "gpu": 4, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "rnd", "p": 512, "head": "H1-r32", "spec": {"kind": "h1", "r": 32}, "seed": 0}, "metrics": {"val_acc": 57.2136563876652, "test_acc": 57.7906976744186, "macro_test": 57.7878093123958, "retained_mib": 40.078125}, "duration_sec": 139.98237063363194, "status": "ok", "notes": "offline"}
+331:{"run_id": "grabmyo_x13base_rnd512_h1k_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:56", "gpu": 4, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "rnd", "p": 512, "head": "H1k-r32", "spec": {"kind": "h1k", "r": 32, "M": 4096, "seed": 100}, "seed": 0}, "metrics": {"val_acc": 63.62885462555066, "test_acc": 63.51328903654485, "macro_test": 63.510982665084335, "retained_mib": 55.328125}, "duration_sec": 56.09311059117317, "status": "ok", "notes": "offline"}
+332:{"run_id": "grabmyo_x13base_rnd512_h2e_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:56", "gpu": 4, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "rnd", "p": 512, "head": "H2-euclid-k64", "spec": {"kind": "h2", "variant": "euclid", "k": 64, "seed": 0}, "seed": 0}, "metrics": {"val_acc": 63.05066079295154, "test_acc": 63.970099667774086, "macro_test": 63.96829570017801, "retained_mib": 41.046875}, "duration_sec": 42.5970607586205, "status": "ok", "notes": "offline"}
+333:{"run_id": "grabmyo_x13base_rnd512_h2c_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:56", "gpu": 4, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "rnd", "p": 512, "head": "H2-cosine-k64", "spec": {"kind": "h2", "variant": "cosine", "k": 64, "seed": 0}, "seed": 0}, "metrics": {"val_acc": 47.38436123348018, "test_acc": 47.31727574750831, "macro_test": 47.314741477353, "retained_mib": 41.046875}, "duration_sec": 41.651971869170666, "status": "ok", "notes": "offline"}
+334:{"run_id": "grabmyo_x13base_rnd256_h2m_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:56", "gpu": 4, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "rnd", "p": 256, "head": "H2-mahal-k64", "spec": {"kind": "h2", "variant": "mahal", "k": 64, "seed": 0}, "seed": 0}, "metrics": {"val_acc": 54.48788546255506, "test_acc": 54.55980066445183, "macro_test": 54.557975986126415, "retained_mib": 20.7734375}, "duration_sec": 59.08254285156727, "status": "ok", "notes": "offline"}
+335:{"run_id": "grabmyo_x13base_rnd512_h3d_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:56", "gpu": 4, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "rnd", "p": 512, "head": "H3-diag-K16", "spec": {"kind": "h3", "cov": "diag", "K": 16, "seed": 0, "max_iter": 15}, "seed": 0}, "metrics": {"val_acc": 51.65198237885462, "test_acc": 52.65780730897009, "macro_test": 52.65602042185866, "retained_mib": 40.0478515625}, "duration_sec": 33.5599132925272, "status": "ok", "notes": "offline"}
+336:{"run_id": "grabmyo_x13base_rnd256_h3f_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:56", "gpu": 4, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "rnd", "p": 256, "head": "H3-full-K16", "spec": {"kind": "h3", "cov": "full", "K": 16, "seed": 0, "max_iter": 10}, "seed": 0}, "metrics": {"val_acc": 61.45374449339207, "test_acc": 61.16279069767442, "macro_test": 61.16030117120172, "retained_mib": 83.7744140625}, "duration_sec": 37.931096725165844, "status": "ok", "notes": "offline"}
+337:{"run_id": "grabmyo_x13base_rnd256_h4q_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:56", "gpu": 4, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "rnd", "p": 256, "head": "QDA", "spec": {"kind": "h4", "variant": "qda"}, "seed": 0}, "metrics": {"val_acc": 42.67621145374449, "test_acc": 43.25581395348837, "macro_test": 43.25277568802803, "retained_mib": 23.5390625}, "duration_sec": 55.90936358273029, "status": "ok", "notes": "offline"}
+338:{"run_id": "grabmyo_x13base_rnd512_h4l_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:39:56", "gpu": 4, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x13base", "proj": "rnd", "p": 512, "head": "LDA", "spec": {"kind": "h4", "variant": "lda"}, "seed": 0}, "metrics": {"val_acc": 55.97466960352423, "test_acc": 56.0548172757475, "macro_test": 56.0531588186262, "retained_mib": 55.078125}, "duration_sec": 71.84338157996535, "status": "ok", "notes": "offline"}
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "class PCAProjector|def fit|def select_device|def _ledoit_wolf_from_moments|def shrunk|class ClassStats" [90min src · 26 matches[0m
+[0m$ [0mgrep -n "grabmyo_x4q3_pca128_h3f_s0" experiments/results.jsonl; echo; ls results/raw_x14/grabmyo_x4q3_pca128_h3f_s0; echo; ls experiments/logs | grep -i x14; echo; ls scripts; find scripts -name '*x14*'
+317:{"run_id": "grabmyo_x4q3_pca128_h3f_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:38:28", "gpu": 1, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x4q3", "proj": "pca", "p": 128, "head": "H3-full-K16", "spec": {"kind": "h3", "cov": "full", "K": 16, "seed": 0, "max_iter": 10}, "seed": 0}, "metrics": {"val_acc": 83.12224669603523, "test_acc": 82.74086378737542, "macro_test": 82.7403263718177, "retained_mib": 21.314453125}, "duration_sec": 33.40870362520218, "status": "ok", "notes": "offline"}
+
+grid.jsonl
+metrics.json
+
+x14_build_wisdm_x13base.log
+x14_build_wisdm_x4q3.log
+x14_gmyo_x13base_pca.log
+x14_gmyo_x13base_rnd.log
+x14_gmyo_x4q3_pca.log
+x14_gmyo_x4q3_rnd.log
+
+download_tscil_data.sh
+make_tables.py
+__pycache__
+reference_numbers.py
+run_x4.sh
+sweep_c2.sh
+sweep_c3.sh
+sweep_n1.sh
+x13_launch.sh
+x13_wave.sh
+x9_rest.sh
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x13_heads.py [90m[offset=420, limit=220][0m
+[0m→ [0mRead src/x13_probe.py [90m[offset=60, limit=100][0m
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -n "pca128/h3f\|SELECTED\|grid" experiments/logs/x14_gmyo_x4q3_pca.log | tail -30; echo; head -5 experiments/logs/x14_gmyo_x4q3_pca.log; echo; cat results/raw_x14/grabmyo_x4q3_pca128_h3f_s0/metrics.json | head -60
+74:[x14] SELECTED grabmyo_x4q3_pca512_h1_s0 val=65.61 test=65.12 mem=23MiB
+75:[x14] SELECTED grabmyo_x4q3_pca512_h1k_s0 val=72.00 test=72.59 mem=45MiB
+76:[x14] SELECTED grabmyo_x4q3_pca256_h2e_s0 val=65.23 test=65.87 mem=11MiB
+77:[x14] SELECTED grabmyo_x4q3_pca128_h2c_s0 val=54.74 test=54.82 mem=6MiB
+78:[x14] SELECTED grabmyo_x4q3_pca128_h2m_s0 val=71.23 test=71.63 mem=6MiB
+79:[x14] SELECTED grabmyo_x4q3_pca256_h3d_s0 val=62.83 test=64.28 mem=11MiB
+80:[x14] SELECTED grabmyo_x4q3_pca128_h3f_s0 val=83.12 test=82.74 mem=21MiB
+81:[x14] SELECTED grabmyo_x4q3_pca256_h4q_s0 val=64.73 test=65.80 mem=14MiB
+82:[x14] SELECTED grabmyo_x4q3_pca512_h4l_s0 val=60.66 test=61.42 mem=37MiB
+
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x14] sweep grabmyo/x4q3/pca cuda=1 smi=1 NVIDIA GeForce RTX 2080 Ti free=10667MiB
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+[x14] grabmyo/x4q3/pca128/H1-r8 val=54.85 test=54.40 (15.0s)
+
+{
+  "run_id": "grabmyo_x4q3_pca128_h3f_s0",
+  "exp_id": "x14_nonlinear_heads",
+  "mode": "offline",
+  "report_group": "grabmyo|x4q3|pca|h3f",
+  "dataset": "grabmyo",
+  "features": "x4q3",
+  "proj": "pca",
+  "p": 128,
+  "family": "h3f",
+  "head_tag": "H3-full-K16",
+  "spec": {
+    "kind": "h3",
+    "cov": "full",
+    "K": 16,
+    "seed": 0,
+    "max_iter": 10
+  },
+  "val_acc": 83.12224669603523,
+  "test_acc": 82.74086378737542,
+  "macro_test": 82.7403263718177,
+  "retained_mib": 21.314453125,
+  "time_sec": 33.40870362520218,
+  "sweep_sec": 3309.952267229557,
+  "grid_n": 69,
+  "n_classes": 16,
+  "d": 10626,
+  "n_fit": 28888,
+  "seed": 0,
+  "gpu": {
+    "cuda_ordinal": 1,
+    "smi_index": 1,
+    "gpu_name": "NVIDIA GeForce RTX 2080 Ti",
+    "gpu_used_mib_before": 4,
+    "vram_free_mib": 10667,
+    "vram_total_mib": 10824,
+    "uuid": "d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798",
+    "torch_version": "2.5.1+cu121",
+    "torch_cuda": "12.1"
+  },
+  "dry_run": false,
+  "feature_meta": {
+    "features": "x4q3",
+    "dataset": "grabmyo",
+    "base_probe": "Q3",
+    "block_dims": {
+      "mini": 9996,
+      "n_kernels": 10000,
+      "n_input_channels": 84,
+      "classic": 224,
+      "cov": 406
+    },
+    "source": "x4 Q3",
+    "d": 10626,
+    "build_sec": 458.5363900773227,
+    "cache": "hit",
+    "cache_dir": "/mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0",
+    "git_hash_now": "fc95230873f3f2ad8c1cd407f25469c0fd287a40"
+  },
+  "timestamp": "2026-11-26T22:38:28"
+[0m$ [0mpython - <<'EOF'
+import json
+rows=[json.loads(l) for l in open('results/raw_x14/grabmyo_x4q3_pca128_h3f_s0/grid.jsonl')]
+for r in rows:
+    if r['p']==128 and r['family'] in ('h3d','h3f'):
+        print(r['family'], r['p'], r['spec'], round(r['val_acc'],2), round(r['test_acc'],2), r['state_bytes'])
+EOF
+/bin/bash: line 1: python: command not found
+> build · deepseek-v4.1-flash
+[0m$ [0muv run python - <<'EOF'
+import json
+rows=[json.loads(l) for l in open('results/raw_x14/grabmyo_x4q3_pca128_h3f_s0/grid.jsonl')]
+print(len(rows), 'grid rows')
+for r in rows:
+    if r['family'] in ('h3d','h3f'):
+        print(r['family'], 'p',r['p'], r['spec'], 'val',round(r['val_acc'],2),'test',round(r['test_acc'],2),'bytes',r['state_bytes'])
+print('pca128 h3f val max:', max((r for r in rows if r['p']==128 and r['family']=='h3f'), key=lambda r:r['val_acc'])['val_acc'])
+EOF
+69 grid rows
+h3d p 128 {'kind': 'h3', 'cov': 'diag', 'K': 4, 'seed': 0, 'max_iter': 15} val 53.36 test 54.16 bytes 65792
+h3d p 128 {'kind': 'h3', 'cov': 'diag', 'K': 16, 'seed': 0, 'max_iter': 15} val 62.53 test 64.36 bytes 263168
+h3f p 128 {'kind': 'h3', 'cov': 'full', 'K': 4, 'seed': 0, 'max_iter': 10} val 74.28 test 74.33 bytes 4227328
+h3f p 128 {'kind': 'h3', 'cov': 'full', 'K': 16, 'seed': 0, 'max_iter': 10} val 83.12 test 82.74 bytes 16909312
+h3d p 256 {'kind': 'h3', 'cov': 'diag', 'K': 4, 'seed': 0, 'max_iter': 15} val 52.29 test 53.09 bytes 131328
+h3d p 256 {'kind': 'h3', 'cov': 'diag', 'K': 16, 'seed': 0, 'max_iter': 15} val 62.83 test 64.28 bytes 525312
+h3f p 256 {'kind': 'h3', 'cov': 'full', 'K': 4, 'seed': 0, 'max_iter': 10} val 72.08 test 72.88 bytes 16843008
+h3f p 256 {'kind': 'h3', 'cov': 'full', 'K': 16, 'seed': 0, 'max_iter': 10} val 80.59 test 80.81 bytes 67372032
+h3d p 512 {'kind': 'h3', 'cov': 'diag', 'K': 4, 'seed': 0, 'max_iter': 15} val 50.8 test 51.03 bytes 262400
+h3d p 512 {'kind': 'h3', 'cov': 'diag', 'K': 16, 'seed': 0, 'max_iter': 15} val 61.92 test 61.96 bytes 1049600
+h3f p 512 {'kind': 'h3', 'cov': 'full', 'K': 4, 'seed': 0, 'max_iter': 10} val 60.66 test 61.35 bytes 67240192
+h3f p 512 {'kind': 'h3', 'cov': 'full', 'K': 16, 'seed': 0, 'max_iter': 10} val 79.16 test 78.92 bytes 268960768
+pca128 h3f val max: 83.12224669603523
+> build · deepseek-v4.1-flash
+[0m$ [0mnvidia-smi --query-gpu=index,uuid,memory.used,memory.total,utilization.gpu --format=csv; echo; nvidia-smi --query-compute-apps=pid,gpu_uuid,used_memory --format=csv; echo; ls tests; sed -n '1,80p' pyproject.toml
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+
+conftest.py
+__pycache__
+test_data.py
+test_features.py
+test_head.py
+test_make_tables.py
+test_n1.py
+test_x10.py
+test_x11.py
+test_x13.py
+test_x14.py
+test_x16.py
+test_x1.py
+test_x2.py
+test_x3.py
+test_x4.py
+test_x5.py
+test_x6.py
+test_x7.py
+test_x8.py
+test_x9.py
+[project]
+name = "minirocket-incremental-learning"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "aeon>=1.6",
+    "lightgbm>=4.7.0",
+    "numpy>=2.4.6",
+    "pandas>=2.0,<3.1",
+    "pytest>=9.2.0",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+    "xgboost>=3.2.0",
+]
+
+[project.optional-dependencies]
+baseline = [
+    "ipython>=9.19.1",
+    "matplotlib>=3.11.2",
+    "numba>=0.68.1",
+    "psutil>=7.2.2",
+    "pytz>=2026.6",
+    "seaborn>=0.13.2",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "tsai>=0.2.17,<0.3",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv]
+# aeon 1.6 caps numba<0.64; the baseline extra pins numba>=0.68.1 for TSCIL soft-DTW.
+# numba is backward compatible, so override the cap instead of downgrading.
+override-dependencies = ["numba>=0.68.1"]
+> build · deepseek-v4.1-flash
+[0m$ [0mnvidia-smi -L 2>&1 | head -20; echo; ls gpu; sed -n '1,60p' gpu/pyproject.toml 2>/dev/null; echo; ls gpu/.venv/bin/python* 2>/dev/null
+GPU 0: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1)
+GPU 1: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798)
+GPU 2: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-a867db5d-e391-4ccc-825a-8443e68b59a3)
+Unable to determine the device handle for gpu 0000:61:00.0: Unknown Error
+GPU 4: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248)
+Unable to determine the device handle for gpu 0000:B2:00.0: Unknown Error
+GPU 6: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57)
+GPU 7: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4)
+
+pyproject.toml
+uv.lock
+[project]
+name = "mgil-gpu"
+version = "0.1.0"
+description = "Isolated CUDA environment for the x12_gpu fast path (does not touch the CPU env)"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "aeon==1.6.0",
+    "numba==0.68.1",
+    "numpy==2.4.6",
+    "pandas>=2.0,<3.1",
+    "scikit-learn==1.9.1",
+    "scipy==1.17.1",
+    "torch==2.5.1+cu121",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu121" }
+
+[[tool.uv.index]]
+name = "pytorch-cu121"
+url = "https://download.pytorch.org/whl/cu121"
+explicit = true
+
+[tool.uv]
+# aeon 1.6 caps numba<0.64; same override as the repo root (numba is backward compatible).
+override-dependencies = ["numba>=0.68.1"]
+
+gpu/.venv/bin/python
+gpu/.venv/bin/python3
+gpu/.venv/bin/python3.11
+> build · deepseek-v4.1-flash
+[0m$ [0mfor i in 0 1 2 4 6 7; do echo -n "smi $i: "; nvidia-smi -i $i --query-gpu=uuid,memory.used,memory.total,utilization.gpu --format=csv,noheader 2>&1 | head -1; done; echo; nvidia-smi --query-compute-apps=pid,gpu_uuid,used_memory --format=csv,noheader 2>&1 | head -20
+smi 0: GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1, 650 MiB, 11264 MiB, 0 %
+smi 1: GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798, 4 MiB, 11264 MiB, 0 %
+smi 2: GPU-a867db5d-e391-4ccc-825a-8443e68b59a3, 4 MiB, 11264 MiB, 0 %
+smi 4: GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248, 4 MiB, 11264 MiB, 0 %
+smi 6: GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57, 4 MiB, 11264 MiB, 0 %
+smi 7: GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4, 4 MiB, 11264 MiB, 0 %
+
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · deepseek-v4.1-flash
+[0m$ [0mls cache/features/x4q3; echo; du -sh cache/features/x4q3/*; echo; cat cache/features/x4q3/wisdm_s0/manifest.json | head -40
+grabmyo_s0
+grabmyo_s0_dry
+wisdm_s0
+
+1.8G	cache/features/x4q3/grabmyo_s0
+8.4M	cache/features/x4q3/grabmyo_s0_dry
+859M	cache/features/x4q3/wisdm_s0
+
+{
+  "version": 1,
+  "features": "x4q3",
+  "dataset": "wisdm",
+  "seed": 0,
+  "dry_run": false,
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes",
+  "n_fit": 14542,
+  "n_val": 1832,
+  "n_test": 6062,
+  "n_classes": 18,
+  "aeon_version": "1.6.0",
+  "scale": {
+    "mini": 10000,
+    "rocket": 10000,
+    "multi_default": null,
+    "hydra": null
+  },
+  "shapes": {
+    "d": 10026,
+    "fit": [
+      14542,
+      10026
+    ],
+    "val": [
+      1832,
+      10026
+    ],
+    "test": [
+      6062,
+      10026
+    ]
+  },
+  "dtype": "float32",
+  "config": {
+    "features": "x4q3",
+    "dataset": "wisdm",
+    "base_probe": "Q3",
+    "block_dims": {
+      "mini": 9996,
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tests/conftest.py 
+[0m→ [0mRead tests/test_x14.py 
+> build · deepseek-v4.1-flash
+[0m$ [0mfree -g; echo; nproc
+total        used        free      shared  buff/cache   available
+Mem:             251          41         131           2          77         205
+Swap:              1           1           0
+
+40
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "def probe_features" [90min src/x4_grabmyo.py · 1 match[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x4_grabmyo.py [90m[offset=150, limit=120][0m
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "def _mini_features" [90min src/x2_probe.py · 1 match[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x2_probe.py [90m[offset=163, limit=45][0m
+> build · deepseek-v4.1-flash
+[0m← [0mWrite /tmp/x14_verify.py
+Created file successfully: /tmp/x14_verify.py
+> build · deepseek-v4.1-flash
+[0m$ [0mCUDA_VISIBLE_DEVICES=GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798 uv run --project gpu python /tmp/x14_verify.py
+Traceback (most recent call last):
+  File "/tmp/x14_verify.py", line 5, in <module>
+    from src import x14_heads as x14
+ModuleNotFoundError: No module named 'src'
+> build · deepseek-v4.1-flash
+[0m$ [0mCUDA_VISIBLE_DEVICES=GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798 PYTHONPATH=$PWD uv run --project gpu python /tmp/x14_verify.py
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+rows0 3611 n_fit 28888
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+val=83.122247 test=82.740864 mem=21.314453MiB
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x13_heads.py [90m[limit=45][0m
+> build · deepseek-v4.1-flash
+[0m← [0mWrite src/x17_gmm_incr.py
+Created file successfully: src/x17_gmm_incr.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x17_gmm_incr.py
+Index: src/x17_gmm_incr.py
+===================================================================
+--- src/x17_gmm_incr.py
++++ src/x17_gmm_incr.py
+@@ -404,17 +404,8 @@
+             FEATURE, dataset, cfg, device=None)
+         print(f"[x17] {dataset} x4q3 d={Pf.shape[1]} "
+               f"n={Pf.shape[0]}/{Pv.shape[0]}/{Pt.shape[0]}", flush=True)
+         for order_idx in orders:
+-            from src.tscil_data import class_order, task_classes
+-
+-            order = class_order(dataset, order_idx)
+-            rows0 = np.flatnonzero(np.isin(
+-                blocks["y_fit"], task_classes(dataset, order, "all")[0]))
+-            mean, std = x14.fit_standardizer(Pf[rows0])
+-            Zf = x14.apply_standardizer(Pf, mean, std)
+-            Zv = x14.apply_standardizer(Pv, mean, std)
+-            Zt = x14.apply_standardizer(Pt, mean, std)
+             for p in ps:
+                 row = run_one(dataset, blocks, Pf, Pv, Pt, p, order_idx,
+                               int(args.seed), device, int(args.K),
+                               int(args.max_iter))
+@@ -431,9 +422,8 @@
+                 if device != "cpu":
+                     import torch
+ 
+                     torch.cuda.empty_cache()
+-            del Zf, Zv, Zt
+         del blocks, Pf, Pv, Pt
+     if not args.no_report:
+         write_report()
+     return 0
+
+> build · deepseek-v4.1-flash
+[0m← [0mWrite tests/test_x17_gmm_incr.py
+Created file successfully: tests/test_x17_gmm_incr.py
+> build · deepseek-v4.1-flash
+[0m$ [0muv run pytest tests/test_x17_gmm_incr.py tests/test_x14.py -q 2>&1 | tail -20
+..............                                                           [100%]
+14 passed in 5.53s
+> build · deepseek-v4.1-flash
+[0m$ [0muv run --project gpu python -m src.x17_gmm_incr --datasets grabmyo --p 128 --orders 0 --no-report 2>&1 | tail -30
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x17_gmm_incr.py", line 433, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x17_gmm_incr.py", line 391, in main
+    device, ginfo = select_device(bool(args.cpu), args.gpu_uuid,
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x17_gmm_incr.py", line 122, in select_device
+    uuid = gpu_uuid or pick_free_gpu(max_used_mib)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x17_gmm_incr.py", line 107, in pick_free_gpu
+    for smi, _uuid in _smi_gpus():
+                      ^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x17_gmm_incr.py", line 84, in _smi_gpus
+    out = subprocess.run(["nvidia-smi", "-L"], check=True,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['nvidia-smi', '-L']' returned non-zero exit status 255.
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x17_gmm_incr.py
+Index: src/x17_gmm_incr.py
+===================================================================
+--- src/x17_gmm_incr.py
++++ src/x17_gmm_incr.py
+@@ -80,9 +80,9 @@
+ # device: one free physical GPU chosen and bound by UUID
+ # --------------------------------------------------------------------------- #
+ def _smi_gpus() -> list[tuple[int, str]]:
+     """(smi_index, uuid) of the GPUs that report a handle, in -L order."""
+-    out = subprocess.run(["nvidia-smi", "-L"], check=True,
++    out = subprocess.run(["nvidia-smi", "-L"], check=False,
+                          capture_output=True, text=True).stdout
+     gpus = []
+     for line in out.splitlines():
+         m = re.match(r"GPU (\d+): .*\(UUID: (GPU-[0-9a-fA-F-]+)\)", line)
+
+> build · deepseek-v4.1-flash
+[0m$ [0muv run --project gpu python -m src.x17_gmm_incr --datasets grabmyo --p 128 --orders 0 --no-report 2>&1 | tail -30
+Command moved to the background (shell ID: sh_2199b098c001Qtef9hGwefpyrm).
+PID: 72204
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_2199b098c001Qtef9hGwefpyrm.out
+
+The command did not finish within its timeout of 900 seconds and was moved to the background. Do not start another copy while it is running.
+> build · deepseek-v4.1-flash
+[0m$ [0mtail -30 /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_2199b098c001Qtef9hGwefpyrm.out; echo; ps -p 72204 -o pid,etime,stat,pcpu,pmem,cmd
+PID     ELAPSED STAT %CPU %MEM CMD
+  72204       15:03 S     0.0  0.0 /bin/bash -c uv run --project gpu python -m src.x17_gmm_incr --datasets grabmyo --p 128 --orders 0 --no-report 2>&1 | tail -30
+> build · deepseek-v4.1-flash
+[0m$ [0mps -ef | grep -E "72204|x17_gmm|nvidia-smi" | grep -v grep; echo; pgrep -P 72204 -a; echo; for p in $(pgrep -P 72204); do echo ==$p; pgrep -P $p -a; done
+hadar      72204   43763  0 22:45 ?        00:00:00 /bin/bash -c uv run --project gpu python -m src.x17_gmm_incr --datasets grabmyo --p 128 --orders 0 --no-report 2>&1 | tail -30
+hadar      72206   72204  0 22:45 ?        00:00:00 uv run --project gpu python -m src.x17_gmm_incr --datasets grabmyo --p 128 --orders 0 --no-report
+hadar      72207   72204  0 22:45 ?        00:00:00 tail -30
+hadar      72217   72206 99 22:45 ?        01:33:25 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.x17_gmm_incr --datasets grabmyo --p 128 --orders 0 --no-report
+
+72206 uv run --project gpu python -m src.x17_gmm_incr --datasets grabmyo --p 128 --orders 0 --no-report
+72207 tail -30
+
+==72206
+72217 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.x17_gmm_incr --datasets grabmyo --p 128 --orders 0 --no-report
+==72207
+> build · deepseek-v4.1-flash
+[0m$ [0mcat /proc/72217/wchan; echo; cat /proc/72217/status | grep -E "State|Threads|VmRSS"; echo; top -b -n1 -p 72217 -H | head -20; echo; nvidia-smi --query-compute-apps=pid,gpu_uuid,used_memory --format=csv,noheader 2>&1 | head; echo; ls -la /proc/72217/fd | head
+0
+State:	R (running)
+VmRSS:	 6675764 kB
+Threads:	99
+
+top - 23:00:38 up 227 days, 10:51, 25 users,  load average: 112.68, 107.60, 102.
+Threads:  99 total,  38 running,  61 sleeping,   0 stopped,   0 zombie
+%Cpu(s): 99.5 us,  0.5 sy,  0.0 ni,  0.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st
+MiB Mem : 257565.6 total,  83468.2 free,  92185.9 used,  81911.6 buff/cache
+MiB Swap:   2048.0 total,     63.1 free,   1984.9 used. 160869.0 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+  72222 hadar     20   0   13.6g   6.4g 187852 R  27.8   2.5   3:50.42 python
+  72230 hadar     20   0   13.6g   6.4g 187852 R  27.8   2.5   3:19.58 python
+  72252 hadar     20   0   13.6g   6.4g 187852 R  27.8   2.5   1:11.63 python
+  72258 hadar     20   0   13.6g   6.4g 187852 R  27.8   2.5   0:56.72 python
+  72223 hadar     20   0   13.6g   6.4g 187852 R  22.2   2.5   3:51.62 python
+  72231 hadar     20   0   13.6g   6.4g 187852 R  22.2   2.5   3:01.84 python
+  72236 hadar     20   0   13.6g   6.4g 187852 R  22.2   2.5   2:21.57 python
+  72240 hadar     20   0   13.6g   6.4g 187852 R  22.2   2.5   2:02.99 python
+  72244 hadar     20   0   13.6g   6.4g 187852 R  22.2   2.5   1:47.16 python
+  72246 hadar     20   0   13.6g   6.4g 187852 R  22.2   2.5   1:37.65 python
+  72247 hadar     20   0   13.6g   6.4g 187852 R  22.2   2.5   1:37.03 python
+  72249 hadar     20   0   13.6g   6.4g 187852 R  22.2   2.5   1:30.70 python
+  72253 hadar     20   0   13.6g   6.4g 187852 R  22.2   2.5   1:07.84 python
+
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+
+total 0
+dr-x------ 2 hadar hadar  0 Nov 26 23:00 .
+dr-xr-xr-x 9 hadar hadar  0 Nov 26 22:45 ..
+lr-x------ 1 hadar hadar 64 Nov 26 23:00 0 -> /dev/null
+l-wx------ 1 hadar hadar 64 Nov 26 23:00 1 -> pipe:[1267557752]
+l-wx------ 1 hadar hadar 64 Nov 26 23:00 2 -> pipe:[1267557752]
+lrwx------ 1 hadar hadar 64 Nov 26 23:00 3 -> anon_inode:[eventfd]
+lr-x------ 1 hadar hadar 64 Nov 26 23:00 4 -> pipe:[1267570137]
+l-wx------ 1 hadar hadar 64 Nov 26 23:00 5 -> pipe:[1267570137]
+lr-x------ 1 hadar hadar 64 Nov 26 23:00 6 -> pipe:[1267570138]
+> build · deepseek-v4.1-flash
+[0m$ [0mwhich py-spy || ls ~/.local/bin/py-spy 2>/dev/null; uvx py-spy dump --pid 72217 2>&1 | head -60
+Permission Denied: Try running again with elevated permissions by going 'sudo env "PATH=$PATH" !!'
+> build · deepseek-v4.1-flash
+[0m$ [0mls -l /proc/72217/fd 2>/dev/null | grep -E "cache|npy|pkl" | head; echo; grep -E "VmPeak|VmHWM|VmRSS" /proc/72217/status; echo; cat /proc/72217/io; echo; ls /proc/72217/task | wc -l
+VmPeak:	14538868 kB
+VmHWM:	 7406076 kB
+VmRSS:	 6675764 kB
+
+rchar: 1407404772
+wchar: 35913
+syscr: 3307
+syscw: 34
+read_bytes: 487424
+write_bytes: 32768
+cancelled_write_bytes: 0
+
+99
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -E "npy|pkl|features" /proc/72217/maps | head; echo; cat /proc/72217/sched 2>/dev/null | head -5; echo; ps -o pid,etime,time,pcpu -p 72217; date
+python (72217, #threads: 99)
+-------------------------------------------------------------------
+se.exec_start                                :   19651732906.827062
+se.vruntime                                  :    5046395627.140229
+se.sum_exec_runtime                          :        265281.897419
+
+    PID     ELAPSED     TIME %CPU
+  72217       15:43 01:37:12  618
+Thu 26 Nov 2026 23:01:04 IST
+> build · deepseek-v4.1-flash
+[0m$ [0mkill 72217 72206 72204 2>/dev/null; sleep 2; ps -p 72217,72206,72204 -o pid,stat,cmd
+PID STAT CMD
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run --project gpu python -c "
+import os
+from src.x17_gmm_incr import pick_free_gpu, _smi_gpus, _smi_state
+print('gpus', _smi_gpus())
+u = pick_free_gpu(); print('picked', u)
+for smi,_ in _smi_gpus():
+    print(smi, _smi_state(smi))
+os.environ['CUDA_VISIBLE_DEVICES']=u or ''
+import torch
+print('avail', torch.cuda.is_available(), 'count', torch.cuda.device_count())
+print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'none')
+"
+gpus [(0, 'GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1'), (1, 'GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798'), (2, 'GPU-a867db5d-e391-4ccc-825a-8443e68b59a3'), (4, 'GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248'), (6, 'GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57'), (7, 'GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4')]
+picked acdb7bbc-75c8-fe29-0597-7db4eaefb248
+0 ('69e42c2d-27a4-ff64-073e-f3f6941027b1', 508, 0)
+1 ('d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798', 732, 27)
+2 ('a867db5d-e391-4ccc-825a-8443e68b59a3', 592, 0)
+4 ('acdb7bbc-75c8-fe29-0597-7db4eaefb248', 376, 0)
+6 ('7d513fa3-4201-a1b3-7d45-cdd984b56c57', 592, 0)
+7 ('3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4', 1108, 0)
+avail False count 0
+none
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x17_gmm_incr.py
+Index: src/x17_gmm_incr.py
+===================================================================
+--- src/x17_gmm_incr.py
++++ src/x17_gmm_incr.py
+@@ -97,9 +97,9 @@
+          "--query-gpu=uuid,memory.used,utilization.gpu",
+          "--format=csv,noheader,nounits"],
+         check=True, capture_output=True, text=True).stdout.strip()
+     uuid, used, util = [v.strip() for v in out.splitlines()[0].split(",")]
+-    return uuid.replace("GPU-", ""), int(used), int(util)
++    return uuid, int(used), int(util)
+ 
+ 
+ def pick_free_gpu(max_used_mib: int = 500) -> str | None:
+     """First idle GPU (<= max_used_mib, 0% util) as a CUDA UUID string."""
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x17_gmm_incr.py
+Index: src/x17_gmm_incr.py
+===================================================================
+--- src/x17_gmm_incr.py
++++ src/x17_gmm_incr.py
+@@ -121,16 +121,16 @@
+         return "cpu", {"device": "cpu"}
+     uuid = gpu_uuid or pick_free_gpu(max_used_mib)
+     if uuid is None:
+         return "cpu", {"device": "cpu", "note": "no free GPU; fell back to CPU"}
+-    uuid = uuid.replace("GPU-", "")
++    uuid = uuid if uuid.startswith("GPU-") else f"GPU-{uuid}"
+     os.environ["CUDA_VISIBLE_DEVICES"] = uuid
+     import torch
+ 
+     if not torch.cuda.is_available():
+         return "cpu", {"device": "cpu", "note": "torch sees no CUDA; CPU"}
+-    got = str(torch.cuda.get_device_properties(0).uuid).replace("GPU-", "")
+-    assert got == uuid, (got, uuid)
++    got = str(torch.cuda.get_device_properties(0).uuid)
++    assert got.replace("GPU-", "") == uuid.replace("GPU-", ""), (got, uuid)
+     torch.set_grad_enabled(False)
+     torch.backends.cuda.matmul.allow_tf32 = False
+     torch.backends.cudnn.allow_tf32 = False
+     info = {"device": "cuda:0", "uuid": uuid,
+
+> build · deepseek-v4.1-flash
+[0m$ [0muv run --project gpu python -c "
+from src.x17_gmm_incr import select_device
+d,i=select_device(False,None); print(d,i)
+import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))
+"
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+cuda:0 {'device': 'cuda:0', 'uuid': 'GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1', 'gpu_name': 'NVIDIA GeForce RTX 2080 Ti', 'vram_free_mib': 10347, 'torch_version': '2.5.1+cu121', 'torch_cuda': '12.1'}
+True NVIDIA GeForce RTX 2080 Ti
+> build · deepseek-v4.1-flash
+[0m$ [0mtimeout 400 uv run --project gpu python -u -m src.x17_gmm_incr --datasets grabmyo --p 128 --orders 0 --no-report 2>&1 | tail -20; echo "exit=$?"
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x17] device=cuda:0 {'device': 'cuda:0', 'uuid': 'GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4', 'gpu_name': 'NVIDIA GeForce RTX 2080 Ti', 'vram_free_mib': 10667, 'torch_version': '2.5.1+cu121', 'torch_cuda': '12.1'}
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+[x17] grabmyo x4q3 d=10626 n=28888/3632/12040
+[x17] grabmyo_x4q3_pca128_h3full_K16_inc_o0_s0 A_T=81.95 pooled=81.95 avg_inc=89.29 forget=6.13 mem=21.4MiB (28s)
+exit=0
+> build · deepseek-v4.1-flash
+[0m$ [0muv run --project gpu python -u -m src.x17_gmm_incr --datasets grabmyo,wisdm --p 128,256 --orders 0,1,2,3,4 2>&1
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x17] device=cuda:0 {'device': 'cuda:0', 'uuid': 'GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248', 'gpu_name': 'NVIDIA GeForce RTX 2080 Ti', 'vram_free_mib': 10667, 'torch_version': '2.5.1+cu121', 'torch_cuda': '12.1'}
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+[x17] grabmyo x4q3 d=10626 n=28888/3632/12040
+[x17] grabmyo_x4q3_pca128_h3full_K16_inc_o0_s0 A_T=81.95 pooled=81.95 avg_inc=89.29 forget=6.13 mem=21.4MiB (24s)
+[x17] grabmyo_x4q3_pca256_h3full_K16_inc_o0_s0 A_T=80.07 pooled=80.07 avg_inc=87.74 forget=5.77 mem=74.7MiB (26s)
+[x17] grabmyo_x4q3_pca128_h3full_K16_inc_o1_s0 A_T=81.59 pooled=81.59 avg_inc=88.29 forget=5.58 mem=21.4MiB (20s)
+[x17] grabmyo_x4q3_pca256_h3full_K16_inc_o1_s0 A_T=80.21 pooled=80.21 avg_inc=87.60 forget=5.05 mem=74.7MiB (28s)
+[x17] grabmyo_x4q3_pca128_h3full_K16_inc_o2_s0 A_T=82.55 pooled=82.55 avg_inc=89.76 forget=5.77 mem=21.4MiB (24s)
+[x17] grabmyo_x4q3_pca256_h3full_K16_inc_o2_s0 A_T=80.66 pooled=80.66 avg_inc=88.24 forget=5.80 mem=74.7MiB (29s)
+[x17] grabmyo_x4q3_pca128_h3full_K16_inc_o3_s0 A_T=82.49 pooled=82.49 avg_inc=87.88 forget=5.91 mem=21.4MiB (27s)
+[x17] grabmyo_x4q3_pca256_h3full_K16_inc_o3_s0 A_T=80.39 pooled=80.39 avg_inc=86.63 forget=6.13 mem=74.7MiB (35s)
+[x17] grabmyo_x4q3_pca128_h3full_K16_inc_o4_s0 A_T=82.44 pooled=82.44 avg_inc=89.13 forget=6.60 mem=21.4MiB (34s)
+[x17] grabmyo_x4q3_pca256_h3full_K16_inc_o4_s0 A_T=80.92 pooled=80.92 avg_inc=88.04 forget=6.62 mem=74.7MiB (33s)
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/wisdm_s0 d=10026
+[x17] wisdm x4q3 d=10026 n=14542/1832/6062
+[x17] wisdm_x4q3_pca128_h3full_K16_inc_o0_s0 A_T=67.39 pooled=67.34 avg_inc=75.12 forget=11.92 mem=23.2MiB (22s)
+[x17] wisdm_x4q3_pca256_h3full_K16_inc_o0_s0 A_T=72.09 pooled=72.02 avg_inc=78.89 forget=10.05 mem=82.2MiB (27s)
+[x17] wisdm_x4q3_pca128_h3full_K16_inc_o1_s0 A_T=60.80 pooled=60.82 avg_inc=75.57 forget=10.29 mem=23.2MiB (20s)
+[x17] wisdm_x4q3_pca256_h3full_K16_inc_o1_s0 A_T=64.26 pooled=64.27 avg_inc=77.56 forget=10.18 mem=82.2MiB (28s)
+[x17] wisdm_x4q3_pca128_h3full_K16_inc_o2_s0 A_T=67.06 pooled=67.24 avg_inc=81.28 forget=11.85 mem=23.2MiB (24s)
+[x17] wisdm_x4q3_pca256_h3full_K16_inc_o2_s0 A_T=68.41 pooled=68.57 avg_inc=82.09 forget=11.06 mem=82.2MiB (18s)
+[x17] wisdm_x4q3_pca128_h3full_K16_inc_o3_s0 A_T=68.15 pooled=68.05 avg_inc=78.62 forget=9.80 mem=23.2MiB (25s)
+[x17] wisdm_x4q3_pca256_h3full_K16_inc_o3_s0 A_T=70.74 pooled=70.65 avg_inc=79.97 forget=10.55 mem=82.2MiB (34s)
+[x17] wisdm_x4q3_pca128_h3full_K16_inc_o4_s0 A_T=66.03 pooled=65.97 avg_inc=77.29 forget=12.30 mem=23.2MiB (23s)
+[x17] wisdm_x4q3_pca256_h3full_K16_inc_o4_s0 A_T=71.54 pooled=71.49 avg_inc=80.84 forget=8.33 mem=82.2MiB (28s)
+[x17] report /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x17_report.md (20 runs)
+> build · deepseek-v4.1-flash
+[0m$ [0mcat experiments/reports/x17_report.md; echo; grep -n "wisdm.*h3f\|wisdm.*H3-full" experiments/results.jsonl | tail -8
+# x17_gmm_incr — task-incremental per-class full-covariance GMM (x4q3, seed 0)
+
+Protocol: 2 classes/task, class order `RandomState(1234+o)` (o=0..4); task-0 fit rows only for feature standardisation + PCA, frozen; one full-cov GMM (K=16, LW shrinkage as x14 H3-full) per class, fitted when the class arrives, never updated; argmax class log-likelihood over seen classes (equal priors).
+
+| dataset | p | order | A_T | pooled | avg inc | forgetting | mem MiB |
+|---|---|---|---|---|---|---|---|
+| grabmyo | 128 | 0 | 81.95 | 81.95 | 89.29 | 6.13 | 21.4 |
+| grabmyo | 128 | 1 | 81.59 | 81.59 | 88.29 | 5.58 | 21.4 |
+| grabmyo | 128 | 2 | 82.55 | 82.55 | 89.76 | 5.77 | 21.4 |
+| grabmyo | 128 | 3 | 82.49 | 82.49 | 87.88 | 5.91 | 21.4 |
+| grabmyo | 128 | 4 | 82.44 | 82.44 | 89.13 | 6.60 | 21.4 |
+| grabmyo | 256 | 0 | 80.07 | 80.07 | 87.74 | 5.77 | 74.7 |
+| grabmyo | 256 | 1 | 80.21 | 80.21 | 87.60 | 5.05 | 74.7 |
+| grabmyo | 256 | 2 | 80.66 | 80.66 | 88.24 | 5.80 | 74.7 |
+| grabmyo | 256 | 3 | 80.39 | 80.39 | 86.63 | 6.13 | 74.7 |
+| grabmyo | 256 | 4 | 80.92 | 80.92 | 88.04 | 6.62 | 74.7 |
+| wisdm | 128 | 0 | 67.39 | 67.34 | 75.12 | 11.92 | 23.2 |
+| wisdm | 128 | 1 | 60.80 | 60.82 | 75.57 | 10.29 | 23.2 |
+| wisdm | 128 | 2 | 67.06 | 67.24 | 81.28 | 11.85 | 23.2 |
+| wisdm | 128 | 3 | 68.15 | 68.05 | 78.62 | 9.80 | 23.2 |
+| wisdm | 128 | 4 | 66.03 | 65.97 | 77.29 | 12.30 | 23.2 |
+| wisdm | 256 | 0 | 72.09 | 72.02 | 78.89 | 10.05 | 82.2 |
+| wisdm | 256 | 1 | 64.26 | 64.27 | 77.56 | 10.18 | 82.2 |
+| wisdm | 256 | 2 | 68.41 | 68.57 | 82.09 | 11.06 | 82.2 |
+| wisdm | 256 | 3 | 70.74 | 70.65 | 79.97 | 10.55 | 82.2 |
+| wisdm | 256 | 4 | 71.54 | 71.49 | 80.84 | 8.33 | 82.2 |
+
+## Per-dataset summary (mean ± SD over the 5 orders)
+
+| dataset | p | A_T | pooled | avg inc | forgetting | mem MiB | TRACE | A_T − TRACE |
+|---|---|---|---|---|---|---|---|---|
+| grabmyo | 128 | 82.21 ± 0.42 | 82.21 ± 0.42 | 88.87 ± 0.77 | 6.00 ± 0.39 | 21.4 ± 0.0 | 82.46 | -0.25 |
+| grabmyo | 256 | 80.45 ± 0.35 | 80.45 ± 0.35 | 87.65 ± 0.62 | 5.87 ± 0.57 | 74.7 ± 0.0 | 82.46 | -2.01 |
+| wisdm | 128 | 65.88 ± 2.95 | 65.88 ± 2.93 | 77.58 ± 2.50 | 11.23 ± 1.11 | 23.2 ± 0.0 | 80.02 | -14.14 |
+| wisdm | 256 | 69.41 ± 3.20 | 69.40 ± 3.16 | 79.87 ± 1.75 | 10.03 ± 1.03 | 82.2 ± 0.0 | 80.02 | -10.61 |
+
+A_T = mean over tasks of task-test accuracy after the final task; pooled = accuracy over all test samples; avg inc = mean over steps of seen-class pooled accuracy; forgetting = mean over tasks of (best post-arrival accuracy − final accuracy).
+mem = fp32 standardiser mean/std + PCA mean/basis + GMM weights/means/Cholesky factors. Features are the cached x4q3 blocks; their upstream per-block z-score was fitted on all fit classes before x14/x17 (documented in the x14 audit).
+
+401:{"run_id": "wisdm_x4q3_pca128_h3full_K16_inc_o1_s0", "exp_id": "x17_gmm_incr", "timestamp": "2026-11-26T23:12:01", "gpu": "GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "features": "x4q3", "proj": "pca", "p": 128, "head": "H3-full-K16", "order": 1, "spec": {"kind": "h3", "cov": "full", "K": 16, "seed": 0, "max_iter": 10}, "seed": 0}, "metrics": {"final_acc": 60.796815305201726, "pooled_acc": 60.821511052457936, "avg_inc_acc": 75.57490054421936, "forgetting": 10.286753830741828, "retained_mib": 23.15196990966797}, "duration_sec": 19.848454531282187, "status": "ok", "notes": "incremental"}
+402:{"run_id": "wisdm_x4q3_pca256_h3full_K16_inc_o1_s0", "exp_id": "x17_gmm_incr", "timestamp": "2026-11-26T23:12:36", "gpu": "GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "features": "x4q3", "proj": "pca", "p": 256, "head": "H3-full-K16", "order": 1, "spec": {"kind": "h3", "cov": "full", "K": 16, "seed": 0, "max_iter": 10}, "seed": 0}, "metrics": {"final_acc": 64.25668595214273, "pooled_acc": 64.26921807984164, "avg_inc_acc": 77.55577985182252, "forgetting": 10.175914005399806, "retained_mib": 82.18810272216797}, "duration_sec": 27.548446904867887, "status": "ok", "notes": "incremental"}
+403:{"run_id": "wisdm_x4q3_pca128_h3full_K16_inc_o2_s0", "exp_id": "x17_gmm_incr", "timestamp": "2026-11-26T23:13:07", "gpu": "GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "features": "x4q3", "proj": "pca", "p": 128, "head": "H3-full-K16", "order": 2, "spec": {"kind": "h3", "cov": "full", "K": 16, "seed": 0, "max_iter": 10}, "seed": 0}, "metrics": {"final_acc": 67.05511189933748, "pooled_acc": 67.23853513691851, "avg_inc_acc": 81.27820754333364, "forgetting": 11.847402491798983, "retained_mib": 23.15196990966797}, "duration_sec": 24.03946816921234, "status": "ok", "notes": "incremental"}
+404:{"run_id": "wisdm_x4q3_pca256_h3full_K16_inc_o2_s0", "exp_id": "x17_gmm_incr", "timestamp": "2026-11-26T23:13:33", "gpu": "GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "features": "x4q3", "proj": "pca", "p": 256, "head": "H3-full-K16", "order": 2, "spec": {"kind": "h3", "cov": "full", "K": 16, "seed": 0, "max_iter": 10}, "seed": 0}, "metrics": {"final_acc": 68.41027117336444, "pooled_acc": 68.5747278126031, "avg_inc_acc": 82.09083849400355, "forgetting": 11.057329670989835, "retained_mib": 82.18810272216797}, "duration_sec": 17.901171281933784, "status": "ok", "notes": "incremental"}
+405:{"run_id": "wisdm_x4q3_pca128_h3full_K16_inc_o3_s0", "exp_id": "x17_gmm_incr", "timestamp": "2026-11-26T23:14:02", "gpu": "GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "features": "x4q3", "proj": "pca", "p": 128, "head": "H3-full-K16", "order": 3, "spec": {"kind": "h3", "cov": "full", "K": 16, "seed": 0, "max_iter": 10}, "seed": 0}, "metrics": {"final_acc": 68.15260915728543, "pooled_acc": 68.04684922467831, "avg_inc_acc": 78.62475908143905, "forgetting": 9.800495870504372, "retained_mib": 23.15196990966797}, "duration_sec": 24.58720850199461, "status": "ok", "notes": "incremental"}
+406:{"run_id": "wisdm_x4q3_pca256_h3full_K16_inc_o3_s0", "exp_id": "x17_gmm_incr", "timestamp": "2026-11-26T23:14:46", "gpu": "GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "features": "x4q3", "proj": "pca", "p": 256, "head": "H3-full-K16", "order": 3, "spec": {"kind": "h3", "cov": "full", "K": 16, "seed": 0, "max_iter": 10}, "seed": 0}, "metrics": {"final_acc": 70.73723360113655, "pooled_acc": 70.65324975255692, "avg_inc_acc": 79.97111187234208, "forgetting": 10.546268400245829, "retained_mib": 82.18810272216797}, "duration_sec": 34.236115984618664, "status": "ok", "notes": "incremental"}
+409:{"run_id": "wisdm_x4q3_pca128_h3full_K16_inc_o4_s0", "exp_id": "x17_gmm_incr", "timestamp": "2026-11-26T23:15:19", "gpu": "GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "features": "x4q3", "proj": "pca", "p": 128, "head": "H3-full-K16", "order": 4, "spec": {"kind": "h3", "cov": "full", "K": 16, "seed": 0, "max_iter": 10}, "seed": 0}, "metrics": {"final_acc": 66.02544678025296, "pooled_acc": 65.96832728472451, "avg_inc_acc": 77.28868665664139, "forgetting": 12.299013321301985, "retained_mib": 23.15196990966797}, "duration_sec": 23.360667921602726, "status": "ok", "notes": "incremental"}
+412:{"run_id": "wisdm_x4q3_pca256_h3full_K16_inc_o4_s0", "exp_id": "x17_gmm_incr", "timestamp": "2026-11-26T23:15:54", "gpu": "GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "features": "x4q3", "proj": "pca", "p": 256, "head": "H3-full-K16", "order": 4, "spec": {"kind": "h3", "cov": "full", "K": 16, "seed": 0, "max_iter": 10}, "seed": 0}, "metrics": {"final_acc": 71.53664382681256, "pooled_acc": 71.49455625206203, "avg_inc_acc": 80.83544358027581, "forgetting": 8.334254964544987, "retained_mib": 82.18810272216797}, "duration_sec": 28.042404744774103, "status": "ok", "notes": "incremental"}
+> build · deepseek-v4.1-flash
+[0m$ [0mfor d in results/raw_x14/wisdm_x4q3_pca*_h3f_s0 results/raw_x14/wisdm_x13base_pca*_h3f_s0; do [ -f "$d/metrics.json" ] && uv run python -c "
+import json,sys
+m=json.load(open('$d/metrics.json'))
+print(m['run_id'], round(m['val_acc'],2), round(m['test_acc'],2), round(m['retained_mib'],1))
+"; done
+wisdm_x4q3_pca512_h3f_s0 62.5 65.98 308.1
+wisdm_x13base_pca512_h3f_s0 60.21 62.39 327.6
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "def standardize_all" [90min src/x1_offline.py · 1 match[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x1_offline.py [90m[limit=14, offset=96][0m
+> build · deepseek-v4.1-flash
+[0m← [0mWrite experiments/reviews/x14_gmm_audit.md
+Created file successfully: experiments/reviews/x14_gmm_audit.md
+> build · deepseek-v4.1-flash
+[0m$ [0mgit status --short; echo; uv run python -m py_compile src/x17_gmm_incr.py && echo compile-ok; uv run pytest tests/test_x17_gmm_incr.py -q 2>&1 | tail -3; echo; uv run --project gpu python -m src.x17_gmm_incr --report-only 2>&1 | tail -2
+M .gitignore
+ M paper/tab_drift.tex
+ M paper/tab_main.tex
+ M paper/tab_memory.tex
+ M pyproject.toml
+ M research_log.md
+ M uv.lock
+?? DECISIONS.md
+?? cache/
+?? experiments/agent_logs/
+?? experiments/reports/.x13_report.lock
+?? experiments/reports/.x14_report.lock
+?? experiments/reports/verify_tsacl_trace.md
+?? experiments/reports/x10b_report.md
+?? experiments/reports/x10b_report_dry.md
+?? experiments/reports/x11_report.md
+?? experiments/reports/x11_report_dry.md
+?? experiments/reports/x12_report.md
+?? experiments/reports/x13_report.md
+?? experiments/reports/x14_report.md
+?? experiments/reports/x15_report.md
+?? experiments/reports/x16_stage1.md
+?? experiments/reports/x16_stage1.md.lock
+?? experiments/reports/x16_stage1_dry.md
+?? experiments/reports/x16_stage1_dry.md.lock
+?? experiments/reports/x17_report.md
+?? experiments/reports/x2_report.md
+?? experiments/reports/x3_report.md
+?? experiments/reports/x4_report.md
+?? experiments/reports/x5_report.md
+?? experiments/reports/x6_report.md
+?? experiments/reports/x7_report.md
+?? experiments/reports/x8_report.md
+?? experiments/reports/x9_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o0_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o1_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o2_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o3_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o0_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o1_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o2_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o3_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o4_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o0_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o1_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o2_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o3_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o4_report.md
+?? experiments/reports/x9_wisdm_o1_report.md
+?? experiments/reports/x9_wisdm_o2_report.md
+?? experiments/reports/x9_wisdm_o3_report.md
+?? experiments/reports/x9_wisdm_o4_report.md
+?? experiments/results.jsonl
+?? experiments/reviews/x13_audit.md
+?? experiments/reviews/x14_gmm_audit.md
+?? experiments/specs/x10_multirocket_hydra.md
+?? experiments/specs/x11_rocket_max.md
+?? experiments/specs/x12_gpu.md
+?? experiments/specs/x13_novel.md
+?? experiments/specs/x14_nonlinear_heads.md
+?? experiments/specs/x15_trees.md
+?? experiments/specs/x16_rosa.md
+?? experiments/specs/x1_offline.md
+?? experiments/specs/x2_probe.md
+?? experiments/specs/x3_wide_lift.md
+?? experiments/specs/x4_grabmyo.md
+?? experiments/specs/x5_perchannel.md
+?? experiments/specs/x6_incremental.md
+?? experiments/specs/x7_kernel_ceiling.md
+?? experiments/specs/x8_width_curve.md
+?? experiments/specs/x9_gcv.md
+?? gpu/
+?? results/
+?? scripts/run_x4.sh
+?? scripts/sweep_c2.sh
+?? scripts/sweep_c3.sh
+?? scripts/x13_launch.sh
+?? scripts/x13_wave.sh
+?? scripts/x9_rest.sh
+?? src/featcache.py
+?? src/gpu_probe.py
+?? src/gpu_ridge.py
+?? src/rosa.py
+?? src/x10_mrh.py
+?? src/x10b_fast.py
+?? src/x11_rocket.py
+?? src/x13_heads.py
+?? src/x13_minirocket.py
+?? src/x13_probe.py
+?? src/x13_report.py
+?? src/x14_heads.py
+?? src/x15_trees.py
+?? src/x16_rosa.py
+?? src/x17_gmm_incr.py
+?? src/x1_offline.py
+?? src/x2_probe.py
+?? src/x3_wide_lift.py
+?? src/x4_grabmyo.py
+?? src/x5_perchannel.py
+?? src/x6_incremental.py
+?? src/x7_kernel_ceiling.py
+?? src/x8_width_curve.py
+?? src/x9_gcv.py
+?? tests/test_x1.py
+?? tests/test_x10.py
+?? tests/test_x11.py
+?? tests/test_x13.py
+?? tests/test_x14.py
+?? tests/test_x16.py
+?? tests/test_x17_gmm_incr.py
+?? tests/test_x2.py
+?? tests/test_x3.py
+?? tests/test_x4.py
+?? tests/test_x5.py
+?? tests/test_x6.py
+?? tests/test_x7.py
+?? tests/test_x8.py
+?? tests/test_x9.py
+
+compile-ok
+..                                                                       [100%]
+2 passed in 4.54s
+
+[x17] report /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x17_report.md (20 runs)
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x17_gmm_incr.py
+Index: src/x17_gmm_incr.py
+===================================================================
+--- src/x17_gmm_incr.py
++++ src/x17_gmm_incr.py
+@@ -344,8 +344,13 @@
+         "mem = fp32 standardiser mean/std + PCA mean/basis + GMM "
+         "weights/means/Cholesky factors. Features are the cached x4q3 blocks; "
+         "their upstream per-block z-score was fitted on all fit classes before "
+         "x14/x17 (documented in the x14 audit).",
++        "Reference: x14 offline H3-full on the same features (all classes "
++        "fitted before evaluation) scored GrabMyo 82.74 (pca128) and WISDM "
++        "65.98 (pca512), so the WISDM gap to TRACE is a head/feature limit, "
++        "not the incremental schedule; forgetting is only added-class "
++        "argmax competition because no head is updated.",
+     ]
+     return "\n".join(lines) + "\n"
+ 
+ 
+
+> build · deepseek-v4.1-flash
+[0m$ [0muv run --project gpu python -m src.x17_gmm_incr --report-only 2>&1 | tail -2; echo; tail -12 experiments/reports/x17_report.md
+[x17] report /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x17_report.md (20 runs)
+
+## Per-dataset summary (mean ± SD over the 5 orders)
+
+| dataset | p | A_T | pooled | avg inc | forgetting | mem MiB | TRACE | A_T − TRACE |
+|---|---|---|---|---|---|---|---|---|
+| grabmyo | 128 | 82.21 ± 0.42 | 82.21 ± 0.42 | 88.87 ± 0.77 | 6.00 ± 0.39 | 21.4 ± 0.0 | 82.46 | -0.25 |
+| grabmyo | 256 | 80.45 ± 0.35 | 80.45 ± 0.35 | 87.65 ± 0.62 | 5.87 ± 0.57 | 74.7 ± 0.0 | 82.46 | -2.01 |
+| wisdm | 128 | 65.88 ± 2.95 | 65.88 ± 2.93 | 77.58 ± 2.50 | 11.23 ± 1.11 | 23.2 ± 0.0 | 80.02 | -14.14 |
+| wisdm | 256 | 69.41 ± 3.20 | 69.40 ± 3.16 | 79.87 ± 1.75 | 10.03 ± 1.03 | 82.2 ± 0.0 | 80.02 | -10.61 |
+
+A_T = mean over tasks of task-test accuracy after the final task; pooled = accuracy over all test samples; avg inc = mean over steps of seen-class pooled accuracy; forgetting = mean over tasks of (best post-arrival accuracy − final accuracy).
+mem = fp32 standardiser mean/std + PCA mean/basis + GMM weights/means/Cholesky factors. Features are the cached x4q3 blocks; their upstream per-block z-score was fitted on all fit classes before x14/x17 (documented in the x14 audit).
+Reference: x14 offline H3-full on the same features (all classes fitted before evaluation) scored GrabMyo 82.74 (pca128) and WISDM 65.98 (pca512), so the WISDM gap to TRACE is a head/feature limit, not the incremental schedule; forgetting is only added-class argmax competition because no head is updated.
+> build · deepseek-v4.1-flash
+## A) Audit findings (`experiments/reviews/x14_gmm_audit.md`)
+
+**Claim verified.** `results/raw_x14/grabmyo_x4q3_pca128_h3f_s0/metrics.json` and log line 80 record val **83.122247**, test **82.740864**, retained **21.314453 MiB**. An independent re-fit with the same cached features, task-0 rows, p=128, full/K=16, seed 0 reproduced all three bit-for-bit.
+
+1. **PCA data:** fitted on **task-0 fit rows only** (`x14_heads.py:1167-1184`): fit split, classes of the first task under `preset_order` (GrabMyo classes 0,1; 3,611 rows). No val/test, no other classes. **Caveat upstream:** the cached `x4q3` features were themselves z-scored by `x4.probe_features` (`src/x4_grabmyo.py:217-222`) on **all fit rows of all classes** before x14; that statistic is baked into the cache and is *not* task-0 limited.
+2. **Standardisation stats:** per-feature mean/population-SD of `Pf[rows0]` (task-0 fit only), float64 computed, stored fp32, `std<1e-8→1`, applied frozen to all splits (`x14_heads.py:108-126`). Same upstream all-class caveat.
+3. **Selection — VAL only:** p swept 128/256/512 and **p=128** chosen on val (83.12 vs 80.59 vs 79.16); K swept {4,16} and **K=16** chosen on val (83.12 vs 74.28); full vs diag are separate swept families, full wins on val. Regularisation is **not tuned**: per-component Ledoit-Wolf shrinkage in every EM M-step, eigenvalue ridge `max(1e-8·tr/p,1e-10)`, Cholesky jitter; no `reg_covar`. Fixed `max_iter=10`, `tol=5e-4`.
+4. **Test use:** no code path uses test for selection (`_select` is val-only; report grouping is val-based). Weak exposure: test accuracy is computed, printed, and stored in `grid.jsonl` for every candidate before selection completes.
+5. **Per-class GMM data:** yes, each class GMM is fitted only on `Zf[y_fit==c]` (`_fit_and_eval`, `x14_heads.py:1086-1089`); k-means init, initial covariance and all EM statistics are class-local, no pooled/shared H3 statistic.
+6. **Memory accounting:** 21.314 MiB = GMM weights/means/Cholesky `C·K·(1+p+p²)·4` = 16.126 MiB + PCA `V` `d·p·4` = 5.188 MiB. It **omits** x14 standardiser mean/std (0.081 MiB) and PCA centring mean (0.041 MiB), so strict “PCA + standardisation + GMM” state is ~21.44 MiB; the 1.8 GB upstream feature cache and GPU allocator overhead are also excluded.
+
+**Verdict:** numbers and protocol discipline hold within x14; two qualifications: upstream all-class feature z-score, and test metrics being materialised during the sweep.
+
+## B) Incremental results (`experiments/reports/x17_report.md`)
+
+Protocol: orders `RandomState(1234+o)`, 2 classes/task, seed 0, task-0-only frozen standardisation/PCA, per-class full-cov GMM K=16 (x14 LW regularisation), argmax over seen classes. GPU used by UUID (`GPU-acdb7bbc…`). New test `tests/test_x17_gmm_incr.py` passes (batch vs task-by-task full-cov GMMs identical; metric summary check).
+
+| dataset | p | order | A_T | pooled | avg inc | forgetting | mem MiB |
+|---|---|---|---|---|---|---|---|
+| grabmyo | 128 | 0 | 81.95 | 81.95 | 89.29 | 6.13 | 21.4 |
+| grabmyo | 128 | 1 | 81.59 | 81.59 | 88.29 | 5.58 | 21.4 |
+| grabmyo | 128 | 2 | 82.55 | 82.55 | 89.76 | 5.77 | 21.4 |
+| grabmyo | 128 | 3 | 82.49 | 82.49 | 87.88 | 5.91 | 21.4 |
+| grabmyo | 128 | 4 | 82.44 | 82.44 | 89.13 | 6.60 | 21.4 |
+| grabmyo | 256 | 0 | 80.07 | 80.07 | 87.74 | 5.77 | 74.7 |
+| grabmyo | 256 | 1 | 80.21 | 80.21 | 87.60 | 5.05 | 74.7 |
+| grabmyo | 256 | 2 | 80.66 | 80.66 | 88.24 | 5.80 | 74.7 |
+| grabmyo | 256 | 3 | 80.39 | 80.39 | 86.63 | 6.13 | 74.7 |
+| grabmyo | 256 | 4 | 80.92 | 80.92 | 88.04 | 6.62 | 74.7 |
+| wisdm | 128 | 0 | 67.39 | 67.34 | 75.12 | 11.92 | 23.2 |
+| wisdm | 128 | 1 | 60.80 | 60.82 | 75.57 | 10.29 | 23.2 |
+| wisdm | 128 | 2 | 67.06 | 67.24 | 81.28 | 11.85 | 23.2 |
+| wisdm | 128 | 3 | 68.15 | 68.05 | 78.62 | 9.80 | 23.2 |
+| wisdm | 128 | 4 | 66.03 | 65.97 | 77.29 | 12.30 | 23.2 |
+| wisdm | 256 | 0 | 72.09 | 72.02 | 78.89 | 10.05 | 82.2 |
+| wisdm | 256 | 1 | 64.26 | 64.27 | 77.56 | 10.18 | 82.2 |
+| wisdm | 256 | 2 | 68.41 | 68.57 | 82.09 | 11.06 | 82.2 |
+| wisdm | 256 | 3 | 70.74 | 70.65 | 79.97 | 10.55 | 82.2 |
+| wisdm | 256 | 4 | 71.54 | 71.49 | 80.84 | 8.33 | 82.2 |
+
+**Mean ± SD over 5 orders vs TRACE**
+
+| dataset | p | A_T | pooled | avg inc | forgetting | mem MiB | TRACE | Δ |
+|---|---|---|---|---|---|---|---|---|
+| grabmyo | 128 | 82.21 ± 0.42 | 82.21 ± 0.42 | 88.87 ± 0.77 | 6.00 ± 0.39 | 21.4 ± 0.0 | 82.46 | −0.25 |
+| grabmyo | 256 | 80.45 ± 0.35 | 80.45 ± 0.35 | 87.65 ± 0.62 | 5.87 ± 0.57 | 74.7 ± 0.0 | 82.46 | −2.01 |
+| wisdm | 128 | 65.88 ± 2.95 | 65.88 ± 2.93 | 77.58 ± 2.50 | 11.23 ± 1.11 | 23.2 ± 0.0 | 80.02 | −14.14 |
+| wisdm | 256 | 69.41 ± 3.20 | 69.40 ± 3.16 | 79.87 ± 1.75 | 10.03 ± 1.03 | 82.2 ± 0.0 | 80.02 | −10.61 |
+
+GrabMyo matches TRACE within 0.25 points at p=128; WISDM is far below. That is consistent with the head family, not the incremental schedule: x14 offline H3-full on the same features scores WISDM 65.98 (pca512) and GrabMyo 82.74 (pca128). Forgetting here is only added-class argmax competition, since no per-class GMM is ever updated.

@@ -1,0 +1,27 @@
+{
+  "run_id": "grabmyo_P6_P3b+P3a_s0_dry",
+  "dataset": "grabmyo",
+  "probe": "P6",
+  "variant": "P3b+P3a",
+  "p6_sources": [
+    {
+      "probe": "P3b",
+      "variant": null
+    },
+    {
+      "probe": "P3a",
+      "variant": null
+    }
+  ],
+  "seed": 0,
+  "dry_run": true,
+  "threads": 4,
+  "n_fit": 400,
+  "n_val": 400,
+  "n_test": 1000,
+  "n_kernels": [
+    600,
+    600
+  ],
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes"
+}

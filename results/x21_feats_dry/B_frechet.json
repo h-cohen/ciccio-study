@@ -1,0 +1,7 @@
+{
+  "probe": "B",
+  "variant": "B_frechet",
+  "d": 2030,
+  "task0_val_acc": 71.42857142857143,
+  "note": ""
+}

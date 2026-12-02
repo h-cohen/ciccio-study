@@ -1,0 +1,60 @@
+{
+  "run_id": "wisdm_x4q3_rnd512_h5_s0",
+  "exp_id": "x14_nonlinear_heads",
+  "mode": "offline",
+  "report_group": "wisdm|x4q3|rnd|h5",
+  "dataset": "wisdm",
+  "features": "x4q3",
+  "proj": "rnd",
+  "p": 512,
+  "family": "h5",
+  "head_tag": "H5-fuse",
+  "spec": {
+    "kind": "h5",
+    "base": "H1-r64",
+    "w": 1.0,
+    "lambda": 1e-06
+  },
+  "val_acc": 74.18122270742357,
+  "test_acc": 75.80006598482349,
+  "macro_test": 75.78199602812448,
+  "retained_mib": 1547.8986854553223,
+  "time_sec": 19.9119661077857,
+  "peak_mib": 8785,
+  "sweep_sec": 19.9119661077857,
+  "n_classes": 18,
+  "d": 10026,
+  "n_fit": 14542,
+  "seed": 0,
+  "gpu": {
+    "cuda_ordinal": 1,
+    "smi_index": 1,
+    "gpu_name": "NVIDIA GeForce RTX 2080 Ti",
+    "gpu_used_mib_before": 4,
+    "vram_free_mib": 10667,
+    "vram_total_mib": 10824,
+    "uuid": "d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798",
+    "torch_version": "2.5.1+cu121",
+    "torch_cuda": "12.1"
+  },
+  "dry_run": false,
+  "feature_meta": {
+    "features": "x4q3",
+    "dataset": "wisdm",
+    "base_probe": "Q3",
+    "block_dims": {
+      "mini": 9996,
+      "n_kernels": 10000,
+      "n_input_channels": 9,
+      "classic": 24,
+      "cov": 6
+    },
+    "source": "x4 Q3",
+    "d": 10026,
+    "build_sec": 307.24708258360624,
+    "cache": "hit",
+    "cache_dir": "/mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/wisdm_s0",
+    "git_hash_now": "fc95230873f3f2ad8c1cd407f25469c0fd287a40"
+  },
+  "timestamp": "2026-11-26T23:15:29"
+}

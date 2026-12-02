@@ -1,0 +1,397 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by reading the spec and relevant source files.
+[0m→ [0mRead experiments/specs/x5_perchannel.md 
+[0m→ [0mRead experiments/specs/x4_grabmyo.md 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x3_wide_lift.py 
+[0m→ [0mRead src/x2_probe.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x4_grabmyo.py 
+[0m→ [0mRead src/tscil_data.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x1_offline.py 
+[0m$ [0mls -la /mnt5/home/hadar/projects/minirocket-incremental-learning/tests /mnt5/home/hadar/projects/minirocket-incremental-learning/src /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports /mnt5/home/hadar/projects/minirocket-incremental-learning/results 2>&1 | head -n 100
+/mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports:
+total 52
+drwxrwxr-x 2 hadar hadar 4096 Nov 26 06:36 .
+drwxrwxr-x 8 hadar hadar 4096 Nov 26 04:22 ..
+-rw-rw-r-- 1 hadar hadar 1138 Nov 25 19:47 anchor_report.md
+-rw-rw-r-- 1 hadar hadar 8079 Nov 25 19:38 data_report.md
+-rw-rw-r-- 1 hadar hadar 3984 Nov 25 20:30 impl_report.md
+-rw-rw-r-- 1 hadar hadar 7497 Nov 25 19:27 lit_report.md
+-rw-rw-r-- 1 hadar hadar  954 Nov 25 21:49 paper_report.md
+-rw-rw-r-- 1 hadar hadar 1350 Nov 25 20:50 tables_fix.md
+-rw-rw-r-- 1 hadar hadar 1306 Nov 26 06:28 x2_report.md
+-rw-rw-r-- 1 hadar hadar  783 Nov 26 06:31 x3_report.md
+-rw-rw-r-- 1 hadar hadar  609 Nov 26 06:42 x4_report.md
+
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results:
+total 104
+drwxrwxr-x   8 hadar hadar  4096 Nov 26 06:27 .
+drwxrwxr-x  14 hadar hadar  4096 Nov 25 23:56 ..
+drwxrwxr-x   2 hadar hadar  4096 Nov 26 04:29 agg
+drwxrwxr-x 280 hadar hadar 12288 Nov 26 05:22 raw
+drwxrwxr-x  35 hadar hadar  4096 Nov 26 06:44 raw_x1
+drwxrwxr-x  32 hadar hadar  4096 Nov 26 06:28 raw_x2
+drwxrwxr-x   6 hadar hadar  4096 Nov 26 06:31 raw_x3
+drwxrwxr-x  13 hadar hadar  4096 Nov 26 06:42 raw_x4
+-rw-rw-r--   1 hadar hadar 61111 Nov 26 05:38 registry.csv
+
+/mnt5/home/hadar/projects/minirocket-incremental-learning/src:
+total 164
+drwxrwxr-x  3 hadar hadar  4096 Nov 26 06:25 .
+drwxrwxr-x 14 hadar hadar  4096 Nov 25 23:56 ..
+-rw-rw-r--  1 hadar hadar  4421 Nov 25 19:44 features.py
+-rw-rw-r--  1 hadar hadar  5233 Nov 25 19:44 head.py
+drwxrwxr-x  2 hadar hadar  4096 Nov 26 06:26 __pycache__
+-rw-rw-r--  1 hadar hadar 15853 Nov 25 19:46 run_n1.py
+-rw-rw-r--  1 hadar hadar  9343 Nov 25 19:38 tscil_data.py
+-rw-rw-r--  1 hadar hadar 24987 Nov 26 04:29 x1_offline.py
+-rw-rw-r--  1 hadar hadar 26838 Nov 26 04:49 x2_probe.py
+-rw-rw-r--  1 hadar hadar 21874 Nov 26 05:48 x3_wide_lift.py
+-rw-rw-r--  1 hadar hadar 24995 Nov 26 06:25 x4_grabmyo.py
+
+/mnt5/home/hadar/projects/minirocket-incremental-learning/tests:
+total 80
+drwxrwxr-x  3 hadar hadar 4096 Nov 26 06:26 .
+drwxrwxr-x 14 hadar hadar 4096 Nov 25 23:56 ..
+-rw-rw-r--  1 hadar hadar   98 Nov 25 19:29 conftest.py
+drwxrwxr-x  2 hadar hadar 4096 Nov 26 06:27 __pycache__
+-rw-rw-r--  1 hadar hadar 4138 Nov 25 19:30 test_data.py
+-rw-rw-r--  1 hadar hadar 4674 Nov 25 19:46 test_features.py
+-rw-rw-r--  1 hadar hadar 4041 Nov 25 19:48 test_head.py
+-rw-rw-r--  1 hadar hadar 5713 Nov 25 20:47 test_make_tables.py
+-rw-rw-r--  1 hadar hadar 4230 Nov 25 20:46 test_n1.py
+-rw-rw-r--  1 hadar hadar 3939 Nov 26 04:22 test_x1.py
+-rw-rw-r--  1 hadar hadar 7301 Nov 26 04:50 test_x2.py
+-rw-rw-r--  1 hadar hadar 5689 Nov 26 05:47 test_x3.py
+-rw-rw-r--  1 hadar hadar 7659 Nov 26 06:26 test_x4.py
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tests/test_x4.py 
+[0m→ [0mRead src/features.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/head.py 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && free -g && nproc && ls results/raw_x4 && for f in results/raw_x4/*/metrics.json; do python3 -c "import json,sys; m=json.load(open('$f')); print(m['run_id'], m['d'], m['n_fit'], m['solver'], round(m['time_sec']['total']), m['val_acc_ext'], m['acc_ext'])" 2>/dev/null; done | head -n 20
+total        used        free      shared  buff/cache   available
+Mem:             251          69          64           2         117         177
+Swap:              1           1           0
+40
+grabmyo_Q1_s0
+grabmyo_Q1_s0_dry
+grabmyo_Q2_s0
+grabmyo_Q2_s0_dry
+grabmyo_Q3_s0
+grabmyo_Q3_s0_dry
+grabmyo_Q4_s0_dry
+wisdm_Q1_s0_dry
+wisdm_Q2_s0_dry
+wisdm_Q3_s0_dry
+wisdm_Q4_s0_dry
+grabmyo_Q1_s0_dry 588 400 primal 14 39.25 38.3
+grabmyo_Q1_s0 9996 28888 primal 533 62.582599118942724 63.79568106312292
+grabmyo_Q2_s0_dry 812 400 primal 3 41.0 39.4
+grabmyo_Q2_s0 10220 28888 primal 321 62.968061674008815 63.81229235880399
+grabmyo_Q3_s0_dry 1218 400 primal 4 40.75 42.3
+grabmyo_Q4_s0_dry 800 400 primal 3 35.5 34.699999999999996
+wisdm_Q1_s0_dry 588 400 primal 4 33.5 35.9
+wisdm_Q2_s0_dry 612 400 primal 1 33.5 37.7
+wisdm_Q3_s0_dry 618 400 primal 0 34.0 37.5
+wisdm_Q4_s0_dry 800 400 primal 1 33.0 36.6
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls experiments/logs experiments/pids 2>&1 | head -n 30 && head -n 5 experiments/reports/x4_report.md
+experiments/logs:
+anchor_uwave.log
+sweep_c2.log
+sweep_c3.log
+sweep_n1.log
+x1.log
+x2.log
+x3.log
+x4.log
+
+experiments/pids:
+anchor_agent.pid
+anchor_uwave.pid
+data.pid
+impl.pid
+_launch.py
+lit.pid
+paper.pid
+review_r1.pid
+sweep_c2.pid
+sweep_c3.pid
+sweep_n1.pid
+tables_fix.pid
+x1_agent.pid
+x1.pid
+x2_agent.pid
+x2.pid
+x3_agent.pid
+x3.pid
+x4_agent.pid
+# x4_grabmyo — EMG-aware random-kernel features (EXPLORATORY)
+Spec: experiments/specs/x4_grabmyo.md. Seed 0. Identity input norm; offline joint ridge, extended grid logspace(-3,7,21); lambda on val, test reporting only. `*` = lambda on a grid edge. Threads: 12.
+Q2/Q3 add per-channel classic EMG features / covariance tangent features to Q1; Q4 lifts the best Q1-Q3 set (by VAL acc) with a ReLU M=20000.
+
+| dataset | probe | d | val acc | test acc | lambda | time |
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json,glob
+for f in sorted(glob.glob('results/raw_x2/wisdm_*/metrics.json'))[:6]:
+    m=json.load(open(f)); print(m['run_id'], 'd=',m['d'],'n_fit=',m['n_fit'],'n_val=',m['n_val'],'n_test=',m['n_test'],'solver=',m['solver'])
+" && cat .python-version 2>/dev/null; grep -n "aeon\|numpy\|scipy" pyproject.toml | head
+wisdm_P0_s0 d= 9996 n_fit= 14542 n_val= 1832 n_test= 6062 solver= primal
+wisdm_P0_s0_dry d= 588 n_fit= 400 n_val= 400 n_test= 1000 solver= primal
+wisdm_P1_M10000_s0 d= 10000 n_fit= 14542 n_val= 1832 n_test= 6062 solver= primal
+wisdm_P1_M20000_s0 d= 20000 n_fit= 14542 n_val= 1832 n_test= 6062 solver= primal
+wisdm_P1_M300_s0_dry d= 300 n_fit= 400 n_val= 400 n_test= 1000 solver= primal
+wisdm_P1_M500_s0_dry d= 500 n_fit= 400 n_val= 400 n_test= 1000 solver= primal
+3.11
+6:    "aeon>=1.6",
+7:    "numpy>=2.4.6",
+11:    "scipy>=1.17.1",
+37:# aeon 1.6 caps numba<0.64; the baseline extra pins numba>=0.68.1 for TSCIL soft-DTW.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && OMP_NUM_THREADS=4 uv run python -c "
+import numpy as np
+from aeon.transformations.collection.convolution_based import MiniRocket
+X=np.random.default_rng(0).standard_normal((10,1,64)).astype(np.float32)
+for nk in (840,420,3360,20,50):
+    tr=MiniRocket(n_kernels=nk,n_jobs=1,random_state=0); tr.fit(X)
+    Z=tr.transform(X)
+    print(nk, tr.n_kernels, Z.shape)
+"
+840 840 (10, 840)
+420 420 (10, 420)
+3360 3360 (10, 3360)
+20 20 (10, 84)
+50 50 (10, 84)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && OMP_NUM_THREADS=4 uv run python -c "
+import numpy as np
+from aeon.transformations.collection.convolution_based import MiniRocket
+X=np.random.default_rng(0).standard_normal((10,1,64)).astype(np.float32)
+for nk in (10,60,84,85,100,200,240):
+    tr=MiniRocket(n_kernels=nk,n_jobs=1,random_state=0); tr.fit(X)
+    print(nk, tr.transform(X).shape)
+"
+10 (10, 84)
+60 (10, 84)
+84 (10, 84)
+85 (10, 84)
+100 (10, 84)
+200 (10, 168)
+240 (10, 168)
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/reports/x3_report.md 
+[0m→ [0mRead experiments/reports/x2_report.md 
+> build · deepseek-v4.1-flash
+Now I'll write the implementation.
+[0m← [0mWrite src/x5_perchannel.py
+Created file successfully: src/x5_perchannel.py
+> build · deepseek-v4.1-flash
+[0m← [0mWrite tests/test_x5.py
+Created file successfully: tests/test_x5.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && OMP_NUM_THREADS=4 uv run pytest tests/test_x5.py -q 2>&1 | tail -n 25
+F.......                                                                 [100%]
+=================================== FAILURES ===================================
+_______________________ test_series_channels_x_and_x_env _______________________
+
+    def test_series_channels_x_and_x_env():
+        X = _toy_X()
+        assert np.array_equal(x5.series_channels(X, "x"), X)
+        A = x5.series_channels(X, "x_env")
+        C = X.shape[1]
+        assert A.shape == (X.shape[0], 2 * C, X.shape[2])
+        assert np.array_equal(A[:, :C], X)
+>       assert np.allclose(A[:, C:], np.abs(X))  # constant |x| -> envelope = |x|
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert False
+E        +  where False = <function allclose at 0x7f16142902b0>(array([[[0.18825984, 0.23950224, 0.26898533, ..., 0.8599112 ,\n         0.8348947 , 0.7488688 ],\n        [0.60090685, 0...005235 , 0.53383785, 0.7344143 , ..., 0.77417576,\n         0.8356644 , 0.9623173 ]]], shape=(10, 4, 64), dtype=float32), array([[[0.12573022, 0.13210486, 0.64042264, ..., 1.169802  ,\n         1.7393678 , 0.49591073],\n        [0.32896963, 0...9192103, 0.6596407 , 0.21389623, ..., 1.9825481 ,\n         0.78457916, 1.0836115 ]]], shape=(10, 4, 64), dtype=float32))
+E        +    where <function allclose at 0x7f16142902b0> = np.allclose
+E        +    and   array([[[0.12573022, 0.13210486, 0.64042264, ..., 1.169802  ,\n         1.7393678 , 0.49591073],\n        [0.32896963, 0...9192103, 0.6596407 , 0.21389623, ..., 1.9825481 ,\n         0.78457916, 1.0836115 ]]], shape=(10, 4, 64), dtype=float32) = <ufunc 'absolute'>(array([[[ 0.12573022, -0.13210486,  0.64042264, ..., -1.169802  ,\n          1.7393678 , -0.49591073],\n        [ 0.3289...03,  0.6596407 ,  0.21389623, ..., -1.9825481 ,\n         -0.78457916, -1.0836115 ]]], shape=(10, 4, 64), dtype=float32))
+E        +      where <ufunc 'absolute'> = np.abs
+
+tests/test_x5.py:36: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_x5.py::test_series_channels_x_and_x_env - AssertionError: a...
+1 failed, 7 passed in 6.57s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x5.py
+Index: tests/test_x5.py
+===================================================================
+--- tests/test_x5.py
++++ tests/test_x5.py
+@@ -32,9 +32,12 @@
+     A = x5.series_channels(X, "x_env")
+     C = X.shape[1]
+     assert A.shape == (X.shape[0], 2 * C, X.shape[2])
+     assert np.array_equal(A[:, :C], X)
+-    assert np.allclose(A[:, C:], np.abs(X))  # constant |x| -> envelope = |x|
++    # second half is the |x| moving average (window 8), not |x| itself
++    assert np.allclose(A[:, C:], x2.envelope_channels(X)[1])
++    const = np.full((2, 3, 32), -2.0, dtype=np.float32)
++    assert np.allclose(x5.series_channels(const, "x_env")[:, 3:], 2.0)
+     assert np.isfinite(A).all()
+     with pytest.raises(AssertionError):
+         x5.series_channels(X, "nope")
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x5.py
+Index: tests/test_x5.py
+===================================================================
+--- tests/test_x5.py
++++ tests/test_x5.py
+@@ -4,8 +4,9 @@
+ 
+ import numpy as np
+ import pytest
+ 
++from src import x2_probe as x2
+ from src import x5_perchannel as x5
+ 
+ 
+ def _toy_X(n=10, C=4, L=64, seed=0):
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && OMP_NUM_THREADS=4 uv run pytest tests/test_x5.py -q 2>&1 | tail -n 5
+........                                                                 [100%]
+8 passed in 6.55s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && OMP_NUM_THREADS=4 timeout 900 uv run python -m src.x5_perchannel --datasets grabmyo,wisdm --probes R1-R4 --threads 4 --dry-run 2>&1 | tail -n 20
+[x5] datasets=['grabmyo', 'wisdm'] probes=['R1', 'R2', 'R3', 'R4'] seed=0 threads=4 dry_run=True aeon=1.6.0
+[x5] grabmyo_R1_s0_dry: d=2352 solver=primal val_acc=39.50 acc_ext=45.20 lam_ext=3162 edge=False total=10s
+[x5] grabmyo_R2_s0_dry: d=4704 solver=primal val_acc=39.25 acc_ext=43.70 lam_ext=1e+04 edge=False total=23s
+[x5] grabmyo_R3_s0_dry: d=300 solver=primal val_acc=37.50 acc_ext=41.20 lam_ext=1000 edge=False total=3s
+[x5] wisdm_R1_s0_dry: d=252 solver=primal val_acc=28.00 acc_ext=28.50 lam_ext=31.62 edge=False total=0s
+[x5] wisdm_R2_s0_dry: d=504 solver=primal val_acc=32.00 acc_ext=29.10 lam_ext=316.2 edge=False total=1s
+[x5] wisdm_R4_s0_dry: d=300 solver=primal val_acc=29.50 acc_ext=28.20 lam_ext=100 edge=False total=0s
+> build · deepseek-v4.1-flash
+Dry-run passes. Now launching the full R1–R4 run detached.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && mkdir -p experiments/logs experiments/pids && nohup uv run python -m src.x5_perchannel --datasets grabmyo,wisdm --probes R1-R4 --threads 16 > experiments/logs/x5.log 2>&1 & echo $! > experiments/pids/x5.pid; sleep 2; cat experiments/pids/x5.pid
+3180049
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 20 && ps -o pid,ppid,etime,stat,cmd -p $(cat experiments/pids/x5.pid) ; echo ---; pgrep -af "src.x5_perchannel" | head; echo ---; tail -n 5 experiments/logs/x5.log
+PID    PPID     ELAPSED STAT CMD
+3180049       1       00:26 S    /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && mkdir -p experiments/logs experiments/pids && nohup uv run python -m src.x5_perchannel --datasets grabmyo,wisdm --probes R1-R4 --threads 16 > experiments/logs/x5.log 2>&1 & echo $! > experiments/pids/x5.pid; sleep 2; cat experiments/pids/x5.pid
+---
+3180049 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && mkdir -p experiments/logs experiments/pids && nohup uv run python -m src.x5_perchannel --datasets grabmyo,wisdm --probes R1-R4 --threads 16 > experiments/logs/x5.log 2>&1 & echo $! > experiments/pids/x5.pid; sleep 2; cat experiments/pids/x5.pid
+3180054 uv run python -m src.x5_perchannel --datasets grabmyo,wisdm --probes R1-R4 --threads 16
+3180057 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.x5_perchannel --datasets grabmyo,wisdm --probes R1-R4 --threads 16
+3180199 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 20 && ps -o pid,ppid,etime,stat,cmd -p $(cat experiments/pids/x5.pid) ; echo ---; pgrep -af "src.x5_perchannel" | head; echo ---; tail -n 5 experiments/logs/x5.log
+---
+[x5] datasets=['grabmyo', 'wisdm'] probes=['R1', 'R2', 'R3', 'R4'] seed=0 threads=16 dry_run=False aeon=1.6.0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && echo 3180057 > experiments/pids/x5.pid && ps -o pid,etime,nlwp,rss,stat,cmd -p 3180057
+PID     ELAPSED NLWP   RSS STAT CMD
+3180057       00:30   31 2776148 Rl /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.x5_perchannel --datasets grabmyo,wisdm --probes R1-R4 --threads 16
+> build · deepseek-v4.1-flash
+Full run is alive (R1 GrabMyo in progress). Waiting and monitoring.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 480; ps -o pid,etime,nlwp,rss,stat -p $(cat experiments/pids/x5.pid); echo ---; tail -n 3 experiments/logs/x5.log; echo ---; ls results/raw_x5/ 2>/dev/null | grep -v dry
+PID     ELAPSED NLWP   RSS STAT
+3180057       08:34   31 14068868 Rl
+---
+[x5] datasets=['grabmyo', 'wisdm'] probes=['R1', 'R2', 'R3', 'R4'] seed=0 threads=16 dry_run=False aeon=1.6.0
+---
+grabmyo_R1_s0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 600; ps -o pid,etime,nlwp,rss,stat -p $(cat experiments/pids/x5.pid); echo ---; tail -n 4 experiments/logs/x5.log
+PID     ELAPSED NLWP   RSS STAT
+3180057       18:37   31 17434148 Rl
+---
+[x5] datasets=['grabmyo', 'wisdm'] probes=['R1', 'R2', 'R3', 'R4'] seed=0 threads=16 dry_run=False aeon=1.6.0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 600; ps -o pid,etime,nlwp,rss,stat -p $(cat experiments/pids/x5.pid); echo ---; tail -n 4 experiments/logs/x5.log; echo ---; ls -l experiments/reports/x5_report.md 2>/dev/null
+PID     ELAPSED NLWP   RSS STAT
+3180057       28:41   31 17434296 Rl
+---
+[x5] datasets=['grabmyo', 'wisdm'] probes=['R1', 'R2', 'R3', 'R4'] seed=0 threads=16 dry_run=False aeon=1.6.0
+---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && pid=$(cat experiments/pids/x5.pid); a=$(awk '{print $14+$15}' /proc/$pid/stat); sleep 10; b=$(awk '{print $14+$15}' /proc/$pid/stat); echo "cpu_ticks_delta=$((b-a)) over 10s (100 ticks/s per core)"; grep -E "VmRSS|VmHWM|Threads" /proc/$pid/status
+cpu_ticks_delta=11866 over 10s (100 ticks/s per core)
+VmHWM:	19310128 kB
+VmRSS:	17434296 kB
+Threads:	31
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 600; ps -o pid,etime,nlwp,rss,stat -p $(cat experiments/pids/x5.pid); echo ---; tail -n 4 experiments/logs/x5.log; echo ---; test -f experiments/reports/x5_report.md && wc -l experiments/reports/x5_report.md
+PID     ELAPSED NLWP   RSS STAT
+3180057       38:59   31 26078092 Rl
+---
+[x5] datasets=['grabmyo', 'wisdm'] probes=['R1', 'R2', 'R3', 'R4'] seed=0 threads=16 dry_run=False aeon=1.6.0
+---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 600; ps -o pid,etime,nlwp,rss,stat -p $(cat experiments/pids/x5.pid); echo ---; tail -n 4 experiments/logs/x5.log
+PID     ELAPSED NLWP   RSS STAT
+3180057       49:04   31 26078092 Rl
+---
+[x5] datasets=['grabmyo', 'wisdm'] probes=['R1', 'R2', 'R3', 'R4'] seed=0 threads=16 dry_run=False aeon=1.6.0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 480; ps -o pid,etime,nlwp,rss,stat -p $(cat experiments/pids/x5.pid); echo ---; tail -n 4 experiments/logs/x5.log; echo ---; test -f experiments/reports/x5_report.md && cat experiments/reports/x5_report.md
+PID     ELAPSED NLWP   RSS STAT
+3180057       57:14   31 17789892 Rl
+---
+[x5] datasets=['grabmyo', 'wisdm'] probes=['R1', 'R2', 'R3', 'R4'] seed=0 threads=16 dry_run=False aeon=1.6.0
+[x5] grabmyo_R1_s0: d=23520 solver=primal val_acc=60.74 acc_ext=61.84 lam_ext=3.162e+04 edge=False total=3054s
+[x5] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x5_report.md
+---
+# x5_perchannel — channel-identity-preserving MiniRocket (EXPLORATORY)
+Spec: experiments/specs/x5_perchannel.md. Seed 0. Identity input norm; per-channel univariate MiniRocket features concatenated over channels; offline joint ridge, extended grid logspace(-3,7,21); lambda on val, test reporting only. `*` = lambda on a grid edge. Threads: 16.
+R1 840 kernels/channel; R2 420 per series on [x, env] (env: |x| moving average, window 8); R3/R4 ReLU lift M=20000 on the R1/R2 with better VAL acc.
+
+| dataset | probe | d | val acc | test acc | lambda | time |
+|---|---|---|---|---|---|---|
+| grabmyo | R1 | 23520 | 60.74 | 61.84 | 3.162e+04 | 3054s |
+> build · deepseek-v4.1-flash
+R1 done (test 61.84). R2 running. Continuing to wait.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 1200; ps -o pid,etime,rss,stat -p $(cat experiments/pids/x5.pid); echo ---; tail -n 2 experiments/logs/x5.log
+PID     ELAPSED   RSS STAT
+---
+[x5] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x5_report.md
+[x5] grabmyo: R3 base from val acc = R1
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -n 12 experiments/logs/x5.log; echo ---; pgrep -af "src.x5_perchannel" | head; echo ---; cat experiments/pids/x5.pid; echo ---; tail -n 6 experiments/reports/x5_report.md
+[x5] datasets=['grabmyo', 'wisdm'] probes=['R1', 'R2', 'R3', 'R4'] seed=0 threads=16 dry_run=False aeon=1.6.0
+[x5] grabmyo_R1_s0: d=23520 solver=primal val_acc=60.74 acc_ext=61.84 lam_ext=3.162e+04 edge=False total=3054s
+[x5] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x5_report.md
+[x5] grabmyo_R2_s0: d=23520 solver=primal val_acc=60.71 acc_ext=60.86 lam_ext=1e+05 edge=False total=1462s
+[x5] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x5_report.md
+[x5] grabmyo: R3 base from val acc = R1
+---
+3259495 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -n 12 experiments/logs/x5.log; echo ---; pgrep -af "src.x5_perchannel" | head; echo ---; cat experiments/pids/x5.pid; echo ---; tail -n 6 experiments/reports/x5_report.md
+---
+3180057
+---
+
+| dataset | probe | d | val acc | test acc | lambda | time |
+|---|---|---|---|---|---|---|
+| grabmyo | R1 | 23520 | 60.74 | 61.84 | 3.162e+04 | 3054s |
+| grabmyo | R2 | 23520 | 60.71 | 60.86 | 1e+05 | 1462s |
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && dmesg 2>/dev/null | tail -n 20; echo "--- syslog"; grep -i -E "oom|killed process" /var/log/syslog 2>/dev/null | tail -n 10; echo "--- free"; free -g; echo "--- hwm files"; ls results/raw_x5/ | grep -v dry; ls -l results/raw_x5/grabmyo_R3_s0 2>/dev/null
+--- syslog
+--- free
+               total        used        free      shared  buff/cache   available
+Mem:             251          20         113           2         118         227
+Swap:              1           1           0
+--- hwm files
+grabmyo_R1_s0
+grabmyo_R2_s0
+grabmyo_R3_s0
+total 0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/raw_x5/grabmyo_R1_s0 results/raw_x5/grabmyo_R2_s0; echo ---; (journalctl -k --since "-30 min" 2>/dev/null | tail -n 15) || true; ls /var/log/kern.log 2>/dev/null && tail -n 5 /var/log/kern.log 2>/dev/null; echo ---; cat /sys/fs/cgroup/memory.events 2>/dev/null | head
+results/raw_x5/grabmyo_R1_s0:
+config.json
+metrics.json
+
+results/raw_x5/grabmyo_R2_s0:
+config.json
+metrics.json
+---
+/var/log/kern.log
+---
+> build · deepseek-v4.1-flash
+R1/R2 completed and were saved; the process died at the start of R3 (no traceback — likely an external kill). Relaunching detached; R1/R2 will resume from their metrics.

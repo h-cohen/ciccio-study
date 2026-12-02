@@ -1,0 +1,67 @@
+{
+  "run_id": "GATE_C2_incgmm_pca128_o2_s0",
+  "part": "GATE",
+  "dataset": "grabmyo",
+  "variant": "C2",
+  "features": "C2",
+  "calibration": "C2",
+  "head": "gmm-full-K16-pca128",
+  "order": 2,
+  "seed": 0,
+  "val_acc": 79.01982378854625,
+  "test_acc": 79.15364728176431,
+  "final_acc": 79.15364728176431,
+  "pooled_acc": 79.15282392026577,
+  "avg_inc_acc": 87.19027846301526,
+  "forgetting": 7.23306754280444,
+  "retained_mib": 21.395523071289062,
+  "time_sec": 95.39425806701183,
+  "n_kernels": 10000,
+  "d": 128,
+  "gpu": {
+    "device": "cpu"
+  },
+  "task_classes": [
+    [
+      5,
+      0
+    ],
+    [
+      2,
+      10
+    ],
+    [
+      15,
+      6
+    ],
+    [
+      14,
+      4
+    ],
+    [
+      7,
+      13
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      12,
+      1
+    ],
+    [
+      11,
+      3
+    ]
+  ],
+  "timestamp": "2026-11-27T05:17:56",
+  "leak_check": {
+    "0": true,
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true
+  },
+  "triggered": true
+}

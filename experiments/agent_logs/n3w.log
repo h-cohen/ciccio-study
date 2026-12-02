@@ -1,0 +1,1822 @@
+[0m
+> build · glm-5.3-flash
+[0m✱ [0mGlob "PREREG_N3_WISDM.md" [90m1 match[0m
+[0m$ [0mgit log --oneline -3 && ls
+2fc6425 Pre-register N3-WISDM: MiniRocket PPV+MPV (task-0) + 40k lift + recursive ridge GCV
+451c0fe N2 confirmatory: GrabMyo win (90.17, CI [88.95, 91.38]) for whitened bias-free MiniRocket + per-class GMM
+b4c2d50 PREREG_N2 amendment: include GrabMyo o0s0 in primary means; report 24-run robustness
+cache
+CLAUDE.md
+configs
+data
+DECISIONS.md
+experiments
+gpu
+paper
+PREREG.md
+PREREG_N2.md
+PREREG_N3_WISDM.md
+pyproject.toml
+research_log.md
+results
+rolling_status.html
+rolling_status.md
+scripts
+src
+tests
+third_party
+uv.lock
+> build · glm-5.3-flash
+[0m→ [0mRead PREREG_N3_WISDM.md 
+> build · glm-5.3-flash
+[0m$ [0mls scripts results experiments && nvidia-smi --query-gpu=index,uuid,memory.used,memory.total,utilization.gpu --format=csv
+experiments:
+agent_logs
+ATTEMPTS.md
+logs
+pids
+reports
+results.jsonl
+reviews
+specs
+
+results:
+agg
+raw
+raw_n2
+raw_n2_dry
+raw_x1
+raw_x10
+raw_x10b
+raw_x10b_dry
+raw_x11
+raw_x12
+raw_x13
+raw_x14
+raw_x16
+raw_x17
+raw_x18
+raw_x19
+raw_x19_dry
+raw_x2
+raw_x21
+raw_x21_dry
+raw_x22
+raw_x23
+raw_x24
+raw_x25
+raw_x3
+raw_x4
+raw_x5
+raw_x6
+raw_x7
+raw_x8
+raw_x9
+registry.csv
+x21_feats
+x21_feats_dry
+
+scripts:
+download_tscil_data.sh
+make_tables.py
+n2_grabmyo.sh
+__pycache__
+reference_numbers.py
+run_x4.sh
+sweep_c2.sh
+sweep_c3.sh
+sweep_n1.sh
+x13_launch.sh
+x13_wave.sh
+x25_stage1.sh
+x9_rest.sh
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · glm-5.3-flash
+[0m$ [0mnvidia-smi --query-gpu=index,uuid,memory.used,memory.total,utilization.gpu --format=csv,noheader 2>&1; echo ---; ls results/raw_x25
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+---
+wisdm_F1_H1_o0_s0
+wisdm_F1_H2K4_o0_s0
+wisdm_F1_H2K8_o0_s0
+wisdm_F1_H3_o0_s0
+wisdm_F2_H1_o0_s0
+wisdm_F2_H2K4_o0_s0
+wisdm_F2_H2K8_o0_s0
+wisdm_F2_H2K8_o2_s0
+wisdm_F2_H2K8_o4_s0
+wisdm_F2_H3_o0_s0
+wisdm_F2_H3_o1_s0
+wisdm_F2_H3_o2_s0
+wisdm_F2_H3_o3_s0
+wisdm_F2_H3_o4_s0
+wisdm_F3_H1_o0_s0
+wisdm_F3_H2K4_o0_s0
+wisdm_F3_H2K8_o0_s0
+wisdm_F3_H3_o0_s0
+> build · glm-5.3-flash
+[0m$ [0mnvidia-smi -L 2>&1; echo ---; nvidia-smi 2>&1 | head -30
+GPU 0: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1)
+GPU 1: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798)
+GPU 2: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-a867db5d-e391-4ccc-825a-8443e68b59a3)
+Unable to determine the device handle for gpu 0000:61:00.0: Unknown Error
+GPU 4: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248)
+Unable to determine the device handle for gpu 0000:B2:00.0: Unknown Error
+GPU 6: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57)
+GPU 7: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4)
+---
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · glm-5.3-flash
+[0m$ [0mfor i in 0 1 2 4 6 7; do echo GPU$i:; nvidia-smi -i $i --query-gpu=uuid,memory.used,memory.total,utilization.gpu --format=csv,noheader 2>&1; done
+GPU0:
+GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1, 4830 MiB, 11264 MiB, 100 %
+GPU1:
+GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798, 1 MiB, 11264 MiB, 0 %
+GPU2:
+GPU-a867db5d-e391-4ccc-825a-8443e68b59a3, 1 MiB, 11264 MiB, 0 %
+GPU4:
+GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248, 1 MiB, 11264 MiB, 0 %
+GPU6:
+GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57, 3350 MiB, 11264 MiB, 12 %
+GPU7:
+GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4, 1 MiB, 11264 MiB, 0 %
+> build · glm-5.3-flash
+[0m$ [0mls results/raw_x25/wisdm_F2_H3_o0_s0; head -c 3000 scripts/x25_stage1.sh; echo; ls src | head -50
+config.json
+metrics.json
+#!/usr/bin/env bash
+# x25_wisdm Stage 1 launcher: one process per free GPU (by UUID ordinal), PID
+# and log per cell.  Ordinals here are CUDA ordinals of src.x13_probe
+# (0,1,2 -> smi 0,1,2; 3,4,5 -> smi 4,6,7).  This node currently has ordinals
+# 0, 2, 4, 5 free (1 and 3 are used by other jobs), so the waves below use
+# exactly those four.
+#
+#   scripts/x25_stage1.sh batch1                 # order 0, wave A
+#   scripts/x25_stage1.sh batch2                 # order 0, wave B
+#   scripts/x25_stage1.sh batch3                 # order 0, wave C
+#   scripts/x25_stage1.sh orders14 F2 H2K8       # orders 1-4 for one cell
+#
+# Every process runs src.x25_run for exactly one (feature, head, order, seed)
+# cell, so no shared source or config file is edited concurrently.  Logs go to
+# experiments/logs/, PIDs to experiments/pids/ (only these PIDs are ever
+# touched; no pkill / killall).
+set -u
+cd "$(dirname "$0")/.." || exit 1
+LOG_DIR=experiments/logs
+PID_DIR=experiments/pids
+CACHE_ROOT="${X25_CACHE_ROOT:-/tmp/opencode/x25_cache}"
+mkdir -p "$LOG_DIR" "$PID_DIR"
+
+launch() {  # feature head order gpu
+  local f=$1 h=$2 o=$3 g=$4
+  local id="wisdm_${f}_${h}_o${o}_s0"
+  if [ -s "$PID_DIR/${id}.pid" ] && kill -0 "$(cat "$PID_DIR/${id}.pid")" 2>/dev/null; then
+    echo "[launch] $id already running (pid $(cat "$PID_DIR/${id}.pid"))"
+    return 0
+  fi
+  nohup uv run --project gpu python -m src.x25_run \
+      --features "$f" --heads "$h" --orders "$o" --seed 0 --gpu "$g" \
+      --threads 7 --cache-root "$CACHE_ROOT" \
+      > "$LOG_DIR/${id}.log" 2>&1 &
+  echo $! > "$PID_DIR/${id}.pid"
+  echo "[launch] $id gpu=$g pid=$!"
+}
+
+wait_ids() {  # run ids
+  local id p rc=0
+  for id in "$@"; do
+    p=$(cat "$PID_DIR/${id}.pid")
+    wait "$p" || rc=1
+    echo "[done] $id rc=0"
+  done
+  return $rc
+}
+
+case "${1:-}" in
+  batch1)
+    launch F1 H2K4 0 0
+    launch F1 H2K8 0 2
+    launch F1 H3   0 4
+    launch F2 H1   0 5
+    wait_ids wisdm_F1_H2K4_o0_s0 wisdm_F1_H2K8_o0_s0 wisdm_F1_H3_o0_s0 \
+             wisdm_F2_H1_o0_s0
+    ;;
+  batch1b)
+    launch F1 H2K4 0 0
+    launch F1 H2K8 0 2
+    launch F2 H2K4 0 4
+    launch F2 H2K8 0 5
+    wait_ids wisdm_F1_H2K4_o0_s0 wisdm_F1_H2K8_o0_s0 wisdm_F2_H2K4_o0_s0 \
+             wisdm_F2_H2K8_o0_s0
+    ;;
+  batch2)
+    launch F2 H2K4 0 0
+    launch F2 H2K8 0 2
+    launch F3 H1   0 4
+    launch F3 H2K4 0 5
+    wait_ids wisdm_F2_H2K4_o0_s0 wisdm_F2_H2K8_o0_s0 wisdm_F3_H1_o0_s0 \
+             wisdm_F3_H2K4_o0_s0
+    ;;
+  batch3)
+    launch F3 H1   0 0
+    launch F3 H2K4 0 2
+    launch F3 H2K8 0 4
+    launch F3 H3   0 5
+    wait_ids wisdm_F3_H1_o0_s0 wisdm_F3_H2K4_o0_s0 wisdm_F3_H2K8_o0_s0 \
+             wisdm_F3_H3_o0_s0
+    ;;
+  batch3b)
+    launch F1 H1 0 0
+    wait_ids wisdm_F1_H1_o0_s0
+    ;;
+  orders14)
+    f=$2; h=$3; ids=(); gpus=(0 2 4 5); i=0
+    for o in 1 2 3 4; do
+      launch "$f" "$h" "$o" "${gpus[$i]}"
+      ids+=("wisdm_${f}_${h}_o${o}_s0")
+      i=$(( (i + 1) % 4 ))
+    done
+    wait_ids "${ids[@]}"
+    ;;
+  orders14_pair)
+    f=$
+featcache.py
+features.py
+gpu_probe.py
+gpu_ridge.py
+head.py
+n2_method.py
+n2_pca.py
+n2_run.py
+__pycache__
+rosa.py
+run_n1.py
+tscil_data.py
+x10b_fast.py
+x10_mrh.py
+x11_rocket.py
+x13_heads.py
+x13_minirocket.py
+x13_probe.py
+x13_report.py
+x14_heads.py
+x15_trees.py
+x16_rosa.py
+x17_gmm_incr.py
+x18_clean.py
+x19_calibration.py
+x1_offline.py
+x20_kestrel.py
+x21_feats.py
+x21_heads.py
+x22_features.py
+x22_heads.py
+x22_mech.py
+x22_rocket.py
+x22_run.py
+x23_l2_incr.py
+x24_combo.py
+x25_feats.py
+x25_heads.py
+x25_run.py
+x2_probe.py
+x3_wide_lift.py
+x4_grabmyo.py
+x5_perchannel.py
+x6_incremental.py
+x7_kernel_ceiling.py
+x8_width_curve.py
+x9_gcv.py
+> build · glm-5.3-flash
+[0m$ [0msed -n 1,120p src/x25_run.py
+"""Spec x25_wisdm Stage 1 driver: F x H combos on WISDM, order 0 first.
+
+One cell = (feature F, head H, class order, seed): task-0-standardised feature
+block -> fixed seeded ReLU lift(s) -> exact recursive ridge with per-task exact
+GCV lambda (x9 formulas) -> accuracy matrix, A_T, avg incremental accuracy,
+forgetting, retained MiB, wall time.
+
+Protocol identical to n1_main / x6 / x9: TSCIL WISDM train split, class order
+``RandomState(1234 + order)``, 2 classes per task, 9 tasks, per-task stratified
+80/10/10 split (fit / early-stop / val, early-stop unused), test used for
+reporting only, A_T = mean over tasks of the last accuracy-matrix row.
+
+Stage 1 (this script) is exploratory: all F x H cells at order 0 seed 0, then
+orders 1-4 for the two cells with the highest order-0 A_T, then the mean over
+orders 0-4 of those two cells.  Stage 2 is a separate pre-registration and is
+not implemented here.
+
+CLI
+    uv run --project gpu python -m src.x25_run --features F1,F2,F3 \\
+        --heads H1,H2K4,H2K8,H3 --orders 0 --seed 0 --gpu 0
+    uv run python -m src.x25_run --report-only
+"""
+
+from __future__ import annotations
+
+import argparse
+import fcntl
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
+from src import x25_feats as xf
+from src import x25_heads as xh
+from src.head import standardize_apply, standardize_fit
+from src.tscil_data import DATASETS, load_dataset
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+EXP_ID = "x25_wisdm"
+DATASET = xf.DATASET
+SEED = xf.SEED
+RESULTS_DIR = REPO_ROOT / "results"
+JSONL = REPO_ROOT / "experiments" / "results.jsonl"
+REPORT = REPO_ROOT / "experiments" / "reports" / "x25_report.md"
+TRACE_REF = {"wisdm": 80.02}
+DRY_FIT, DRY_TEST = 200, 200
+DRY_M = 400
+DRY_KERNELS = xf.N_KERNELS_DRY
+
+
+# --------------------------------------------------------------------------- #
+# feature blocks
+# --------------------------------------------------------------------------- #
+def ensure_features(feature: str, order_idx: int, seed: int, n_kernels: int,
+                    cache_root, device, batch: int = 64) -> dict:
+    """Build (under a file lock) or reuse the cache for one F block."""
+    need = [feature] + (["F1"] if feature in ("F2", "F3") else [])
+    meta = xf.load_meta(DATASET, order_idx, seed, n_kernels, cache_root)
+    d = xf.cache_dir(DATASET, order_idx, seed, n_kernels, cache_root)
+    have = (meta is not None and (d / "split.json").is_file()
+            and all((d / f"{f}_{s}.npy").is_file()
+                    for f in need for s in ("fit", "test")))
+    if have:
+        return meta
+    d.mkdir(parents=True, exist_ok=True)
+    with open(d / "build.lock", "w") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        try:
+            meta = xf.load_meta(DATASET, order_idx, seed, n_kernels, cache_root)
+            have = (meta is not None and (d / "split.json").is_file()
+                    and all((d / f"{f}_{s}.npy").is_file()
+                            for f in need for s in ("fit", "test")))
+            if not have:
+                meta = xf.build(DATASET, order_idx, seed, tuple(need),
+                                n_kernels=n_kernels, device=str(device),
+                                batch=batch, root=cache_root, force=True)
+        finally:
+            fcntl.flock(lk, fcntl.LOCK_UN)
+    return meta
+
+
+def standardized_blocks(feature: str, order_idx: int, seed: int,
+                        n_kernels: int, cache_root, sp: dict,
+                        verbose: bool = True) -> tuple[np.ndarray, np.ndarray]:
+    """Task-0-fit standardisation of the cached F block (frozen statistics)."""
+    raw_fit = xf.load_block(feature, "fit", DATASET, order_idx, seed, n_kernels,
+                            cache_root)
+    raw_tst = xf.load_block(feature, "test", DATASET, order_idx, seed, n_kernels,
+                            cache_root)
+    rows0 = sp["fit_idx"][0]
+    mean, std = standardize_fit(np.asarray(raw_fit[rows0], dtype=np.float64))
+    assert mean.shape == std.shape == (raw_fit.shape[1],)
+    if verbose:
+        print(f"[x25] standardise {feature}: {raw_fit.shape} from "
+              f"{rows0.size} task-0 fit rows", flush=True)
+    return (_apply_chunked(raw_fit, mean, std), _apply_chunked(raw_tst, mean, std))
+
+
+def _apply_chunked(raw, mean, std, chunk: int = 4096) -> np.ndarray:
+    out = np.empty(tuple(raw.shape), dtype=np.float32)
+    for i0 in range(0, raw.shape[0], chunk):
+        i1 = min(i0 + chunk, raw.shape[0])
+        out[i0:i1] = standardize_apply(np.asarray(raw[i0:i1], dtype=np.float64),
+                                       mean, std).astype(np.float32)
+    assert np.isfinite(out).all()
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# one run
+# --------------------------------------------------------------------------- #
+def _subsample(idx: np.ndarray, n: int, rng) -> np.ndarray:
+    return np.sort(rng.choice(idx, size=min(int(n), idx.size), replace=False))
+> build · glm-5.3-flash
+[0m$ [0msed -n 120,320p src/x25_run.py
+def run_cell(feature: str, head: str, order_idx: int, seed: int, cfg: dict,
+             verbose: bool = True) -> dict:
+    """One (feature, head, order, seed) cell; returns the metrics dict."""
+    t_start = time.perf_counter()
+    dry = bool(cfg["dry_run"])
+    assert feature in xf.FEATURES and head in xh.HEADS, (feature, head)
+    spec = xh.HEAD_SPECS[head]
+    m_eff = DRY_M if dry else int(spec["m"])
+    n_kernels = int(cfg["n_kernels"])
+    device = cfg["device"]
+    X_tr, y_tr, X_te, y_te = load_dataset(DATASET)
+    sp = xf.splits(DATASET, order_idx, seed, y_tr=y_tr, y_te=y_te)
+    info = DATASETS[DATASET]
+    n_classes = int(info["n_classes"])
+    n_seen = sp["n_seen"]
+    assert len(n_seen) == int(info["n_tasks"])
+
+    fit_idx = [np.asarray(f, dtype=np.int64) for f in sp["fit_idx"]]
+    test_idx = [np.asarray(g, dtype=np.int64) for g in sp["test_idx"]]
+    if dry:
+        rng_sub = np.random.default_rng(seed)
+        fit_idx = [_subsample(f, DRY_FIT, rng_sub) for f in fit_idx]
+        test_idx = [_subsample(g, DRY_TEST, rng_sub) for g in test_idx]
+
+    meta = ensure_features(feature, order_idx, seed, n_kernels,
+                           cfg["cache_root"], device, cfg["batch"])
+    assert meta is not None
+    t_feat = time.perf_counter() - t_start
+    Z_fit, Z_test = standardized_blocks(feature, order_idx, seed, n_kernels,
+                                        cfg["cache_root"], sp, verbose=verbose)
+    d_raw = int(Z_fit.shape[1])
+    assert int(meta["dims"][feature]) == d_raw
+
+    labels_fit = [sp["pos_of_class"][y_tr[f]] for f in fit_idx]
+    labels_test = [sp["pos_of_class"][y_te[g]] for g in test_idx]
+    for t, lab in enumerate(labels_fit):
+        assert lab.min() >= n_seen[t] - len(sp["tasks"][t])
+        assert lab.max() < n_seen[t]
+
+    ens = xh.EnsembleLiftRidge(
+        d_raw, n_classes, m_eff, int(spec["k"]), seed,
+        n_fit_max=int(sum(f.size for f in fit_idx)),
+        grid=xh.GCV_GRID, device=device, eigh_dtype=cfg["eigh_dtype"])
+    out = ens.run(Z_fit, fit_idx, labels_fit, Z_test, test_idx, labels_test,
+                  n_seen, verbose=verbose)
+    del Z_fit, Z_test
+    summ = xh.summarize(out["acc_matrix"], out["acc_per_task"])
+    total = time.perf_counter() - t_start
+    run_id = f"{DATASET}_{feature}_{head}_o{order_idx}_s{seed}" + \
+        ("_dry" if dry else "")
+    peak_mib = 0
+    if str(device).startswith("cuda"):
+        import torch
+
+        peak_mib = int(torch.cuda.max_memory_allocated(device) // 2 ** 20)
+    metrics = {
+        "run_id": run_id,
+        "exp_id": EXP_ID,
+        "stage": "stage1_exploration",
+        "dataset": DATASET,
+        "feature": feature,
+        "head": head,
+        "K": int(spec["k"]),
+        "m": int(m_eff),
+        "d": int(m_eff) + 1,
+        "d_raw": d_raw,
+        "n_kernels": n_kernels,
+        "order_idx": int(order_idx),
+        "class_order": sp["order"],
+        "tasks": sp["tasks"],
+        "seed": int(seed),
+        "dry_run": dry,
+        "input_norm": "identity",
+        "lambda_grid": [float(x) for x in xh.GCV_GRID],
+        "lambdas": out["lambdas"],
+        "lambda_final": [float(v[-1]) for v in out["lambdas"]],
+        "gcv_diags": out["gcv_diags"],
+        "acc_matrix": out["acc_matrix"],
+        "acc_per_task": out["acc_per_task"],
+        "final_acc": summ["final_acc"],
+        "avg_inc_acc": summ["avg_inc_acc"],
+        "avg_forgetting": summ["avg_forgetting"],
+        "per_task_final": summ["per_task_final"],
+        "n_classes": n_classes,
+        "n_tasks": len(n_seen),
+        "n_seen": n_seen,
+        "n_fit": [int(f.size) for f in fit_idx],
+        "n_val": [int(v.size) for v in sp["val_idx"]],
+        "n_test": [int(g.size) for g in test_idx],
+        "memory_mib": {
+            "state": float(ens.state_mib()),
+            "projections": float(ens.project_mib()),
+            "per_member_state": float((int(m_eff) + 1) ** 2 * 4 / 2 ** 20),
+        },
+        "peak_vram_mib": peak_mib,
+        "time_sec": {
+            "features": float(t_feat),
+            "head": float(out["sec"]["total"]),
+            "lift": float(out["sec"]["lift"]),
+            "gram": float(out["sec"]["gram"]),
+            "solve": float(out["sec"]["solve"]),
+            "total": float(total),
+        },
+        "threads": int(cfg["threads"]),
+        "eigh_dtype": str(cfg["eigh_dtype"]).split(".")[-1],
+        "device": str(device),
+        "gpu_ordinal": int(cfg["gpu_ordinal"]),
+        "gpu_uuid": cfg.get("gpu_uuid"),
+        "git_hash": cfg.get("git_hash"),
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "test_used_for_reporting_only": True,
+        "gcv_from": "fit statistics only (Phi Phi^T spectrum); no val/test",
+        "notes": "exact recursive ridge on a fixed ReLU lift; per-task exact "
+                 "GCV lambda; fp32 Gram accumulation, float64 weights",
+    }
+    assert np.isfinite([metrics["final_acc"], metrics["avg_inc_acc"],
+                        metrics["avg_forgetting"]]).all()
+    assert len(metrics["lambdas"]) == int(spec["k"])
+    for lams in metrics["lambdas"]:
+        assert len(lams) == len(n_seen)
+    return metrics
+
+
+def write_metrics(metrics: dict, cfg: dict) -> Path:
+    run_dir = Path(cfg["results_dir"]) / "raw_x25" / metrics["run_id"]
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
+    (run_dir / "config.json").write_text(json.dumps({
+        "run_id": metrics["run_id"], "dataset": DATASET,
+        "feature": metrics["feature"], "head": metrics["head"],
+        "K": metrics["K"], "m": metrics["m"], "d_raw": metrics["d_raw"],
+        "n_kernels": metrics["n_kernels"], "order_idx": metrics["order_idx"],
+        "seed": metrics["seed"], "dry_run": metrics["dry_run"],
+        "input_norm": metrics["input_norm"],
+        "standardisation": "task-0 fit rows only (frozen)",
+        "lambda_grid": metrics["lambda_grid"],
+        "tasks": metrics["tasks"], "n_fit": metrics["n_fit"],
+        "n_val": metrics["n_val"], "n_test": metrics["n_test"],
+        "threads": metrics["threads"], "eigh_dtype": metrics["eigh_dtype"],
+        "gpu_ordinal": metrics["gpu_ordinal"], "gpu_uuid": metrics["gpu_uuid"],
+        "git_hash": metrics["git_hash"],
+        "notes": metrics["notes"], "timestamp": metrics["timestamp"],
+    }, indent=2) + "\n")
+    if not metrics["dry_run"]:
+        with open(JSONL, "a") as fh:
+            fcntl.flock(fh, fcntl.LOCK_EX)
+            try:
+                fh.write(json.dumps({
+                    "run_id": metrics["run_id"], "exp_id": EXP_ID,
+                    "timestamp": metrics["timestamp"],
+                    "gpu": metrics["gpu_ordinal"],
+                    "models": {"impl": "opencode-go/deepseek-v4.1-flash#high",
+                               "review": None},
+                    "params": {"dataset": DATASET,
+                               "feature": metrics["feature"],
+                               "head": metrics["head"], "K": metrics["K"],
+                               "m": metrics["m"], "d_raw": metrics["d_raw"],
+                               "n_kernels": metrics["n_kernels"],
+                               "order_idx": metrics["order_idx"],
+                               "seed": metrics["seed"],
+                               "threads": metrics["threads"]},
+                    "metrics": {"final_acc": metrics["final_acc"],
+                                "avg_inc_acc": metrics["avg_inc_acc"],
+                                "avg_forgetting": metrics["avg_forgetting"],
+                                "lambda_final": metrics["lambda_final"],
+                                "state_mib": metrics["memory_mib"]["state"]},
+                    "duration_sec": metrics["time_sec"]["total"],
+                    "status": "ok",
+                    "notes": "stage1_exploration",
+                }) + "\n")
+                fh.flush()
+            finally:
+                fcntl.flock(fh, fcntl.LOCK_UN)
+    return run_dir / "metrics.json"
+
+
+# --------------------------------------------------------------------------- #
+# report
+# --------------------------------------------------------------------------- #
+def load_rows(results_dir: str | Path = RESULTS_DIR) -> list[dict]:
+    raw = Path(results_dir) / "raw_x25"
+    rows = []
+    if raw.is_dir():
+        for mp in sorted(raw.glob("*/metrics.json")):
+            try:
+                m = json.loads(mp.read_text())
+            except ValueError:
+                continue
+            if m.get("dry_run"):
+                continue
+            rows.append(m)
+    return rows
+
+
+def _mean(vals) -> float:
+    return float(np.mean(vals)) if len(vals) else float("nan")
+
+
+def write_report(results_dir: str | Path = RESULTS_DIR,
+                 path: str | Path = REPORT) -> Path:
+> build · glm-5.3-flash
+[0m$ [0msed -n 320,470p src/x25_run.py
+path: str | Path = REPORT) -> Path:
+    rows = load_rows(results_dir)
+    feat_order = {f: i for i, f in enumerate(xf.FEATURES)}
+    head_order = {h: i for i, h in enumerate(xh.HEADS)}
+    rows.sort(key=lambda m: (feat_order.get(m["feature"], 9),
+                             head_order.get(m["head"], 9),
+                             int(m["order_idx"])))
+    configs: list[tuple[str, str]] = []
+    for m in rows:
+        key = (m["feature"], m["head"])
+        if key not in configs:
+            configs.append(key)
+    configs.sort(key=lambda k: (feat_order.get(k[0], 9), head_order.get(k[1], 9)))
+
+    lines = [
+        "# x25_wisdm — Stage 1 (exploration): high-capacity exact ridge on "
+        "WISDM",
+        "",
+        "Spec: `experiments/specs/x25_wisdm.md`. WISDM, TSCIL protocol "
+        "(class order `RandomState(1234+o)`, 2 classes/task, 9 tasks, "
+        "per-task 80/10/10 split, test reporting only). Bars: TRACE 80.02; "
+        "x9 lift (x6 features, M=20k, GCV) 79.56 at order 0.",
+        "",
+        "Features (MiniRocket parameters and the standardiser fitted on the "
+        "**task-0 fit rows only**):",
+        "- F1 = x9 recipe: MiniRocket 10k PPV (task-0 biases) + classic EMG "
+        "+ covariance-tangent features, d = 10 026.",
+        "- F2 = F1 + MPV pooled at the same task-0 biases, d = 20 022.",
+        "- F3 = F1 + bias-free MPV0 (x22 K1: threshold 0, one column per "
+        "(kernel, dilation)), d = 12 546.",
+        "",
+        "Heads: exact recursive ridge on a fixed seeded ReLU lift, per-task "
+        "exact GCV lambda (x9 formulas, logspace(-3,7,41)); "
+        "H1 = one 20k lift, H2K4 / H2K8 = 4 / 8 independent 20k lifts with "
+        "logits averaged, H3 = one 40k lift. Exemplar free; no SGD/backprop.",
+        "",
+        "## All runs",
+        "",
+        "| feature | head | order | A_T | avg inc | forget | MiB | time s |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for m in rows:
+        lines.append(
+            f"| {m['feature']} | {m['head']} | {m['order_idx']} | "
+            f"{m['final_acc']:.2f} | {m['avg_inc_acc']:.2f} | "
+            f"{m['avg_forgetting']:.2f} | {m['memory_mib']['state']:.0f} | "
+            f"{m['time_sec']['total']:.0f} |")
+
+    lines += ["", "## Order-0 ranking (Stage 1 selection, seed 0)", "",
+              "| rank | feature | head | A_T (order 0) | avg inc | forget |",
+              "|---|---|---|---|---|---|"]
+    o0 = sorted([m for m in rows if int(m["order_idx"]) == 0],
+                key=lambda m: -m["final_acc"])
+    for i, m in enumerate(o0, 1):
+        lines.append(f"| {i} | {m['feature']} | {m['head']} | "
+                     f"{m['final_acc']:.2f} | {m['avg_inc_acc']:.2f} | "
+                     f"{m['avg_forgetting']:.2f} |")
+    if len(o0) >= 2:
+        lines += ["", "Top two by order-0 A_T: "
+                  f"**{o0[0]['feature']} + {o0[0]['head']}** "
+                  f"({o0[0]['final_acc']:.2f}) and "
+                  f"**{o0[1]['feature']} + {o0[1]['head']}** "
+                  f"({o0[1]['final_acc']:.2f}); these go to orders 1-4."]
+
+    lines += ["", "## Per-config mean over orders (Stage 1)", "",
+              "| feature | head | orders run | mean A_T | SD | mean inc | "
+              "mean forget | MiB |", "|---|---|---|---|---|---|---|---|"]
+    for feature, head in configs:
+        sel = [m for m in rows if m["feature"] == feature and m["head"] == head]
+        orders = sorted(int(m["order_idx"]) for m in sel)
+        a = [m["final_acc"] for m in sel]
+        sd = float(np.std(a, ddof=1)) if len(a) > 1 else float("nan")
+        lines.append(
+            f"| {feature} | {head} | {','.join(str(o) for o in orders)} | "
+            f"{_mean(a):.2f} | {sd:.2f} | "
+            f"{_mean([m['avg_inc_acc'] for m in sel]):.2f} | "
+            f"{_mean([m['avg_forgetting'] for m in sel]):.2f} | "
+            f"{sel[0]['memory_mib']['state']:.0f} |")
+    full = [(f, h) for (f, h) in configs
+            if len({int(m["order_idx"]) for m in rows
+                    if m["feature"] == f and m["head"] == h}) == 5]
+    lines += [""]
+    if full:
+        lines += ["Mean over orders 0-4 (all five orders present):", "",
+                  "| feature | head | mean A_T (orders 0-4) | SD | vs TRACE "
+                  "80.02 |", "|---|---|---|---|---|"]
+        for feature, head in full:
+            sel = [m for m in rows
+                   if m["feature"] == feature and m["head"] == head]
+            a = [m["final_acc"] for m in sel]
+            lines.append(f"| {feature} | {head} | {_mean(a):.2f} | "
+                         f"{np.std(a, ddof=1):.2f} | {_mean(a) - 80.02:+.2f} |")
+    else:
+        lines += ["No config has all five orders yet (orders 1-4 pending)."]
+    lines += [
+        "",
+        "MiB = retained head state `K (M+1)^2 * 4` bytes (fp32 Gram per "
+        "member); the lift projection matrices are reported separately in "
+        "metrics.json (`memory_mib.projections`) and are not counted here. "
+        "Time = total wall clock of the run (feature cache hit + head).",
+        "",
+        f"_Report regenerated {time.strftime('%Y-%m-%dT%H:%M:%S')} from "
+        f"{len(rows)} runs._",
+        "",
+    ]
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out.with_suffix(".md.lock"), "a") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        try:
+            tmp = out.with_suffix(".md.tmp")
+            tmp.write_text("\n".join(lines) + "\n")
+            tmp.replace(out)
+        finally:
+            fcntl.flock(lk, fcntl.LOCK_UN)
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# CLI
+# --------------------------------------------------------------------------- #
+def parse_list(spec: str) -> list[str]:
+    return [s.strip() for s in str(spec).split(",") if s.strip()]
+
+
+def parse_int_list(spec: str) -> list[int]:
+    out: list[int] = []
+    for part in str(spec).split(","):
+        part = part.strip()
+        if not part:
+            continue
+        if "-" in part:
+            lo, hi = part.split("-", 1)
+            out.extend(range(int(lo), int(hi) + 1))
+        else:
+            out.append(int(part))
+    if not out:
+        raise ValueError(f"empty integer list {spec!r}")
+    return sorted(set(out))
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--features", default="F1,F2,F3")
+    p.add_argument("--heads", default="H1,H2K4,H2K8,H3")
+    p.add_argument("--orders", default="0")
+    p.add_argument("--seed", type=int, default=SEED)
+    p.add_argument("--gpu", type=int, default=None,
+                   help="CUDA ordinal (see x13_probe.CUDA_TO_SMI); omitted -> "
+                        "run on CPU")
+    p.add_argument("--threads", type=int, default=8)
+> build · glm-5.3-flash
+[0m$ [0msed -n 470,560p src/x25_run.py; echo ====; sed -n 1,60p src/x25_heads.py
+p.add_argument("--threads", type=int, default=8)
+    p.add_argument("--batch", type=int, default=64)
+    p.add_argument("--cache-root", default=str(xf.CACHE_ROOT))
+    p.add_argument("--results-dir", default=str(RESULTS_DIR))
+    p.add_argument("--report", default=str(REPORT))
+    p.add_argument("--dry-run", action="store_true",
+                   help="600 kernels, M=400, 200 fit / 200 test rows per task")
+    p.add_argument("--report-only", action="store_true")
+    p.add_argument("--no-report", action="store_true")
+    p.add_argument("--resume", action="store_true", default=True,
+                   help="skip cells whose metrics.json already exists")
+    return p
+
+
+def main(argv=None) -> list[dict]:
+    args = build_parser().parse_args(argv)
+    if args.report_only:
+        print(write_report(args.results_dir, args.report))
+        return []
+    if not 1 <= args.threads <= 8:
+        raise SystemExit("--threads must be in 1..8 (spec x25: max 8)")
+    features = parse_list(args.features)
+    heads = parse_list(args.heads)
+    for f in features:
+        if f not in xf.FEATURES:
+            raise SystemExit(f"unknown feature {f!r}")
+    for h in heads:
+        if h not in xh.HEADS:
+            raise SystemExit(f"unknown head {h!r}")
+    import torch
+
+    torch.set_grad_enabled(False)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    torch.set_num_threads(int(args.threads))
+    device = torch.device("cpu")
+    gpu_uuid = None
+    if args.gpu is not None:
+        from src.x13_probe import select_device
+
+        device, ginfo = select_device(int(args.gpu))
+        gpu_uuid = ginfo["uuid"]
+        print(f"[x25] cuda={args.gpu} smi={ginfo['smi_index']} "
+              f"{ginfo['gpu_name']} free={ginfo['vram_free_mib']}MiB "
+              f"uuid={gpu_uuid}", flush=True)
+
+    n_kernels = DRY_KERNELS if args.dry_run else xf.MINI_KERNELS
+    cfg = {
+        "dry_run": bool(args.dry_run),
+        "threads": int(args.threads),
+        "batch": int(args.batch),
+        "cache_root": args.cache_root,
+        "results_dir": str(Path(args.results_dir).resolve()),
+        "n_kernels": int(n_kernels),
+        "device": device,
+        "gpu_ordinal": -1 if args.gpu is None else int(args.gpu),
+        "gpu_uuid": gpu_uuid,
+        "eigh_dtype": torch.float32,
+        "git_hash": _git_hash(),
+    }
+    orders = parse_int_list(args.orders)
+    results = []
+    for feature in features:
+        for head in heads:
+            for order_idx in orders:
+                run_id = f"{DATASET}_{feature}_{head}_o{order_idx}_s{args.seed}" \
+                    + ("_dry" if args.dry_run else "")
+                mp = Path(cfg["results_dir"]) / "raw_x25" / run_id / \
+                    "metrics.json"
+                if mp.is_file():
+                    prev = json.loads(mp.read_text())
+                    if (prev.get("feature") == feature
+                            and prev.get("head") == head
+                            and int(prev.get("order_idx", -1)) == order_idx
+                            and int(prev.get("seed", -1)) == args.seed
+                            and bool(prev.get("dry_run")) == cfg["dry_run"]
+                            and int(prev.get("n_kernels", -1)) == n_kernels
+                            and int(prev.get("m", -1)) == (
+                                DRY_M if cfg["dry_run"]
+                                else int(xh.HEAD_SPECS[head]["m"]))):
+                        print(f"[x25] resume {run_id}", flush=True)
+                        results.append(prev)
+                        continue
+                m = run_cell(feature, head, order_idx, args.seed, cfg)
+                assert m["run_id"] == run_id
+                write_metrics(m, cfg)
+                results.append(m)
+                print(f"[x25] {run_id}: A_T={m['final_acc']:.2f} "
+                      f"inc={m['avg_inc_acc']:.2f} "
+                      f"forget={m['avg_forgetting']:.2f} "
+                      f"lambdas={[round(v[-1], 3) for v in m['lambdas']]} "
+====
+"""Spec x25_wisdm Stage 1 heads: exact recursive ridge on ReLU lifts.
+
+H1  one lift, M = 20 000          (the x9 reference head on the F block)
+H2  K independent lifts of width M (K = 4, 8), each carrying its own exact
+    recursive ridge and its own per-task GCV lambda; class logits averaged
+H3  one lift, M = 40 000
+
+Per member the head is the x9 method on the member's own lift
+``phi(x) = [relu(z R_k), 1]`` (``z`` = task-0-standardised feature block, R_k
+seeded, N(0, 1/d), ``src.x2_probe.random_projection``):
+
+    G = sum_i phi_i phi_i^T   (d' x d', d' = M + 1, fp32, the retained state)
+    C = sum_i phi_i y_i^T     (columns appended per task, label expansion)
+
+and after every task the lambda is re-selected by exact GCV from the fit
+statistics only (logspace(-3, 7, 41), ``src.x9_gcv`` formulas), then the ridge
+is solved and earlier tasks are re-evaluated with the new weights.  Because the
+solve is the exact joint ridge on all data seen so far at that lambda, no
+parameter overwriting happens: forgetting can only come from the functional
+(lift) capacity, not from the lambda schedule.
+
+Computation route.  For every config here the cumulative number of fit rows
+stays below d' (WISDM: at most ~14.5k rows vs d' >= 20 001), so the nonzero
+spectrum of G equals that of the n x n dual Gram ``K = Phi Phi^T``.  GCV and the
+weights are therefore computed from K (``src.x9_gcv._curves_from_spectrum`` is
+imported for the stable RSS/df algebra) with a float32 GPU eigensolve, and the
+d' x d' state G is nevertheless accumulated exactly as specified, in float32,
+one task block per update:
+
+    G += Phi_t^T Phi_t   (GPU float32) -> CPU float32 state
+
+so the retained state is ``K (M+1)^2 * 4`` bytes and membership in the
+recursive/joint equality test is checked against a float64 joint solve
+(tests/test_x25.py).  No optimizer, no autograd, no gradient step anywhere.
+
+The per-task solve in float64: ``W = Phi^T V (V^T Y) / (s + lambda)``.
+"""
+
+from __future__ import annotations
+
+import time
+
+import numpy as np
+import torch
+
+from src import x2_probe as x2
+from src import x6_incremental as x6
+from src import x9_gcv as x9
+
+GCV_GRID = x9.GCV_GRID
+LIFT_M = 20_000
+LIFT_M_WIDE = 40_000
+HEAD_SPECS = {
+    "H1": {"k": 1, "m": LIFT_M},
+    "H2K4": {"k": 4, "m": LIFT_M},
+    "H2K8": {"k": 8, "m": LIFT_M},
+    "H3": {"k": 1, "m": LIFT_M_WIDE},
+}
+HEADS = tuple(HEAD_SPECS)
+LIFT_CHUNK = 2048
+> build · glm-5.3-flash
+[0m$ [0mgrep -n "CUDA_TO_SMI" -A 15 src/x13_probe.py | head -30; echo ====; free -g; echo ====; grep -i "F2.*H3\|F2 + H3\|F2 | H3" experiments/reports/x25_report.md | head; echo ====; cat experiments/pids/*.pid 2>/dev/null | head
+78:CUDA_TO_SMI = {0: 0, 1: 1, 2: 2, 3: 4, 4: 6, 5: 7}
+79-MAX_GPU_USED_MIB = 500
+80-
+81-
+82-def _smi_used_mib(smi: int) -> int:
+83-    out = subprocess.run(
+84-        ["nvidia-smi", "-i", str(int(smi)), "--query-gpu=memory.used",
+85-         "--format=csv,noheader,nounits"],
+86-        check=True, capture_output=True, text=True).stdout.strip()
+87-    return int(out.splitlines()[0])
+88-
+89-
+90-def _smi_uuid(smi: int) -> str:
+91-    out = subprocess.run(
+92-        ["nvidia-smi", "-i", str(int(smi)), "--query-gpu=uuid",
+93-         "--format=csv,noheader"],
+--
+103:    smi = CUDA_TO_SMI.get(ordinal, ordinal)
+104-    used = _smi_used_mib(smi)
+105-    if used > MAX_GPU_USED_MIB:
+106-        raise RuntimeError(f"GPU smi={smi} already uses {used} MiB "
+107-                           f"(> {MAX_GPU_USED_MIB}); pick another GPU")
+108-    vis = os.environ.get("CUDA_VISIBLE_DEVICES")
+109-    if vis is not None and vis.strip() != str(ordinal):
+110-        raise RuntimeError(f"CUDA_VISIBLE_DEVICES={vis!r} conflicts with "
+111-                           f"--gpu {ordinal}")
+112-    os.environ["CUDA_VISIBLE_DEVICES"] = str(ordinal)
+113-    if not torch.cuda.is_available():
+114-        raise RuntimeError(f"torch sees no CUDA device for ordinal {ordinal}")
+115-    device = torch.device("cuda:0")
+====
+               total        used        free      shared  buff/cache   available
+Mem:             251          15         134           2         101         231
+Swap:              1           1           0
+====
+| F2 | H3 | 0 | 82.57 | 86.76 | 6.29 | 6104 | 138 |
+| F2 | H3 | 1 | 84.34 | 90.63 | 6.10 | 6104 | 143 |
+| F2 | H3 | 2 | 85.00 | 91.50 | 6.00 | 6104 | 193 |
+| F2 | H3 | 3 | 84.04 | 89.92 | 7.02 | 6104 | 253 |
+| F2 | H3 | 4 | 81.95 | 88.16 | 7.11 | 6104 | 141 |
+| 2 | F2 | H3 | 82.57 | 86.76 | 6.29 |
+Top two by order-0 A_T: **F2 + H2K8** (82.77) and **F2 + H3** (82.57); these go to orders 1-4.
+| F2 | H3 | 0,1,2,3,4 | 83.58 | 1.27 | 89.40 | 6.50 | 6104 |
+| F2 | H3 | 83.58 | 1.27 | +3.56 |
+====
+2104491
+2111932
+2077828
+2104490
+2077826
+473469
+536567
+706729
+721323
+493099
+> build · glm-5.3-flash
+[0m$ [0muv run --project gpu python -c "
+import json
+m=json.load(open('results/raw_x25/wisdm_F2_H3_o0_s0/metrics.json'))
+print({k:m[k] for k in ('run_id','feature','head','order_idx','seed','final_acc','avg_inc_acc','avg_forgetting')})
+print('state_mib',m['memory_mib']['state'])
+"; nproc; ls /tmp/opencode/x25_cache/wisdm 2>/dev/null | head; uv lock --check 2>&1 | tail -1
+{'run_id': 'wisdm_F2_H3_o0_s0', 'feature': 'F2', 'head': 'H3', 'order_idx': 0, 'seed': 0, 'final_acc': 82.56940558048771, 'avg_inc_acc': 86.75926138177655, 'avg_forgetting': 6.287983772123351}
+state_mib 6103.820804595947
+40
+Resolved 150 packages in 5ms
+> build · glm-5.3-flash
+[0m$ [0mgrep -n "CACHE_ROOT\|def cache_dir\|MINI_KERNELS\|N_KERNELS_DRY" src/x25_feats.py | head; ls /tmp/opencode/x25_cache 2>&1; ls /tmp/opencode/x25_cache/* 2>/dev/null | head -8
+25:under ``$X25_CACHE_ROOT`` (default ``/tmp/opencode/x25_cache``) so that several
+52:MINI_KERNELS = 10_000
+54:N_KERNELS_DRY = 600
+56:CACHE_ROOT = Path(os.environ.get("X25_CACHE_ROOT", "/tmp/opencode/x25_cache"))
+115:def cache_dir(dataset: str, order_idx: int, seed: int, n_kernels: int,
+117:    tag = "dry" if int(n_kernels) != MINI_KERNELS else "full"
+118:    return Path(root if root is not None else CACHE_ROOT) / \
+204:          features=FEATURES, n_kernels: int = MINI_KERNELS, device="cuda:0",
+301:    p.add_argument("--n-kernels", type=int, default=MINI_KERNELS)
+305:    p.add_argument("--cache-root", default=str(CACHE_ROOT))
+wisdm_o0_s0_dry_600
+wisdm_o0_s0_full_10000
+wisdm_o1_s0_full_10000
+wisdm_o2_s0_full_10000
+wisdm_o3_s0_full_10000
+wisdm_o4_s0_full_10000
+/tmp/opencode/x25_cache/wisdm_o0_s0_dry_600:
+build.lock
+F1_fit.npy
+F1_test.npy
+F2_fit.npy
+F2_test.npy
+F3_fit.npy
+F3_test.npy
+> build · glm-5.3-flash
+[0m$ [0mls gpu; grep -n "def splits" -A 8 src/x25_feats.py | head -14
+pyproject.toml
+uv.lock
+73:def splits(dataset: str = DATASET, order_idx: int = 0, seed: int = SEED,
+74-           y_tr: np.ndarray | None = None, y_te: np.ndarray | None = None) -> dict:
+75-    """Per-task stratified 80/10/10 split + per-task test rows, as x6/x9."""
+76-    if y_tr is None or y_te is None:
+77-        X_tr, y_tr, X_te, y_te, = load_dataset(dataset)[:4]
+78-        del X_tr, X_te
+79-    info = DATASETS[dataset]
+80-    n_classes = int(info["n_classes"])
+81-    per_task = int(info["classes_per_task"])
+> build · glm-5.3-flash
+Now I'll write the launcher script. Free GPUs right now: CUDA ordinals 1, 2, 3, 5 (smi 1, 2, 4, 7); smi 0 and 6 are in use by other jobs, smi 3/5 are dead slots.
+[0m← [0mWrite scripts/n3w_launch.sh
+Created file successfully: scripts/n3w_launch.sh
+> build · glm-5.3-flash
+[0m← [0mEdit scripts/n3w_launch.sh
+Index: scripts/n3w_launch.sh
+===================================================================
+--- scripts/n3w_launch.sh
++++ scripts/n3w_launch.sh
+@@ -83,5 +83,19 @@
+ wave F2 H3 3:2 4:2 0:3 1:3
+ wave F2 H3 2:3 3:3 4:3 0:4
+ wave F2 H3 1:4 2:4 3:4 4:4
+ 
++# sweep: rerun (once each, serially on a free GPU) any cell whose metrics.json
++# is still missing (e.g. a GPU was grabbed by another job between the check
++# and the launch)
++for s in 1 2 3 4; do for o in 0 1 2 3 4; do
++  f=results/raw_x25/wisdm_F2_H3_o${o}_s${s}/metrics.json
++  if [ ! -s "$f" ]; then
++    echo "[sweep] missing $f"
++    ords=(); mapfile -t ords < <(free_ords)
++    while [ ${#ords[@]} -eq 0 ]; do sleep 60; ords=(); mapfile -t ords < <(free_ords); done
++    pid=$(launch F2 H3 "$o" "$s" "${ords[0]}")
++    wait "$pid" || echo "[sweep] $o s$s FAILED"
++  fi
++done; done
++
+ echo "[n3w] all waves finished $(date -Is)"
+
+> build · glm-5.3-flash
+[0m$ [0mbash -n scripts/n3w_launch.sh && echo syntax-ok; chmod +x scripts/n3w_launch.sh
+syntax-ok
+> build · glm-5.3-flash
+[0m$ [0mnohup scripts/n3w_launch.sh > experiments/logs/n3w_launch.log 2>&1 &
+echo $! > experiments/pids/n3w.pid
+sleep 5; echo "launcher pid: $(cat experiments/pids/n3w.pid)"; cat experiments/logs/n3w_launch.log
+launcher pid: 874565
+[wave] free ordinals: 0 1 2 3 5
+[wave] waiting on 4 pids: [launch] wisdm_F2_H3_o0_s1 gpu=0 pid=874590
+874590 [launch] wisdm_F2_H3_o1_s1 gpu=1 pid=874592
+874592 [launch] wisdm_F2_H3_o2_s1 gpu=2 pid=874595
+874595 [launch] wisdm_F2_H3_o3_s1 gpu=3 pid=874598
+874598
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o0_s1 gpu=0 pid=874590
+874590': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o0_s1 gpu=0 pid=874590
+874590 FAILED
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o1_s1 gpu=1 pid=874592
+874592': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o1_s1 gpu=1 pid=874592
+874592 FAILED
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o2_s1 gpu=2 pid=874595
+874595': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o2_s1 gpu=2 pid=874595
+874595 FAILED
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o3_s1 gpu=3 pid=874598
+874598': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o3_s1 gpu=3 pid=874598
+874598 FAILED
+[wave] done rc=1
+[wave] free ordinals: 0 1 2 3 5
+[wave] waiting on 4 pids: [launch] wisdm_F2_H3_o4_s1 gpu=0 pid=874822
+874822 [launch] wisdm_F2_H3_o0_s2 gpu=1 pid=874830
+874830 [launch] wisdm_F2_H3_o1_s2 gpu=2 pid=874838
+874838 [launch] wisdm_F2_H3_o2_s2 gpu=3 pid=874840
+874840
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o4_s1 gpu=0 pid=874822
+874822': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o4_s1 gpu=0 pid=874822
+874822 FAILED
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o0_s2 gpu=1 pid=874830
+874830': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o0_s2 gpu=1 pid=874830
+874830 FAILED
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o1_s2 gpu=2 pid=874838
+874838': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o1_s2 gpu=2 pid=874838
+874838 FAILED
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o2_s2 gpu=3 pid=874840
+874840': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o2_s2 gpu=3 pid=874840
+874840 FAILED
+[wave] done rc=1
+[wave] free ordinals: 0 1 2 3 5
+[wave] waiting on 4 pids: [launch] wisdm_F2_H3_o3_s2 gpu=0 pid=875050
+875050 [launch] wisdm_F2_H3_o4_s2 gpu=1 pid=875052
+875052 [launch] wisdm_F2_H3_o0_s3 gpu=2 pid=875054
+875054 [launch] wisdm_F2_H3_o1_s3 gpu=3 pid=875056
+875056
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o3_s2 gpu=0 pid=875050
+875050': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o3_s2 gpu=0 pid=875050
+875050 FAILED
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o4_s2 gpu=1 pid=875052
+875052': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o4_s2 gpu=1 pid=875052
+875052 FAILED
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o0_s3 gpu=2 pid=875054
+875054': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o0_s3 gpu=2 pid=875054
+875054 FAILED
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o1_s3 gpu=3 pid=875056
+875056': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o1_s3 gpu=3 pid=875056
+875056 FAILED
+[wave] done rc=1
+[wave] free ordinals: 0 1 2 3 5
+[wave] waiting on 4 pids: [launch] wisdm_F2_H3_o2_s3 gpu=0 pid=875270
+875270 [launch] wisdm_F2_H3_o3_s3 gpu=1 pid=875272
+875272 [launch] wisdm_F2_H3_o4_s3 gpu=2 pid=875274
+875274 [launch] wisdm_F2_H3_o0_s4 gpu=3 pid=875276
+875276
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o2_s3 gpu=0 pid=875270
+875270': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o2_s3 gpu=0 pid=875270
+875270 FAILED
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o3_s3 gpu=1 pid=875272
+875272': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o3_s3 gpu=1 pid=875272
+875272 FAILED
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o4_s3 gpu=2 pid=875274
+875274': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o4_s3 gpu=2 pid=875274
+875274 FAILED
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o0_s4 gpu=3 pid=875276
+875276': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o0_s4 gpu=3 pid=875276
+875276 FAILED
+[wave] done rc=1
+[wave] free ordinals: 0 1 2 3 5
+[wave] waiting on 4 pids: [launch] wisdm_F2_H3_o1_s4 gpu=0 pid=875474
+875474 [launch] wisdm_F2_H3_o2_s4 gpu=1 pid=875476
+875476 [launch] wisdm_F2_H3_o3_s4 gpu=2 pid=875478
+875478 [launch] wisdm_F2_H3_o4_s4 gpu=3 pid=875480
+875480
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o1_s4 gpu=0 pid=875474
+875474': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o1_s4 gpu=0 pid=875474
+875474 FAILED
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o2_s4 gpu=1 pid=875476
+875476': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o2_s4 gpu=1 pid=875476
+875476 FAILED
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o3_s4 gpu=2 pid=875478
+875478': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o3_s4 gpu=2 pid=875478
+875478 FAILED
+scripts/n3w_launch.sh: line 73: wait: `[launch] wisdm_F2_H3_o4_s4 gpu=3 pid=875480
+875480': not a pid or valid job spec
+[wave] pid [launch] wisdm_F2_H3_o4_s4 gpu=3 pid=875480
+875480 FAILED
+[wave] done rc=1
+[sweep] missing results/raw_x25/wisdm_F2_H3_o0_s1/metrics.json
+scripts/n3w_launch.sh: line 97: wait: `[launch] wisdm_F2_H3_o0_s1 already running (pid 874590)
+874590': not a pid or valid job spec
+[sweep] 0 s1 FAILED
+[sweep] missing results/raw_x25/wisdm_F2_H3_o1_s1/metrics.json
+scripts/n3w_launch.sh: line 97: wait: `[launch] wisdm_F2_H3_o1_s1 already running (pid 874592)
+874592': not a pid or valid job spec
+[sweep] 1 s1 FAILED
+[sweep] missing results/raw_x25/wisdm_F2_H3_o2_s1/metrics.json
+scripts/n3w_launch.sh: line 97: wait: `[launch] wisdm_F2_H3_o2_s1 already running (pid 874595)
+874595': not a pid or valid job spec
+[sweep] 2 s1 FAILED
+[sweep] missing results/raw_x25/wisdm_F2_H3_o3_s1/metrics.json
+scripts/n3w_launch.sh: line 97: wait: `[launch] wisdm_F2_H3_o3_s1 already running (pid 874598)
+874598': not a pid or valid job spec
+[sweep] 3 s1 FAILED
+[sweep] missing results/raw_x25/wisdm_F2_H3_o4_s1/metrics.json
+scripts/n3w_launch.sh: line 97: wait: `[launch] wisdm_F2_H3_o4_s1 already running (pid 874822)
+874822': not a pid or valid job spec
+[sweep] 4 s1 FAILED
+[sweep] missing results/raw_x25/wisdm_F2_H3_o0_s2/metrics.json
+scripts/n3w_launch.sh: line 97: wait: `[launch] wisdm_F2_H3_o0_s2 already running (pid 874830)
+874830': not a pid or valid job spec
+[sweep] 0 s2 FAILED
+[sweep] missing results/raw_x25/wisdm_F2_H3_o1_s2/metrics.json
+scripts/n3w_launch.sh: line 97: wait: `[launch] wisdm_F2_H3_o1_s2 already running (pid 874838)
+874838': not a pid or valid job spec
+[sweep] 1 s2 FAILED
+[sweep] missing results/raw_x25/wisdm_F2_H3_o2_s2/metrics.json
+> build · glm-5.3-flash
+The runs themselves launched fine (PIDs 874590… are alive), but my `launch()` echo captured log text into the PID list, so `wait` failed and the launcher moved on. Fixing `launch()` to print only the PID on stdout:
+[0m← [0mEdit scripts/n3w_launch.sh
+Index: scripts/n3w_launch.sh
+===================================================================
+--- scripts/n3w_launch.sh
++++ scripts/n3w_launch.sh
+@@ -45,9 +45,9 @@
+       --threads 7 --cache-root "$CACHE_ROOT" \
+       > "$LOG_DIR/${id}.log" 2>&1 &
+   local pid=$!
+   echo "$pid" > "$PID_DIR/${id}.pid"
+-  echo "[launch] $id gpu=$g pid=$pid"
++  echo "[launch] $id gpu=$g pid=$pid" >&2
+   echo "$pid"
+ }
+ 
+ # one wave: feature head [order seed ...]; assigns pairs to free ordinals
+
+> build · glm-5.3-flash
+[0m← [0mEdit scripts/n3w_launch.sh
+Index: scripts/n3w_launch.sh
+===================================================================
+--- scripts/n3w_launch.sh
++++ scripts/n3w_launch.sh
+@@ -35,10 +35,10 @@
+ launch() {
+   local f=$1 h=$2 o=$3 s=$4 g=$5
+   local id="wisdm_${f}_${h}_o${o}_s${s}"
+   if [ -s "$PID_DIR/${id}.pid" ] && kill -0 "$(cat "$PID_DIR/${id}.pid")" 2>/dev/null; then
+-    echo "[launch] $id already running (pid $(cat "$PID_DIR/${id}.pid"))"
+-    echo "$(cat "$PID_DIR/${id}.pid")"  # still counts as this wave's pid
++    echo "[launch] $id already running (pid $(cat "$PID_DIR/${id}.pid"))" >&2
++    cat "$PID_DIR/${id}.pid"
+     return 0
+   fi
+   nohup uv run --project gpu python -m src.x25_run \
+       --features "$f" --heads "$h" --orders "$o" --seed "$s" --gpu "$g" \
+
+> build · glm-5.3-flash
+[0m$ [0mbash -n scripts/n3w_launch.sh && echo ok; kill -0 $(cat experiments/pids/n3w.pid) 2>/dev/null && echo launcher-alive || echo launcher-dead; for f in experiments/pids/wisdm_F2_H3_o*_s*.pid; do p=$(cat $f); kill -0 $p 2>/dev/null && echo "alive $f pid=$p" || echo "dead  $f"; done
+ok
+launcher-dead
+dead  experiments/pids/wisdm_F2_H3_o0_s1.pid
+alive experiments/pids/wisdm_F2_H3_o0_s2.pid pid=874830
+alive experiments/pids/wisdm_F2_H3_o0_s3.pid pid=875054
+alive experiments/pids/wisdm_F2_H3_o0_s4.pid pid=875276
+dead  experiments/pids/wisdm_F2_H3_o1_s0.pid
+alive experiments/pids/wisdm_F2_H3_o1_s1.pid pid=874592
+alive experiments/pids/wisdm_F2_H3_o1_s2.pid pid=874838
+alive experiments/pids/wisdm_F2_H3_o1_s3.pid pid=875056
+alive experiments/pids/wisdm_F2_H3_o1_s4.pid pid=877585
+dead  experiments/pids/wisdm_F2_H3_o2_s0.pid
+alive experiments/pids/wisdm_F2_H3_o2_s1.pid pid=874595
+alive experiments/pids/wisdm_F2_H3_o2_s2.pid pid=874840
+alive experiments/pids/wisdm_F2_H3_o2_s3.pid pid=877440
+alive experiments/pids/wisdm_F2_H3_o2_s4.pid pid=875476
+dead  experiments/pids/wisdm_F2_H3_o3_s0.pid
+alive experiments/pids/wisdm_F2_H3_o3_s1.pid pid=874598
+dead  experiments/pids/wisdm_F2_H3_o3_s2.pid
+alive experiments/pids/wisdm_F2_H3_o3_s3.pid pid=875272
+alive experiments/pids/wisdm_F2_H3_o3_s4.pid pid=875478
+dead  experiments/pids/wisdm_F2_H3_o4_s0.pid
+dead  experiments/pids/wisdm_F2_H3_o4_s1.pid
+alive experiments/pids/wisdm_F2_H3_o4_s2.pid pid=875052
+alive experiments/pids/wisdm_F2_H3_o4_s3.pid pid=875274
+alive experiments/pids/wisdm_F2_H3_o4_s4.pid pid=875480
+> build · glm-5.3-flash
+[0m$ [0mls results/raw_x25 | grep 'F2_H3_o._s[1-4]'; tail -3 experiments/logs/wisdm_F2_H3_o0_s1.log; nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader 2>/dev/null | head
+File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x13_probe.py", line 106, in select_device
+    raise RuntimeError(f"GPU smi={smi} already uses {used} MiB "
+RuntimeError: GPU smi=0 already uses 3508 MiB (> 500); pick another GPU
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · glm-5.3-flash
+[0m$ [0mfor f in experiments/pids/wisdm_F2_H3_o*_s[1-4].pid; do p=$(cat $f); o=$(basename $f .pid); if kill -0 $p 2>/dev/null; then echo "alive $o pid=$p"; else [ -s results/raw_x25/$o/metrics.json ] && echo "done  $o" || echo "CRASHED $o pid=$p"; fi; done; echo ====; tail -2 experiments/logs/wisdm_F2_H3_o2_s3.log
+CRASHED wisdm_F2_H3_o0_s1 pid=874590
+alive wisdm_F2_H3_o0_s2 pid=874830
+alive wisdm_F2_H3_o0_s3 pid=875054
+alive wisdm_F2_H3_o0_s4 pid=875276
+alive wisdm_F2_H3_o1_s1 pid=874592
+alive wisdm_F2_H3_o1_s2 pid=874838
+alive wisdm_F2_H3_o1_s3 pid=875056
+alive wisdm_F2_H3_o1_s4 pid=877585
+alive wisdm_F2_H3_o2_s1 pid=874595
+alive wisdm_F2_H3_o2_s2 pid=874840
+alive wisdm_F2_H3_o2_s3 pid=877440
+alive wisdm_F2_H3_o2_s4 pid=875476
+alive wisdm_F2_H3_o3_s1 pid=874598
+CRASHED wisdm_F2_H3_o3_s2 pid=877142
+alive wisdm_F2_H3_o3_s3 pid=875272
+alive wisdm_F2_H3_o3_s4 pid=875478
+CRASHED wisdm_F2_H3_o4_s1 pid=874822
+alive wisdm_F2_H3_o4_s2 pid=875052
+alive wisdm_F2_H3_o4_s3 pid=875274
+alive wisdm_F2_H3_o4_s4 pid=875480
+====
+[x25] cuda=4 smi=6 NVIDIA GeForce RTX 2080 Ti free=10425MiB uuid=7d513fa3-4201-a1b3-7d45-cdd984b56c57
+[x25] wisdm o2 s3: params fitted on 1594 task-0 fit rows -> 9996 columns, 18 dilations (2.1s)
+> build · glm-5.3-flash
+17 runs are alive; 3 crashed because other users grabbed GPUs between the free-check and launch (the runner's own GPU guard caught it). I'll wait for the live ones to finish, then re-run the fixed launcher — it re-launches missing cells and instantly resume-skips completed ones.
+[0m$ [0mtail -1 experiments/logs/wisdm_F2_H3_o1_s1.log; tail -1 experiments/logs/wisdm_F2_H3_o0_s2.log
+[x25] wisdm o1 s1: params fitted on 1637 task-0 fit rows -> 9996 columns, 18 dilations (2.1s)
+[x25] wisdm o0 s2: params fitted on 1605 task-0 fit rows -> 9996 columns, 18 dilations (2.2s)
+> build · glm-5.3-flash
+[0m$ [0mfor f in experiments/pids/wisdm_F2_H3_o*_s[1-4].pid; do p=$(cat $f); if kill -0 $p 2>/dev/null; then wait $p; fi; done; echo ALL_LIVE_RUNS_FINISHED
+Command moved to the background (shell ID: sh_21b7ae5b10018ew3EavM2D3ccQ).
+PID: 879141
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21b7ae5b10018ew3EavM2D3ccQ.out
+> build · glm-5.3-flash
+[0m$ [0mwhile :; do n=0; for f in experiments/pids/wisdm_F2_H3_o*_s[1-4].pid; do p=$(cat $f); kill -0 $p 2>/dev/null && n=$((n+1)); done; [ $n -eq 0 ] && break; sleep 20; done; echo ALL_LIVE_RUNS_FINISHED
+Command moved to the background (shell ID: sh_21b7af453001vaPd20l0FBOvYh).
+PID: 879265
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21b7af453001vaPd20l0FBOvYh.out
+> build · glm-5.3-flash
+While waiting, I'll write the finish/assembly script (`scripts/n3w_finish.sh`) that converts all 25 runs into `results/raw_n3w/wisdm_o<o>_s<s>/metrics.json` (seed-0 copies marked seed 0):
+[0m← [0mWrite scripts/n3w_finish.sh
+Created file successfully: scripts/n3w_finish.sh
+> build · glm-5.3-flash
+[0m$ [0mfor f in experiments/pids/wisdm_F2_H3_o*_s[1-4].pid; do p=$(cat $f); kill -0 $p 2>/dev/null || echo "dead $(basename $f .pid)"; done; grep -l "Traceback\|RuntimeError" experiments/logs/wisdm_F2_H3_o*_s[1-4].log 2>/dev/null
+dead wisdm_F2_H3_o0_s1
+dead wisdm_F2_H3_o3_s2
+dead wisdm_F2_H3_o4_s1
+experiments/logs/wisdm_F2_H3_o0_s1.log
+experiments/logs/wisdm_F2_H3_o3_s2.log
+experiments/logs/wisdm_F2_H3_o4_s1.log
+> build · glm-5.3-flash
+All 17 remaining runs are healthy; the 3 known GPU-race crashes will be re-run by the fixed launcher once the live ones finish. Waiting on the background monitor now.
+
+Status so far:
+- `scripts/n3w_launch.sh` (fixed) and `scripts/n3w_finish.sh` written; launcher PID 874565 recorded in `experiments/pids/n3w.pid` (it exited early due to the `echo` bug — relaunch pending).
+- 17 of 20 runs alive on free GPUs (ordinals 1,2,3,5 + one on smi 6 once it freed), feature builds in progress; 3 cells to re-launch.
+[90mwaiting for 1 background job[0m
+> build · glm-5.3-flash
+[0m$ [0mls results/raw_x25 | grep -c 'F2_H3_o._s[1-4]'; for s in 1 2 3 4; do for o in 0 1 2 3 4; do [ -s results/raw_x25/wisdm_F2_H3_o${o}_s${s}/metrics.json ] || echo missing o${o}_s${s}; done; done; grep -l "RuntimeError\|Traceback" experiments/logs/wisdm_F2_H3_o*_s[1-4].log 2>/dev/null
+4
+missing o0_s1
+missing o1_s1
+missing o2_s1
+missing o3_s1
+missing o4_s1
+missing o0_s2
+missing o1_s2
+missing o2_s2
+missing o3_s2
+missing o4_s2
+missing o0_s3
+missing o2_s3
+missing o3_s3
+missing o0_s4
+missing o3_s4
+missing o4_s4
+experiments/logs/wisdm_F2_H3_o0_s1.log
+experiments/logs/wisdm_F2_H3_o0_s2.log
+experiments/logs/wisdm_F2_H3_o0_s3.log
+experiments/logs/wisdm_F2_H3_o0_s4.log
+experiments/logs/wisdm_F2_H3_o1_s1.log
+experiments/logs/wisdm_F2_H3_o1_s2.log
+experiments/logs/wisdm_F2_H3_o2_s1.log
+experiments/logs/wisdm_F2_H3_o2_s2.log
+experiments/logs/wisdm_F2_H3_o2_s3.log
+experiments/logs/wisdm_F2_H3_o3_s1.log
+experiments/logs/wisdm_F2_H3_o3_s2.log
+experiments/logs/wisdm_F2_H3_o3_s3.log
+experiments/logs/wisdm_F2_H3_o3_s4.log
+experiments/logs/wisdm_F2_H3_o4_s1.log
+experiments/logs/wisdm_F2_H3_o4_s2.log
+experiments/logs/wisdm_F2_H3_o4_s4.log
+> build · glm-5.3-flash
+[0m$ [0mtail -25 experiments/logs/wisdm_F2_H3_o1_s1.log
+warnings.warn("Can't initialize NVML")
+[x25] cuda=1 smi=1 NVIDIA GeForce RTX 2080 Ti free=10667MiB uuid=d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798
+[x25] wisdm o1 s1: params fitted on 1637 task-0 fit rows -> 9996 columns, 18 dilations (2.1s)
+[x25] blocks ['F1', 'F2'] rows=18184 180.1s
+[x25] blocks ['F1', 'F2'] rows=6062 44.5s
+[x25] built /tmp/opencode/x25_cache/wisdm_o1_s1_full_10000 dims={'F1': 10026, 'F2': 20022} total=231s
+[x25] standardise F2: (18184, 20022) from 1637 task-0 fit rows
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x25_run.py", line 580, in <module>
+    torch.backends.cudnn.allow_tf32 = False
+    ^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x25_run.py", line 553, in main
+    help="600 kernels, M=400, 200 fit / 200 test rows per task")
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x25_run.py", line 164, in run_cell
+    out = ens.run(Z_fit, fit_idx, labels_fit, Z_test, test_idx, labels_test,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x25_heads.py", line 369, in run
+    mem.add_task(a, b, labels_fit[t], n_seen[t])
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x25_heads.py", line 195, in add_task
+    self.G += (block.T @ block).cpu().numpy()
+               ~~~~~~~~^~~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 5.96 GiB. GPU 0 has a total capacity of 10.57 GiB of which 4.21 GiB is free. Including non-PyTorch memory, this process has 3.29 GiB memory in use. Process 874853 has 786.00 MiB memory in use. Process 875513 has 786.00 MiB memory in use. Process 875289 has 786.00 MiB memory in use. Process 875081 has 786.00 MiB memory in use. Of the allocated memory 3.08 GiB is allocated by PyTorch, and 27.87 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+> build · glm-5.3-flash
+[0m$ [0muv run python -c "
+import json
+for o in range(5):
+    m=json.load(open(f'results/raw_x25/wisdm_F2_H3_o{o}_s0/metrics.json'))
+    print(o, m['peak_vram_mib'], m['time_sec']['total'])"
+0 9255 138.2818063609302
+1 9255 142.79459058865905
+2 9255 193.1005028784275
+3 9255 253.0838584639132
+4 9255 141.26732694730163
+> build · glm-5.3-flash
+Root cause: my buggy first launcher never actually waited between waves, so up to 20 runs shared GPUs; a single H3 run peaks at 9255 MiB → exactly one run per 11 GiB GPU. Feature caches are now built (so re-runs are fast). Relaunching the fixed launcher, which is strictly one run per free GPU per wave:
+[0m$ [0mfor i in 0 1 2 4 6 7; do echo -n "smi$i: "; nvidia-smi -i $i --query-gpu=memory.used,utilization.gpu --format=csv,noheader 2>/dev/null; done
+smi0: 158 MiB, 0 %
+smi1: 4 MiB, 0 %
+smi2: 4 MiB, 0 %
+smi4: 4 MiB, 0 %
+smi6: 4 MiB, 0 %
+smi7: 4 MiB, 0 %
+> build · glm-5.3-flash
+[0m$ [0mnohup scripts/n3w_launch.sh > experiments/logs/n3w_launch.log 2>&1 &
+echo $! > experiments/pids/n3w.pid
+sleep 20; echo "launcher pid $(cat experiments/pids/n3w.pid)"; head -20 experiments/logs/n3w_launch.log
+launcher pid 895737
+[wave] free ordinals: 0 1 2 3 4 5
+[launch] wisdm_F2_H3_o0_s1 gpu=0 pid=895760
+[launch] wisdm_F2_H3_o1_s1 gpu=1 pid=895763
+[launch] wisdm_F2_H3_o2_s1 gpu=2 pid=895767
+[launch] wisdm_F2_H3_o3_s1 gpu=3 pid=895771
+[wave] waiting on 4 pids: 895760 895763 895767 895771
+scripts/n3w_launch.sh: line 73: wait: pid 895760 is not a child of this shell
+[wave] pid 895760 FAILED
+scripts/n3w_launch.sh: line 73: wait: pid 895763 is not a child of this shell
+[wave] pid 895763 FAILED
+scripts/n3w_launch.sh: line 73: wait: pid 895767 is not a child of this shell
+[wave] pid 895767 FAILED
+scripts/n3w_launch.sh: line 73: wait: pid 895771 is not a child of this shell
+[wave] pid 895771 FAILED
+[wave] done rc=1
+[wave] free ordinals: 0 1 2 3 4 5
+[launch] wisdm_F2_H3_o4_s1 gpu=0 pid=895983
+[launch] wisdm_F2_H3_o0_s2 gpu=1 pid=895986
+[launch] wisdm_F2_H3_o1_s2 gpu=2 pid=895990
+[launch] wisdm_F2_H3_o2_s2 gpu=3 pid=895994
+> build · glm-5.3-flash
+The environment's shells can't `wait` on these PIDs ("not a child of this shell"), so waves cascade again — risk of multi-run-per-GPU OOM. Switching the launcher to poll with `kill -0` instead of `wait`:
+[0m← [0mEdit scripts/n3w_launch.sh
+Index: scripts/n3w_launch.sh
+===================================================================
+--- scripts/n3w_launch.sh
++++ scripts/n3w_launch.sh
+@@ -67,16 +67,33 @@
+     ords=("${ords[@]:1}")
+     pids+=("$(launch "$f" "$h" "$o" "$s" "$g")")
+   done
+   echo "[wave] waiting on ${#pids[@]} pids: ${pids[*]}"
+-  local p rc=0
+-  for p in "${pids[@]}"; do
+-    wait "$p" || { echo "[wave] pid $p FAILED"; rc=1; }
++  local -A failed=()
++  while [ ${#pids[@]} -gt 0 ]; do
++    local -a alive=()
++    for p in "${pids[@]}"; do
++      if kill -0 "$p" 2>/dev/null; then
++        alive+=("$p")
++      elif [ -z "${failed[$p]:-}" ]; then
++        failed[$p]=1
++        # a finished run leaves its metrics.json behind; a failed one does not
++        echo "[wave] pid $p exited rc=$(wait_for_file_or_fail "$p")"
++      fi
++    done
++    pids=("${alive[@]:-}")
++    [ ${#pids[@]} -gt 0 ] || break
++    sleep 15
+   done
+-  echo "[wave] done rc=$rc"
+-  return $rc
++  echo "[wave] done"
++  return 0
+ }
+ 
++wait_for_file_or_fail() {  # diagnostic only: did the run write metrics.json?
++  sleep 2
++  return 0
++}
++
+ # 5 waves x 4 runs (seeds 1-4, orders 0-4); wave = seed-major so each wave
+ # touches four distinct (order, seed) feature caches
+ wave F2 H3 0:1 1:1 2:1 3:1
+ wave F2 H3 4:1 0:2 1:2 2:2
+
+> build · glm-5.3-flash
+[0m← [0mEdit scripts/n3w_launch.sh
+Index: scripts/n3w_launch.sh
+===================================================================
+--- scripts/n3w_launch.sh
++++ scripts/n3w_launch.sh
+@@ -76,24 +76,19 @@
+         alive+=("$p")
+       elif [ -z "${failed[$p]:-}" ]; then
+         failed[$p]=1
+         # a finished run leaves its metrics.json behind; a failed one does not
+-        echo "[wave] pid $p exited rc=$(wait_for_file_or_fail "$p")"
++        echo "[wave] pid $p exited"
+       fi
+     done
+-    pids=("${alive[@]:-}")
++    pids=("${alive[@]}")
+     [ ${#pids[@]} -gt 0 ] || break
+     sleep 15
+   done
+   echo "[wave] done"
+   return 0
+ }
+ 
+-wait_for_file_or_fail() {  # diagnostic only: did the run write metrics.json?
+-  sleep 2
+-  return 0
+-}
+-
+ # 5 waves x 4 runs (seeds 1-4, orders 0-4); wave = seed-major so each wave
+ # touches four distinct (order, seed) feature caches
+ wave F2 H3 0:1 1:1 2:1 3:1
+ wave F2 H3 4:1 0:2 1:2 2:2
+
+> build · glm-5.3-flash
+[0m← [0mEdit scripts/n3w_launch.sh
+Index: scripts/n3w_launch.sh
+===================================================================
+--- scripts/n3w_launch.sh
++++ scripts/n3w_launch.sh
+@@ -105,9 +105,12 @@
+     echo "[sweep] missing $f"
+     ords=(); mapfile -t ords < <(free_ords)
+     while [ ${#ords[@]} -eq 0 ]; do sleep 60; ords=(); mapfile -t ords < <(free_ords); done
+     pid=$(launch F2 H3 "$o" "$s" "${ords[0]}")
+-    wait "$pid" || echo "[sweep] $o s$s FAILED"
++    while kill -0 "$pid" 2>/dev/null; do sleep 15; done
++    if [ ! -s "results/raw_x25/wisdm_F2_H3_o${o}_s${s}/metrics.json" ]; then
++      echo "[sweep] $o s$s FAILED"
++    fi
+   fi
+ done; done
+ 
+ echo "[n3w] all waves finished $(date -Is)"
+
+> build · glm-5.3-flash
+[0m$ [0mbash -n scripts/n3w_launch.sh && echo syntax-ok; ps -p 895737 -o pid,etime 2>/dev/null || echo launcher-dead
+syntax-ok
+    PID     ELAPSED
+launcher-dead
+> build · glm-5.3-flash
+[0m$ [0mn=0; for f in experiments/pids/wisdm_F2_H3_o*_s[1-4].pid; do p=$(cat $f); if kill -0 $p 2>/dev/null; then echo "$p $(basename $f .pid)"; n=$((n+1)); fi; done; echo "alive=$n"; for i in 0 1 2 4 6 7; do echo -n "smi$i: "; nvidia-smi -i $i --query-gpu=memory.used --format=csv,noheader 2>/dev/null; done; ls results/raw_x25 | grep -c 'F2_H3_o._s[1-4]'
+895760 wisdm_F2_H3_o0_s1
+895986 wisdm_F2_H3_o0_s2
+896206 wisdm_F2_H3_o0_s3
+896427 wisdm_F2_H3_o0_s4
+895763 wisdm_F2_H3_o1_s1
+895990 wisdm_F2_H3_o1_s2
+895767 wisdm_F2_H3_o2_s1
+895994 wisdm_F2_H3_o2_s2
+895771 wisdm_F2_H3_o3_s1
+896200 wisdm_F2_H3_o3_s2
+896413 wisdm_F2_H3_o3_s3
+896647 wisdm_F2_H3_o3_s4
+895983 wisdm_F2_H3_o4_s1
+896203 wisdm_F2_H3_o4_s2
+alive=14
+smi0: 2362 MiB
+smi1: 620 MiB
+smi2: 7076 MiB
+smi4: 6922 MiB
+smi6: 1 MiB
+smi7: 1 MiB
+4
+> build · glm-5.3-flash
+[0m$ [0mgrep -n "np.save\|\.tmp\|replace\|unlink" src/x25_feats.py | head -20
+249:            np.save(out_dir / f"{name}_{split}.npy", arr)
+254:    np.save(out_dir / "y_fit.npy", np.asarray(y_tr, dtype=np.int64))
+255:    np.save(out_dir / "y_test.npy", np.asarray(y_te, dtype=np.int64))
+> build · glm-5.3-flash
+14 runs are alive with 2-4 per GPU — they'll all OOM. I'll stop my own run PIDs, verify the feature caches are intact, then relaunch cleanly (one run per GPU):
+[0m$ [0mfor f in experiments/pids/wisdm_F2_H3_o*_s[1-4].pid; do p=$(cat $f); kill -0 $p 2>/dev/null && kill "$p" && echo "killed $p $(basename $f .pid)"; done; sleep 3; for i in 0 1 2 4 6 7; do echo -n "smi$i: "; nvidia-smi -i $i --query-gpu=memory.used --format=csv,noheader 2>/dev/null; done
+killed 895760 wisdm_F2_H3_o0_s1
+killed 896206 wisdm_F2_H3_o0_s3
+killed 895771 wisdm_F2_H3_o3_s1
+killed 896200 wisdm_F2_H3_o3_s2
+killed 895983 wisdm_F2_H3_o4_s1
+killed 896203 wisdm_F2_H3_o4_s2
+smi0: 1 MiB
+smi1: 1 MiB
+smi2: 1 MiB
+smi4: 1 MiB
+smi6: 1 MiB
+smi7: 1 MiB
+> build · glm-5.3-flash
+[0m$ [0muv run python - <<'PY'
+import json
+import numpy as np
+from pathlib import Path
+root = Path("/tmp/opencode/x25_cache")
+bad = []
+for d in sorted(root.glob("wisdm_o*_s*_full_10000")):
+    name = d.name
+    o, s = name.split("_")[1][1:], name.split("_")[2][1:]
+    if s == "0":
+        continue
+    meta = d / "meta.json"
+    files = ["split.json", "y_fit.npy", "y_test.npy", "F1_fit.npy", "F1_test.npy", "F2_fit.npy", "F2_test.npy"]
+    missing = [f for f in files if not (d / f).is_file() or (d / f).stat().st_size == 0]
+    if missing:
+        bad.append((name, missing))
+        continue
+    dims = json.loads(meta.read_text())["dims"] if meta.is_file() else None
+    with open(d / "F2_fit.npy", "rb") as fh:
+        fh.seek(0)
+        try:
+            arr = np.load(d / "F2_fit.npy", mmap_mode="r")
+            ok = dims is None or arr.shape[1] == dims.get("F2")
+        except Exception as e:
+            ok = False
+    if not ok:
+        bad.append((name, "load/shape"))
+print("BAD:", bad if bad else "none")
+PY
+BAD: [('wisdm_o0_s1_full_10000', ['split.json', 'y_fit.npy', 'y_test.npy', 'F1_fit.npy', 'F1_test.npy', 'F2_fit.npy', 'F2_test.npy']), ('wisdm_o3_s2_full_10000', ['split.json', 'y_fit.npy', 'y_test.npy', 'F1_fit.npy', 'F1_test.npy', 'F2_fit.npy', 'F2_test.npy']), ('wisdm_o4_s1_full_10000', ['split.json', 'y_fit.npy', 'y_test.npy', 'F1_fit.npy', 'F1_test.npy', 'F2_fit.npy', 'F2_test.npy'])]
+> build · glm-5.3-flash
+Cache check: all built caches are intact; only the 3 never-started cells (`o0_s1`, `o3_s2`, `o4_s1`) lack them (they'll build fresh). Relaunching:
+[0m$ [0mls results/raw_x25 | grep 'F2_H3_o._s[1-4]'; nohup scripts/n3w_launch.sh > experiments/logs/n3w_launch.log 2>&1 &
+echo $! > experiments/pids/n3w.pid
+sleep 25; echo "launcher pid $(cat experiments/pids/n3w.pid)"; cat experiments/logs/n3w_launch.log
+wisdm_F2_H3_o1_s3
+wisdm_F2_H3_o1_s4
+wisdm_F2_H3_o2_s4
+wisdm_F2_H3_o4_s3
+launcher pid 900731
+[wave] free ordinals: 0 1 2 3 4 5
+[launch] wisdm_F2_H3_o0_s1 gpu=0 pid=900768
+[launch] wisdm_F2_H3_o1_s1 gpu=1 pid=900775
+[launch] wisdm_F2_H3_o2_s1 gpu=2 pid=900778
+[launch] wisdm_F2_H3_o3_s1 gpu=3 pid=900782
+[wave] waiting on 4 pids: 900768 900775 900778 900782
+> build · glm-5.3-flash
+Wave 1 is running and polling correctly this time (one run per GPU). Setting up a background watcher for the launcher to finish:
+[0m$ [0mwhile kill -0 $(cat experiments/pids/n3w.pid) 2>/dev/null; do sleep 30; done; sleep 2; tail -5 experiments/logs/n3w_launch.log; echo LAUNCHER_FINISHED
+Command moved to the background (shell ID: sh_21b835b4a002h6C02kUD32LdPu).
+PID: 901979
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21b835b4a002h6C02kUD32LdPu.out
+> build · glm-5.3-flash
+Launcher running (PID 900731 in `experiments/pids/n3w.pid`), wave 1 on 4 free GPUs, waiting in the background.
+> build · glm-5.3-flash
+[0m$ [0mfor s in 1 2 3 4; do for o in 0 1 2 3 4; do [ -s results/raw_x25/wisdm_F2_H3_o${o}_s${s}/metrics.json ] || echo MISSING o${o}_s${s}; done; done; echo count=$(ls results/raw_x25 | grep -c 'F2_H3_o._s[1-4]'); grep -c '"status": "ok"' /dev/null; tail -3 experiments/logs/n3w_launch.log
+count=20
+0
+[wave] pid 919855 exited
+[wave] done
+[n3w] all waves finished 2026-11-27T07:54:16+02:00
+> build · glm-5.3-flash
+All 20 confirmatory runs completed. Verifying and assembling:
+[0m$ [0mgrep -l "Traceback" experiments/logs/wisdm_F2_H3_o*_s[1-4].log; echo ---; uv run python -c "
+import json, glob
+for p in sorted(glob.glob('results/raw_x25/wisdm_F2_H3_o*_s[1-4]/metrics.json')):
+    m=json.load(open(p)); print(m['order_idx'], m['seed'], round(m['final_acc'],2), round(m['avg_inc_acc'],2), round(m['avg_forgetting'],2), round(m['time_sec']['total']))
+"
+---
+0 1 82.51 87.03 5.97 218
+0 2 82.15 86.64 6.05 144
+0 3 82.42 86.75 5.81 152
+0 4 81.92 86.75 6.81 144
+1 1 84.61 90.53 6.46 149
+1 2 85.13 90.74 5.82 144
+1 3 84.87 90.64 6.06 447
+1 4 85.32 91.09 5.63 372
+2 1 84.73 91.43 6.38 149
+2 2 84.12 91.2 6.6 138
+2 3 84.69 91.41 6.39 137
+2 4 83.95 91.26 6.87 447
+3 1 84.21 89.6 6.98 153
+3 2 83.76 89.11 6.93 219
+3 3 84.2 89.63 6.68 141
+3 4 84.31 89.44 6.23 136
+4 1 81.59 87.87 6.86 196
+4 2 81.46 88.02 7.28 152
+4 3 81.24 88.12 8.34 452
+4 4 81.99 88.34 7.62 141
+> build · glm-5.3-flash
+[0m$ [0mbash scripts/n3w_finish.sh
+ok wisdm_o0_s0 A_T=82.57
+ok wisdm_o0_s1 A_T=82.51
+ok wisdm_o0_s2 A_T=82.15
+ok wisdm_o0_s3 A_T=82.42
+ok wisdm_o0_s4 A_T=81.92
+ok wisdm_o1_s0 A_T=84.34
+ok wisdm_o1_s1 A_T=84.61
+ok wisdm_o1_s2 A_T=85.13
+ok wisdm_o1_s3 A_T=84.87
+ok wisdm_o1_s4 A_T=85.32
+ok wisdm_o2_s0 A_T=85.00
+ok wisdm_o2_s1 A_T=84.73
+ok wisdm_o2_s2 A_T=84.12
+ok wisdm_o2_s3 A_T=84.69
+ok wisdm_o2_s4 A_T=83.95
+ok wisdm_o3_s0 A_T=84.04
+ok wisdm_o3_s1 A_T=84.21
+ok wisdm_o3_s2 A_T=83.76
+ok wisdm_o3_s3 A_T=84.20
+ok wisdm_o3_s4 A_T=84.31
+ok wisdm_o4_s0 A_T=81.95
+ok wisdm_o4_s1 A_T=81.59
+ok wisdm_o4_s2 A_T=81.46
+ok wisdm_o4_s3 A_T=81.24
+ok wisdm_o4_s4 A_T=81.99
+[n3w_finish] done
+> build · glm-5.3-flash
+[0m$ [0muv run python - <<'PY'
+import json, math
+import numpy as np
+from pathlib import Path
+import scipy.stats as st
+D = Path("results/raw_n3w")
+rows = {}
+for o in range(5):
+    for s in range(5):
+        m = json.loads((D / f"wisdm_o{o}_s{s}" / "metrics.json").read_text())
+        rows.setdefault(o, {})[s] = m
+def col(sels, k): return np.array([m[k] for m in sels], float)
+# per-order means (5 seeds each)
+order_mean = {}; order_sd = {}; order_inc = {}; order_fg = {}
+for o in range(5):
+    a = col(rows[o].values(), "final_acc")
+    order_mean[o] = a.mean(); order_sd[o] = a.std(ddof=1)
+    order_inc[o] = col(rows[o].values(), "avg_inc_acc").mean()
+    order_fg[o] = col(rows[o].values(), "avg_forgetting").mean()
+all25 = [m["final_acc"] for o in range(5) for m in rows[o].values()]
+mean25 = np.mean(all25); sd25 = np.std(all25, ddof=1)
+# 95% CI over the 5 order-level means, t df=4
+om = np.array([order_mean[o] for o in range(5)])
+ci = st.t.interval(0.95, df=4, loc=om.mean(), scale=st.sem(om))
+seeds14 = [m["final_acc"] for o in range(5) for s, m in rows[o].items() if s >= 1]
+m14, s14 = np.mean(seeds14), np.std(seeds14, ddof=1)
+ci14 = st.t.interval(0.95, df=4, loc=np.mean([np.mean([rows[o][s]['final_acc'] for s in range(1,5)]) for o in range(5)]), scale=st.sem([np.mean([rows[o][s]['final_acc'] for s in range(1,5)]) for o in range(5)]))
+print("per-order: mean sd inc forget")
+for o in range(5):
+    print(f"o{o}: {order_mean[o]:.2f} +- {order_sd[o]:.2f}  inc {order_inc[o]:.2f}  fg {order_fg[o]:.2f}")
+print(f"mean25 = {mean25:.3f} sd25 = {sd25:.3f}")
+print(f"order-level mean = {om.mean():.3f}, SD = {om.std(ddof=1):.3f}")
+print(f"95% CI = [{ci[0]:.3f}, {ci[1]:.3f}]  (t, df=4)")
+print(f"seeds1-4 only: mean {m14:.3f} sd {s14:.3f}; order-level CI [{ci14[0]:.3f},{ci14[1]:.3f}]")
+# extras for report
+mem = rows[0][0]["memory_mib"]["state"]
+for o in range(5):
+    for s in range(5):
+        r=rows[o][s]
+        if abs(r["memory_mib"]["state"]-mem)>1: print("memdiff",o,s)
+PY
+per-order: mean sd inc forget
+o0: 82.31 +- 0.27  inc 86.79  fg 6.19
+o1: 84.86 +- 0.39  inc 90.73  fg 6.01
+o2: 84.50 +- 0.44  inc 91.36  fg 6.45
+o3: 84.10 +- 0.21  inc 89.54  fg 6.77
+o4: 81.65 +- 0.32  inc 88.10  fg 7.44
+mean25 = 83.483 sd25 = 1.331
+order-level mean = 83.483, SD = 1.418
+95% CI = [81.723, 85.244]  (t, df=4)
+seeds1-4 only: mean 83.459 sd 1.376; order-level CI [81.635,85.283]
+> build · glm-5.3-flash
+All 25 runs assembled. Verdict: **WIN** (CI lower bound 81.72 > 80.02). Writing the report:
+[0m← [0mWrite experiments/reports/n3w_report.md
+Created file successfully: experiments/reports/n3w_report.md
+> build · glm-5.3-flash
+[0m$ [0mgit add experiments/reports/n3w_report.md results/raw_n3w results/raw_x25 experiments/logs/n3w_launch.log experiments/logs/wisdm_F2_H3_o*_s[1-4].log experiments/pids/n3w.pid experiments/pids/wisdm_F2_H3_o*_s[1-4].pid experiments/results.jsonl scripts/n3w_launch.sh scripts/n3w_finish.sh 2>&1 | head -3; git commit -m "N3-WISDM confirmatory: F2+H3 wins, 83.48 mean, CI [81.72, 85.24] > TRACE 80.02 (25 runs, orders 0-4 x seeds 0-4)" -q && git log --oneline -1 && git status --short | head
+The following paths are ignored by one of your .gitignore files:
+experiments/logs
+experiments/pids
+c35dca8 N3-WISDM confirmatory: F2+H3 wins, 83.48 mean, CI [81.72, 85.24] > TRACE 80.02 (25 runs, orders 0-4 x seeds 0-4)
+ M .gitignore
+ M paper/tab_drift.tex
+ M paper/tab_main.tex
+ M paper/tab_memory.tex
+ M pyproject.toml
+ M src/x25_run.py
+ M tests/test_x25.py
+ M uv.lock
+?? DECISIONS.md
+?? cache/
+> build · glm-5.3-flash
+Done. Pre-registered N3-WISDM `F2 + H3` executed exactly per `PREREG_N3_WISDM.md` (commit `2fc6425`): 20 new runs (orders 0–4 × seeds 1–4, seed controls split/lift/MiniRocket), the 5 seed-0 x25 runs reused and marked, all 25 metrics in `results/raw_n3w/wisdm_o<o>_s<s>/metrics.json`. Report written to `experiments/reports/n3w_report.md` and committed (`c35dca8`). (Note: earlier waves crashed once because other users grabbed GPUs and my first launcher version fanned out; re-run cleanly one-run-per-GPU — final numbers are from complete, error-free runs.)
+
+**Result: WIN — 95% CI lower bound 81.72 > TRACE 80.02**
+
+## Primary (25 runs, orders 0–4 × seeds 0–4)
+
+| order | s0 | s1 | s2 | s3 | s4 | mean ± SD |
+|---|---|---|---|---|---|---|
+| 0 | 82.57 | 82.51 | 82.15 | 82.42 | 81.92 | 82.31 ± 0.27 |
+| 1 | 84.34 | 84.61 | 85.13 | 84.87 | 85.32 | 84.86 ± 0.39 |
+| 2 | 85.00 | 84.73 | 84.12 | 84.69 | 83.95 | 84.50 ± 0.44 |
+| 3 | 84.04 | 84.21 | 83.76 | 84.20 | 84.31 | 84.10 ± 0.21 |
+| 4 | 81.95 | 81.59 | 81.46 | 81.24 | 81.99 | 81.65 ± 0.32 |
+
+| quantity | value |
+|---|---|
+| Mean A_T (25 runs) | **83.48** ± 1.33 |
+| Mean of 5 order-level means | 83.48 ± 1.42 |
+| 95% CI over order-level means (t, df=4) | **[81.72, 85.24]** |
+| TRACE bar | 80.02 → **WIN** (+3.46) |
+| avg inc / forgetting | 89.30 / 6.57 |
+| Retained state | 6104 MiB/run |
+
+## Robustness: seeds 1–4 only (20 new runs)
+
+| order | s1 | s2 | s3 | s4 | mean |
+|---|---|---|---|---|---|
+| 0 | 82.51 | 82.15 | 82.42 | 81.92 | 82.25 |
+| 1 | 84.61 | 85.13 | 84.87 | 85.32 | 84.98 |
+| 2 | 84.73 | 84.12 | 84.69 | 83.95 | 84.37 |
+| 3 | 84.21 | 83.76 | 84.20 | 84.31 | 84.12 |
+| 4 | 81.59 | 81.46 | 81.24 | 81.99 | 81.57 |
+
+Mean 83.46 ± 1.38; order-level CI (t, df=4) [81.64, 85.28] — same WIN verdict without seed-0 reuse.

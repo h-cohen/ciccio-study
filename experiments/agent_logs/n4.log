@@ -1,0 +1,3013 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && git log --oneline -n 8 && ls
+d6bd50c Pre-register N4: dual-head fusion (R3) for all five datasets
+c35dca8 N3-WISDM confirmatory: F2+H3 wins, 83.48 mean, CI [81.72, 85.24] > TRACE 80.02 (25 runs, orders 0-4 x seeds 0-4)
+c4a0c62 N3-WISDM confirmatory: WISDM win (83.48, CI [81.72, 85.24])
+2fc6425 Pre-register N3-WISDM: MiniRocket PPV+MPV (task-0) + 40k lift + recursive ridge GCV
+451c0fe N2 confirmatory: GrabMyo win (90.17, CI [88.95, 91.38]) for whitened bias-free MiniRocket + per-class GMM
+b4c2d50 PREREG_N2 amendment: include GrabMyo o0s0 in primary means; report 24-run robustness
+f9e07b7 Pre-register N2: whitened bias-free MiniRocket MPV + per-class GMM (K=32, PCA64), confirmatory protocol
+fc95230 Paper skeleton (sections, refs, script-generated table inputs)
+cache
+CLAUDE.md
+configs
+data
+DECISIONS.md
+experiments
+gpu
+paper
+PREREG.md
+PREREG_N2.md
+PREREG_N3_WISDM.md
+PREREG_N4.md
+pyproject.toml
+research_log.md
+results
+rolling_status.html
+rolling_status.md
+scripts
+src
+tests
+third_party
+uv.lock
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls src scripts experiments 2>/dev/null | head -80
+experiments:
+agent_logs
+ATTEMPTS.md
+logs
+pids
+reports
+results.jsonl
+reviews
+specs
+
+scripts:
+download_tscil_data.sh
+make_tables.py
+n2_grabmyo.sh
+n3w_finish.sh
+n3w_launch.sh
+__pycache__
+reference_numbers.py
+run_x4.sh
+sweep_c2.sh
+sweep_c3.sh
+sweep_n1.sh
+x13_launch.sh
+x13_wave.sh
+x25_stage1.sh
+x9_rest.sh
+
+src:
+featcache.py
+features.py
+gpu_probe.py
+gpu_ridge.py
+head.py
+n2_method.py
+n2_pca.py
+n2_run.py
+__pycache__
+rosa.py
+run_n1.py
+tscil_data.py
+x10b_fast.py
+x10_mrh.py
+x11_rocket.py
+x13_heads.py
+x13_minirocket.py
+x13_probe.py
+x13_report.py
+x14_heads.py
+x15_trees.py
+x16_rosa.py
+x17_gmm_incr.py
+x18_clean.py
+x19_calibration.py
+x1_offline.py
+x20_kestrel.py
+x21_feats.py
+x21_heads.py
+x22_features.py
+x22_heads.py
+x22_mech.py
+x22_rocket.py
+x22_run.py
+x23_l2_incr.py
+x24_combo.py
+x25_feats.py
+x25_heads.py
+x25_run.py
+x26_bg.py
+x26_br.py
+x26_rocket.py
+x26_rules.py
+x26_run.py
+x2_probe.py
+x3_wide_lift.py
+x4_grabmyo.py
+x5_perchannel.py
+x6_incremental.py
+x7_kernel_ceiling.py
+x8_width_curve.py
+x9_gcv.py
+> build · deepseek-v4.1-flash
+[0m→ [0mRead PREREG_N4.md 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l src/x26_*.py && ls results | head -40
+159 src/x26_bg.py
+  307 src/x26_br.py
+  193 src/x26_rocket.py
+  242 src/x26_rules.py
+  944 src/x26_run.py
+ 1845 total
+agg
+raw
+raw_n2
+raw_n2_dry
+raw_n3w
+raw_x1
+raw_x10
+raw_x10b
+raw_x10b_dry
+raw_x11
+raw_x12
+raw_x13
+raw_x14
+raw_x16
+raw_x17
+raw_x18
+raw_x19
+raw_x19_dry
+raw_x2
+raw_x21
+raw_x21_dry
+raw_x22
+raw_x23
+raw_x24
+raw_x25
+raw_x26
+raw_x26_cpu_o0
+raw_x3
+raw_x4
+raw_x5
+raw_x6
+raw_x7
+raw_x8
+raw_x9
+registry.csv
+x21_feats
+x21_feats_dry
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/raw_x26 && echo ---- && ls results/raw_x26/* | head -40 && echo ---- && cat results/raw_x26/*/metrics.json 2>/dev/null | head -20
+dailysports_o0_s0
+dailysports_o1_s0
+dailysports_o2_s0
+dailysports_o3_s0
+dailysports_o4_s0
+grabmyo_o0_s0
+har_o0_s0
+har_o1_s0
+har_o2_s0
+har_o3_s0
+har_o4_s0
+uwave_o0_s0
+uwave_o1_s0
+uwave_o2_s0
+uwave_o3_s0
+uwave_o4_s0
+wisdm_o0_s0
+wisdm_o1_s0
+wisdm_o2_s0
+wisdm_o3_s0
+wisdm_o4_s0
+----
+results/raw_x26/dailysports_o0_s0:
+metrics.json
+scores.npz
+
+results/raw_x26/dailysports_o1_s0:
+metrics.json
+scores.npz
+
+results/raw_x26/dailysports_o2_s0:
+metrics.json
+scores.npz
+
+results/raw_x26/dailysports_o3_s0:
+metrics.json
+scores.npz
+
+results/raw_x26/dailysports_o4_s0:
+metrics.json
+scores.npz
+
+results/raw_x26/grabmyo_o0_s0:
+metrics.json
+scores.npz
+
+results/raw_x26/har_o0_s0:
+metrics.json
+scores.npz
+
+results/raw_x26/har_o1_s0:
+metrics.json
+scores.npz
+
+results/raw_x26/har_o2_s0:
+metrics.json
+scores.npz
+
+results/raw_x26/har_o3_s0:
+metrics.json
+scores.npz
+
+----
+{
+  "run_id": "dailysports_o0_s0",
+  "exp_id": "x26",
+  "dataset": "dailysports",
+  "order": 0,
+  "seed": 0,
+  "dry": false,
+  "device": "cuda:0",
+  "status": "ok",
+  "git_hash": "c35dca8ad3c4667a41e5526e47b3852303b8d0e1",
+  "timestamp": "2026-11-27T14:51:27",
+  "n_kernels": 10000,
+  "p_bg": 64,
+  "m_br": 40000,
+  "n_classes": 18,
+  "n_tasks": 9,
+  "class_order": [
+    11,
+    3,
+    17,
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,120p src/x26_run.py
+"""Spec x26_dualhead driver: both branches once per run, all rules from scores.
+
+One job = one (dataset, class order, seed).  The job computes each branch's
+per-sample score matrix exactly once (B-G via ``src.x26_bg``, B-R via
+``src.x26_br``), then evaluates every combination rule on those scores
+(``src.x26_rules``) and writes ``results/raw_x26/<dataset>_o<order>_s<seed>/
+metrics.json`` plus the score matrices as float32 ``.npz`` for auditing.
+
+    uv run --project gpu python -m src.x26_run --orders 0 --seed 0 \
+        --datasets all --parallel
+    uv run python -m src.x26_run --stage report
+
+Protocol (spec x26_dualhead): all five datasets, class order 0, seed 0,
+incremental (2 classes per task, A_T), then the 5-dataset mean per rule.  If
+two rules lie within 0.5 of the best 5-dataset mean, orders 1-4 seed 0 are
+also run for those rules (``--stage tiebreak`` does this automatically from
+the metrics on disk) and the choice is made on the mean over orders 0-4.
+
+Job placement: any GPU below 500 MiB used and 0 % utilisation, mapped by UUID
+(``src.n2_run.free_gpus``), otherwise a CPU slot.  Only subprocesses started
+here are waited for; nothing is ever killed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import fcntl
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+import numpy as np
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+EXP_ID = "x26"
+RESULTS_DIR = REPO_ROOT / "results" / "raw_x26"
+DRY_RESULTS_DIR = REPO_ROOT / "results" / "raw_x26_dry"
+JSONL = REPO_ROOT / "experiments" / "results.jsonl"
+REPORT = REPO_ROOT / "experiments" / "reports" / "x26_report.md"
+LOG_DIR = REPO_ROOT / "experiments" / "logs"
+PID_DIR = REPO_ROOT / "experiments" / "pids"
+
+DATASETS = ("har", "uwave", "dailysports", "wisdm", "grabmyo")
+RULES = ("R0a", "R0b", "R1", "R2", "R3", "R4", "R5")
+GPU_MAX_USED_MIB = 500
+GPU_PYTHON = REPO_ROOT / "gpu" / ".venv" / "bin" / "python"
+CPU_WORKERS = 5
+# GrabMyo's 40k lift needs ~16 GiB of VRAM on top of the host Gram, which the
+# 11 GiB cards here cannot hold: its jobs always take a CPU slot (documented).
+CPU_ONLY_DATASETS = ("grabmyo",)
+THREADS = 8
+ATTEMPTS = 2
+TIE_MARGIN = 0.5
+DRY_KERNELS = 600
+DRY_M = 400
+DRY_P = 32
+
+# Reference numbers the spec requires this implementation to reproduce.
+REFERENCE = {
+    ("grabmyo", "BG", 0, 0): 88.31,   # PREREG_N2 variant A, N2 report
+    ("wisdm", "BR", 0, 0): 82.57,     # PREREG_N3_WISDM F2+H3, N3 report
+}
+
+
+# --------------------------------------------------------------------------- #
+# paths
+# --------------------------------------------------------------------------- #
+def run_id(dataset: str, order: int, seed: int, dry: bool = False) -> str:
+    return f"{dataset}_o{int(order)}_s{int(seed)}" + ("_dry" if dry else "")
+
+
+def run_dir(dataset: str, order: int, seed: int, dry: bool = False) -> Path:
+    root = DRY_RESULTS_DIR if dry else RESULTS_DIR
+    return root / run_id(dataset, order, seed, dry)
+
+
+def load_metrics(dry: bool = False) -> list[dict]:
+    root = DRY_RESULTS_DIR if dry else RESULTS_DIR
+    rows = []
+    if not root.is_dir():
+        return rows
+    for f in sorted(root.glob("*/metrics.json")):
+        try:
+            r = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        if r.get("status", "ok") == "ok" and bool(r.get("dry")) == bool(dry):
+            rows.append(r)
+    return rows
+
+
+# --------------------------------------------------------------------------- #
+# GPUs (by UUID; broken / busy devices are skipped)
+# --------------------------------------------------------------------------- #
+def free_gpus(max_used_mib: int = GPU_MAX_USED_MIB) -> list[tuple[int, str]]:
+    from src.n2_run import free_gpus as _free
+
+    return _free(max_used_mib)
+
+
+# --------------------------------------------------------------------------- #
+# one job
+# --------------------------------------------------------------------------- #
+def val_rows_for(dataset: str, order: int, seed: int) -> np.ndarray:
+    """Shared task-0 VAL rows: the N2 dev-split val rows of the task-0 classes."""
+    from src import featcache
+    from src import n2_method as n2
+
+    blocks = featcache.dev_split(dataset, int(seed), dry=False)
+    _order, tasks = n2.dataset_tasks(dataset, int(order))
+    y_val = np.asarray(blocks["y_val"], dtype=np.int64)
+    rows = np.flatnonzero(np.isin(y_val, np.asarray(tasks[0], dtype=np.int64)))
+    assert rows.size > 1
+    return rows
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 120,470p src/x26_run.py
+def _save_scores(path: Path, bg: dict | None, br: dict | None) -> None:
+    arrs = {}
+    if bg is not None:
+        for t, S in enumerate(bg["scores"]):
+            arrs[f"G_t{t}"] = np.asarray(S, dtype=np.float32)
+    if br is not None:
+        for t, S in enumerate(br["scores"]):
+            arrs[f"R_t{t}"] = np.asarray(S, dtype=np.float32)
+    np.savez_compressed(path, **arrs)
+
+
+def run_job(job: dict, verbose: bool = True) -> dict:
+    import torch
+
+    from src import n2_method as n2
+    from src import x26_bg as bgmod
+    from src import x26_br as brmod
+    from src import x26_rules as rules
+
+    torch.set_grad_enabled(False)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    torch.set_num_threads(int(os.environ.get("X26_THREADS", THREADS)))
+    dataset = str(job["dataset"])
+    order, seed = int(job["order"]), int(job["seed"])
+    dry = bool(job.get("dry"))
+    device = os.environ.get("X26_DEVICE", "cpu")
+    want = tuple(job.get("rules") or RULES)
+    branches = tuple(job.get("branches") or ("G", "R"))
+    assert all(r in RULES for r in want), want
+    need_g = any(r in ("R0a", "R1", "R2", "R3", "R4", "R5") for r in want)
+    need_r = any(r in ("R0b", "R1", "R2", "R3", "R4", "R5") for r in want)
+    need_g = need_g and "G" in branches
+    need_r = need_r and "R" in branches
+    assert need_g or need_r, (want, branches)
+
+    t_all = time.perf_counter()
+    n_kernels = DRY_KERNELS if dry else n2.N_KERNELS
+    p_bg = DRY_P if dry else n2.P_PCA
+    m_br = DRY_M if dry else brmod.BRANCH_M
+    val_rows = val_rows_for(dataset, order, seed)
+
+    bg = None
+    if need_g:
+        bg = bgmod.run_bg(dataset, order, seed, device=device,
+                          n_kernels=n_kernels, p=p_bg, verbose=verbose)
+        assert np.array_equal(bg["val_rows"], val_rows), "VAL row mismatch"
+    br = None
+    if need_r:
+        br = brmod.run_br(dataset, order, seed, device=device, m=m_br,
+                          n_kernels=n_kernels, val_rows=val_rows,
+                          verbose=verbose)
+        assert np.array_equal(br["val_seen"], bg["val_seen"] if bg else
+                              br["val_seen"])
+
+    tasks = (bg or br)["tasks"]
+    y_test = (bg or br)["y_test"]
+    seen_steps = [np.asarray(s, dtype=np.int64) for s in (bg or br)["seen_steps"]]
+    test_idx = [np.flatnonzero(np.isin(y_test, t)) for t in tasks]
+    T = len(tasks)
+    n_classes = int((bg or br)["n_classes"])
+    assert len(test_idx) == T
+    for t, idx in enumerate(test_idx):
+        assert idx.size > 0 and np.isin(y_test[idx], tasks[t]).all()
+    assert np.unique(np.concatenate(test_idx)).size == y_test.size
+
+    scores_g = bg["scores"] if bg is not None else [None] * T
+    scores_r = br["scores"] if br is not None else [None] * T
+    val_g = bg["val_scores"] if bg is not None else None
+    val_r = br["val_scores"] if br is not None else None
+    val_seen = np.asarray((bg or br)["val_seen"], dtype=np.int64)
+    y_val = np.asarray(bg["val_labels"] if bg is not None
+                       else br["val_labels"], dtype=np.int64)
+    tau = float(br["tau"]) if br is not None else None
+
+    # ---- selection rules on the shared task-0 VAL set -------------------- #
+    sel_branch = None
+    if val_g is not None and val_r is not None:
+        sel_branch = rules.select_branch(val_g, val_r, val_seen, y_val)
+        sel_weight = rules.select_weight(val_g, val_r, val_seen, y_val)
+    else:
+        sel_weight = None
+
+    w_r3 = float(sel_weight["w"]) if sel_weight is not None else 0.5
+    branch_r1 = sel_branch["branch"] if sel_branch is not None else None
+
+    mib = {"R0a": float(bg["retained_mib"]) if bg else None,
+           "R0b": float(br["retained_mib"]) if br else None,
+           "R1": (float(bg["retained_mib"]) if branch_r1 == "G" else
+                  float(br["retained_mib"])) if branch_r1 else None,
+           "R2": float((bg["retained_mib"] if bg else 0.0)
+                       + (br["retained_mib"] if br else 0.0)),
+           "R3": float((bg["retained_mib"] if bg else 0.0)
+                       + (br["retained_mib"] if br else 0.0)),
+           "R4": float((bg["retained_mib"] if bg else 0.0)
+                       + (br["retained_mib"] if br else 0.0)),
+           "R5": float((bg["retained_mib"] if bg else 0.0)
+                       + (br["retained_mib"] if br else 0.0))}
+    notes = {"R0a": "B-G only", "R0b": "B-R only",
+             "R1": f"selected {branch_r1}" if branch_r1 else "selected -",
+             "R2": "w = 0.5", "R3": f"w = {w_r3:g}",
+             "R4": "rank sum", "R5": f"tau = {tau:.4g}" if tau else "tau -"}
+
+    rule_metrics = {}
+    for rule in want:
+        if rule == "R0a" and bg is None:
+            continue
+        if rule == "R0b" and br is None:
+            continue
+        if rule in ("R1", "R2", "R3", "R4", "R5") and (bg is None or br is None):
+            continue
+        preds = rules.rule_predictions(rule, scores_g, scores_r, seen_steps,
+                                       w=w_r3, tau=tau, branch=branch_r1)
+        summ = rules.summarize(preds, seen_steps, test_idx, y_test)
+        rule_metrics[rule] = {
+            "final_acc": summ["final_acc"],
+            "avg_inc_acc": summ["avg_inc_acc"],
+            "forgetting": summ["forgetting"],
+            "per_task_final": summ["per_task_final"],
+            "acc_matrix": summ["acc_matrix"],
+            "pooled_steps": summ["pooled_steps"],
+            "retained_mib": mib[rule],
+            "note": notes[rule],
+        }
+        if verbose:
+            print(f"[x26] {dataset} o{order} s{seed} {rule}: "
+                  f"A_T={summ['final_acc']:.2f} "
+                  f"inc={summ['avg_inc_acc']:.2f} "
+                  f"forget={summ['forgetting']:.2f} "
+                  f"mib={mib[rule]:.1f}", flush=True)
+
+    out = {
+        "run_id": run_id(dataset, order, seed, dry), "exp_id": EXP_ID,
+        "dataset": dataset, "order": order, "seed": seed, "dry": dry,
+        "device": device, "status": "ok",
+        "git_hash": _git_hash(),
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "n_kernels": int(n_kernels), "p_bg": int(p_bg), "m_br": int(m_br),
+        "n_classes": n_classes, "n_tasks": T,
+        "class_order": [int(c) for c in np.asarray(tasks).ravel()],
+        "tasks": [[int(c) for c in t] for t in tasks],
+        "n_test": int(y_test.size),
+        "val_rows": int(val_rows.size),
+        "val_seen": [int(c) for c in val_seen],
+        "val_labels": [int(v) for v in y_val],
+        "selection": {
+            "R1": sel_branch,
+            "R3": sel_weight,
+        },
+        "tau": tau,
+        "rules": rule_metrics,
+        "branches": {
+            "B-G": None if bg is None else {
+                "branch": "B-G", "A_T": _branch_at(bg, rules, test_idx,
+                                                   y_test, seen_steps, "R0a"),
+                "d_raw": bg["d_raw"], "n_kernels": bg["n_kernels"],
+                "n_dilations": bg["n_dilations"],
+                "retained_mib": bg["retained_mib"],
+                "K_mean": bg["K_mean"], "n_fit": bg["n_fit"],
+                "n_tst": bg["n_tst"], "n_task0_fit": bg["n_task0_fit"],
+                "time_feat_sec": bg["time_feat_sec"],
+                "time_head_sec": bg["time_head_sec"],
+                "time_sec": bg["time_sec"],
+            },
+            "B-R": None if br is None else {
+                "branch": "B-R", "A_T": _branch_at(br, rules, test_idx,
+                                                   y_test, seen_steps, "R0b"),
+                "d_raw": br["d_raw"], "feature": br["feature"], "m": br["m"],
+                "lambdas": br["lambdas"], "tau": br["tau"],
+                "retained_mib": br["retained_mib"],
+                "n_fit": br["n_fit"], "n_tst": br["n_tst"],
+                "n_task0_fit": br["n_task0_fit"],
+                "cache_hit": br["cache_hit"],
+                "g_accumulated": br["g_accumulated"],
+                "time_feat_sec": br["time_feat_sec"],
+                "time_head_sec": br["time_head_sec"],
+                "time_sec": br["time_sec"],
+            },
+        },
+        "time_sec": float(time.perf_counter() - t_all),
+    }
+    d = run_dir(dataset, order, seed, dry)
+    d.mkdir(parents=True, exist_ok=True)
+    tmp = d / "metrics.json.tmp"
+    tmp.write_text(json.dumps(out, indent=2) + "\n")
+    tmp.replace(d / "metrics.json")
+    _save_scores(d / "scores.npz", bg, br)
+    if not dry:
+        _append_jsonl(out)
+    return out
+
+
+def _branch_at(branch: dict, rules, test_idx, y_test, seen_steps, rule) -> dict:
+    T = len(seen_steps)
+    if rule == "R0a":
+        preds = rules.rule_predictions("R0a", branch["scores"], [None] * T,
+                                       seen_steps)
+    else:
+        preds = rules.rule_predictions("R0b", [None] * T, branch["scores"],
+                                       seen_steps)
+    summ = rules.summarize(preds, seen_steps, test_idx, y_test)
+    return {"final_acc": summ["final_acc"],
+            "avg_inc_acc": summ["avg_inc_acc"],
+            "forgetting": summ["forgetting"]}
+
+
+def _append_jsonl(out: dict) -> None:
+    with open(JSONL, "a") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            fh.write(json.dumps({
+                "run_id": out["run_id"], "exp_id": EXP_ID,
+                "timestamp": out["timestamp"], "gpu": out["device"],
+                "models": {"impl": "opencode-go/deepseek-v4.1-flash#high",
+                           "review": None},
+                "params": {"dataset": out["dataset"], "order": out["order"],
+                           "seed": out["seed"],
+                           "n_kernels": out["n_kernels"], "p_bg": out["p_bg"],
+                           "m_br": out["m_br"]},
+                "metrics": {
+                    "A_T": {r: v["final_acc"]
+                            for r, v in out["rules"].items()},
+                    "B_G_A_T": (out["branches"]["B-G"] or {}).get(
+                        "final_acc"),
+                    "B_R_A_T": (out["branches"]["B-R"] or {}).get(
+                        "final_acc"),
+                },
+                "duration_sec": out["time_sec"],
+                "status": "ok",
+                "notes": "x26_dualhead",
+            }) + "\n")
+            fh.flush()
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+def _git_hash() -> str:
+    try:
+        return subprocess.run(["git", "-C", str(REPO_ROOT), "rev-parse",
+                               "HEAD"], check=True, capture_output=True,
+                              text=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+# --------------------------------------------------------------------------- #
+# scheduler
+# --------------------------------------------------------------------------- #
+def is_done(job: dict) -> bool:
+    return (run_dir(job["dataset"], job["order"], job["seed"],
+                    bool(job.get("dry"))) / "metrics.json").is_file()
+
+
+def job_id(job: dict) -> str:
+    return run_id(job["dataset"], job["order"], job["seed"],
+                  bool(job.get("dry")))
+
+
+def _spawn(job: dict, gpu_uuid: str | None, verbose: bool) -> dict:
+    fd, path = tempfile.mkstemp(suffix=".json")
+    with os.fdopen(fd, "w") as fh:
+        json.dump(job, fh)
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(REPO_ROOT)
+    env["X26_THREADS"] = str(THREADS)
+    for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+              "NUMEXPR_NUM_THREADS"):
+        env[v] = str(THREADS)
+    python = sys.executable
+    if gpu_uuid:
+        env["CUDA_VISIBLE_DEVICES"] = gpu_uuid
+        env["X26_DEVICE"] = "cuda:0"
+        gpu_py = Path(os.environ.get("X26_GPU_PYTHON",
+                                     str(GPU_PYTHON)))
+        if gpu_py.is_file():
+            python = str(gpu_py)
+    else:
+        env["CUDA_VISIBLE_DEVICES"] = ""
+        env["X26_DEVICE"] = "cpu"
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    log = LOG_DIR / f"x26_{job_id(job)}.log"
+    logfh = open(log, "a")
+    proc = subprocess.Popen([python, "-m", "src.x26_run",
+                             "--job-file", path], cwd=str(REPO_ROOT), env=env,
+                            stdout=logfh, stderr=subprocess.STDOUT)
+    PID_DIR.mkdir(parents=True, exist_ok=True)
+    pidfile = PID_DIR / f"x26_{job_id(job)}.pid"
+    pidfile.write_text(f"{proc.pid}\n")
+    tag = gpu_uuid[:18] if gpu_uuid else "cpu"
+    if verbose:
+        print(f"[x26] launch {job_id(job)} on {tag} pid={proc.pid} "
+              f"(log {log.name})", flush=True)
+    return {"proc": proc, "uuid": gpu_uuid, "job": str(job), "payload": job,
+            "key": job_id(job), "logfh": logfh, "tmp": path,
+            "pidfile": pidfile, "tries": 1}
+
+
+def _close(rec: dict) -> None:
+    try:
+        rec["logfh"].close()
+    finally:
+        for p in (Path(rec["tmp"]), rec["pidfile"]):
+            try:
+                p.unlink()
+            except OSError:
+                pass
+
+
+def dispatch(jobs: list[dict], cpu_workers: int = CPU_WORKERS,
+             gpu_max_used_mib: int = GPU_MAX_USED_MIB,
+             use_gpu: bool = True, attempts: int = ATTEMPTS,
+             verbose: bool = True) -> None:
+    # Longest job first: GrabMyo (28 channels, 16 classes, 40k fit rows) costs
+    # several times a WISDM/HAR run, so it must not wait for a free slot.
+    prio = {d: i for i, d in enumerate(
+        ("grabmyo", "wisdm", "dailysports", "uwave", "har"))}
+    jobs = sorted(jobs, key=lambda j: (prio.get(j["dataset"], 9),
+                                       int(j["order"]), int(j["seed"])))
+    pending = [j for j in jobs if not is_done(j)]
+    if verbose:
+        print(f"[x26] {len(jobs)} jobs, {len(jobs) - len(pending)} done, "
+              f"{len(pending)} queued", flush=True)
+    running: list[dict] = []
+    tries: dict[str, int] = {}
+    while pending or running:
+        gpus = free_gpus(gpu_max_used_mib) if use_gpu else []
+        busy = {r["uuid"] for r in running if r.get("uuid")}
+        free = [g for g in gpus if g[1] not in busy]
+        cpu_running = sum(1 for r in running if not r.get("uuid"))
+        while pending and free:
+            j = next((k for k in pending
+                      if not k.get("_force_cpu")
+                      and k["dataset"] not in CPU_ONLY_DATASETS), None)
+            if j is None:
+                break
+            pending.remove(j)
+            gpu_uuid = free.pop(0)[1]
+            rec = _spawn(j, gpu_uuid=gpu_uuid, verbose=verbose)
+            running.append(rec)
+            cpu_running = sum(1 for r in running if not r.get("uuid"))
+        while pending and cpu_running < int(cpu_workers):
+            running.append(_spawn(pending.pop(0), gpu_uuid=None,
+                                  verbose=verbose))
+            cpu_running += 1
+        if not running and pending:
+            if verbose:
+                print(f"[x26] no GPU free and CPU slots busy, "
+                      f"{len(pending)} pending", flush=True)
+            time.sleep(20)
+            continue
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 470,944p src/x26_run.py
+continue
+        time.sleep(5)
+        still = []
+        for rec in running:
+            code = rec["proc"].poll()
+            if code is None:
+                still.append(rec)
+                continue
+            _close(rec)
+            key = rec["key"]
+            tries[key] = tries.get(key, 0) + 1
+            if code != 0:
+                job = rec["payload"]
+                if rec["uuid"] and tries[key] < attempts:
+                    retry = dict(job)
+                    retry["_force_cpu"] = True
+                    print(f"[x26] WARNING {key} exited {code} on GPU; "
+                          f"retry on CPU", flush=True)
+                    pending.insert(0, retry)
+                elif tries[key] < attempts:
+                    print(f"[x26] WARNING {key} exited {code} "
+                          f"(attempt {tries[key]}/{attempts})", flush=True)
+                    pending.insert(0, job)
+                else:
+                    print(f"[x26] ERROR {key} failed {code} "
+                          f"({tries[key]} attempts)", flush=True)
+            else:
+                print(f"[x26] done {key}", flush=True)
+        running = still
+        render_report(verbose=False)
+    render_report(verbose=True)
+
+
+# --------------------------------------------------------------------------- #
+# report
+# --------------------------------------------------------------------------- #
+def _mean(vals) -> float:
+    vals = [float(v) for v in vals if v is not None and np.isfinite(v)]
+    return float(np.mean(vals)) if vals else float("nan")
+
+
+def group_runs(rows: list[dict]) -> dict:
+    """{(order, seed): {dataset: metrics}} for the finished runs."""
+    out: dict = {}
+    for r in rows:
+        out.setdefault((int(r["order"]), int(r["seed"])), {})[
+            str(r["dataset"])] = r
+    return out
+
+
+def rule_means(order_runs: dict, rules=RULES) -> dict:
+    """5-dataset mean per rule at one (order, seed) cell."""
+    means = {}
+    for rule in rules:
+        vals = [(ds, rec["rules"][rule]["final_acc"])
+                for ds, rec in order_runs.items() if rule in rec["rules"]]
+        if len(vals) == len(DATASETS):
+            means[rule] = {"mean": _mean([v for _d, v in vals]),
+                           "per_dataset": {d: v for d, v in vals}}
+    return means
+
+
+def tie_set(means: dict, margin: float = TIE_MARGIN) -> dict:
+    if not means:
+        return {"best": None, "tied": []}
+    best = max(means, key=lambda r: means[r]["mean"])
+    best_val = means[best]["mean"]
+    tied = [r for r in RULES if r in means
+            and means[r]["mean"] >= best_val - float(margin)]
+    return {"best": best, "best_mean": best_val, "tied": tied}
+
+
+def branch_needs(rules) -> list[str]:
+    needs = set()
+    for r in rules:
+        if r == "R0a":
+            needs.add("G")
+        elif r == "R0b":
+            needs.add("R")
+        else:
+            needs |= {"G", "R"}
+    return sorted(needs)
+
+
+def render_report(verbose: bool = False) -> Path:
+    rows = load_metrics(dry=False)
+    groups = group_runs(rows)
+    lines = [
+        "# x26_dualhead — one training-free rule for all five datasets "
+        "(exploratory)",
+        "",
+        "Spec: `experiments/specs/x26_dualhead.md`. Two fixed, training-free "
+        "branches are computed once per run and every combination rule is "
+        "evaluated from their per-sample scores; no SGD, no backprop, no "
+        "stored exemplars.",
+        "",
+        "- **B-G** = PREREG_N2 variant A: whitened channels "
+        "`[x_w, |x|, MA(|x|, 8)]` (task-0 fit rows only), aeon MiniRocket "
+        "10k fixed kernels, bias-free MPV0, task-0 standardiser + PCA-64, "
+        "per-class full-covariance GMM (K = 32, cap `floor(n_c/10)`), "
+        "`s_G(c)` = mixture log-likelihood.",
+        "- **B-R** = PREREG_N3_WISDM: MiniRocket 10k PPV+MPV at the task-0 "
+        "biases + classic EMG + covariance tangent features, task-0 "
+        "standardisation, ReLU lift M = 40 000, exact recursive ridge with "
+        "per-task GCV lambda, `s_R(c)` = ridge output.",
+        "- Input normalisation per dataset: TSCIL norm, GrabMyo identity "
+        "(as in both pre-registrations).",
+        "",
+        "Rules: R0a B-G only; R0b B-R only; R1 task-0 VAL head selection "
+        "(tie -> B-R); R2 `0.5 z(s_G) + 0.5 z(s_R)`; R3 R2 with `w` in "
+        "{0, .25, .5, .75, 1} chosen on task-0 VAL and frozen; R4 "
+        "`-(rank_G + rank_R)` with ties broken by `s_R`; R5 "
+        "`log softmax(s_G) + log softmax(s_R / tau)` with `tau` = SD of "
+        "`s_R` over the task-0 fit rows (frozen). `z` standardises each "
+        "sample's score vector across the seen classes (no fitted state).",
+        "",
+        "Protocol: all five datasets, class order 0, seed 0, 2 classes per "
+        "task, `A_T` = mean final per-task test accuracy; avg inc = mean "
+        "pooled seen-class accuracy; forgetting = mean (best post-arrival - "
+        "final) (the x17 definition, applied identically to every rule and "
+        "branch). MiB: B-G = fp32 mixtures + PCA + standardiser; B-R = the "
+        "`(M+1)^2` fp32 Gram state; a fusion rule reports both. Class order "
+        "0, seed 0 for every dataset.",
+        "",
+        "## Per dataset and rule (order 0, seed 0)",
+        "",
+    ]
+    base = groups.get((0, 0), {})
+    devs = {d: base[d].get("device", "?") for d in DATASETS if d in base}
+    if devs:
+        lines += ["Branch computations run on: "
+                  + ", ".join(f"{d} `{v}`" for d, v in devs.items())
+                  + " (GrabMyo's 40k lift needs ~16 GiB of VRAM, more than "
+                  "the 11 GiB cards here, so it runs on CPU).", ""]
+    lines += [
+        "| dataset | rule | A_T | avg inc | forgetting | MiB | note |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for dataset in DATASETS:
+        rec = base.get(dataset)
+        if rec is None:
+            for rule in RULES:
+                lines.append(f"| {dataset} | {rule} | pending | - | - | - | - |")
+            continue
+        for rule in RULES:
+            m = rec["rules"].get(rule)
+            if m is None:
+                lines.append(f"| {dataset} | {rule} | - | - | - | - | "
+                             f"not computed |")
+                continue
+            mib = m.get("retained_mib")
+            lines.append(
+                f"| {dataset} | {rule} | {m['final_acc']:.2f} | "
+                f"{m['avg_inc_acc']:.2f} | {m['forgetting']:.2f} | "
+                f"{mib:.1f} | {m.get('note', '')} |")
+        lines.append(f"| {dataset} | *(B-G branch)* | "
+                     f"{((rec['branches'].get('B-G') or {}).get('A_T') or {}).get('final_acc', float('nan')):.2f} | "
+                     f"- | - | - | - |")
+        lines.append(f"| {dataset} | *(B-R branch)* | "
+                     f"{((rec['branches'].get('B-R') or {}).get('A_T') or {}).get('final_acc', float('nan')):.2f} | "
+                     f"- | - | - | - |")
+
+    lines += ["", "## Branch reproduction check (spec requirement, +-0.05)", "",
+              "| branch | dataset | order | seed | A_T this run | reference | "
+              "delta |", "|---|---|---|---|---|---|---|"]
+    for (dataset, branch, order, seed), ref in REFERENCE.items():
+        rec = groups.get((order, seed), {}).get(dataset)
+        got = None
+        if rec is not None:
+            b = rec["branches"].get("B-G" if branch == "BG" else "B-R")
+            got = None if b is None else (
+                (b.get("A_T") or {}).get("final_acc"))
+        if got is None:
+            lines.append(f"| {branch} | {dataset} | {order} | {seed} | "
+                         f"pending | {ref:.2f} | - |")
+        else:
+            lines.append(f"| {branch} | {dataset} | {order} | {seed} | "
+                         f"{got:.2f} | {ref:.2f} | {got - ref:+.2f} |")
+
+    # ---- device sensitivity (CPU counterparts kept on disk) ------------- #
+    cpu_dir = REPO_ROOT / "results" / "raw_x26_cpu_o0"
+    cpu_rows = {}
+    if cpu_dir.is_dir():
+        for p in sorted(cpu_dir.glob("*_o0_s0_metrics.json")):
+            try:
+                rec = json.loads(p.read_text())
+            except ValueError:
+                continue
+            cpu_rows[str(rec["dataset"])] = rec
+    if cpu_rows:
+        lines += ["", "## Device sensitivity (order 0, CPU counterparts)", "",
+                  "The same code on CPU (`torch 2.15.0+cpu`, kept in "
+                  "`results/raw_x26_cpu_o0/`) vs the GPU runs used in the "
+                  "tables above. The scores are the same up to float32 "
+                  "rounding, but the fp32 eigensolver picks different GCV "
+                  "lambdas when the GCV curve is near-tied, so the B-R branch "
+                  "and the fusion rules move by up to ~0.7 on WISDM. The x25 "
+                  "reference implementation reproduces the CPU numbers on CPU "
+                  "(same lambdas), so this is the device, not the code.", "",
+                  "| dataset | rule | CPU A_T | GPU A_T | delta |",
+                  "|---|---|---|---|---|"]
+        for dataset in DATASETS:
+            rec_cpu = cpu_rows.get(dataset)
+            rec_gpu = base.get(dataset)
+            if rec_cpu is None or rec_gpu is None:
+                continue
+            for rule in RULES:
+                a = rec_cpu["rules"].get(rule)
+                b = rec_gpu["rules"].get(rule)
+                if a is None or b is None:
+                    continue
+                lines.append(f"| {dataset} | {rule} | {a['final_acc']:.2f} | "
+                             f"{b['final_acc']:.2f} | "
+                             f"{b['final_acc'] - a['final_acc']:+.2f} |")
+
+    lines += ["", "## Branch details", "",
+              "| dataset | branch | device | d_raw | state MiB | time s | "
+              "detail |",
+              "|---|---|---|---|---|---|---|"]
+    for dataset in DATASETS:
+        rec = base.get(dataset)
+        if rec is None:
+            lines.append(f"| {dataset} | - | - | - | - | - | pending |")
+            continue
+        bg = rec["branches"].get("B-G")
+        br = rec["branches"].get("B-R")
+        dev = rec.get("device", "-")
+        if bg:
+            lines.append(f"| {dataset} | B-G | {dev} | {bg['d_raw']} | "
+                         f"{bg['retained_mib']:.1f} | {bg['time_sec']:.0f} | "
+                         f"K_mean={bg['K_mean']:.1f}, "
+                         f"{bg['n_dilations']} dilations |")
+        if br:
+            lam = ", ".join(f"{v:g}" for v in br["lambdas"])
+            lines.append(f"| {dataset} | B-R | {dev} | {br['d_raw']} | "
+                         f"{br['retained_mib']:.0f} | {br['time_sec']:.0f} | "
+                         f"lambda={lam}, G accum="
+                         f"{'yes' if br['g_accumulated'] else 'no'} |")
+
+    means0 = rule_means(base)
+    lines += ["", "## Five-dataset mean per rule (order 0, seed 0)", "",
+              "Mean of the five per-dataset A_T values (all 5 datasets of the "
+              "spec).", "",
+              "| rule | 5-dataset mean A_T | mean avg inc | mean forgetting | "
+              "MiB (both branches) | per dataset A_T |",
+              "|---|---|---|---|---|---|"]
+    for rule in RULES:
+        if rule not in means0:
+            lines.append(f"| {rule} | pending | - | - | - | - |")
+            continue
+        vals = [base[d]["rules"][rule] for d in DATASETS
+                if rule in base[d]["rules"]]
+        mibs = [v.get("retained_mib") for v in vals]
+        per = ", ".join(f"{d[:3]} {base[d]['rules'][rule]['final_acc']:.2f}"
+                        for d in DATASETS if rule in base[d]["rules"])
+        lines.append(f"| {rule} | {means0[rule]['mean']:.2f} | "
+                     f"{_mean([v['avg_inc_acc'] for v in vals]):.2f} | "
+                     f"{_mean([v['forgetting'] for v in vals]):.2f} | "
+                     f"{_mean(mibs):.1f} | {per} |")
+
+    tie = tie_set(means0)
+    lines += ["", "## Tie condition (spec: two rules within 0.5 of the best)", ""]
+    if tie["best"] is None:
+        lines.append("pending (order-0 runs incomplete)")
+    else:
+        lines.append(f"Best order-0 mean: **{tie['best']}** at "
+                     f"{tie['best_mean']:.2f}. Rules within 0.5: "
+                     + ", ".join(f"**{r}** ({means0[r]['mean']:.2f})"
+                                 for r in tie["tied"])
+                     + ".")
+        if len(tie["tied"]) >= 2:
+            lines.append("Tie condition TRIGGERED: orders 1-4, seed 0 are run "
+                         "for these rules and the choice is made on the mean "
+                         "over orders 0-4.")
+        else:
+            lines.append("Tie condition NOT triggered: no second rule lies "
+                         "within 0.5, so no orders 1-4 are run and order 0 "
+                         "alone decides.")
+
+    # ---- orders 1-4 (tie-break phase) ---------------------------------- #
+    if len(tie["tied"]) >= 2:
+        rows14 = [r for r in rows if int(r["order"]) in (1, 2, 3, 4)]
+        g14 = group_runs(rows14)
+        lines += ["", "## Orders 1-4 seed 0 for the tied rules", ""]
+        tied = tie["tied"]
+        per_rule_orders = {}
+        for rule in tied:
+            per_order = {}
+            for o in range(5):
+                g = groups.get((o, 0), {})
+                m = rule_means(g, rules=(rule,))
+                if rule in m:
+                    per_order[o] = m[rule]["mean"]
+            if len(per_order) == 5:
+                per_rule_orders[rule] = per_order
+        if not per_rule_orders:
+            lines.append("pending (tie-break runs queued)")
+        else:
+            lines += ["| rule | o0 | o1 | o2 | o3 | o4 | mean over orders "
+                      "0-4 |", "|---|---|---|---|---|---|---|"]
+            for rule, po in per_rule_orders.items():
+                lines.append(f"| {rule} | " + " | ".join(
+                    f"{po[o]:.2f}" for o in range(5))
+                    + f" | {_mean([po[o] for o in range(5)]):.2f} |")
+            complete = {r: _mean([v for v in po.values()])
+                        for r, po in per_rule_orders.items()}
+            best = max(complete, key=lambda r: complete[r])
+            lines += ["", f"Chosen rule on the mean over orders 0-4: "
+                          f"**{best}** at {complete[best]:.2f}."]
+
+        lines += ["", "Per-dataset mean over orders 0-4 (tied rules)", "",
+                  "| rule | " + " | ".join(DATASETS) + " | 5-dataset mean |",
+                  "|---|---|---|---|---|---|---|"]
+        for rule in tied:
+            cells = []
+            vals = []
+            for d in DATASETS:
+                got = []
+                for o in range(5):
+                    rec = groups.get((o, 0), {}).get(d)
+                    if rec is not None and rule in rec["rules"]:
+                        got.append(rec["rules"][rule]["final_acc"])
+                if len(got) == 5:
+                    cells.append(f"{_mean(got):.2f}")
+                    vals.append(_mean(got))
+                else:
+                    cells.append(f"pending ({len(got)}/5)")
+            lines.append(f"| {rule} | " + " | ".join(cells)
+                         + (f" | {_mean(vals):.2f} |" if len(vals) == 5
+                            else " | pending |"))
+
+    lines += [
+        "",
+        "## Notes and deviations recorded",
+        "",
+        "- Both branches are imported unchanged from `src/n2_method` and "
+        "`src/x25_*`; only the score extraction and the combination rules are "
+        "new (`src/x26_*.py`).",
+        "- The MiniRocket convolution is computed by `src/x26_rocket.py` with "
+        "one `conv1d` per dilation (weights `-1` everywhere, `+2` at the "
+        "kernel's three alpha positions, i.e. aeon's `-sum_all + 3 "
+        "sum_alpha`, zero padding `4d`). It is mathematically the same "
+        "convolution as `x22_rocket.k1_conv_biasfree` / "
+        "`x13_minirocket.transform_poolings` and matches them to ~1e-6 "
+        "(poolings compared in `tests/test_x26.py`); only the float32 "
+        "addition order differs. This was needed because the reference "
+        "index_select path is memory-bound on CPU (no GPU was free).",
+        "- R1 and R3 are selected on a single shared task-0 VAL set (the N2 "
+        "dev-split val rows of the task-0 classes), on which both branches "
+        "are scored; the rule is therefore identical for every dataset. "
+        "Ties in the R3 weight grid go to the smaller `w`.",
+        "- B-R's exact-recursive Gram `G` is materialised in fp32 per task "
+        "(`add_task`) unless a run is flagged otherwise; the reported MiB is "
+        "`K (M+1)^2 * 4` as in the N3 report.",
+        f"- Report regenerated {time.strftime('%Y-%m-%dT%H:%M:%S')}; "
+        f"{len(rows)} run records.",
+        "",
+    ]
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    with open(REPORT.with_suffix(".md.lock"), "a") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            tmp = REPORT.with_suffix(".md.tmp")
+            tmp.write_text("\n".join(lines) + "\n")
+            tmp.replace(REPORT)
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+    if verbose:
+        print(f"[x26] report -> {REPORT}", flush=True)
+    return REPORT
+
+
+# --------------------------------------------------------------------------- #
+# CLI
+# --------------------------------------------------------------------------- #
+def parse_int_list(spec: str) -> list[int]:
+    out = []
+    for part in str(spec).split(","):
+        part = part.strip()
+        if "-" in part:
+            a, b = part.split("-", 1)
+            out += list(range(int(a), int(b) + 1))
+        elif part:
+            out.append(int(part))
+    return out
+
+
+def tiebreak_jobs(seeds=(0,)) -> list[dict]:
+    """Order 1-4 jobs for the rules inside 0.5 of the best order-0 mean."""
+    base = group_runs(load_metrics()).get((0, 0), {})
+    tie = tie_set(rule_means(base))
+    if len(tie["tied"]) < 2:
+        return []
+    branches = branch_needs(tie["tied"])
+    jobs = []
+    for dataset in DATASETS:
+        for order in (1, 2, 3, 4):
+            for seed in seeds:
+                jobs.append({"dataset": dataset, "order": int(order),
+                             "seed": int(seed), "rules": list(tie["tied"]),
+                             "branches": branches, "dry": False})
+    return jobs
+
+
+def build_jobs(datasets, orders, seeds, rules, dry: bool) -> list[dict]:
+    branches = branch_needs(rules)
+    return [{"dataset": d, "order": int(o), "seed": int(s),
+             "rules": list(rules), "branches": branches, "dry": bool(dry)}
+            for d in datasets for o in orders for s in seeds]
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="x26_dualhead driver")
+    ap.add_argument("--stage", default="run",
+                    choices=["run", "report", "tiebreak"])
+    ap.add_argument("--job-file", default="")
+    ap.add_argument("--datasets", default="all")
+    ap.add_argument("--orders", default="0")
+    ap.add_argument("--seeds", default="0")
+    ap.add_argument("--rules", default=",".join(RULES))
+    ap.add_argument("--cpu-workers", type=int, default=CPU_WORKERS)
+    ap.add_argument("--gpu-max-used-mib", type=int, default=GPU_MAX_USED_MIB)
+    ap.add_argument("--no-gpu", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args(argv)
+
+    if args.job_file:
+        job = json.loads(Path(args.job_file).read_text())
+        run_job(job)
+        return 0
+    if args.stage == "report":
+        render_report(verbose=True)
+        return 0
+
+    datasets = list(DATASETS) if args.datasets == "all" \
+        else [d.strip() for d in args.datasets.split(",") if d.strip()]
+    assert all(d in DATASETS for d in datasets), datasets
+    rules = tuple(r.strip() for r in args.rules.split(",") if r.strip())
+    assert all(r in RULES for r in rules), rules
+
+    if args.stage == "tiebreak":
+        jobs = tiebreak_jobs(seeds=parse_int_list(args.seeds))
+        if not jobs:
+            print("[x26] tie condition not triggered; no orders 1-4 to run",
+                  flush=True)
+            render_report(verbose=True)
+            return 0
+        print(f"[x26] tie-break: {len(jobs)} jobs for rules "
+              f"{sorted({tuple(j['rules']) for j in jobs})}", flush=True)
+    else:
+        dry = bool(args.dry_run)
+        orders = [0] if dry else parse_int_list(args.orders)
+        seeds = [0] if dry else parse_int_list(args.seeds)
+        jobs = build_jobs(datasets, orders, seeds, rules, dry)
+        if dry:
+            for j in jobs:
+                j["dry"] = True
+
+    PID_DIR.mkdir(parents=True, exist_ok=True)
+    tag = "dry" if args.dry_run else args.stage
+    (PID_DIR / f"x26_{tag}.pid").write_text(f"{os.getpid()}\n")
+    try:
+        dispatch(jobs, cpu_workers=args.cpu_workers,
+                 gpu_max_used_mib=args.gpu_max_used_mib,
+                 use_gpu=not args.no_gpu)
+    finally:
+        try:
+            (PID_DIR / f"x26_{tag}.pid").unlink()
+        except OSError:
+            pass
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x26_bg.py 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nvidia-smi --query-gpu=index,name,memory.used,memory.total,utilization.gpu,uuid --format=csv && nvidia-smi --query-compute-apps=pid,gpu_uuid,used_memory --format=csv
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,80p src/x26_br.py
+"""Spec x26_dualhead, branch B-R: PREREG_N3_WISDM (F2 + H3) with scores.
+
+Exactly the pre-registered N3 recipe (``PREREG_N3_WISDM.md``), reusing
+``src/x25_feats`` / ``src/x25_heads`` / ``src/x25_run`` by import and changing
+nothing about them:
+
+    input      TSCIL preprocessing (identity for WISDM/GrabMyo), channels
+               ``[x, |x|, MA(|x|, 8)]``;
+    features   F2 = MiniRocket 10k PPV + MPV with the parameters (channel
+               combinations, dilations, quantile biases) fitted on the task-0
+               fit rows only, plus the x4 classic EMG and channel-covariance
+               tangent blocks; per-feature standardiser from the task-0 fit
+               rows, frozen;
+    head       H3: one fixed Gaussian ReLU lift, M = 40 000 (seeded), exact
+               recursive ridge on the lift (G, C sufficient statistics, label
+               expansion), lambda re-chosen after every task by exact GCV from
+               the fit statistics only (logspace(-3, 7, 41)); score
+               ``s_R(c) = ridge output``.
+
+The implementation repeats ``x25_heads.EnsembleLiftRidge.run`` step by step
+(same member, same seeds, same order of lift / add_task / solve / score) so
+the A_T of WISDM order 0 seed 0 is the N3 value 82.57 (checked in
+``tests/test_x26.py``), but it returns the per-sample score matrix of every
+task step instead of only accuracies, plus the shared task-0 VAL scores and
+``tau`` (the SD of s_R over the task-0 fit rows) for rule R5.
+
+Feature blocks are read from the x25 cache when present and otherwise built in
+memory without writing to disk (the machine's disks are nearly full); the
+recipe is unchanged.
+"""
+
+from __future__ import annotations
+
+import time
+
+import numpy as np
+
+from src import x4_grabmyo as x4
+from src import x13_minirocket as mr
+from src import x22_features as xf22
+from src import x25_feats as xf
+from src import x25_heads as xh
+from src import x25_run as xr
+from src.head import standardize_fit
+from src.tscil_data import load_dataset
+
+DATASETS = ("har", "uwave", "dailysports", "wisdm", "grabmyo")
+BRANCH_M = xh.LIFT_M_WIDE          # H3: 40 000
+BRANCH_K = 1
+FEATURE = "F2"
+
+
+def _arrival_labels(split_idx, pos, y_tr, tasks) -> list[np.ndarray]:
+    """Arrival-position labels of every task block (as x25_run.run_cell)."""
+    out = []
+    for t, idx in enumerate(split_idx):
+        idx = np.asarray(idx, dtype=np.int64)
+        lab = np.asarray(pos, dtype=np.int64)[np.asarray(y_tr)[idx]]
+        assert np.isin(lab, np.arange(int(np.sum(
+            [len(x) for x in tasks[:t + 1]])))).all()
+        out.append(lab)
+    return out
+
+
+def _standardize_pair(raw_fit, raw_tst, rows0):
+    mean, std = standardize_fit(np.asarray(raw_fit[rows0], dtype=np.float64))
+    assert mean.shape == std.shape == (raw_fit.shape[1],)
+    Z_fit = xr._apply_chunked(raw_fit, mean, std)
+    Z_tst = xr._apply_chunked(raw_tst, mean, std)
+    return Z_fit, Z_tst, mean, std
+
+
+def _f2_block(Xn: np.ndarray, A: np.ndarray, params, device,
+              batch: int) -> np.ndarray:
+    """F2 = [PPV, classic EMG, covariance tangent, MPV] (x25 column order)."""
+    from src import x26_rocket as xrocket
+
+    assert A.shape == (Xn.shape[0], 3 * Xn.shape[1], Xn.shape[2])
+    pools = xrocket.ppv_mpv(A, params, device=device, batch=batch)
+    classic = x4.classic_emg_features(Xn)
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nvidia-smi -L; echo "exit=$?"; nvidia-smi --query-gpu=index,uuid,memory.used,memory.total,utilization.gpu --format=csv,noheader; echo "exit=$?"
+GPU 0: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1)
+GPU 1: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798)
+GPU 2: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-a867db5d-e391-4ccc-825a-8443e68b59a3)
+Unable to determine the device handle for gpu 0000:61:00.0: Unknown Error
+GPU 4: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248)
+Unable to determine the device handle for gpu 0000:B2:00.0: Unknown Error
+GPU 6: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57)
+GPU 7: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4)
+exit=255
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+exit=255
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 200,307p src/x26_br.py && grep -n "def free_gpus" -A 40 src/n2_run.py
+feats = features(dataset, order, seed, n_kernels, cache_root, device,
+                     batch, None if val_rows is None else val_rows,
+                     verbose=verbose)
+    sp = feats["sp"]
+    Z_fit, Z_tst, Z_val = feats["Z_fit"], feats["Z_tst"], feats["Z_val"]
+    y_tr, y_te = feats["y_tr"], feats["y_te"]
+    tasks = sp["tasks"]
+    n_classes = int(sp["n_classes"])
+    T = len(tasks)
+    d_raw = int(Z_fit.shape[1])
+    assert len(tasks[0]) * T == n_classes
+
+    pos = np.asarray(sp["pos_of_class"], dtype=np.int64)
+    fit_idx = [np.asarray(f, dtype=np.int64) for f in sp["fit_idx"]]
+    test_idx = [np.asarray(g, dtype=np.int64) for g in sp["test_idx"]]
+    labels_fit = _arrival_labels(fit_idx, pos, y_tr, tasks)
+    flat_ids = [int(c) for c in sp["order"]]
+    n_test = int(y_te.size)
+    assert int(sum(g.size for g in test_idx)) == n_test
+    assert np.unique(np.concatenate(test_idx)).size == n_test
+
+    ens = xh.EnsembleLiftRidge(
+        d_raw, n_classes, m, k, seed,
+        n_fit_max=int(sum(f.size for f in fit_idx)), grid=xh.GCV_GRID,
+        device=device, eigh_dtype=torch.float32)
+    mem = ens.make_member(0)
+    ranges, start = [], 0
+    for t in range(T):
+        ranges.append((start, start + int(fit_idx[t].size)))
+        start += int(fit_idx[t].size)
+    for t in range(T):
+        a, b = ranges[t]
+        assert mem.lift_into(Z_fit[fit_idx[t]], a) == b
+    del Z_fit
+    test_phi = [mem.lift(Z_tst[test_idx[t]]) for t in range(T)]
+    del Z_tst
+    val_phi = mem.lift(Z_val) if Z_val is not None else None
+    del Z_val
+    mem.free_projection()
+
+    scores: list[np.ndarray | None] = [None] * T
+    seen_steps: list[np.ndarray] = []
+    val_out = None
+    tau = None
+    lambdas: list[float] = []
+    t0 = time.perf_counter()
+    for t in range(T):
+        a, b = ranges[t]
+        _add_task(mem, a, b, labels_fit[t], int(sp["n_seen"][t]),
+                  accumulate_g=bool(accumulate_g))
+        lam, W, _diag = mem.solve()
+        lambdas.append(float(lam))
+        Wf = torch.from_numpy(W.astype(np.float32)).to(device)
+        n_seen_t = int(sp["n_seen"][t])
+        S_arr = np.zeros((n_test, n_seen_t), dtype=np.float64)
+        for s in range(t + 1):
+            sc = (test_phi[s] @ Wf).double().cpu().numpy()
+            assert sc.shape == (test_idx[s].size, n_seen_t)
+            S_arr[test_idx[s], :] = sc
+        order_ids = np.asarray(flat_ids[:n_seen_t], dtype=np.int64)
+        perm = np.argsort(order_ids, kind="stable")
+        seen_cols = order_ids[perm]
+        assert np.array_equal(seen_cols,
+                              np.sort(np.asarray(flat_ids[:n_seen_t])))
+        scores[t] = np.ascontiguousarray(S_arr[:, perm])
+        seen_steps.append(seen_cols)
+        if t == 0:
+            fit0 = (mem.phi[:b] @ Wf).double().cpu().numpy()
+            tau = float(np.std(fit0))
+            assert tau > 0.0 and np.isfinite(tau)
+            if val_phi is not None:
+                Sv = (val_phi @ Wf).double().cpu().numpy()
+                val_out = np.ascontiguousarray(Sv[:, perm])
+        del Wf, S_arr
+        if verbose:
+            print(f"[x26-br] {dataset} o{order} s{seed} t{t + 1}/{T}: "
+                  f"lambda={lam:.4g} n={b} "
+                  f"({time.perf_counter() - t0:.0f}s)", flush=True)
+    assert all(s is not None for s in scores)
+    sec_head = time.perf_counter() - t0
+    del test_phi, val_phi
+    out = {
+        "branch": "B-R", "dataset": dataset, "order": order, "seed": seed,
+        "device": str(device), "feature": FEATURE, "m": m, "k": k,
+        "n_kernels": int(n_kernels), "d_raw": d_raw,
+        "n_classes": n_classes, "n_fit": int(sum(f.size for f in fit_idx)),
+        "n_tst": n_test, "n_task0_fit": int(fit_idx[0].size),
+        "retained_mib": float(ens.state_mib()),
+        "state_bytes": int(k * (m + 1) ** 2 * 4),
+        "lambdas": lambdas, "tau": tau,
+        "scores": scores,
+        "seen_steps": [list(map(int, s)) for s in seen_steps],
+        "val_scores": val_out,
+        "val_seen": sorted(int(c) for c in tasks[0]),
+        "val_labels": ([] if val_rows is None else
+                       [int(v) for v in np.asarray(feats["y_tr"],
+                                                   dtype=np.int64)[
+                           np.asarray(val_rows, dtype=np.int64)]]),
+        "tasks": [[int(c) for c in t] for t in tasks],
+        "y_test": y_te,
+        "g_accumulated": bool(accumulate_g),
+        "cache_hit": bool(feats["cache_hit"]),
+        "time_feat_sec": float(feats["sec_feat"]),
+        "time_head_sec": float(sec_head),
+        "time_sec": float(time.perf_counter() - t_all),
+        "status": "ok",
+    }
+    return out
+99:def free_gpus(max_used_mib: int = GPU_MAX_USED_MIB) -> list[tuple[int, str]]:
+100-    """GPUs below ``max_used_mib`` used and 0 % utilisation, as (idx, uuid)."""
+101-    out = []
+102-    for idx, uuid in list_gpus():
+103-        try:
+104-            txt = subprocess.run(
+105-                ["nvidia-smi", "-i", str(idx),
+106-                 "--query-gpu=memory.used,utilization.gpu",
+107-                 "--format=csv,noheader,nounits"], check=True,
+108-                capture_output=True, text=True).stdout.strip()
+109-            used, util = [int(v.strip())
+110-                          for v in txt.splitlines()[0].split(",")]
+111-        except (OSError, subprocess.CalledProcessError, ValueError, IndexError):
+112-            continue
+113-        if used < int(max_used_mib) and util == 0:
+114-            out.append((int(idx), uuid))
+115-    return out
+116-
+117-
+118-# --------------------------------------------------------------------------- #
+119-# one job (worker process)
+120-# --------------------------------------------------------------------------- #
+121-def _subsample(blocks: dict, seed: int) -> dict:
+122-    rng = np.random.default_rng(int(seed))
+123-
+124-    def pick(n, k):
+125-        return np.sort(rng.choice(n, size=min(int(k), int(n)),
+126-                                  replace=False))
+127-
+128-    for split, k in (("fit", DRY_FIT_ROWS), ("val", DRY_OTHER_ROWS),
+129-                     ("tst", DRY_OTHER_ROWS)):
+130-        idx = pick(blocks[f"X_{split}"].shape[0], k)
+131-        blocks[f"X_{split}"] = blocks[f"X_{split}"][idx]
+132-        blocks[f"y_{split}"] = blocks[f"y_{split}"][idx]
+133-    return blocks
+134-
+135-
+136-def write_metrics(row: dict, dry: bool) -> Path:
+137-    path = metrics_path(row["dataset"], row["variant"], row["order"],
+138-                        row["seed"], dry=dry)
+139-    path.parent.mkdir(parents=True, exist_ok=True)
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "device\|cuda\|chunk" src/x25_heads.py | head -60 && ls gpu && cat gpu/.venv/bin/python 2>/dev/null | head -2; gpu/.venv/bin/python -c "import torch;print(torch.__version__, torch.cuda.is_available(), torch.cuda.device_count())"
+68:def gcv_curves_gv(S, Gv, n: int, grid, device="cpu") -> dict:
+94:    dev = _t.device(device) if str(device) != "cpu" else _t.device("cpu")
+100:    lams = _t.as_tensor(grid, dtype=_t.float64, device=dev)
+124:                 n_fit_max: int, grid=GCV_GRID, device="cpu",
+134:        self.device = torch.device(device)
+138:        self.R = torch.from_numpy(R.astype(np.float32)).to(self.device)
+141:                              device=self.device)
+152:        """``[relu(z R), 1]`` float32 on the device."""
+156:                          device=self.device)
+159:            Zb = torch.from_numpy(np.ascontiguousarray(Z[i0:i1])).to(self.device)
+178:        self.R = torch.zeros((0, 0), dtype=torch.float32, device=self.device)
+179:        if self.device.type == "cuda":
+180:            torch.cuda.empty_cache()
+222:            self.device)
+225:        curves = gcv_curves_gv(Sd, Gv, n, grid, device=self.device)
+230:                        device=self.device)
+256:            self.device)
+258:                        device=self.device)
+297:                 n_fit_max: int, grid=GCV_GRID, device="cpu",
+307:        self.device = torch.device(device)
+317:                               grid=self.grid, device=self.device,
+372:                Wf = torch.from_numpy(W.astype(np.float32)).to(self.device)
+390:            if self.device.type == "cuda":
+391:                torch.cuda.empty_cache()
+pyproject.toml
+uv.lock
+ELF          >    d�C     @       ��K        @ 8  @         @       @       @       �      �                                           ��     ��            Q�td                                                         �      �      �     �`�     �`�                   @�      @�      @�     0[H     0[H            P�td   �Q�     �Q�     �Q�     �[     �[                  ��
+    ��
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+2.5.1+cu121 True 6
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 60,300p src/x25_heads.py
+LIFT_CHUNK = 2048
+W_CHUNK = 2048
+
+
+def one_hot(labels: np.ndarray, n_seen: int) -> np.ndarray:
+    return x6.one_hot(labels, n_seen)
+
+
+def gcv_curves_gv(S, Gv, n: int, grid, device="cpu") -> dict:
+    r"""Exact GCV from the dual spectrum in its eigenvalue-free form.
+
+    With ``K = Phi Phi^T = V diag(s) V^T``, ``Gv = V^T Y`` and ``s >= 0`` the
+    x9 formulas (:func:`src.x9_gcv._curves_from_spectrum`) are
+
+        RSS(lam) = RSS_0 + sum_k Gv_k^2 lam^2 / (s_k + lam)^2,
+        RSS_0    = n - sum_k Gv_k^2,
+        n-df(lam)= (n - rank) + sum_k lam / (s_k + lam),
+        GCV(lam) = n RSS(lam) / (n-df(lam))^2,
+
+    because ``B_ik^2 / s_i = Gv_ik^2``.  Written this way no division by ``s``
+    appears, so numerical null directions (``s = 0`` from an exactly deficient
+    lift, or fp32 eigensolver noise clamped to 0) contribute their exact limits
+    ``Gv^2`` to RSS and ``1`` to ``n - df`` -- i.e. the rank term -- instead of
+    needing a relative eigenvalue cut whose choice biases the selected lambda.
+    ``Gv`` carries ``sum_k Gv_k^2 = ||Y||_F^2 = n`` when ``Y`` lies in the span.
+    """
+    import torch as _t
+
+    grid = np.asarray(grid, dtype=np.float64).reshape(-1)
+    assert grid.size > 0 and (grid > 0).all() and n > 1
+    S = (S.double() if _t.is_tensor(S)
+         else _t.as_tensor(np.array(S, dtype=np.float64, copy=True)))
+    Gv = (Gv.double() if _t.is_tensor(Gv)
+          else _t.as_tensor(np.array(Gv, dtype=np.float64, copy=True)))
+    dev = _t.device(device) if str(device) != "cpu" else _t.device("cpu")
+    S = S.to(dev)
+    Gv = Gv.to(dev)
+    assert S.ndim == 1 and Gv.shape[0] == S.numel() and S.min() >= 0.0
+    Gv2 = Gv * Gv
+    rss0 = max(float(n) - float(Gv2.sum()), 0.0)
+    lams = _t.as_tensor(grid, dtype=_t.float64, device=dev)
+    inv = 1.0 / (S.unsqueeze(0) + lams.unsqueeze(1))       # (G, n)
+    damp = (lams.unsqueeze(1) * inv).unsqueeze(-1)        # (G, n, 1)
+    rss = rss0 + (Gv2.unsqueeze(0) * damp ** 2).sum(dim=(1, 2))
+    gap = (lams.unsqueeze(1) * inv).sum(1)
+    rss = rss.cpu().numpy()
+    gap = gap.cpu().numpy()
+    assert np.isfinite(rss).all() and (rss >= 0.0).all()
+    assert np.isfinite(gap).all() and (gap > 0.0).all()
+    df = float(n) - gap
+    gcv = float(n) * rss / gap ** 2
+    assert np.isfinite(gcv).all()
+    return {"rss": rss, "df": df, "gcv": gcv, "rss0": float(rss0)}
+
+
+def lift_seed(seed: int, member: int) -> int:
+    """Member 0 reuses the single-lift seed, so H1 == member 0 of H2/H3."""
+    return int(seed) + int(member)
+
+
+class MemberLiftRidge:
+    """One exact-recursive-ridge member over its own fixed ReLU lift."""
+
+    def __init__(self, in_dim: int, n_classes: int, m: int, seed: int,
+                 n_fit_max: int, grid=GCV_GRID, device="cpu",
+                 eigh_dtype=torch.float32, gram_dtype=torch.float32):
+        assert in_dim > 0 and n_classes > 0 and m > 0 and n_fit_max > 0
+        assert n_fit_max < 2 ** 31
+        self.in_dim = int(in_dim)
+        self.n_classes = int(n_classes)
+        self.m = int(m)
+        self.seed = int(seed)
+        self.d = self.m + 1
+        self.grid = np.asarray(grid, dtype=np.float64)
+        self.device = torch.device(device)
+        self.eigh_dtype = eigh_dtype
+        self.gram_dtype = gram_dtype
+        R = x2.random_projection(self.in_dim, self.m, self.seed)
+        self.R = torch.from_numpy(R.astype(np.float32)).to(self.device)
+        del R
+        self.phi = torch.zeros((int(n_fit_max), self.d), dtype=torch.float32,
+                              device=self.device)
+        self.labels = np.zeros(int(n_fit_max), dtype=np.int64)
+        self.G = np.zeros((self.d, self.d), dtype=np.float32)   # CPU state
+        self.n_samples = 0
+        self.n_seen = 0
+        self.lambdas: list[float] = []
+        self.gcv_diags: list[dict] = []
+        self.sec = {"lift": 0.0, "gram": 0.0, "solve": 0.0}
+
+    # ---- features ------------------------------------------------------- #
+    def lift(self, Z: np.ndarray) -> torch.Tensor:
+        """``[relu(z R), 1]`` float32 on the device."""
+        Z = np.asarray(Z, dtype=np.float32)
+        assert Z.ndim == 2 and Z.shape[1] == self.in_dim, Z.shape
+        out = torch.empty((Z.shape[0], self.d), dtype=torch.float32,
+                          device=self.device)
+        for i0 in range(0, Z.shape[0], LIFT_CHUNK):
+            i1 = min(i0 + LIFT_CHUNK, Z.shape[0])
+            Zb = torch.from_numpy(np.ascontiguousarray(Z[i0:i1])).to(self.device)
+            out[i0:i1, :self.m] = torch.relu(Zb @ self.R)
+            out[i0:i1, self.m] = 1.0
+        assert out.shape == (Z.shape[0], self.d)
+        assert bool(torch.isfinite(out).all())
+        return out
+
+    def lift_into(self, Z: np.ndarray, start: int) -> int:
+        """Lift rows into the pre-allocated fit buffer; returns the end row."""
+        start = int(start)
+        end = start + int(Z.shape[0])
+        assert 0 <= start < end <= self.phi.shape[0], (start, end)
+        t0 = time.perf_counter()
+        self.phi[start:end] = self.lift(Z)
+        self.sec["lift"] += time.perf_counter() - t0
+        return end
+
+    def free_projection(self) -> None:
+        """Drop the projection matrix once every row of this member is lifted."""
+        self.R = torch.zeros((0, 0), dtype=torch.float32, device=self.device)
+        if self.device.type == "cuda":
+            torch.cuda.empty_cache()
+
+    # ---- incremental state --------------------------------------------- #
+    def add_task(self, start: int, end: int, labels: np.ndarray,
+                 n_seen_after: int) -> None:
+        """Accumulate one task's rows into the fp32 Gram G and record labels."""
+        start, end = int(start), int(end)
+        labels = np.asarray(labels, dtype=np.int64).reshape(-1)
+        assert 0 <= start < end <= self.phi.shape[0]
+        assert labels.shape == (end - start,), (labels.shape, end - start)
+        n_seen_after = int(n_seen_after)
+        assert n_seen_after >= self.n_seen
+        assert labels.min() >= 0 and labels.max() < n_seen_after
+        t0 = time.perf_counter()
+        block = self.phi[start:end]
+        self.G += (block.T @ block).cpu().numpy()
+        self.labels[start:end] = labels
+        self.sec["gram"] += time.perf_counter() - t0
+        self.n_samples = end
+        self.n_seen = n_seen_after
+
+    def labels_seen(self) -> np.ndarray:
+        return self.labels[:self.n_samples]
+
+    # ---- GCV + solve (dual route) --------------------------------------- #
+    def solve(self, grid=None) -> tuple[float, np.ndarray, dict]:
+        """Choose lambda by exact GCV, return float64 weights (d' x n_seen)."""
+        grid = self.grid if grid is None else np.asarray(grid, dtype=np.float64)
+        n = int(self.n_samples)
+        assert n > 1 and self.n_seen > 0
+        t0 = time.perf_counter()
+        Phi = self.phi[:n]
+        if self.gram_dtype == torch.float64:
+            Kd = Phi.double() @ Phi.double().T
+            K = Kd
+        else:
+            K = Phi @ Phi.T
+            Kd = K.to(self.eigh_dtype)
+        S, U = torch.linalg.eigh(Kd)
+        S = S.clamp(min=0.0)
+        assert float(S.max()) > 0.0
+        Y = torch.from_numpy(one_hot(self.labels_seen(), self.n_seen)).to(
+            self.device)
+        Gv = U.double().T @ Y                      # V^T Y
+        Sd = S.double()
+        curves = gcv_curves_gv(Sd, Gv, n, grid, device=self.device)
+        idx = int(np.argmin(curves["gcv"]))
+        lam = float(grid[idx])
+        coef = U.double() @ (Gv / (Sd + lam).unsqueeze(1))
+        W = torch.zeros((self.d, self.n_seen), dtype=torch.float64,
+                        device=self.device)
+        for i0 in range(0, n, W_CHUNK):
+            i1 = min(i0 + W_CHUNK, n)
+            W += Phi[i0:i1].double().T @ coef[i0:i1]
+        diag = {
+            "lambda": lam, "lambda_idx": idx,
+            "gcv_min": float(curves["gcv"][idx]),
+            "rss": float(curves["rss"][idx]), "df": float(curves["df"][idx]),
+            "n": n, "n_seen": int(self.n_seen),
+            "rank": int((Sd > 0).sum()),
+            "estimator": "dual_gv",
+            "eigh_dtype": str(self.eigh_dtype).split(".")[-1],
+            "gram_dtype": str(self.gram_dtype).split(".")[-1],
+            "K_solve_mib": float(K.numel() * K.element_size() / 2 ** 20),
+        }
+        self.sec["solve"] += time.perf_counter() - t0
+        self.lambdas.append(lam)
+        self.gcv_diags.append(diag)
+        assert np.isfinite(W.cpu().numpy()).all()
+        return lam, W.cpu().numpy(), diag
+
+    # ---- joint (non-incremental) reference for the equality test -------- #
+    def C_matrix(self, n_seen: int) -> np.ndarray:
+        """``C = Phi^T Y`` in float64 (test / diagnostics only)."""
+        n = int(self.n_samples)
+        Y = torch.from_numpy(one_hot(self.labels_seen(), int(n_seen))).to(
+            self.device)
+        C = torch.zeros((self.d, int(n_seen)), dtype=torch.float64,
+                        device=self.device)
+        for i0 in range(0, n, W_CHUNK):
+            i1 = min(i0 + W_CHUNK, n)
+            C += self.phi[i0:i1].double().T @ Y[i0:i1]
+        return C.cpu().numpy()
+
+    def primal_weights(self, lam: float, n_seen: int | None = None) -> np.ndarray:
+        """``(G + lam I)^-1 C`` in float64 from the fp32-accumulated state."""
+        n_seen = self.n_seen if n_seen is None else int(n_seen)
+        G = np.asarray(self.G, dtype=np.float64)
+        C = self.C_matrix(n_seen)
+        A = G + float(lam) * np.eye(self.d, dtype=np.float64)
+        return np.linalg.solve(A, C)
+
+    def state_bytes(self) -> int:
+        return int(self.d * self.d * 4)
+
+
+def joint_primal_state(Phi: np.ndarray, labels: np.ndarray,
+                       n_classes: int) -> tuple[np.ndarray, np.ndarray]:
+    """Float64 joint ``(G, C)`` of a stacked lifted block (no task split)."""
+    Phi = np.asarray(Phi, dtype=np.float64)
+    Y = one_hot(labels, int(n_classes))
+    G = Phi.T @ Phi
+    C = Phi.T @ Y
+    assert G.shape == (Phi.shape[1], Phi.shape[1])
+    assert C.shape == (Phi.shape[1], int(n_classes))
+    return G, C
+
+
+def primal_solve(G: np.ndarray, C: np.ndarray, lam: float) -> np.ndarray:
+    A = np.asarray(G, dtype=np.float64) + float(lam) * np.eye(len(G))
+    return np.linalg.solve(A, np.asarray(C, dtype=np.float64))
+
+
+class EnsembleLiftRidge:
+    """K independent members; class logits averaged (spec H2)."""
+
+    def __init__(self, in_dim: int, n_classes: int, m: int, k: int, seed: int,
+                 n_fit_max: int, grid=GCV_GRID, device="cpu",
+                 eigh_dtype=torch.float32, gram_dtype=torch.float32):
+        assert k >= 1
+        self.k = int(k)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 80,200p src/n2_run.py
+if r.get("status", "ok") == "ok" and bool(r.get("dry")) == bool(dry):
+            rows.append(r)
+    return rows
+
+
+# --------------------------------------------------------------------------- #
+# GPUs (by UUID; broken devices are skipped)
+# --------------------------------------------------------------------------- #
+def list_gpus() -> list[tuple[int, str]]:
+    out = subprocess.run(["nvidia-smi", "-L"], check=False,
+                         capture_output=True, text=True).stdout
+    gpus = []
+    for line in out.splitlines():
+        m = re.match(r"GPU (\d+): .*\(UUID: (GPU-[0-9a-fA-F-]+)\)", line)
+        if m:
+            gpus.append((int(m.group(1)), m.group(2)))
+    return gpus
+
+
+def free_gpus(max_used_mib: int = GPU_MAX_USED_MIB) -> list[tuple[int, str]]:
+    """GPUs below ``max_used_mib`` used and 0 % utilisation, as (idx, uuid)."""
+    out = []
+    for idx, uuid in list_gpus():
+        try:
+            txt = subprocess.run(
+                ["nvidia-smi", "-i", str(idx),
+                 "--query-gpu=memory.used,utilization.gpu",
+                 "--format=csv,noheader,nounits"], check=True,
+                capture_output=True, text=True).stdout.strip()
+            used, util = [int(v.strip())
+                          for v in txt.splitlines()[0].split(",")]
+        except (OSError, subprocess.CalledProcessError, ValueError, IndexError):
+            continue
+        if used < int(max_used_mib) and util == 0:
+            out.append((int(idx), uuid))
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# one job (worker process)
+# --------------------------------------------------------------------------- #
+def _subsample(blocks: dict, seed: int) -> dict:
+    rng = np.random.default_rng(int(seed))
+
+    def pick(n, k):
+        return np.sort(rng.choice(n, size=min(int(k), int(n)),
+                                  replace=False))
+
+    for split, k in (("fit", DRY_FIT_ROWS), ("val", DRY_OTHER_ROWS),
+                     ("tst", DRY_OTHER_ROWS)):
+        idx = pick(blocks[f"X_{split}"].shape[0], k)
+        blocks[f"X_{split}"] = blocks[f"X_{split}"][idx]
+        blocks[f"y_{split}"] = blocks[f"y_{split}"][idx]
+    return blocks
+
+
+def write_metrics(row: dict, dry: bool) -> Path:
+    path = metrics_path(row["dataset"], row["variant"], row["order"],
+                        row["seed"], dry=dry)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fresh = not path.is_file()
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(row, indent=2) + "\n")
+    tmp.replace(path)
+    if dry or not fresh:
+        return path
+    with open(JSONL, "a") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            fh.write(json.dumps({
+                "run_id": row["run_id"], "exp_id": EXP_ID,
+                "timestamp": row["timestamp"], "gpu": row["device"],
+                "models": {"impl": "opencode-go/deepseek-v4.1-flash#high",
+                           "review": None},
+                "params": {"dataset": row["dataset"],
+                           "variant": row["variant"],
+                           "order": row["order"], "seed": row["seed"],
+                           "n_kernels": row["n_kernels"], "p": row["p"],
+                           "K_fixed": row["K_fixed"],
+                           "cap": "floor(n_c/10)"},
+                "metrics": {"final_acc": row["final_acc"],
+                            "avg_inc_acc": row["avg_inc_acc"],
+                            "forgetting": row["forgetting"],
+                            "retained_mib": row["retained_mib"]},
+                "duration_sec": row["time_sec"],
+                "status": "ok",
+                "notes": "prereg_n2" + ("_exploration_seen"
+                                        if row["exploration_seen"] else ""),
+            }) + "\n")
+            fh.flush()
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+    return path
+
+
+def run_job(job: dict) -> list[dict]:
+    import torch
+
+    from src import featcache
+    from src import n2_method as n2
+
+    torch.set_num_threads(int(os.environ.get("N2_THREADS", TORCH_THREADS)))
+    dataset = str(job["dataset"])
+    order, seed = int(job["order"]), int(job["seed"])
+    dry = bool(job.get("dry"))
+    n_kernels = int(job.get("n_kernels", n2.N_KERNELS))
+    p = int(job.get("p", n2.P_PCA))
+    device = os.environ.get("N2_DEVICE", "cpu")
+    variants = tuple(job.get("variants") or n2.VARIANTS)
+    assert dataset in n2.DATASETS and variants
+
+    t_all = time.perf_counter()
+    blocks = featcache.dev_split(dataset, seed, dry=False)
+    if dry:
+        blocks = _subsample(blocks, seed)
+    feats = n2.build_features(blocks, dataset, order, seed, n_kernels=n_kernels,
+                              p=p, device=device)
+    y_fit = np.asarray(blocks["y_fit"], dtype=np.int64)
+    y_tst = np.asarray(blocks["y_tst"], dtype=np.int64)
+    n_classes = int(blocks["n_classes"])
+    assert np.unique(y_fit).size == n_classes, (dataset, n_classes)
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python - <<'EOF'
+import json,glob
+for f in sorted(glob.glob('results/raw_x26/*/metrics.json')):
+    r=json.load(open(f))
+    bg=r['branches']['B-G']; br=r['branches']['B-R']
+    print(f.split('/')[-2], 'G', bg['time_sec'], 'R', br['time_sec'], 'mibG',round(bg['retained_mib'],1),'mibR',round(br['retained_mib'],1), 'nfit',br['n_fit'],'ntst',br['n_tst'], 'R3', r['rules']['R3']['final_acc'], 'w', r['rules']['R3']['note'])
+EOF
+dailysports_o0_s0 G 31.816357359290123 R 136.64568515121937 mibG 8.3 mibR 6103.8 nfit 5184 ntst 2160 R3 99.53703703703702 w w = 0.75
+dailysports_o1_s0 G 100.37598218023777 R 396.9128795340657 mibG 8.3 mibR 6103.8 nfit 5184 ntst 2160 R3 99.35185185185185 w w = 0.75
+dailysports_o2_s0 G 55.017702884972095 R 229.59367191419005 mibG 8.3 mibR 6103.8 nfit 5184 ntst 2160 R3 99.49074074074073 w w = 0.75
+dailysports_o3_s0 G 380.4195835031569 R 846.9890329800546 mibG 8.3 mibR 6103.8 nfit 5184 ntst 2160 R3 99.49074074074073 w w = 0.75
+dailysports_o4_s0 G 64.25422075763345 R 218.47360372170806 mibG 8.3 mibR 6103.8 nfit 5184 ntst 2160 R3 99.62962962962962 w w = 0.75
+grabmyo_o0_s0 G 326.27012188360095 R 4802.667540900409 mibG 8.4 mibR 6103.8 nfit 28888 ntst 12040 R3 89.63466904894031 w w = 0.75
+har_o0_s0 G 15.202639427036047 R 68.28691094741225 mibG 3.4 mibR 6103.8 nfit 5291 ntst 2947 R3 95.64217773282785 w w = 0.75
+har_o1_s0 G 22.532092198729515 R 86.18504491820931 mibG 3.4 mibR 6103.8 nfit 5291 ntst 2947 R3 95.39845273155252 w w = 0.75
+har_o2_s0 G 23.49868668988347 R 88.79887278005481 mibG 3.4 mibR 6103.8 nfit 5291 ntst 2947 R3 95.53992712774453 w w = 0.75
+har_o3_s0 G 23.994220033288002 R 98.33801665902138 mibG 3.4 mibR 6103.8 nfit 5291 ntst 2947 R3 97.21067327224982 w w = 0.75
+har_o4_s0 G 27.853219654411077 R 113.3202968351543 mibG 3.4 mibR 6103.8 nfit 5291 ntst 2947 R3 95.62125583779034 w w = 0.75
+uwave_o0_s0 G 7.0884772427380085 R 66.95421162992716 mibG 1.4 mibR 6103.8 nfit 641 ntst 3582 R3 97.95748448810667 w w = 0.75
+uwave_o1_s0 G 10.643029943108559 R 95.02857659384608 mibG 1.4 mibR 6103.8 nfit 641 ntst 3582 R3 97.6521799312582 w w = 0.75
+uwave_o2_s0 G 9.897413291037083 R 101.07489104941487 mibG 1.4 mibR 6103.8 nfit 641 ntst 3582 R3 98.04226239085838 w w = 0.75
+uwave_o3_s0 G 13.348254464566708 R 101.7617049254477 mibG 1.4 mibR 6103.8 nfit 641 ntst 3582 R3 97.89691783313852 w w = 0.75
+uwave_o4_s0 G 9.01127989962697 R 117.47977839782834 mibG 1.4 mibR 6103.8 nfit 641 ntst 3582 R3 98.1651525014691 w w = 0.75
+wisdm_o0_s0 G 86.34857597574592 R 153.2825413532555 mibG 9.5 mibR 6103.8 nfit 14542 ntst 6062 R3 83.1316468199531 w w = 0.75
+wisdm_o1_s0 G 168.77177537605166 R 187.5498796850443 mibG 9.5 mibR 6103.8 nfit 14542 ntst 6062 R3 83.61020860204289 w w = 0.75
+wisdm_o2_s0 G 301.35241915658116 R 203.10439325496554 mibG 9.5 mibR 6103.8 nfit 14542 ntst 6062 R3 83.83121336128222 w w = 0.75
+wisdm_o3_s0 G 285.51799968630075 R 208.89955591410398 mibG 9.5 mibR 6103.8 nfit 14542 ntst 6062 R3 83.50361647330155 w w = 0.75
+wisdm_o4_s0 G 162.9272669441998 R 198.8248280622065 mibG 9.5 mibR 6103.8 nfit 14542 ntst 6062 R3 82.92981983197446 w w = 0.75
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for i in 0 1 2 4 6 7; do echo -n "GPU $i: "; nvidia-smi -i $i --query-gpu=memory.used,memory.total,utilization.gpu --format=csv,noheader; done; df -h /mnt5/home/hadar | tail -1; du -sh results/raw_x26
+GPU 0: 9764 MiB, 11264 MiB, 93 %
+GPU 1: 4 MiB, 11264 MiB, 0 %
+GPU 2: 4 MiB, 11264 MiB, 0 %
+GPU 4: 4 MiB, 11264 MiB, 0 %
+GPU 6: 4 MiB, 11264 MiB, 0 %
+GPU 7: 4 MiB, 11264 MiB, 0 %
+/dev/nvme0n1     14T   14T   60G 100% /mnt5
+32M	results/raw_x26
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+from src.n2_run import free_gpus
+print(free_gpus(500))
+"
+[(1, 'GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798'), (2, 'GPU-a867db5d-e391-4ccc-825a-8443e68b59a3'), (4, 'GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248'), (6, 'GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57'), (7, 'GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4')]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,80p src/x26_rules.py && grep -n "def select_weight" -A 30 src/x26_rules.py
+"""Spec x26_dualhead: the combination rules, evaluated from per-sample scores.
+
+Every rule here is a pure function of the two branches' per-sample score
+vectors for the classes seen so far.  None of them fits anything on the test
+set: the only fitted-on-data choice in the spec is R3's weight ``w`` (and R1's
+branch choice), and both are selected on task-0 VAL rows by the caller
+(``src/x26_run``) and then frozen.
+
+Inputs are, per task step ``t``, two arrays of shape ``(n_rows, n_seen_t)``
+whose columns are ordered by ascending class id (both branches are aligned by
+``src/x26_run``):
+
+    R0a  B-G only:            f = s_G
+    R0b  B-R only:            f = s_R
+    R1   head selection:      f = s_G or s_R, chosen on task-0 VAL accuracy
+    R2   fixed fusion:        f = 0.5 z(s_G) + 0.5 z(s_R)
+    R3   R2 with weight w:    f = w z(s_G) + (1 - w) z(s_R)
+    R4   rank fusion:         f = -(rank_G + rank_R), ties broken by s_R
+    R5   log-posterior:       f = log softmax(s_G) + log softmax(s_R / tau)
+
+``z`` is the per-row (per-sample) standardisation across the currently seen
+classes: mean and SD over those columns only, no fitted state.  ``tau`` is the
+SD of ``s_R`` over the task-0 fit rows (frozen), as specified.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+RULES = ("R0a", "R0b", "R1", "R2", "R3", "R4", "R5")
+W_GRID = (0.0, 0.25, 0.5, 0.75, 1.0)
+RANK_SCALE = 1000.0      # exact: integer rank sums differ by >= 1
+SD_FLOOR = 1e-12
+TAU_FLOOR = 1e-12
+
+
+# --------------------------------------------------------------------------- #
+# per-sample transforms (no fitted state)
+# --------------------------------------------------------------------------- #
+def zscore_rows(S: np.ndarray) -> np.ndarray:
+    """Per-sample standardisation across the columns (seen classes).
+
+    Mean and SD are taken over the row itself (ddof = 0); a row with SD below
+    ``SD_FLOOR`` (identical scores) is centred but not scaled.  No statistic
+    is stored, so the transform of one sample never depends on the batch.
+    """
+    S = np.asarray(S, dtype=np.float64)
+    assert S.ndim == 2 and S.shape[1] >= 2, S.shape
+    assert np.isfinite(S).all()
+    mu = S.mean(axis=1, keepdims=True)
+    sd = S.std(axis=1, keepdims=True)
+    sd = np.where(sd < SD_FLOOR, 1.0, sd)
+    out = (S - mu) / sd
+    assert out.shape == S.shape and np.isfinite(out).all()
+    return out
+
+
+def ranks_rows(S: np.ndarray) -> np.ndarray:
+    """Competition rank per row (1 = highest score), no fitted state.
+
+    The spec's ``rank(c)`` has 1 for the *best* class, so
+    ``-(rank_G + rank_R)`` is maximised by the class that ranks best in both
+    branches (a Borda count).  Ties in a score vector get the same order as
+    ``np.argsort`` (stable), which cannot happen for the continuous scores of
+    either branch in practice.
+    """
+    S = np.asarray(S, dtype=np.float64)
+    assert S.ndim == 2 and S.shape[1] >= 2 and np.isfinite(S).all()
+    asc = np.argsort(np.argsort(S, axis=1, kind="stable"), axis=1,
+                     kind="stable").astype(np.int64)
+    return (S.shape[1] - asc).astype(np.int64)
+
+
+def rank_fusion(s_g: np.ndarray, s_r: np.ndarray) -> np.ndarray:
+    """``-(rank_G + rank_R)``, ties broken by the B-R score ``s_R``.
+
+    The integer rank sum is multiplied by ``RANK_SCALE`` and the row-normalised
+    ``s_R`` in ``[0, 1)`` is added, so the tie-break can never reorder two
+    different rank sums and is no fitted state either.
+    """
+165:def select_weight(val_g: np.ndarray, val_r: np.ndarray, seen: np.ndarray,
+166-                  y_val: np.ndarray, grid=W_GRID) -> dict:
+167-    """R3: ``w`` maximising fused task-0 VAL accuracy (ties -> smaller w)."""
+168-    table = []
+169-    for w in grid:
+170-        S = w * zscore_rows(val_g) + (1.0 - float(w)) * zscore_rows(val_r)
+171-        table.append({"w": float(w), "val_acc": accuracy(S, seen, y_val)})
+172-    best = max(table, key=lambda r: (r["val_acc"], -r["w"]))
+173-    return {"w": float(best["w"]), "val_acc": float(best["val_acc"]),
+174-            "table": table}
+175-
+176-
+177-# --------------------------------------------------------------------------- #
+178-# accuracy matrix / metrics
+179-# --------------------------------------------------------------------------- #
+180-def accuracy_matrix(preds: list[np.ndarray], seen_steps: list[np.ndarray],
+181-                    test_idx: list[np.ndarray], y_test: np.ndarray) -> dict:
+182-    """TSCIL after-task matrix + pooled seen-class accuracy per step.
+183-
+184-    ``preds[t]`` are the class ids predicted at step ``t`` for every test row
+185-    (canonical order); ``seen_steps[t]`` the class ids in the column order of
+186-    that step's fused scores; ``test_idx[t]`` the canonical rows of task t.
+187-    """
+188-    y_test = np.asarray(y_test, dtype=np.int64)
+189-    T = len(preds)
+190-    assert len(seen_steps) == len(test_idx) == T
+191-    a = np.full((T, T), np.nan, dtype=np.float64)
+192-    pooled: list[float] = []
+193-    for t in range(T):
+194-        pred = np.asarray(preds[t], dtype=np.int64)
+195-        assert pred.shape == (y_test.size,), (pred.shape, y_test.size)
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python - <<'EOF'
+import json,glob
+for f in sorted(glob.glob('results/raw_x26/*/metrics.json')):
+    r=json.load(open(f)); br=r['branches']['B-R']; bg=r['branches']['B-G']
+    print(r['run_id'], r['device'], 'rawG',bg['d_raw'],'rawR',br['d_raw'],'val',r['val_rows'],'mibG',round(bg['retained_mib'],1))
+EOF
+dailysports_o0_s0 cuda:0 rawG 1176 rawR 21387 val 72 mibG 8.3
+dailysports_o1_s0 cuda:0 rawG 1176 rawR 21387 val 72 mibG 8.3
+dailysports_o2_s0 cuda:0 rawG 1176 rawR 21387 val 72 mibG 8.3
+dailysports_o3_s0 cpu rawG 1176 rawR 21387 val 72 mibG 8.3
+dailysports_o4_s0 cuda:0 rawG 1176 rawR 21387 val 72 mibG 8.3
+grabmyo_o0_s0 cpu rawG 1260 rawR 20622 val 454 mibG 8.4
+har_o0_s0 cuda:0 rawG 1260 rawR 20109 val 187 mibG 3.4
+har_o1_s0 cuda:0 rawG 1260 rawR 20109 val 209 mibG 3.4
+har_o2_s0 cuda:0 rawG 1260 rawR 20109 val 215 mibG 3.4
+har_o3_s0 cuda:0 rawG 1260 rawR 20109 val 252 mibG 3.4
+har_o4_s0 cuda:0 rawG 1260 rawR 20109 val 209 mibG 3.4
+uwave_o0_s0 cuda:0 rawG 1764 rawR 20022 val 22 mibG 1.4
+uwave_o1_s0 cuda:0 rawG 1764 rawR 20022 val 23 mibG 1.4
+uwave_o2_s0 cuda:0 rawG 1764 rawR 20022 val 22 mibG 1.4
+uwave_o3_s0 cuda:0 rawG 1764 rawR 20022 val 23 mibG 1.4
+uwave_o4_s0 cuda:0 rawG 1764 rawR 20022 val 23 mibG 1.4
+wisdm_o0_s0 cuda:0 rawG 1512 rawR 20022 val 202 mibG 9.5
+wisdm_o1_s0 cuda:0 rawG 1512 rawR 20022 val 206 mibG 9.5
+wisdm_o2_s0 cuda:0 rawG 1512 rawR 20022 val 201 mibG 9.5
+wisdm_o3_s0 cuda:0 rawG 1512 rawR 20022 val 204 mibG 9.5
+wisdm_o4_s0 cuda:0 rawG 1512 rawR 20022 val 211 mibG 9.5
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,60p src/featcache.py && grep -n "def dev_split" -A 30 src/featcache.py
+"""Spec x12_gpu: named feature sets computed once, cached as float32 .npy.
+
+The probe turnaround bottleneck was recomputing random-kernel features for every
+probe.  This module computes a named feature set for one (dataset, features,
+seed) dev split, stores it under ``cache/`` (gitignored) as float32 ``.npy``
+plus a JSON manifest (config, seed, shapes, git hash), and returns float64
+blocks for the GPU head.
+
+Named feature sets (all reuse existing repo code by import; no src module is
+modified):
+
+    x4q3    GrabMyo x4 Q3: MiniRocket 10k on [x, |x|, env] + per-channel
+            classic EMG features + channel covariance tangent features, each
+            block standardised on the fit data (x4.probe_features("Q3")).
+    x4q1    x4 Q1: the same MiniRocket block on [x, |x|, env] only.
+    x2p4    x2 P4: MiniRocket 10k on [x, |x|, env] after the dataset's TSCIL
+            input normalisation.
+    x10b    x10b B1: aeon MultiRocket (default config) on [x, |x|, env] plus the
+            x4 classic + covariance extras, standardised (x10b.build_features).
+    rocket  x11 K1: original aeon ROCKET, 10k kernels, PPV + MAX, identity norm.
+    rocket_env  x11 K3: ROCKET on [x, |x|, env] plus the x4 extras, standardised.
+
+Cache layout (``cache/features/<features>/<dataset>_s<seed>[_dry]/``):
+    fit.npy, val.npy, test.npy   float32 features (n, d)
+    manifest.json                config, seed, shapes, git hash, timestamps
+
+CLI:
+    uv run python -m src.featcache --dataset grabmyo --features x4q3 \\
+        --seed 0 [--threads 16] [--dry-run] [--force]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+THREAD_ENV_VARS = (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "NUMBA_NUM_THREADS",
+)
+
+
+def _preparse_threads(argv):
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--threads", type=int, default=None)
+    known, _ = parser.parse_known_args(argv)
+    return known.threads
+
+
+_THREADS_ARG = _preparse_threads(sys.argv[1:])
+if _THREADS_ARG is not None:
+88:def dev_split(dataset: str, seed: int, dry: bool):
+89-    """Fit/val/test blocks of the x1 dev split (test reporting only)."""
+90-    assert dataset in DATASETS, dataset
+91-    X_tr, y_tr, X_te, y_te = load_dataset(dataset)
+92-    n_classes = int(DATASETS[dataset]["n_classes"])
+93-    rng_split = np.random.default_rng(int(seed))
+94-    fit_idx, _early, val_idx = split_indices(y_tr, list(range(n_classes)),
+95-                                             rng_split)
+96-    if dry:
+97-        rng_sub = np.random.default_rng(int(seed))
+98-
+99-        def _sub(idx, n):
+100-            return np.sort(rng_sub.choice(idx, size=min(n, idx.size),
+101-                                          replace=False))
+102-
+103-        fit_idx, val_idx = _sub(fit_idx, 400), _sub(val_idx, 400)
+104-        test_idx = np.flatnonzero(np.isin(y_te, np.arange(n_classes)))
+105-        test_idx = np.sort(rng_sub.choice(test_idx,
+106-                                          size=min(1000, test_idx.size),
+107-                                          replace=False))
+108-    else:
+109-        test_idx = np.arange(y_te.size)
+110-    blocks = {
+111-        "X_fit": X_tr[fit_idx], "y_fit": y_tr[fit_idx],
+112-        "X_val": X_tr[val_idx], "y_val": y_tr[val_idx],
+113-        "X_tst": X_te[test_idx], "y_tst": y_te[test_idx],
+114-        "n_classes": n_classes,
+115-    }
+116-    assert blocks["X_fit"].shape[0] == fit_idx.size > 0
+117-    return blocks
+118-
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && du -sh cache 2>/dev/null; find cache -maxdepth 2 -type d | head -20; find cache -name "*grabmyo*" | head -5; ls experiments/agent_logs | tail -3; head -n 5 experiments/results.jsonl
+80G	cache
+cache
+cache/features
+cache/features/x10b
+cache/features/x13_all
+cache/features/x16_fr
+cache/features/x13_spat
+cache/features/x13_desc
+cache/features/x2p4
+cache/features/x13_spec
+cache/features/x4q1
+cache/features/x13_base
+cache/features/x16_fm
+cache/features/rocket
+cache/features/x4q3
+cache/features/rocket_env
+cache/x16
+cache/x16/z
+cache/x19
+cache/x19/C1_grabmyo_s0
+cache/x19/C4_grabmyo_s0
+cache/features/x10b/grabmyo_s0_dry
+cache/features/x13_all/grabmyo_s0
+cache/features/x16_fr/grabmyo_s0
+cache/features/x16_fr/grabmyo_s0_dry
+cache/features/x13_spat/grabmyo_s0
+x7.log
+x8.log
+x9.log
+{"run_id": "wisdm_F1_s0_dry", "exp_id": "x1_offline", "timestamp": "2026-11-26T04:22:33", "gpu": null, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "feat": "F1", "seed": 0, "d": 420, "n_kernels": {"mini": 500, "multi": null, "hydra_k": 2, "hydra_g": 8}, "threads": 8}, "metrics": {"acc_std": 32.6, "acc_ext": 32.6, "macro_std": 32.386159471716965, "macro_ext": 32.386159471716965, "lambda_std": 31.622776601683793, "lambda_ext": 31.622776601683793}, "duration_sec": 7.49497826397419, "status": "ok", "notes": "dry_run"}
+{"run_id": "wisdm_F2_s0_dry", "exp_id": "x1_offline", "timestamp": "2026-11-26T04:23:59", "gpu": null, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "feat": "F2", "seed": 0, "d": 1344, "n_kernels": {"mini": 500, "multi": 200, "hydra_k": 2, "hydra_g": 8}, "threads": 8}, "metrics": {"acc_std": 29.099999999999998, "acc_ext": 29.099999999999998, "macro_std": 29.143720659420783, "macro_ext": 29.143720659420783, "lambda_std": 1000.0, "lambda_ext": 1000.0}, "duration_sec": 86.34017659723759, "status": "ok", "notes": "dry_run"}
+{"run_id": "wisdm_F3_s0_dry", "exp_id": "x1_offline", "timestamp": "2026-11-26T04:24:01", "gpu": null, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "feat": "F3", "seed": 0, "d": 160, "n_kernels": {"mini": 500, "multi": null, "hydra_k": 2, "hydra_g": 8}, "threads": 8}, "metrics": {"acc_std": 19.7, "acc_ext": 19.7, "macro_std": 19.83055943700809, "macro_ext": 19.83055943700809, "lambda_std": 3.1622776601683795, "lambda_ext": 3.1622776601683795}, "duration_sec": 1.585707001388073, "status": "ok", "notes": "dry_run"}
+{"run_id": "wisdm_F4_s0_dry", "exp_id": "x1_offline", "timestamp": "2026-11-26T04:24:05", "gpu": null, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "feat": "F4", "seed": 0, "d": 1504, "n_kernels": {"mini": 500, "multi": 200, "hydra_k": 2, "hydra_g": 8}, "threads": 8}, "metrics": {"acc_std": 29.599999999999998, "acc_ext": 29.599999999999998, "macro_std": 29.68582978501055, "macro_ext": 29.68582978501055, "lambda_std": 316.2277660168379, "lambda_ext": 316.2277660168379}, "duration_sec": 4.433588910847902, "status": "ok", "notes": "dry_run"}
+{"run_id": "wisdm_F5_s0_dry", "exp_id": "x1_offline", "timestamp": "2026-11-26T04:24:08", "gpu": null, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "feat": "F5", "seed": 0, "d": 580, "n_kernels": {"mini": 500, "multi": null, "hydra_k": 2, "hydra_g": 8}, "threads": 8}, "metrics": {"acc_std": 30.0, "acc_ext": 30.0, "macro_std": 29.674555906191877, "macro_ext": 29.674555906191877, "lambda_std": 10.0, "lambda_ext": 10.0}, "duration_sec": 2.7922480702400208, "status": "ok", "notes": "dry_run"}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 80,200p src/x26_br.py
+classic = x4.classic_emg_features(Xn)
+    cov = x4.cov_tangent_features(Xn)
+    blk = np.hstack([pools["ppv"], classic, cov, pools["mpv"]])
+    blk = np.ascontiguousarray(blk, dtype=np.float32)
+    assert blk.shape == (Xn.shape[0], int(params.n_features) * 2
+                         + classic.shape[1] + cov.shape[1])
+    assert np.isfinite(blk).all()
+    return blk
+
+
+def features(dataset: str, order: int, seed: int, n_kernels: int,
+             cache_root, device: str, batch: int, val_rows,
+             verbose: bool = True) -> dict:
+    """F2 fit/test blocks (cache or in-memory) + optional shared VAL block."""
+    dataset = str(dataset)
+    t0 = time.perf_counter()
+    X_tr, y_tr, X_te, y_te = load_dataset(dataset)
+    sp = xf.splits(dataset, int(order), int(seed), y_tr=y_tr, y_te=y_te)
+    cdir = xf.cache_dir(dataset, int(order), int(seed), int(n_kernels),
+                        cache_root)
+    have = (xf.load_meta(dataset, int(order), int(seed), int(n_kernels),
+                         cache_root) is not None
+            and (cdir / "split.json").is_file()
+            and all((cdir / f"{FEATURE}_{s}.npy").is_file()
+                    for s in ("fit", "test"))
+            and (cdir / "params.npz").is_file())
+    rows0 = np.asarray(sp["fit_idx"][0], dtype=np.int64)
+    if have:
+        raw_fit = xf.load_block(FEATURE, "fit", dataset, int(order), int(seed),
+                                int(n_kernels), cache_root)
+        raw_tst = xf.load_block(FEATURE, "test", dataset, int(order), int(seed),
+                                int(n_kernels), cache_root)
+        params = mr.Params.load(cdir / "params.npz")
+        cached = xf.load_split(dataset, int(order), int(seed), int(n_kernels),
+                              cache_root)
+        for key in ("fit_idx", "test_idx"):
+            assert len(cached[key]) == len(sp[key])
+            for a, b in zip(cached[key], sp[key]):
+                assert np.array_equal(np.asarray(a), np.asarray(b)), key
+        assert cached["tasks"] == sp["tasks"]
+        Z_fit, Z_tst, mean, std = _standardize_pair(raw_fit, raw_tst, rows0)
+        del raw_fit, raw_tst
+        if verbose:
+            print(f"[x26-br] cache hit {cdir}", flush=True)
+    else:
+        Xn_fit = xf22.input_norm(X_tr, dataset)
+        Xn_tst = xf22.input_norm(X_te, dataset)
+        A_fit = x4.emg_channels(Xn_fit)
+        A_tst = x4.emg_channels(Xn_tst)
+        params = mr.fit_params(A_fit[rows0], n_kernels=int(n_kernels),
+                               seed=int(seed))
+        blk_fit = _f2_block(Xn_fit, A_fit, params, device, batch)
+        blk_tst = _f2_block(Xn_tst, A_tst, params, device, batch)
+        Z_fit, Z_tst, mean, std = _standardize_pair(blk_fit, blk_tst, rows0)
+        del blk_fit, blk_tst, A_fit, A_tst, Xn_fit, Xn_tst
+        if verbose:
+            print(f"[x26-br] built {FEATURE} in memory "
+                  f"({time.perf_counter() - t0:.0f}s)", flush=True)
+
+    Z_val = None
+    if val_rows is not None and len(val_rows):
+        vr = np.asarray(val_rows, dtype=np.int64)
+        Xn = xf22.input_norm(np.asarray(X_tr[vr]), dataset)
+        A = x4.emg_channels(Xn)
+        blk = _f2_block(Xn, A, params, device, batch)
+        Z_val = xr._apply_chunked(blk, mean, std)
+        del Xn, A, blk
+    del X_tr, X_te
+    assert Z_fit.shape[0] == int(y_tr.size), (Z_fit.shape, y_tr.size)
+    assert Z_tst.shape[0] == int(y_te.size), (Z_tst.shape, y_te.size)
+    return {"Z_fit": Z_fit, "Z_tst": Z_tst, "Z_val": Z_val, "sp": sp,
+            "params": params, "mean": mean, "std": std, "y_tr": y_tr,
+            "y_te": y_te, "n_train_rows": int(y_tr.size),
+            "sec_feat": float(time.perf_counter() - t0),
+            "cache_hit": bool(have), "cache_dir": str(cdir)}
+
+
+def _add_task(mem: xh.MemberLiftRidge, a: int, b: int, labels,
+              n_seen_after: int, accumulate_g: bool = True,
+              chunk: int = 4096) -> None:
+    """One task's rows into the member: labels + (optionally) the fp32 Gram.
+
+    The Gram update is the x25 ``add_task`` formula ``G += Phi_t^T Phi_t`` in
+    fp32, split into column chunks so that an 11 GiB GPU holds only
+    ``d x chunk`` instead of the whole ``d x d`` product (G lives in host RAM).
+    Scores are unaffected: ``solve`` reads ``Phi`` and the labels only.
+    """
+    a, b = int(a), int(b)
+    labels = np.asarray(labels, dtype=np.int64).reshape(-1)
+    assert 0 <= a < b <= mem.phi.shape[0]
+    assert labels.shape == (b - a,)
+    assert labels.min() >= 0 and labels.max() < int(n_seen_after)
+    mem.labels[a:b] = labels
+    mem.n_samples = b
+    mem.n_seen = int(n_seen_after)
+    if not accumulate_g:
+        return
+    block = mem.phi[a:b]
+    d = int(mem.d)
+    for j0 in range(0, d, int(chunk)):
+        j1 = min(j0 + int(chunk), d)
+        mem.G[:, j0:j1] += (block.T @ block[:, j0:j1]).cpu().numpy()
+    assert np.isfinite(mem.G[:, min(d - 1, 0)]).all()
+
+
+def run_br(dataset: str, order: int, seed: int, device: str = "cpu",
+           m: int = BRANCH_M, k: int = BRANCH_K,
+           n_kernels: int = xf.MINI_KERNELS, cache_root=None,
+           val_rows=None, batch: int = 64, accumulate_g: bool = True,
+           verbose: bool = True) -> dict:
+    """One B-R run: per-step test scores, task-0 VAL scores and tau."""
+    import torch
+
+    if cache_root is None:
+        cache_root = str(xf.CACHE_ROOT)
+    t_all = time.perf_counter()
+    dataset = str(dataset)
+    order, seed, m = int(order), int(seed), int(m)
+    assert dataset in DATASETS, dataset
+    assert k == 1, "x26 uses H3 (one member)"
+    feats = features(dataset, order, seed, n_kernels, cache_root, device,
+> build · deepseek-v4.1-flash
+[0m$ [0mfree -g; nproc; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls experiments/pids | head; cat experiments/pids/x26_run.pid 2>/dev/null
+total        used        free      shared  buff/cache   available
+Mem:             251          80          55           2         115         166
+Swap:              1           1           0
+40
+anchor_agent.pid
+anchor_uwave.pid
+data.pid
+impl.pid
+_launch.py
+lit.pid
+n2_agent.pid
+n2dbg_agent.pid
+n2g_agent.pid
+n2_grabmyo.pid
+> build · deepseek-v4.1-flash
+[0m← [0mWrite src/n4_run.py
+Created file successfully: src/n4_run.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n4_run.py
+Index: src/n4_run.py
+===================================================================
+--- src/n4_run.py
++++ src/n4_run.py
+@@ -262,8 +262,12 @@
+               f"{len(pending)} queued", flush=True)
+     running: list[dict] = []
+     tries: dict[str, int] = {}
+     while pending or running:
++        # CPU-only retries go first and do not take a GPU slot.
++        for job in [j for j in pending if j.get("_cpu_only")]:
++            pending.remove(job)
++            running.append(_spawn(job, gpu_uuid=None, verbose=verbose))
+         free = [g for g in free_gpus(GPU_MAX_USED_MIB)
+                 if g[1] not in {r["uuid"] for r in running if r["uuid"]}]
+         while pending and free:
+             job = pending.pop(0)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && CUDA_VISIBLE_DEVICES=GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798 X26_DEVICE=cuda:0 PYTHONPATH=$PWD timeout 900 gpu/.venv/bin/python -m src.n4_run --stage smoke 2>&1 | tail -25
+[n4] start har_o0_s0_dry on cuda:0
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x26-bg] features har: d_raw=504 n_dilations=6 66s
+[x26-bg] har o0 s0 t1/3 scores (2947, 2)
+[x26-bg] har o0 s0 t2/3 scores (2947, 4)
+[x26-bg] har o0 s0 t3/3 scores (2947, 6)
+[x26-bg] har o0 s0: feat=66s head=7s mib=0.84
+[x26-br] built F2 in memory (3s)
+[x26-br] har o0 s0 t1/3: lambda=100 n=1487 (0s)
+[x26-br] har o0 s0 t2/3: lambda=10 n=3387 (0s)
+[x26-br] har o0 s0 t3/3: lambda=17.78 n=5291 (1s)
+[x26] har o0 s0 R0a: A_T=81.92 inc=83.98 forget=0.26 mib=0.8
+[x26] har o0 s0 R0b: A_T=92.54 inc=94.75 forget=1.65 mib=0.6
+[x26] har o0 s0 R1: A_T=81.92 inc=83.98 forget=0.26 mib=0.8
+[x26] har o0 s0 R2: A_T=92.64 inc=94.11 forget=0.82 mib=1.5
+[x26] har o0 s0 R3: A_T=92.93 inc=92.41 forget=0.00 mib=1.5
+[x26] har o0 s0 R4: A_T=91.62 inc=93.64 forget=0.82 mib=1.5
+[x26] har o0 s0 R5: A_T=83.23 inc=85.35 forget=0.26 mib=1.5
+[n4] done har_o0_s0_dry: A_T=92.93 w=0.75 time=78s
+[n4] smoke ok -> /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4_dry/har_o0_s0_dry/metrics.json
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && printf '%s' '{"dataset":"har","order":1,"seed":0,"dry":false,"rules":["R0a","R0b","R1","R2","R3","R4","R5"],"branches":["G","R"]}' > /tmp/opencode/n4_har_o1_s0.json && CUDA_VISIBLE_DEVICES=GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798 X26_DEVICE=cuda:0 PYTHONPATH=$PWD timeout 1200 gpu/.venv/bin/python -m src.n4_run --job-file /tmp/opencode/n4_har_o1_s0.json 2>&1 | tail -15
+Command moved to the background (shell ID: sh_21d4c2f9e001nlt5PEUz9jXKoY).
+PID: 1576718
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21d4c2f9e001nlt5PEUz9jXKoY.out
+
+The command did not finish within its timeout of 120 seconds and was moved to the background. Do not start another copy while it is running.
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/n4_launch.sh
+Created file successfully: scripts/n4_launch.sh
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls cache/features | grep -i x25; find cache -maxdepth 3 -name "*_s1" | head
+(no output)
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 60; tail -6 /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21d4c2f9e001nlt5PEUz9jXKoY.out
+(no output)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls -la results/raw_n4/ 2>/dev/null; ls results/raw_n4/har_o1_s0 2>/dev/null
+(no output)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def rule_predictions" -A 40 src/x26_rules.py
+225:def rule_predictions(rule: str, scores_g: list, scores_r: list,
+226-                     seen_steps: list, w: float = 0.5,
+227-                     tau: float | None = None,
+228-                     branch: str | None = None) -> list[np.ndarray]:
+229-    """Class-id predictions of one rule at every task step."""
+230-    T = len(seen_steps)
+231-    assert len(scores_g) == len(scores_r) == T
+232-    out = []
+233-    for t in range(T):
+234-        s_g = None if scores_g[t] is None else scores_g[t]
+235-        s_r = None if scores_r[t] is None else scores_r[t]
+236-        assert s_g is not None or rule in ("R0b",)
+237-        assert s_r is not None or rule in ("R0a",)
+238-        fused = fuse(rule, s_g, s_r, w=w, tau=tau, branch=branch)
+239-        assert fused.shape == (fused.shape[0], seen_steps[t].size)
+240-        out.append(np.asarray(seen_steps[t], dtype=np.int64)
+241-                   [np.argmax(fused, axis=1)])
+242-    return out
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 120; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/raw_n4 2>/dev/null && cat results/raw_n4/har_o1_s0/metrics.json 2>/dev/null | head -5
+Command moved to the background (shell ID: sh_21d4f6bf8001eNo44HVUZJXM2Z).
+PID: 1582091
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21d4f6bf8001eNo44HVUZJXM2Z.out
+
+The command did not finish within its timeout of 120 seconds and was moved to the background. Do not start another copy while it is running.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && printf '%s' '{"dataset":"grabmyo","order":1,"seed":0,"dry":false,"rules":["R0a","R0b","R1","R2","R3","R4","R5"],"branches":["G","R"]}' > /tmp/opencode/n4_grabmyo_o1_s0.json && CUDA_VISIBLE_DEVICES=GPU-a867db5d-e391-4ccc-825a-8443e68b59a3 X26_DEVICE=cuda:0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True PYTHONPATH=$PWD timeout 3600 gpu/.venv/bin/python -m src.n4_run --job-file /tmp/opencode/n4_grabmyo_o1_s0.json > /tmp/opencode/n4_grabmyo_o1_s0.log 2>&1; echo "exit=$?"; tail -12 /tmp/opencode/n4_grabmyo_o1_s0.log
+exit=1
+    out = x26.run_job(payload, verbose=verbose)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x26_run.py", line 170, in run_job
+    br = brmod.run_br(dataset, order, seed, device=device, m=m_br,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x26_br.py", line 250, in run_br
+    lam, W, _diag = mem.solve()
+                    ^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x25_heads.py", line 218, in solve
+    S, U = torch.linalg.eigh(Kd)
+           ^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 3.64 GiB. GPU 0 has a total capacity of 10.57 GiB of which 1.67 GiB is free. Including non-PyTorch memory, this process has 8.89 GiB memory in use. Of the allocated memory 8.61 GiB is allocated by PyTorch, and 70.28 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -E "t[0-9]+/|built F2|out of memory" /tmp/opencode/n4_grabmyo_o1_s0.log | tail -12; sed -n 1,40p src/x25_heads.py | head -5; grep -n "GCV_GRID\|LIFT_M_WIDE\|def make_member" -A 12 src/x25_heads.py | sed -n 1,60p
+[x26-br] built F2 in memory (72s)
+[x26-br] grabmyo o1 s0 t1/8: lambda=1000 n=3612 (13s)
+[x26-br] grabmyo o1 s0 t2/8: lambda=1778 n=7223 (23s)
+[x26-br] grabmyo o1 s0 t3/8: lambda=3162 n=10834 (36s)
+[x26-br] grabmyo o1 s0 t4/8: lambda=3162 n=14444 (54s)
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n4_run.py", line 637, in <module>
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n4_run.py", line 602, in main
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n4_run.py", line 192, in run_job_n4
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x26_run.py", line 170, in run_job
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x26_br.py", line 250, in run_br
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x25_heads.py", line 218, in solve
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 3.64 GiB. GPU 0 has a total capacity of 10.57 GiB of which 1.67 GiB is free. Including non-PyTorch memory, this process has 8.89 GiB memory in use. Of the allocated memory 8.61 GiB is allocated by PyTorch, and 70.28 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+"""Spec x25_wisdm Stage 1 heads: exact recursive ridge on ReLU lifts.
+
+H1  one lift, M = 20 000          (the x9 reference head on the F block)
+H2  K independent lifts of width M (K = 4, 8), each carrying its own exact
+    recursive ridge and its own per-task GCV lambda; class logits averaged
+50:GCV_GRID = x9.GCV_GRID
+51-LIFT_M = 20_000
+52:LIFT_M_WIDE = 40_000
+53-HEAD_SPECS = {
+54-    "H1": {"k": 1, "m": LIFT_M},
+55-    "H2K4": {"k": 4, "m": LIFT_M},
+56-    "H2K8": {"k": 8, "m": LIFT_M},
+57:    "H3": {"k": 1, "m": LIFT_M_WIDE},
+58-}
+59-HEADS = tuple(HEAD_SPECS)
+60-LIFT_CHUNK = 2048
+61-W_CHUNK = 2048
+62-
+63-
+64-def one_hot(labels: np.ndarray, n_seen: int) -> np.ndarray:
+65-    return x6.one_hot(labels, n_seen)
+66-
+67-
+68-def gcv_curves_gv(S, Gv, n: int, grid, device="cpu") -> dict:
+69-    r"""Exact GCV from the dual spectrum in its eigenvalue-free form.
+--
+124:                 n_fit_max: int, grid=GCV_GRID, device="cpu",
+125-                 eigh_dtype=torch.float32, gram_dtype=torch.float32):
+126-        assert in_dim > 0 and n_classes > 0 and m > 0 and n_fit_max > 0
+127-        assert n_fit_max < 2 ** 31
+128-        self.in_dim = int(in_dim)
+129-        self.n_classes = int(n_classes)
+130-        self.m = int(m)
+131-        self.seed = int(seed)
+132-        self.d = self.m + 1
+133-        self.grid = np.asarray(grid, dtype=np.float64)
+134-        self.device = torch.device(device)
+135-        self.eigh_dtype = eigh_dtype
+136-        self.gram_dtype = gram_dtype
+--
+297:                 n_fit_max: int, grid=GCV_GRID, device="cpu",
+298-                 eigh_dtype=torch.float32, gram_dtype=torch.float32):
+299-        assert k >= 1
+300-        self.k = int(k)
+301-        self.m = int(m)
+302-        self.d = int(m) + 1
+303-        self.in_dim = int(in_dim)
+304-        self.n_classes = int(n_classes)
+305-        self.n_fit_max = int(n_fit_max)
+306-        self.grid = grid
+307-        self.device = torch.device(device)
+308-        self.eigh_dtype = eigh_dtype
+309-        self.gram_dtype = gram_dtype
+--
+312:    def make_member(self, j: int) -> MemberLiftRidge:
+313-        """One member, allocated on demand (members are processed one at a time)."""
+314-        assert 0 <= int(j) < self.k
+315-        return MemberLiftRidge(self.in_dim, self.n_classes, self.m,
+316-                               self.seeds[int(j)], self.n_fit_max,
+317-                               grid=self.grid, device=self.device,
+318-                               eigh_dtype=self.eigh_dtype,
+319-                               gram_dtype=self.gram_dtype)
+320-
+321-    def state_mib(self) -> float:
+322-        """Deployment state: K fp32 Grams of (M+1)^2 entries (spec x25)."""
+> build · deepseek-v4.1-flash
+[0m← [0mWrite src/n4_gpu.py
+Created file successfully: src/n4_gpu.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n4_run.py
+Index: src/n4_run.py
+===================================================================
+--- src/n4_run.py
++++ src/n4_run.py
+@@ -176,8 +176,17 @@
+     dry = bool(job.get("dry"))
+     dataset, order, seed = str(job["dataset"]), int(job["order"]), int(job["seed"])
+     device = os.environ.get("X26_DEVICE", "cpu")
+ 
++    # GrabMyo B-R: the unchanged x25 solve needs ~13 GiB of video memory
++    # (phi + test_phi + K + eigh workspace + U.double()); swap in the
++    # memory-safe solve of src/n4_gpu.py, which returns identical quantities.
++    if dataset == "grabmyo" and str(device).startswith("cuda"):
++        from src import n4_gpu
++        n4_gpu.install_memory_safe_solve()
++        print(f"[n4] GrabMyo B-R: memory-safe solve installed "
++              f"({device})", flush=True)
++
+     # Redirect the x26 driver's outputs to the N4 tree; nothing else changes.
+     x26.EXP_ID = EXP_ID
+     x26.RESULTS_DIR = N4_DIR
+     x26.DRY_RESULTS_DIR = N4_DRY_DIR
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && CUDA_VISIBLE_DEVICES=GPU-a867db5d-e391-4ccc-825a-8443e68b59a3 X26_DEVICE=cuda:0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True PYTHONPATH=$PWD timeout 5400 gpu/.venv/bin/python -m src.n4_run --job-file /tmp/opencode/n4_grabmyo_o1_s0.json > /tmp/opencode/n4_grabmyo_o1_s0.log 2>&1; echo "exit=$?"; tail -12 /tmp/opencode/n4_grabmyo_o1_s0.log
+exit=1
+    out = x26.run_job(payload, verbose=verbose)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x26_run.py", line 170, in run_job
+    br = brmod.run_br(dataset, order, seed, device=device, m=m_br,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x26_br.py", line 250, in run_br
+    lam, W, _diag = mem.solve()
+                    ^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n4_gpu.py", line 87, in solve_memory_safe
+    coef[i0:i1] = U[i0:i1].double() @ v[i0:i1]
+                  ~~~~~~~~~~~~~~~~~~^~~~~~~~~~
+RuntimeError: mat1 and mat2 shapes cannot be multiplied (2048x3612 and 2048x2)
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n4_gpu.py
+Index: src/n4_gpu.py
+===================================================================
+--- src/n4_gpu.py
++++ src/n4_gpu.py
+@@ -83,9 +83,9 @@
+     coef = torch.zeros((n, self.n_seen), dtype=torch.float64,
+                        device=self.device)
+     for i0 in range(0, n, int(chunk)):
+         i1 = min(i0 + int(chunk), n)
+-        coef[i0:i1] = U[i0:i1].double() @ v[i0:i1]
++        coef[i0:i1] = U[i0:i1].double() @ v
+     del U, Gv, v
+     torch.cuda.empty_cache()
+ 
+     # ---- W = Phi^T coef, fp64, on the host (x25 chunk order) ------------ #
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && CUDA_VISIBLE_DEVICES=GPU-a867db5d-e391-4ccc-825a-8443e68b59a3 X26_DEVICE=cuda:0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True PYTHONPATH=$PWD timeout 5400 gpu/.venv/bin/python -m src.n4_run --job-file /tmp/opencode/n4_grabmyo_o1_s0.json > /tmp/opencode/n4_grabmyo_o1_s0.log 2>&1; echo "exit=$?"; tail -12 /tmp/opencode/n4_grabmyo_o1_s0.log
+exit=1
+    out = x26.run_job(payload, verbose=verbose)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x26_run.py", line 170, in run_job
+    br = brmod.run_br(dataset, order, seed, device=device, m=m_br,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x26_br.py", line 250, in run_br
+    lam, W, _diag = mem.solve()
+                    ^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n4_gpu.py", line 64, in solve_memory_safe
+    S, U = torch.linalg.eigh(Kd)
+           ^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 5.25 GiB. GPU 0 has a total capacity of 10.57 GiB of which 4.90 GiB is free. Including non-PyTorch memory, this process has 5.67 GiB memory in use. Of the allocated memory 5.37 GiB is allocated by PyTorch, and 84.31 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && CUDA_VISIBLE_DEVICES=GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248 PYTHONPATH=$PWD gpu/.venv/bin/python - <<'EOF' 2>&1 | tail -20
+import torch, time, resource
+n = 28888
+print("free/total", [ (torch.cuda.mem_get_info()[0]//2**20, torch.cuda.mem_get_info()[1]//2**20) ])
+K = torch.randn(n, n, device='cuda', dtype=torch.float32)
+K = (K + K.T) * 0.5
+torch.cuda.synchronize()
+print("after K alloc", torch.cuda.memory_allocated()//2**20, "reserved", torch.cuda.memory_reserved()//2**20)
+for backend in ["default", "magma"]:
+    try:
+        torch.backends.cuda.preferred_linalg_library(backend)
+        torch.cuda.empty_cache(); torch.cuda.reset_peak_memory_stats()
+        t0=time.time(); S,U = torch.linalg.eigh(K); torch.cuda.synchronize()
+        print(backend, "ok", round(time.time()-t0,1), "s peak alloc MiB", torch.cuda.max_memory_allocated()//2**20)
+        del S,U; torch.cuda.empty_cache()
+    except Exception as e:
+        print(backend, "FAIL", type(e).__name__, str(e)[:160])
+EOF
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[W1127 16:26:26.330002816 Context.cpp:281] Warning: torch.backends.cuda.preferred_linalg_library is an experimental feature. If you see any error or unexpected behavior when this flag is set please file an issue on GitHub. (function operator())
+free/total [(10667, 10824)]
+after K alloc 3184 reserved 9552
+default FAIL OutOfMemoryError CUDA out of memory. Tried to allocate 9.33 GiB. GPU 0 has a total capacity of 10.57 GiB of which 4.14 GiB is free. Including non-PyTorch memory, this process ha
+magma FAIL RuntimeError CUDA error: out of memory
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for T in 8 40; do echo "threads=$T"; OMP_NUM_THREADS=$T MKL_NUM_THREADS=$T uv run python - <<'EOF'
+import torch, time, numpy as np
+torch.set_num_threads(int(__import__('os').environ.get('OMP_NUM_THREADS','8')))
+for n in (10000, 16000):
+    K = torch.randn(n, n); K = (K+K.T)*0.5
+    t0=time.time(); S,U=torch.linalg.eigh(K); dt=time.time()-t0
+    print(n, round(dt,1),"s  -> est n=28888:", round(dt*(28888/n)**3,0),"s")
+EOF
+done
+threads=8
+10000 30.7 s  -> est n=28888: 741.0 s
+16000 132.7 s  -> est n=28888: 781.0 s
+threads=40
+10000 234.6 s  -> est n=28888: 5657.0 s
+16000 218.2 s  -> est n=28888: 1284.0 s
+> build · deepseek-v4.1-flash
+[0m← [0mWrite src/n4_gpu.py
+Wrote file successfully: src/n4_gpu.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n4_gpu.py
+Index: src/n4_gpu.py
+===================================================================
+--- src/n4_gpu.py
++++ src/n4_gpu.py
+@@ -46,8 +46,11 @@
+ 
+ 
+ def _eigh(Kd, n: int):
+     """GPU eigh when K + workspace fit in the free video memory, else CPU."""
++    if Kd.device.type != "cuda":
++        S, U = torch.linalg.eigh(Kd)
++        return S, U, "cpu"
+     free = int(torch.cuda.mem_get_info()[0])
+     need = 16 * n * n                      # K (4 n^2) + syevd (3 n^2) + slack
+     if need <= int(0.85 * free):
+         S, U = torch.linalg.eigh(Kd)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && PYTHONPATH=$PWD gpu/.venv/bin/python - <<'EOF' 2>&1 | tail -20
+import numpy as np, torch
+from src import x25_heads as xh
+from src import n4_gpu
+
+torch.manual_seed(0)
+rng = np.random.default_rng(0)
+d_raw, n_classes, m = 300, 3, 800
+mem = xh.MemberLiftRidge(d_raw, n_classes, m, 7, n_fit_max=400, device="cpu")
+Z = rng.normal(size=(400, d_raw)).astype(np.float32)
+mem.lift_into(Z[:100], 0)
+mem.add_task(0, 100, np.zeros(100, dtype=np.int64), 1)
+mem.lift_into(Z[100:250], 100)
+mem.add_task(100, 250, np.ones(150, dtype=np.int64), 2)
+mem.lift_into(Z[250:400], 250)
+mem.add_task(250, 400, np.full(150, 2, dtype=np.int64), 3)
+lam0, W0, d0 = mem.solve()
+lam1, W1, d1 = n4_gpu.solve_memory_safe(mem)
+print("lambda", lam0, lam1, "delta", abs(lam0-lam1))
+print("max |W diff|", np.abs(W0-W1).max(), "W scale", np.abs(W0).max())
+print("gcv_min", d0["gcv_min"], d1["gcv_min"], "eigh_dev", d1["eigh_device"])
+assert lam0 == lam1 and np.abs(W0-W1).max() < 1e-9
+print("OK patched solve matches x25 solve")
+EOF
+lambda 3162.2776601683795 3162.2776601683795 delta 0.0
+max |W diff| 0.0 W scale 0.006308803347381453
+gcv_min 0.6566996584493972 0.6566996584493972 eigh_dev cpu
+OK patched solve matches x25 solve
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && CUDA_VISIBLE_DEVICES=GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798 PYTHONPATH=$PWD gpu/.venv/bin/python - <<'EOF' 2>&1 | tail -12
+import numpy as np, torch
+from src import x25_heads as xh
+from src import n4_gpu
+rng = np.random.default_rng(0)
+d_raw, n_classes, m = 300, 3, 800
+mem = xh.MemberLiftRidge(d_raw, n_classes, m, 7, n_fit_max=400, device="cuda")
+Z = rng.normal(size=(400, d_raw)).astype(np.float32)
+mem.lift_into(Z[:100], 0); mem.add_task(0,100,np.zeros(100,dtype=np.int64),1)
+mem.lift_into(Z[100:250],100); mem.add_task(100,250,np.ones(150,dtype=np.int64),2)
+mem.lift_into(Z[250:400],250); mem.add_task(250,400,np.full(150,2,dtype=np.int64),3)
+lam0, W0, _ = mem.solve()
+lam1, W1, d1 = n4_gpu.solve_memory_safe(mem)
+print("lambda", lam0, lam1, "eigh_dev", d1["eigh_device"])
+print("max |W diff|", np.abs(W0-W1).max(), "scale", np.abs(W0).max(), "rel", np.abs(W0-W1).max()/np.abs(W0).max())
+assert lam0 == lam1 and np.abs(W0-W1).max() < 1e-7
+print("OK gpu path matches x25 gpu solve")
+EOF
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+lambda 3162.2776601683795 3162.2776601683795 eigh_dev cuda
+max |W diff| 1.5612511283791264e-17 scale 0.006309632761373608 rel 2.4743930232149385e-15
+OK gpu path matches x25 gpu solve
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python - <<'EOF'
+import json
+r=json.load(open('results/raw_x26/grabmyo_o0_s0/metrics.json'))
+print('device',r['device'],'R0b A_T',r['branches']['B-R']['A_T'],'lambdas',r['branches']['B-R']['lambdas'],'tau',r['tau'])
+print('R3',r['rules']['R3']['final_acc'],'w',r['selection']['R3']['w'])
+EOF
+device cpu R0b A_T {'final_acc': 75.74685373952694, 'avg_inc_acc': 87.54755263370795, 'forgetting': 9.078291659767002} lambdas [316.2277660168379, 1778.2794100389228, 1778.2794100389228, 3162.2776601683795, 3162.2776601683795, 3162.2776601683795, 5623.413251903491, 5623.413251903491] tau 0.49014165231377177
+R3 89.63466904894031 w 0.75
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && printf '%s' '{"dataset":"grabmyo","order":0,"seed":0,"dry":false,"rules":["R0a","R0b","R1","R2","R3","R4","R5"],"branches":["G","R"]}' > /tmp/opencode/n4_grabmyo_o0_s0.json && CUDA_VISIBLE_DEVICES=GPU-a867db5d-e391-4ccc-825a-8443e68b59a3 X26_DEVICE=cuda:0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True PYTHONPATH=$PWD timeout 5400 gpu/.venv/bin/python -m src.n4_run --job-file /tmp/opencode/n4_grabmyo_o0_s0.json > /tmp/opencode/n4_grabmyo_o0_s0.log 2>&1; echo "exit=$?"; grep -E "t[0-9]+/8|A_T=|done" /tmp/opencode/n4_grabmyo_o0_s0.log | tail -12
+exit=1
+[x26-bg] grabmyo o0 s0 t4/8 scores (12040, 8)
+[x26-bg] grabmyo o0 s0 t5/8 scores (12040, 10)
+[x26-bg] grabmyo o0 s0 t6/8 scores (12040, 12)
+[x26-bg] grabmyo o0 s0 t7/8 scores (12040, 14)
+[x26-bg] grabmyo o0 s0 t8/8 scores (12040, 16)
+[x26-br] grabmyo o0 s0 t1/8: lambda=316.2 n=3611 (18s)
+[x26-br] grabmyo o0 s0 t2/8: lambda=1778 n=7221 (34s)
+[x26-br] grabmyo o0 s0 t3/8: lambda=1778 n=10833 (54s)
+[x26-br] grabmyo o0 s0 t4/8: lambda=3162 n=14443 (78s)
+[x26-br] grabmyo o0 s0 t5/8: lambda=3162 n=18055 (111s)
+[x26-br] grabmyo o0 s0 t6/8: lambda=3162 n=21667 (432s)
+[x26-br] grabmyo o0 s0 t7/8: lambda=5623 n=25278 (933s)
+> build · deepseek-v4.1-flash
+[0m$ [0mtail -30 /tmp/opencode/n4_grabmyo_o0_s0.log
+[x26-br] grabmyo o0 s0 t4/8: lambda=3162 n=14443 (78s)
+[x26-br] grabmyo o0 s0 t5/8: lambda=3162 n=18055 (111s)
+[x26-br] grabmyo o0 s0 t6/8: lambda=3162 n=21667 (432s)
+[x26-br] grabmyo o0 s0 t7/8: lambda=5623 n=25278 (933s)
+
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n4_run.py", line 646, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n4_run.py", line 611, in main
+    run_job_n4(json.loads(Path(args.job_file).read_text()))
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n4_run.py", line 201, in run_job_n4
+    out = x26.run_job(payload, verbose=verbose)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x26_run.py", line 170, in run_job
+    br = brmod.run_br(dataset, order, seed, device=device, m=m_br,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x26_br.py", line 250, in run_br
+    lam, W, _diag = mem.solve()
+                    ^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n4_gpu.py", line 97, in solve_memory_safe
+    S, U, eigh_dev = _eigh(Kd, n)
+                     ^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n4_gpu.py", line 60, in _eigh
+    S, U = torch.linalg.eigh(Kc)
+           ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: false INTERNAL ASSERT FAILED at "../aten/src/ATen/native/BatchLinearAlgebra.cpp":1538, please report a bug to PyTorch. linalg.eigh: Argument 8 has illegal value. Most certainly there is a bug in the implementation calling the backend library.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && gpu/.venv/bin/python -c "import scipy; print(scipy.__version__)" 2>&1; uv run python -c "import scipy; print('uv scipy', scipy.__version__)" 2>&1 | tail -1
+1.17.1
+uv scipy 1.17.1
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 uv run python - <<'EOF'
+import numpy as np, scipy.linalg as sla, time
+n=16000
+rng=np.random.default_rng(0)
+K=rng.standard_normal((n,n),dtype=np.float32); K=(K+K.T)*0.5
+t0=time.time(); w,v=sla.eigh(K, driver='evr'); dt=time.time()-t0
+print('syevr',n,round(dt,1),'s est n=28888',round(dt*(28888/n)**3))
+EOF
+syevr 16000 246.0 s est n=28888 1448
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n4_gpu.py
+Index: src/n4_gpu.py
+===================================================================
+--- src/n4_gpu.py
++++ src/n4_gpu.py
+@@ -44,23 +44,40 @@
+ import numpy as np
+ import torch
+ 
+ 
++def _eigh_cpu(Kc):
++    """LAPACK eigh on the host; scipy's MRRR driver if MKL syevd refuses.
++
++    Intel MKL SSYEVD rejects n = 28 888 (its 1 + 6n + 2n^2 float workspace
++    overflows the 32-bit lwork argument), which is exactly the last GrabMyo
++    task; scipy's ``evr`` driver (syevr) needs only O(n) workspace.
++    """
++    try:
++        return torch.linalg.eigh(Kc), "cpu"
++    except RuntimeError:
++        import scipy.linalg as sla
++
++        w, v = sla.eigh(Kc.numpy(), driver="evr", check_finite=False)
++        S = torch.from_numpy(np.ascontiguousarray(w))
++        U = torch.from_numpy(np.ascontiguousarray(v.T))
++        return (S, U), "cpu-scipy"
++
++
+ def _eigh(Kd, n: int):
+     """GPU eigh when K + workspace fit in the free video memory, else CPU."""
+     if Kd.device.type != "cuda":
+-        S, U = torch.linalg.eigh(Kd)
+-        return S, U, "cpu"
++        return _eigh_cpu(Kd)
+     free = int(torch.cuda.mem_get_info()[0])
+     need = 16 * n * n                      # K (4 n^2) + syevd (3 n^2) + slack
+     if need <= int(0.85 * free):
+         S, U = torch.linalg.eigh(Kd)
+         return S, U, "cuda"
+     Kc = Kd.cpu()
+     torch.cuda.empty_cache()
+-    S, U = torch.linalg.eigh(Kc)
++    (S, U), tag = _eigh_cpu(Kc)
+     del Kc
+-    return S, U, "cpu"
++    return S, U, tag
+ 
+ 
+ def solve_memory_safe(self, grid=None, chunk: int = 2048):
+     """Drop-in replacement for ``MemberLiftRidge.solve`` (same outputs)."""
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n4_gpu.py
+Index: src/n4_gpu.py
+===================================================================
+--- src/n4_gpu.py
++++ src/n4_gpu.py
+@@ -58,9 +58,9 @@
+         import scipy.linalg as sla
+ 
+         w, v = sla.eigh(Kc.numpy(), driver="evr", check_finite=False)
+         S = torch.from_numpy(np.ascontiguousarray(w))
+-        U = torch.from_numpy(np.ascontiguousarray(v.T))
++        U = torch.from_numpy(np.ascontiguousarray(v))
+         return (S, U), "cpu-scipy"
+ 
+ 
+ def _eigh(Kd, n: int):
+
+[0m← [0mEdit src/n4_gpu.py
+Index: src/n4_gpu.py
+===================================================================
+--- src/n4_gpu.py
++++ src/n4_gpu.py
+@@ -117,16 +117,17 @@
+     del Kd
+     torch.cuda.empty_cache()
+ 
+     # ---- dual spectrum, chunked float64 accumulation -------------------- #
+-    dev = torch.device("cuda" if eigh_dev == "cuda" else "cpu")
++    dev_str = "cuda" if eigh_dev == "cuda" else "cpu"
++    dev = torch.device(dev_str)
+     Y = torch.from_numpy(one_hot(self.labels_seen(), self.n_seen)).to(dev)
+     Gv = torch.zeros((n, self.n_seen), dtype=torch.float64, device=dev)
+     for i0 in range(0, n, int(chunk)):
+         i1 = min(i0 + int(chunk), n)
+         Gv += U[i0:i1].double().T @ Y[i0:i1]
+     Sd = S.double()
+-    curves = gcv_curves_gv(Sd, Gv, n, grid, device=eigh_dev)
++    curves = gcv_curves_gv(Sd, Gv, n, grid, device=dev_str)
+     idx = int(np.argmin(curves["gcv"]))
+     lam = float(grid[idx])
+     v = Gv / (Sd + lam).unsqueeze(1)
+     coef = torch.zeros((n, self.n_seen), dtype=torch.float64, device=dev)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python - <<'EOF'
+import numpy as np, torch, scipy.linalg as sla
+n=3000
+rng=np.random.default_rng(0); K=rng.standard_normal((n,n),dtype=np.float32); K=(K+K.T)*0.5
+S0,U0=torch.linalg.eigh(torch.from_numpy(K))
+w,v=sla.eigh(K,driver='evr',check_finite=False)
+print("max |eig diff|", np.abs(S0.numpy()-w).max())
+print("max |U diff| (sign-insensitive)", min(np.abs(U0.numpy()-v).max(), np.abs(U0.numpy()+v).max()))
+res=np.abs(K@v - v*w).max(); print("residual", res, "scale", np.abs(K).max())
+EOF
+max |eig diff| 8.392334e-05
+max |U diff| (sign-insensitive) 0.18978631
+residual 5.4195523e-05 scale 4.3262525
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/raw_n4 2>/dev/null; chmod +x scripts/n4_launch.sh && bash scripts/n4_launch.sh && sleep 20 && cat experiments/pids/n4.pid && head -20 experiments/logs/n4_launch.log
+har_o1_s0
+launcher pid 1658746
+1658750
+[n4] reuse har_o0_s0 from /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_x26/har_o0_s0
+[n4] reuse uwave_o0_s0 from /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_x26/uwave_o0_s0
+[n4] reuse dailysports_o0_s0 from /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_x26/dailysports_o0_s0
+[n4] reuse wisdm_o0_s0 from /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_x26/wisdm_o0_s0
+[n4] reuse grabmyo_o0_s0 from /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_x26/grabmyo_o0_s0
+[n4] 125 jobs, 6 done, 119 queued
+[n4] launch grabmyo_o0_s1 on GPU-69e42c2d-27a4- pid=1658804 (log n4_grabmyo_o0_s1.log)
+[n4] launch grabmyo_o0_s2 on GPU-d54a30ae-7b4d- pid=1658805 (log n4_grabmyo_o0_s2.log)
+[n4] launch grabmyo_o0_s3 on GPU-a867db5d-e391- pid=1658806 (log n4_grabmyo_o0_s3.log)
+[n4] launch grabmyo_o0_s4 on GPU-acdb7bbc-75c8- pid=1658807 (log n4_grabmyo_o0_s4.log)
+[n4] launch grabmyo_o1_s0 on GPU-7d513fa3-4201- pid=1658808 (log n4_grabmyo_o1_s0.log)
+[n4] launch grabmyo_o1_s1 on GPU-3e8744fb-7aff- pid=1658816 (log n4_grabmyo_o1_s1.log)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for i in 0 1 2 4 6 7; do echo -n "GPU $i: "; nvidia-smi -i $i --query-gpu=memory.used,utilization.gpu --format=csv,noheader; done; ps -o pid,etime,rss,args -p 1658750 2>/dev/null | tail -2; tail -3 experiments/logs/n4_grabmyo_o0_s1.log
+GPU 0: 268 MiB, 0 %
+GPU 1: 268 MiB, 0 %
+GPU 2: 268 MiB, 0 %
+GPU 4: 268 MiB, 0 %
+GPU 6: 268 MiB, 0 %
+GPU 7: 268 MiB, 0 %
+    PID     ELAPSED   RSS COMMAND
+1658750       00:26 33112 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.n4_run --stage run
+[n4] start grabmyo_o0_s1 on cuda:0
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 600 uv run python -m src.n4_run --stage fuse 2>&1 | tail -5
+[n4] fuse 6 runs, 6 verified, max |delta| = 0, 0 mismatches
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 720; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -2 experiments/logs/n4_grabmyo_o0_s1.log; tail -2 experiments/logs/n4_grabmyo_o1_s0.log; nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader | head -8
+[x26-br] grabmyo o0 s1 t4/8: lambda=3162 n=14443 (86s)
+[x26-br] grabmyo o0 s1 t5/8: lambda=3162 n=18055 (123s)
+
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 900; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && for f in grabmyo_o0_s1 grabmyo_o0_s2 grabmyo_o0_s3 grabmyo_o0_s4 grabmyo_o1_s0 grabmyo_o1_s1; do echo -n "$f: "; tail -1 experiments/logs/n4_$f.log; done
+grabmyo_o0_s1: [x26-br] grabmyo o0 s1 t6/8: lambda=3162 n=21667 (768s)
+grabmyo_o0_s2: [x26-br] grabmyo o0 s2 t6/8: lambda=3162 n=21667 (773s)
+grabmyo_o0_s3: [x26-br] grabmyo o0 s3 t6/8: lambda=3162 n=21667 (857s)
+grabmyo_o0_s4: [x26-br] grabmyo o0 s4 t6/8: lambda=3162 n=21667 (845s)
+grabmyo_o1_s0: Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+grabmyo_o1_s1: Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && echo "== o1_s0"; grep -E "t[0-9]/8|start|ERROR" experiments/logs/n4_grabmyo_o1_s0.log | tail -12; echo "== o0_s1"; grep -E "t[0-9]/8|start|ERROR" experiments/logs/n4_grabmyo_o0_s1.log | tail -12; ls -la --time-style=+%H:%M results/raw_n4 | tail -8
+== o1_s0
+[x26-bg] grabmyo o1 s0 t3/8 scores (12040, 6)
+[x26-bg] grabmyo o1 s0 t4/8 scores (12040, 8)
+[x26-bg] grabmyo o1 s0 t5/8 scores (12040, 10)
+[x26-bg] grabmyo o1 s0 t6/8 scores (12040, 12)
+[x26-bg] grabmyo o1 s0 t7/8 scores (12040, 14)
+[x26-bg] grabmyo o1 s0 t8/8 scores (12040, 16)
+[x26-br] grabmyo o1 s0 t1/8: lambda=1000 n=3612 (20s)
+[x26-br] grabmyo o1 s0 t2/8: lambda=1778 n=7223 (38s)
+[x26-br] grabmyo o1 s0 t3/8: lambda=3162 n=10834 (60s)
+[x26-br] grabmyo o1 s0 t4/8: lambda=3162 n=14444 (86s)
+[x26-br] grabmyo o1 s0 t5/8: lambda=5623 n=18056 (128s)
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+== o0_s1
+[x26-bg] grabmyo o0 s1 t3/8 scores (12040, 6)
+[x26-bg] grabmyo o0 s1 t4/8 scores (12040, 8)
+[x26-bg] grabmyo o0 s1 t5/8 scores (12040, 10)
+[x26-bg] grabmyo o0 s1 t6/8 scores (12040, 12)
+[x26-bg] grabmyo o0 s1 t7/8 scores (12040, 14)
+[x26-bg] grabmyo o0 s1 t8/8 scores (12040, 16)
+[x26-br] grabmyo o0 s1 t1/8: lambda=562.3 n=3611 (20s)
+[x26-br] grabmyo o0 s1 t2/8: lambda=1778 n=7221 (38s)
+[x26-br] grabmyo o0 s1 t3/8: lambda=1778 n=10833 (59s)
+[x26-br] grabmyo o0 s1 t4/8: lambda=3162 n=14443 (86s)
+[x26-br] grabmyo o0 s1 t5/8: lambda=3162 n=18055 (123s)
+[x26-br] grabmyo o0 s1 t6/8: lambda=3162 n=21667 (768s)
+drwxrwxr-x  8 hadar hadar 4096 17:04 .
+drwxrwxr-x 40 hadar hadar 4096 16:01 ..
+drwxrwxr-x  2 hadar hadar 4096 17:04 dailysports_o0_s0
+drwxrwxr-x  2 hadar hadar 4096 17:04 grabmyo_o0_s0
+drwxrwxr-x  2 hadar hadar 4096 17:04 har_o0_s0
+drwxrwxr-x  2 hadar hadar 4096 16:01 har_o1_s0
+drwxrwxr-x  2 hadar hadar 4096 17:04 uwave_o0_s0
+drwxrwxr-x  2 hadar hadar 4096 17:04 wisdm_o0_s0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && echo "== o1_s0 tail"; tail -25 experiments/logs/n4_grabmyo_o1_s0.log; echo; echo "== o1_s1 tail"; tail -6 experiments/logs/n4_grabmyo_o1_s1.log; echo; ps -eo pid,etime,pcpu,args | grep "n4_run --job-file" | grep -v grep | head
+== o1_s0 tail
+[n4] GrabMyo B-R: memory-safe solve installed (cuda:0)
+[n4] start grabmyo_o1_s0 on cuda:0
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x26-bg] features grabmyo: d_raw=1260 n_dilations=15 29s
+[x26-bg] grabmyo o1 s0 t1/8 scores (12040, 2)
+[x26-bg] grabmyo o1 s0 t2/8 scores (12040, 4)
+[x26-bg] grabmyo o1 s0 t3/8 scores (12040, 6)
+[x26-bg] grabmyo o1 s0 t4/8 scores (12040, 8)
+[x26-bg] grabmyo o1 s0 t5/8 scores (12040, 10)
+[x26-bg] grabmyo o1 s0 t6/8 scores (12040, 12)
+[x26-bg] grabmyo o1 s0 t7/8 scores (12040, 14)
+[x26-bg] grabmyo o1 s0 t8/8 scores (12040, 16)
+[x26-bg] grabmyo o1 s0: feat=29s head=140s mib=8.44
+[x26-br] built F2 in memory (122s)
+[x26-br] grabmyo o1 s0 t1/8: lambda=1000 n=3612 (20s)
+[x26-br] grabmyo o1 s0 t2/8: lambda=1778 n=7223 (38s)
+[x26-br] grabmyo o1 s0 t3/8: lambda=3162 n=10834 (60s)
+[x26-br] grabmyo o1 s0 t4/8: lambda=3162 n=14444 (86s)
+[x26-br] grabmyo o1 s0 t5/8: lambda=5623 n=18056 (128s)
+
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+
+== o1_s1 tail
+[x26-br] grabmyo o1 s1 t2/8: lambda=1778 n=7223 (41s)
+[x26-br] grabmyo o1 s1 t3/8: lambda=3162 n=10834 (65s)
+[x26-br] grabmyo o1 s1 t4/8: lambda=3162 n=14444 (95s)
+[x26-br] grabmyo o1 s1 t5/8: lambda=3162 n=18056 (137s)
+
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+
+1658804       28:21  571 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpfx9hd4ou.json
+1658805       28:21  563 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpg_xtwj1s.json
+1658806       28:21  510 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmp_x_rs4l8.json
+1658807       28:21  509 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmp49vs6j5q.json
+1658808       28:21  502 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpzrva5jkb.json
+1658816       28:21  366 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpot8dz75i.json
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 1500; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/raw_n4 | wc -l; tail -3 experiments/logs/n4_grabmyo_o1_s0.log; tail -2 experiments/logs/n4_grabmyo_o0_s1.log; free -g | head -2
+6
+[x26-br] grabmyo o1 s0 t5/8: lambda=5623 n=18056 (128s)
+
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+               total        used        free      shared  buff/cache   available
+Mem:             251         144          38           2          68         102
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n4_gpu.py
+Index: src/n4_gpu.py
+===================================================================
+--- src/n4_gpu.py
++++ src/n4_gpu.py
+@@ -67,12 +67,16 @@
+     """GPU eigh when K + workspace fit in the free video memory, else CPU."""
+     if Kd.device.type != "cuda":
+         return _eigh_cpu(Kd)
+     free = int(torch.cuda.mem_get_info()[0])
+-    need = 16 * n * n                      # K (4 n^2) + syevd (3 n^2) + slack
+-    if need <= int(0.85 * free):
+-        S, U = torch.linalg.eigh(Kd)
+-        return S, U, "cuda"
++    # K is already resident; cuSOLVER syevd asks for ~3 n^2 more.
++    need = 3 * n * n + (256 << 20)
++    if need <= int(0.88 * free):
++        try:
++            S, U = torch.linalg.eigh(Kd)
++            return S, U, "cuda"
++        except torch.OutOfMemoryError:
++            torch.cuda.empty_cache()
+     Kc = Kd.cpu()
+     torch.cuda.empty_cache()
+     (S, U), tag = _eigh_cpu(Kc)
+     del Kc
+
+> build · deepseek-v4.1-flash

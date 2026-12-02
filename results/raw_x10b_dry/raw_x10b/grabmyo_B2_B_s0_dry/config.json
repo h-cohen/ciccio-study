@@ -1,0 +1,25 @@
+{
+  "run_id": "grabmyo_B2_B_s0_dry",
+  "dataset": "grabmyo",
+  "config": "B2",
+  "head": "B",
+  "seed": 0,
+  "dry_run": true,
+  "threads": 16,
+  "d": 400,
+  "lift_m": 20000,
+  "lambda_grid": "logspace(-6, 7, 27)",
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes (x1/x2/x4/x10 offline split)",
+  "input_norm": "identity",
+  "channels": "[x, |x|, env(w=8)] + classic EMG + cov tangent",
+  "d_extractor": 128,
+  "extras_dims": {
+    "extractor": 128,
+    "extras": 630
+  },
+  "d_pre": 758,
+  "n_input_channels": 84,
+  "n_kernels": 2,
+  "n_groups": 8,
+  "transform_sec": 2.0715118683874607
+}

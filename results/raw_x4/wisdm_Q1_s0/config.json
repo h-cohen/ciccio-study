@@ -1,0 +1,21 @@
+{
+  "run_id": "wisdm_Q1_s0",
+  "dataset": "wisdm",
+  "probe": "Q1",
+  "base_probe": null,
+  "seed": 0,
+  "dry_run": false,
+  "threads": 12,
+  "d": 9996,
+  "m": null,
+  "block_dims": {
+    "mini": 9996,
+    "n_kernels": 10000,
+    "n_input_channels": 9
+  },
+  "n_fit": 14542,
+  "n_val": 1832,
+  "n_test": 6062,
+  "input_norm": "identity",
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes"
+}

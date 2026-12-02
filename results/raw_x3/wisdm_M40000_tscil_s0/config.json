@@ -1,0 +1,16 @@
+{
+  "run_id": "wisdm_M40000_tscil_s0",
+  "dataset": "wisdm",
+  "input_norm": "tscil",
+  "m": 40000,
+  "seed": 0,
+  "step": 3,
+  "dry_run": false,
+  "threads": 16,
+  "n_kernels": 10000,
+  "n_fit": 14542,
+  "n_val": 1832,
+  "n_test": 6062,
+  "solver_rule": "primal iff M <= n_fit, else dual",
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes"
+}

@@ -1,0 +1,257 @@
+[0m
+> build · glm-5.3
+Task received. Per repo rules: I orchestrate, sub-agents investigate/implement/review. Quick lightweight recon first, then dispatch.
+[0m$ [0mls
+cache
+CLAUDE.md
+configs
+data
+DECISIONS.md
+experiments
+gpu
+paper
+PREREG.md
+PREREG_N2.md
+PREREG_N3_WISDM.md
+PREREG_N4.md
+pyproject.toml
+research_log.md
+results
+rolling_status.html
+rolling_status.md
+scripts
+src
+tests
+third_party
+uv.lock
+[0m$ [0mgit status --short
+M .gitignore
+ M experiments/results.jsonl
+ M paper/tab_drift.tex
+ M paper/tab_main.tex
+ M paper/tab_memory.tex
+ M pyproject.toml
+ M research_log.md
+ M src/x25_run.py
+ M src/x26_run.py
+ M tests/test_x25.py
+ M uv.lock
+?? DECISIONS.md
+?? cache/
+?? experiments/agent_logs/
+?? experiments/reports/.x13_report.lock
+?? experiments/reports/.x14_report.lock
+?? experiments/reports/.x19_report.lock
+?? experiments/reports/n2_report.md
+?? experiments/reports/n2_report.md.lock
+?? experiments/reports/verify_tsacl_trace.md
+?? experiments/reports/x10b_report.md
+?? experiments/reports/x10b_report_dry.md
+?? experiments/reports/x11_report.md
+?? experiments/reports/x11_report_dry.md
+?? experiments/reports/x12_report.md
+?? experiments/reports/x13_report.md
+?? experiments/reports/x14_report.md
+?? experiments/reports/x15_report.md
+?? experiments/reports/x16_stage1.md
+?? experiments/reports/x16_stage1.md.lock
+?? experiments/reports/x16_stage1_dry.md
+?? experiments/reports/x16_stage1_dry.md.lock
+?? experiments/reports/x17_report.md
+?? experiments/reports/x18_report.md
+?? experiments/reports/x19_report.md
+?? experiments/reports/x21_report.md
+?? experiments/reports/x21_report.md.lock
+?? experiments/reports/x21_report_dry.md
+?? experiments/reports/x21_report_dry.md.lock
+?? experiments/reports/x22_report.md
+?? experiments/reports/x23_report.md
+?? experiments/reports/x23_report_dry.md
+?? experiments/reports/x24_report.md
+?? experiments/reports/x24_report.md.lock
+?? experiments/reports/x25_report.md
+?? experiments/reports/x25_report.md.lock
+?? experiments/reports/x26_report.md
+?? experiments/reports/x26_report.md.lock
+?? experiments/reports/x2_report.md
+?? experiments/reports/x3_report.md
+?? experiments/reports/x4_report.md
+?? experiments/reports/x5_report.md
+?? experiments/reports/x6_report.md
+?? experiments/reports/x7_report.md
+?? experiments/reports/x8_report.md
+?? experiments/reports/x9_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o0_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o1_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o2_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o3_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o0_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o1_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o2_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o3_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o4_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o0_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o1_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o2_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o3_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o4_report.md
+?? experiments/reports/x9_wisdm_o1_report.md
+?? experiments/reports/x9_wisdm_o2_report.md
+?? experiments/reports/x9_wisdm_o3_report.md
+?? experiments/reports/x9_wisdm_o4_report.md
+?? experiments/reviews/x13_audit.md
+?? experiments/reviews/x14_fuse_gmm_audit.md
+?? experiments/reviews/x14_gmm_audit.md
+?? gpu/
+?? results/agg/
+?? results/raw/
+?? results/raw_n2/
+?? results/raw_n2_dry/
+?? results/raw_n4/
+?? results/raw_n4_dry/
+?? results/raw_x1/
+?? results/raw_x10b/
+?? results/raw_x10b_dry/
+?? results/raw_x11/
+?? results/raw_x12/
+?? results/raw_x13/
+?? results/raw_x14/
+?? results/raw_x16/
+?? results/raw_x17/
+?? results/raw_x18/
+?? results/raw_x19/
+?? results/raw_x19_dry/
+?? results/raw_x2/
+?? results/raw_x21/
+?? results/raw_x21_dry/
+?? results/raw_x22/
+?? results/raw_x23/
+?? results/raw_x24/
+?? results/raw_x26/
+?? results/raw_x26_cpu_o0/
+?? results/raw_x3/
+?? results/raw_x4/
+?? results/raw_x5/
+?? results/raw_x6/
+?? results/raw_x7/
+?? results/raw_x8/
+?? results/raw_x9/
+?? results/registry.csv
+?? results/x21_feats/
+?? results/x21_feats_dry/
+?? scripts/n4_launch.sh
+?? scripts/run_x4.sh
+?? scripts/sweep_c2.sh
+?? scripts/sweep_c3.sh
+?? scripts/x13_launch.sh
+?? scripts/x13_wave.sh
+?? scripts/x25_stage1.sh
+?? scripts/x9_rest.sh
+?? src/featcache.py
+?? src/gpu_probe.py
+?? src/gpu_ridge.py
+?? src/n4_gpu.py
+?? src/n4_run.py
+?? src/rosa.py
+?? src/x10_mrh.py
+?? src/x10b_fast.py
+?? src/x11_rocket.py
+?? src/x13_heads.py
+?? src/x13_minirocket.py
+?? src/x13_probe.py
+?? src/x13_report.py
+?? src/x14_heads.py
+?? src/x15_trees.py
+?? src/x16_rosa.py
+?? src/x17_gmm_incr.py
+?? src/x18_clean.py
+?? src/x19_calibration.py
+?? src/x1_offline.py
+?? src/x20_kestrel.py
+?? src/x21_feats.py
+?? src/x21_heads.py
+?? src/x22_features.py
+?? src/x22_heads.py
+?? src/x22_mech.py
+?? src/x22_rocket.py
+?? src/x22_run.py
+?? src/x23_l2_incr.py
+?? src/x24_combo.py
+?? src/x2_probe.py
+?? src/x3_wide_lift.py
+?? src/x4_grabmyo.py
+?? src/x5_perchannel.py
+?? src/x6_incremental.py
+?? src/x7_kernel_ceiling.py
+?? src/x8_width_curve.py
+?? src/x9_gcv.py
+?? tests/test_x1.py
+?? tests/test_x10.py
+?? tests/test_x11.py
+?? tests/test_x13.py
+?? tests/test_x14.py
+?? tests/test_x16.py
+?? tests/test_x17_gmm_incr.py
+?? tests/test_x18.py
+?? tests/test_x19.py
+?? tests/test_x2.py
+?? tests/test_x20.py
+?? tests/test_x21.py
+?? tests/test_x22.py
+?? tests/test_x23.py
+?? tests/test_x24.py
+?? tests/test_x3.py
+?? tests/test_x4.py
+?? tests/test_x5.py
+?? tests/test_x6.py
+?? tests/test_x7.py
+?? tests/test_x8.py
+?? tests/test_x9.py
+[0m$ [0mls experiments
+agent_logs
+ATTEMPTS.md
+logs
+pids
+reports
+results.jsonl
+reviews
+specs
+> build · glm-5.3
+No HANDOFF.md in root. Dispatching two parallel investigations: state/prereg summary + root-cause confirmation.
+[0m✓ [0mN4 state and prereg summary [90mExplore Agent[0m
+[0m✓ [0mN4 SSYEVD root cause [90mExplore Agent[0m
+> build · glm-5.3
+Two sub-agents dispatched in parallel:
+- **State/prereg**: N4 sweep grid, missing runs, expected numbers, GPU availability, launch script.
+- **Root cause**: SSYEVD failure trace in `experiments/logs/n4_grabmyo_*.log`, file:line + matrix size/dtype, 32-bit lwork overflow check, fix-option math.
+
+Will write the fix spec once both report back, then dispatch implementer → reviewer → relaunch.
+[90mwaiting for 2 background jobs[0m
+> build · glm-5.3
+State summary in. Key facts:
+- Grid = 125 runs; **6 done, 119 missing** (all datasets × orders × seeds except the 6 o0/o1 s0 runs).
+- GrabMyo o0 s0 R3 = 89.63467 ✓ (expected 89.63 ± 0.05); WISDM o0 s0 R3 = 83.13 ✓.
+- ⚠️ `nvidia-smi` currently fails entirely (unknown device handle error) — GPU list unobtainable; x26 notes cards are 11 GiB and GrabMyo's 40k lift ran on CPU.
+- Launcher pid file exists (1658750); 6 small grabmyo logs are the failed attempts.
+
+Waiting on the root-cause sub-agent before writing the fix spec.
+[90mwaiting for 1 background job[0m
+> build · glm-5.3
+Root cause confirmed — and it corrects the initial hypothesis (no true int32 overflow at observed n; it's a torch-2.5.1+cu121 MKL LWORK defect at large fp32 n, and xerbla kills the process so the existing `except` never fires). Writing the fix spec now, and probing GPU state directly (allowed command) while I'm at it.
+[0m← [0mWrite experiments/specs/n4_debug_fix.md
+Created file successfully: experiments/specs/n4_debug_fix.md
+[0m$ [0mnvidia-smi --query-gpu=index,memory.used,memory.total,utilization.gpu --format=csv
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · glm-5.3
+Spec written (`experiments/specs/n4_debug_fix.md`). GPU 0 handle is indeed broken — will deal with that at launch via torch-level probing. Dispatching the implementer now (no DeepSeek peak window active at 16:06 UTC).
+[0m✓ [0mImplement N4 eigh fix [90mGeneral Agent[0m
+> build · glm-5.3
+Implementer is working. In parallel (non-overlapping), dispatching an ops probe to map usable GPUs + UUIDs since `nvidia-smi` is broken.
+[0m✓ [0mProbe GPU state and UUIDs [90mGeneral Agent[0m
+> build · glm-5.3
+Running now:
+- **Implementer** (deepseek-v4.1-flash#high): scipy fp64 `driver='evr'` fix in `src/n4_gpu.py`, docstring correction, dispatcher hardening + skip-existing logic, `tests/test_n4.py` (fast routing tests + slow regression tests for GrabMyo 89.63 / WISDM 83.13).
+- **GPU probe** (glm-5.3-flash#low): torch-level per-device probing for usable GPUs + UUIDs, since `nvidia-smi` is broken (device 61:00.0 unknown error).
+
+Next: independent review (mimo-v2.6-pro — different family than the DeepSeek implementer), then regression verification + relaunch of the 119 missing runs.
+[91m[1mError: [0mCancelled a request for input this run cannot answer: Web Search

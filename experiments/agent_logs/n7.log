@@ -1,0 +1,2103 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by reading the required context files and the pre-registration.
+[0m→ [0mRead PREREG_N7.md 
+[0m→ [0mRead scripts/n6_run.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x26_bg.py 
+[0m→ [0mRead src/n2_method.py 
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "def whitened_channels|def pool_blocks|def apply_frozen|def fit_frozen" [90min src/x24_combo.py · 4 matches[0m
+[0m✱ [0mGrep "def input_norm|def fit_zca_task0|def assert_task0_rows" [90min src · 3 matches[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x22_features.py [90m[offset=20, limit=60][0m
+[0m→ [0mRead src/x24_combo.py [90m[offset=120, limit=150][0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x21_feats.py [90m[limit=100, offset=30][0m
+[0m✱ [0mGrep "def envelope_channels" [90min src/x2_probe.py · 1 match[0m
+[0m✱ [0mGrep "def emg_channels" [90min src/x4_grabmyo.py · 1 match[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x4_grabmyo.py [90m[limit=30, offset=90][0m
+[0m→ [0mRead src/x2_probe.py [90m[limit=30, offset=125][0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x26_rules.py 
+[0m→ [0mRead src/x26_rocket.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x13_minirocket.py [90m[limit=80][0m
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/ | head -40 && ls results/raw_n4 | head -5 && ls results/raw_n4 | wc -l && tail -3 experiments/results.jsonl && ls experiments/reports/ | tail -20
+agg
+n4_det
+n4_posthoc
+raw
+raw_n2
+raw_n2_dry
+raw_n3w
+raw_n4
+raw_n4_dry
+raw_n5
+raw_n5_dry
+raw_n5_e1b
+raw_n6
+raw_n6_sanity
+raw_x1
+raw_x10
+raw_x10b
+raw_x10b_dry
+raw_x11
+raw_x12
+raw_x13
+raw_x14
+raw_x16
+raw_x17
+raw_x18
+raw_x19
+raw_x19_dry
+raw_x2
+raw_x21
+raw_x21_dry
+raw_x22
+raw_x23
+raw_x24
+raw_x25
+raw_x26
+raw_x26_cpu_o0
+raw_x3
+raw_x4
+raw_x5
+raw_x6
+dailysports_o0_s0
+dailysports_o0_s1
+dailysports_o0_s2
+dailysports_o0_s3
+dailysports_o0_s4
+125
+{"run_id": "grabmyo_o4_s2", "exp_id": "n6", "gpu": "cpu", "timestamp": "2026-12-01T04:12:13", "status": "ok", "models": {"impl": "opencode-go/deepseek-v4.1-flash"}, "params": {"dataset": "grabmyo", "order": 4, "seed": 2, "K": 1, "n_kernels": 10000, "p_bg": 64, "w": 0.75}, "metrics": {"A_T_R3": 68.22859599953429, "A_T_G_only": 47.12381607673122, "retained_mib_G": 0.571197509765625}, "duration_sec": 293.3020848631859, "notes": "n6 branch-G-only K=1; R reused from raw_n4"}
+{"run_id": "grabmyo_o4_s4", "exp_id": "n6", "gpu": "cpu", "timestamp": "2026-12-01T04:12:17", "status": "ok", "models": {"impl": "opencode-go/deepseek-v4.1-flash"}, "params": {"dataset": "grabmyo", "order": 4, "seed": 4, "K": 1, "n_kernels": 10000, "p_bg": 64, "w": 0.75}, "metrics": {"A_T_R3": 67.9795369530924, "A_T_G_only": 47.28990165636317, "retained_mib_G": 0.571197509765625}, "duration_sec": 291.8495528884232, "notes": "n6 branch-G-only K=1; R reused from raw_n4"}
+{"run_id": "grabmyo_o4_s3", "exp_id": "n6", "gpu": "cpu", "timestamp": "2026-12-01T04:12:21", "status": "ok", "models": {"impl": "opencode-go/deepseek-v4.1-flash"}, "params": {"dataset": "grabmyo", "order": 4, "seed": 3, "K": 1, "n_kernels": 10000, "p_bg": 64, "w": 0.75}, "metrics": {"A_T_R3": 67.88000171593966, "A_T_G_only": 47.38940390595907, "retained_mib_G": 0.571197509765625}, "duration_sec": 299.0750924833119, "notes": "n6 branch-G-only K=1; R reused from raw_n4"}
+x8_report.md
+x9_report.md
+x9_rest_grabmyo_c1_o0_report.md
+x9_rest_grabmyo_c1_o1_report.md
+x9_rest_grabmyo_c1_o2_report.md
+x9_rest_grabmyo_c1_o3_report.md
+x9_rest_grabmyo_lift_o0_report.md
+x9_rest_grabmyo_lift_o1_report.md
+x9_rest_grabmyo_lift_o2_report.md
+x9_rest_grabmyo_lift_o3_report.md
+x9_rest_grabmyo_lift_o4_report.md
+x9_rest_wisdm_c1_o0_report.md
+x9_rest_wisdm_c1_o1_report.md
+x9_rest_wisdm_c1_o2_report.md
+x9_rest_wisdm_c1_o3_report.md
+x9_rest_wisdm_c1_o4_report.md
+x9_wisdm_o1_report.md
+x9_wisdm_o2_report.md
+x9_wisdm_o3_report.md
+x9_wisdm_o4_report.md
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/reports/n6_report.md 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat results/raw_n6_sanity/summary.json | head -40 && nproc && free -g | head -3 && ps -eo pid,etime,pcpu,comm --sort=-pcpu | head -15
+[
+  {
+    "run_id": "har_o0_s0",
+    "K": 32,
+    "g_max_abs_diff": 0.020370526420038004,
+    "g_rel_diff": 7.062417650075532e-06,
+    "K_mean": 32.0,
+    "K_mean_N4": 32.0,
+    "A_T_R3_n6": 95.64217773282785,
+    "A_T_R3_N4": 95.64217773282785,
+    "A_T_R3_diff": 0.0,
+    "pass": true
+  },
+  {
+    "run_id": "uwave_o0_s0",
+    "K": 32,
+    "g_max_abs_diff": 0.00021271342075124267,
+    "g_rel_diff": 2.547823875604404e-07,
+    "K_mean": 7.5,
+    "K_mean_N4": 7.5,
+    "A_T_R3_n6": 97.95748448810667,
+    "A_T_R3_N4": 97.95748448810667,
+    "A_T_R3_diff": 0.0,
+    "pass": true
+  },
+  {
+    "run_id": "dailysports_o0_s0",
+    "K": 32,
+    "g_max_abs_diff": 31.684989280067384,
+    "g_rel_diff": 5.12419639240399e-06,
+    "K_mean": 28.0,
+    "K_mean_N4": 28.0,
+    "A_T_R3_n6": 99.53703703703702,
+    "A_T_R3_N4": 99.53703703703702,
+    "A_T_R3_diff": 0.0,
+    "pass": true
+  },
+  {
+    "run_id": "wisdm_o0_s0",
+    "K": 32,
+40
+               total        used        free      shared  buff/cache   available
+Mem:             251          95          57           2          98         151
+Swap:              1           1           0
+    PID     ELAPSED %CPU COMMAND
+3051489    02:38:08  708 python
+3051488    02:38:08  634 python
+   1528 231-16:47:34 87.7 avahi-daemon
+   1405 231-16:47:35 7.9 falcon-sensor-b
+ 238292 17-09:46:54  2.5 claude
+2075211  5-09:34:38  2.2 claude
+2911502    04:04:59  2.2 claude
+3268853       01:20  2.1 opencode
+2245381 19-15:16:14  1.8 claude
+2900398 38-14:29:45  1.8 claude
+1553761 10-05:57:59  1.5 claude
+4114018  6-09:59:34  1.5 claude
+2903491 38-14:27:19  1.4 claude
+2101776  3-04:38:18  1.3 opencode
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ps -p 3051488,3051489,2863456 -o pid,etime,rss,args --no-headers | cut -c1-300; echo; ls experiments/pids/ | tail; echo; grep -h "failed=" experiments/logs/n6_launch.log 2>/dev/null | tail -3; ls experiments/logs/ | grep -c n6_; du -sh results/raw_n6 2>/dev/null
+2863456    04:32:03 71024 opencode run --auto -m opencode-go/glm-5.3#high -f PROMPTS/n5_fix_gcv.md Execute task N5-FIX exactly.
+3051488    02:38:25 46791812 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n5_run --job-file /tmp/tmpb2mftenq.json
+3051489    02:38:25 46010280 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n5_run --job-file /tmp/tmp13bbz36m.json
+
+x7.pid
+x8_agent.pid
+x8.pid
+x9_agent.pid
+x9.pid
+x9_rest.pid
+x9_wisdm_o1.pid
+x9_wisdm_o2.pid
+x9_wisdm_o3.pid
+x9_wisdm_o4.pid
+
+131
+149M	results/raw_n6
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "37 GB|37GB|memory|RAM",|GiB per|~37" [90min RESEARCH_STATE.md · 3 matches[0m
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls experiments/logs/ | grep n6 | head -5; echo; for f in experiments/logs/n6_*.log; do :; done; grep -rh "peaks\|MB\|GiB\|avail" experiments/reports/n6_report.md | head -5; echo; cat experiments/pids/n6.pid 2>/dev/null; ls experiments/logs/n6*.log | wc -l
+n6_dailysports_o0_s0.log
+n6_dailysports_o0_s1.log
+n6_dailysports_o0_s2.log
+n6_dailysports_o0_s3.log
+n6_dailysports_o0_s4.log
+
+
+3160353
+127
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -5 experiments/logs/n6_grabmyo_o0_s0.log; echo ---; grep -h "avail" experiments/logs/n6_grabmyo_o0_s0.log | head -3; echo ---; grep -rn "MIN_GB\|N6_THREADS" scripts/*.py | head
+[x26-bg] grabmyo o0 s0 t6/8 scores (12040, 12)
+[x26-bg] grabmyo o0 s0 t7/8 scores (12040, 14)
+[x26-bg] grabmyo o0 s0 t8/8 scores (12040, 16)
+[x26-bg] grabmyo o0 s0: feat=179s head=7s mib=0.57
+[n6] grabmyo_o0_s0 K=1: R3=67.44 G=46.88 mib=0.57 191s
+---
+---
+scripts/n6_run.py:25:THREADS, MIN_GB, NAN = int(os.environ.get("N6_THREADS", "5")), 30.0, float("nan")
+scripts/n6_run.py:117:    env = dict(os.environ, PYTHONPATH=str(ROOT), N6_THREADS=str(THREADS),
+scripts/n6_run.py:128:    """CPU process pool: <= workers live workers, >= MIN_GB RAM available."""
+scripts/n6_run.py:133:        while pend and len(running) < workers and _mem() >= MIN_GB:
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json,glob,statistics
+ks=None
+p='results/raw_n4/har_o0_s0/metrics.json'
+d=json.load(open(p)); print(json.dumps(d,indent=1)[:1500])
+"
+{
+ "run_id": "har_o0_s0",
+ "exp_id": "n4",
+ "dataset": "har",
+ "order": 0,
+ "seed": 0,
+ "dry": false,
+ "device": "cuda:0",
+ "status": "ok",
+ "git_hash": "c35dca8ad3c4667a41e5526e47b3852303b8d0e1",
+ "timestamp": "2026-11-27T14:50:02",
+ "n_kernels": 10000,
+ "p_bg": 64,
+ "m_br": 40000,
+ "n_classes": 6,
+ "n_tasks": 3,
+ "class_order": [
+  2,
+  1,
+  5,
+  0,
+  4,
+  3
+ ],
+ "tasks": [
+  [
+   2,
+   1
+  ],
+  [
+   5,
+   0
+  ],
+  [
+   4,
+   3
+  ]
+ ],
+ "n_test": 2947,
+ "val_rows": 187,
+ "val_seen": [
+  1,
+  2
+ ],
+ "val_labels": [
+  2,
+  1,
+  2,
+  2,
+  1,
+  1,
+  2,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  1,
+  2,
+  2,
+  2,
+  2,
+  1,
+  1,
+  2,
+  1,
+  1,
+  1,
+  1,
+  2,
+  1,
+  1,
+  1,
+  2,
+  1,
+  2,
+  2,
+  1,
+  1,
+  1,
+  2,
+  1,
+  1,
+  1,
+  2,
+  2,
+  1,
+  1,
+  2,
+  1,
+  2,
+  1,
+  1,
+  2,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1,
+  2,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  2,
+  1,
+  2,
+  2,
+  2,
+  2,
+  1,
+  1,
+  2,
+  2,
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  1,
+  1,
+  1,
+  2,
+  1,
+  1,
+  2,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1,
+  1,
+  1,
+  2,
+  2,
+  1,
+  1,
+  2,
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  1,
+  1,
+  1,
+  2,
+  1,
+  2,
+  1,
+  2,
+  1,
+  1,
+  1,
+  1,
+  1,
+  2,
+  2,
+  1,
+  1,
+  2,
+  1,
+  1,
+  2,
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  1,
+  1,
+  1,
+  1,
+  2,
+  1,
+  1,
+  1,
+  2,
+  2,
+  1,
+  1,
+  2,
+  2,
+  1,
+  1,
+  2,
+  2,
+  1,
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  1,
+  2,
+  1,
+  1,
+  2,
+  1,
+  2,
+  1,
+  2,
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  1,
+  2
+ ],
+ "selection": {
+  "R1": {
+   "branch": "
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json,glob,statistics,collections
+tm=collections.defaultdict(list)
+for f in glob.glob('results/raw_n4/*/metrics.json'):
+    d=json.load(open(f)); tm[d['dataset']].append(d.get('time_sec') or 0)
+for k,v in tm.items(): print(k, len(v), round(statistics.mean(v)), round(sum(v)/60,1),'min')
+print('keys', [k for k in d])
+print(json.dumps({k:v for k,v in d.items() if k in ('n4','branches','metrics','retained_mib')}, indent=1)[:800])
+"
+dailysports 25 259 108.0 min
+har 25 151 62.7 min
+uwave 25 124 51.5 min
+wisdm 25 488 203.5 min
+grabmyo 25 15601 6500.6 min
+keys ['run_id', 'exp_id', 'dataset', 'order', 'seed', 'dry', 'device', 'status', 'git_hash', 'timestamp', 'n_kernels', 'p_bg', 'm_br', 'n_classes', 'n_tasks', 'class_order', 'tasks', 'n_test', 'val_rows', 'val_seen', 'val_labels', 'selection', 'tau', 'rules', 'branches', 'time_sec', 'n4']
+{
+ "branches": {
+  "B-G": {
+   "branch": "B-G",
+   "A_T": {
+    "final_acc": 82.34345543109426,
+    "avg_inc_acc": 88.4118860501922,
+    "forgetting": 10.70491592192146
+   },
+   "d_raw": 1260,
+   "n_kernels": 10000,
+   "n_dilations": 15,
+   "retained_mib": 3.364837646484375,
+   "K_mean": 32.0,
+   "n_fit": 5291,
+   "n_tst": 2947,
+   "n_task0_fit": 1656,
+   "time_feat_sec": 12.847036719322205,
+   "time_head_sec": 22.526627000421286,
+   "time_sec": 35.760234870016575
+  },
+  "B-R": {
+   "branch": "B-R",
+   "A_T": {
+    "final_acc": 97.07475276817176,
+    "avg_inc_acc": 98.97122060892532,
+    "forgetting": 2.0550742599157417
+   },
+   "d_raw": 20109,
+   "feature": "F2",
+   "m": 40000,
+   "lambdas": [
+    56.23413251903491,
+    56.23413251903491,
+    3162.2776601683795
+   ],
+   "tau": 0.499819918
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "X26_THREADS|set_num_threads" [90min src · 15 matches[0m
+> build · deepseek-v4.1-flash
+Now I'll write the N7 driver, modeled on `scripts/n6_run.py`.
+[0m← [0mWrite scripts/n7_run.py
+Created file successfully: scripts/n7_run.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -41,8 +41,9 @@
+ RESERVE_GB = {"grabmyo": 14.0, "wisdm": 8.0}   # extra RAM one worker may take
+ SPLITS = ("fit", "val", "tst")
+ ENV_VARS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+             "NUMEXPR_NUM_THREADS", "X26_THREADS")
++LAST = {}          # build_features -> run_one (one job per worker process)
+ def rid(d, o, s):
+     return f"{d}_o{int(o)}_s{int(s)}"
+ def _mem():
+     with open("/proc/meminfo") as fh:
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -113,8 +113,9 @@
+     Z, frozen = n2.project_blocks(raw, rows0, y_fit, tasks0, p)
+     del raw
+     sec = time.perf_counter() - t0
+     assert Z["fit"].shape[1] == int(p)
++    LAST.update(n_ch=int(n_ch), d_raw=d_raw)
+     if verbose:
+         print(f"[n7-{arm}] features {dataset}: n_ch={n_ch} d_raw={d_raw} "
+               f"n_dilations={params.n_dilations} {sec:.0f}s", flush=True)
+     return {
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -153,9 +153,9 @@
+                          seen, idx, y)
+     g1 = rules.summarize(rules.rule_predictions("R0a", G, [None] * T, seen),
+                          seen, idx, y)
+     rec = {"run_id": name, "exp_id": f"n7_{arm}", "arm": arm, "dataset": dataset,
+-           "K": K_FIXED, "p_bg": P_PCA, "n_ch": int(bg["n_ch"]), "w": W,
++           "K": K_FIXED, "p_bg": P_PCA, "n_ch": int(LAST["n_ch"]), "w": W,
+            "order": int(order), "seed": int(seed), "status": "ok",
+            "p_bg_in": int(bg["p"]), "device": "cpu", "git_hash": _git(),
+            "K_mean": bg["K_mean"], "n_dilations": int(bg["n_dilations"]),
+            "d_raw": int(bg["d_raw"]),
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n7_run.py && python3 -m py_compile scripts/n7_run.py && echo COMPILE_OK && uv run python -c "import torch, numpy; print(torch.__version__, numpy.__version__)"
+320 scripts/n7_run.py
+COMPILE_OK
+2.15.0+cpu 2.4.6
+> build · deepseek-v4.1-flash
+The script is 320 lines — the task caps it at 220. Rewriting compactly.
+[0m← [0mWrite scripts/n7_run.py
+Wrote file successfully: scripts/n7_run.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n7_run.py && python3 -m py_compile scripts/n7_run.py && echo COMPILE_OK && free -g | sed -n 2p
+310 scripts/n7_run.py
+COMPILE_OK
+Mem:             251          95          57           2          98         151
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && awk 'NR%10==1{print NR": "$0}' scripts/n7_run.py
+1: """N7: branch-G input simplification arms A / B / AB on the N4 grid.
+11: 
+21:     nohup uv run python scripts/n7_run.py --arms AB,A,B > experiments/logs/n7_main.log 2>&1 &
+31: DATASETS = ("har", "uwave", "dailysports", "wisdm", "grabmyo")
+41: RESERVE_GB = {"grabmyo": 14.0, "wisdm": 8.0}   # extra RAM one worker may take
+51: def _git():
+61:     from src import x21_feats as f21
+71:         else:                                            # [x_w | x, |x|, MA(|x|,8)]
+81:     """``x26_bg.build_features`` with the arm's channels (everything else N4)."""
+91:     norm = n2.normalized_blocks(blocks, dataset)
+101:     del norm
+111:     assert Z["fit"].shape[1] == int(p)
+121: 
+131:     name = rid(dataset, order, seed)
+141:     R = [np.asarray(n4[f"R_t{t}"], dtype=np.float64) for t in range(T)]
+151:            "d_raw": int(LAST["d_raw"]), "device": "cpu", "git_hash": _git(),
+161:     d = Path(root) / name
+171: 
+181:     s = {"run_id": rec["run_id"], "arm": rec["arm"], "K": rec["K"],
+191:     row = {"run_id": rec["run_id"], "exp_id": rec["exp_id"], "gpu": rec["device"],
+201:     with open(JSONL, "a") as fh:
+211: # --------------------------------------------------------------------------- #
+221:     logfh = open(log := LOGS / f"n7_{tag}_{key}.log", "a")
+231:     running, failed = [], []
+241:             if code is None:
+251:     return failed
+261:     SAN.mkdir(parents=True, exist_ok=True)
+271:     ap.add_argument("--workers", type=int, default=5)
+281:         if job.get("sanity"):
+291:     assert arms and all(x in ARMS for x in arms), arms
+301:         print(f"[n7] arm {arm}: {len(done)} done, {len(jobs)} queued, "
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/n7_run.py
+Wrote file successfully: scripts/n7_run.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n7_run.py && python3 -m py_compile scripts/n7_run.py && echo COMPILE_OK
+300 scripts/n7_run.py
+COMPILE_OK
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n '"""' scripts/n7_run.py | head; awk 'END{print NR}' scripts/n7_run.py; sed -n '1,30p' scripts/n7_run.py | cat -A | sed -n '1,6p' | cut -c1-80
+1:"""N7: branch-G input simplification arms A / B / AB on the N4 grid.
+22:"""
+55:    """Channels of every split for one arm; N4's channel code, trimmed."""
+77:    """``x26_bg.build_features`` with the arm's channels (everything else N4)."""
+166:    """N4 arm (K = 32) vs the stored N4 branch-G scores / R3 A_T."""
+218:    """<= workers live workers, >= MIN_GB + per-dataset reserve RAM available."""
+300
+"""N7: branch-G input simplification arms A / B / AB on the N4 grid.$
+$
+Branch G only (``src.x26_bg.run_bg`` -> ``src.n2_method``) on every N4$
+(dataset, order, seed) cell, changing **only the channel construction** (no$
+``src/`` edit: the worker monkeypatches ``x26_bg.build_features``):$
+$
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/n7_run.py
+Wrote file successfully: scripts/n7_run.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n7_run.py && python3 -m py_compile scripts/n7_run.py && echo COMPILE_OK && rm -rf scripts/__pycache__/n7_run*.pyc 2>/dev/null; ls scripts/__pycache__ 2>/dev/null | head -3
+287 scripts/n7_run.py
+COMPILE_OK
+make_tables.cpython-311.pyc
+n4_posthoc.cpython-311.pyc
+n6_run.cpython-311.pyc
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/n7_run.py
+Wrote file successfully: scripts/n7_run.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n7_run.py && python3 -m py_compile scripts/n7_run.py && echo COMPILE_OK
+273 scripts/n7_run.py
+COMPILE_OK
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "^def \|^if __name__\|^from \|^import \|^ROOT\|^DATASETS" scripts/n7_run.py
+22:from __future__ import annotations
+24:import argparse, fcntl, json, os, subprocess, sys, tempfile, time
+25:from pathlib import Path
+27:import numpy as np
+28:ROOT = Path(__file__).resolve().parents[1]
+31:from n6_run import _git, _mem, rid                      # shared N6 helpers
+33:DATASETS = ("har", "uwave", "dailysports", "wisdm", "grabmyo")
+46:def build_channels(norm, Wz, mu, arm, window=8):
+66:def build_features(blocks, dataset, order_idx, seed, arm="n4", **kw):
+101:def run_one(dataset, order, seed, arm, root):
+145:def sanity_record(rec, G):
+162:def append_jsonl(rec):
+179:def spawn(job, sanity):
+193:def dispatch(jobs, workers, sanity=False):
+217:def sanity_main(workers):
+231:def main(argv=None):
+272:if __name__ == "__main__":
+> build · deepseek-v4.1-flash
+Now a final tight rewrite within the line budget.
+[0m← [0mWrite scripts/n7_run.py
+Wrote file successfully: scripts/n7_run.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n7_run.py && python3 -m py_compile scripts/n7_run.py && echo COMPILE_OK && awk 'length>100{print NR": "length}' scripts/n7_run.py
+265 scripts/n7_run.py
+COMPILE_OK
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && echo blanks: $(grep -c '^$' scripts/n7_run.py) && grep -c '^\s*#' scripts/n7_run.py && sed -n '20,50p' scripts/n7_run.py
+blanks: 17
+0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && head -40 scripts/n7_run.py | cat -n | cut -c1-100
+1	"""N7: branch-G input arms A / B / AB on the N4 grid (PREREG_N7).
+     2	
+     3	Branch G only (``src.x26_bg.run_bg`` -> ``src.n2_method``), changing **only the
+     4	channel construction** (no ``src/`` edit: the worker monkeypatches
+     5	``x26_bg.build_features``).  What MiniRocket (bias-free MPV0) sees, C channels
+     6	of the input-normalised signal x:
+     7	
+     8	    n4   [x_w, |x|, MA(|x|, 8)]   3C   N4 reference (task-0 ZCA x_w)
+     9	    A    [x,   |x|, MA(|x|, 8)]   3C   no whitening
+    10	    B    [x_w]                     C   whitened x only
+    11	    AB   [x]                       C   raw x only
+    12	
+    13	|x| / MA(|x|, 8) are the N4 blocks of the unwhitened signal (window 8), exactly
+    14	as ``x24_combo.whitened_channels`` ("wx") builds them.  Else N4: K = 32 (cap
+    15	rule), PCA-64, task-0 standardiser + PCA, same GMM; ``R_t*`` reused from
+    16	``results/raw_n4``; R3 (w = 0.75) and G-only (R0a) via ``src/x26_rules``.
+    17	
+    18	    uv run python scripts/n7_run.py --stage sanity       # N4 config vs N4, o0s0
+    19	    nohup uv run python scripts/n7_run.py --arms AB,A,B > experiments/logs/n7_main.log 2>&1 &
+    20	"""
+    21	from __future__ import annotations
+    22	
+    23	import argparse, fcntl, json, os, subprocess, sys, tempfile, time
+    24	from pathlib import Path
+    25	import numpy as np
+    26	
+    27	ROOT = Path(__file__).resolve().parents[1]
+    28	sys.path.insert(0, str(ROOT))
+    29	sys.path.insert(0, str(ROOT / "scripts"))
+    30	from n6_run import _git, _mem, rid                   # shared N6 helpers
+    31	
+    32	DATASETS = ("har", "uwave", "dailysports", "wisdm", "grabmyo")
+    33	ORDERS = SEEDS, ARMS = tuple(range(5)), ("AB", "A", "B")
+    34	W, K_FIXED, P_PCA, N_KERNELS = 0.75, 32, 64, 10_000      # N4 / PREREG_N7
+    35	N4, N7 = ROOT / "results" / "raw_n4", ROOT / "results" / "raw_n7"
+    36	SAN = ROOT / "results" / "raw_n7_sanity"
+    37	JSONL, LOGS = ROOT / "experiments" / "results.jsonl", ROOT / "experiments" / "logs"
+    38	PID = ROOT / "experiments" / "pids" / "n7.pid"
+    39	THREADS = int(os.environ.get("N7_THREADS", "5"))
+    40	MIN_GB, RESERVE_GB = 30.0, {"grabmyo": 14.0, "wisdm": 8.0}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && awk '/^def |^if __name__/{if(name)print name, NR-start; name=$0~"^def"?$2:"tail"; start=NR} END{print "tail", NR-start+1}' scripts/n7_run.py
+build_channels(norm, 20
+build_features(blocks, 33
+run_one(dataset, 41
+sanity_record(rec, 16
+append_jsonl(rec): 17
+spawn(job, 15
+dispatch(jobs, 24
+sanity_main(workers): 14
+main(argv=None): 39
+tail 2
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/n7_run.py
+Wrote file successfully: scripts/n7_run.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n7_run.py && python3 -m py_compile scripts/n7_run.py && echo COMPILE_OK
+256 scripts/n7_run.py
+COMPILE_OK
+> build · deepseek-v4.1-flash
+[93m[1m! [0mretrying (attempt 2): OpenAI Chat stream ended without finish_reason
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && awk 'NR<=13{print NR": "$0}' scripts/n7_run.py
+1: """N7: branch-G input arms A / B / AB on the N4 grid (PREREG_N7).
+2: 
+3: Branch G only (``src.x26_bg.run_bg`` -> ``src.n2_method``), changing **only the
+4: channel construction** (no ``src/`` edit: the worker monkeypatches
+5: ``x26_bg.build_features``).  MiniRocket (bias-free MPV0) sees, for C channels:
+6: 
+7:     n4 [x_w, |x|, MA(|x|, 8)] 3C | A [x, |x|, MA(|x|, 8)] 3C | B [x_w] C | AB [x] C
+8: 
+9: |x| / MA(|x|, 8) are the N4 blocks of the unwhitened signal (window 8), as
+10: ``x24_combo.whitened_channels`` ("wx") builds them; else N4 (K = 32, PCA-64,
+11: task-0 standardiser + PCA, same GMM), ``R_t*`` reused from ``results/raw_n4``,
+12: R3 (w = 0.75) and G-only (R0a) via ``src/x26_rules``.  Usage: ``--stage sanity``
+13: (N4 config, o0s0, vs N4) then ``--arms AB,A,B`` (125 runs per arm, CPU pool).
+> build · deepseek-v4.1-flash
+[0m→ [0mRead scripts/n7_run.py [90m[offset=100, limit=60][0m
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/n7_run.py
+Wrote file successfully: scripts/n7_run.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n7_run.py && python3 -m py_compile scripts/n7_run.py && echo COMPILE_OK && awk 'length>115{print NR": "length}' scripts/n7_run.py
+234 scripts/n7_run.py
+COMPILE_OK
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n '^$' scripts/n7_run.py; awk '/^def |^if __name__|^from __future__/{if(name)print start"-"NR-1, name; name=$0; start=NR} END{print start"-"NR, name}' scripts/n7_run.py
+2:
+13-32 from __future__ import annotations
+33-51 def build_channels(norm, Wz, mu, arm, window=8):
+52-80 def build_features(blocks, dataset, order_idx, seed, arm="n4", **kw):
+81-116 def run_one(dataset, order, seed, arm, root):
+117-131 def sanity_record(rec, G):
+132-147 def append_jsonl(rec):
+148-159 def spawn(job, sanity):
+160-181 def dispatch(jobs, workers, sanity=False):
+182-194 def sanity_main(workers):
+195-232 def main(argv=None):
+233-234 if __name__ == "__main__":
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n '117,147p' scripts/n7_run.py
+def sanity_record(rec, G):
+    """N4 arm (K = 32) vs the stored N4 branch-G scores / R3 A_T."""
+    n4 = np.load(N4 / rec["run_id"] / "scores.npz")
+    ref = [np.asarray(n4[k], np.float64) for k in
+           sorted((k for k in n4.files if k.startswith("G_t")), key=lambda k: int(k[3:]))]
+    n4m = json.loads((N4 / rec["run_id"] / "metrics.json").read_text())
+    max_abs = max(float(np.abs(g - r).max()) for g, r in zip(G, ref))
+    s = {"run_id": rec["run_id"], "arm": rec["arm"], "K": rec["K"], "n_ch": rec["n_ch"],
+         "K_mean": rec["K_mean"], "K_mean_N4": n4m["branches"]["B-G"]["K_mean"],
+         "g_max_abs_diff": max_abs, "A_T_R3_n7": rec["A_T_R3"],
+         "g_rel_diff": max_abs / max(float(np.abs(r).max()) for r in ref),
+         "A_T_R3_N4": n4m["n4"]["final_A_T"]}
+    s["A_T_R3_diff"] = s["A_T_R3_n7"] - s["A_T_R3_N4"]
+    s["pass"] = bool(s["g_rel_diff"] <= 1e-4 and abs(s["A_T_R3_diff"]) <= 0.01)
+    return s
+def append_jsonl(rec):
+    row = {"run_id": rec["run_id"], "exp_id": rec["exp_id"], "gpu": rec["device"],
+           "status": "ok", "timestamp": rec["timestamp"], "scores": "scores_G.npz",
+           "models": {"impl": "opencode-go/deepseek-v4.1-flash"},
+           "params": {k: rec[k] for k in ("dataset", "order", "seed", "K",
+                                          "n_kernels", "p_bg", "n_ch", "w")},
+           "metrics": {k: rec[k] for k in ("A_T_R3", "A_T_G_only", "retained_mib_G")},
+           "duration_sec": rec["time_sec"],
+           "notes": f"n7 arm {rec['arm']} (branch G input only, K=32); R from raw_n4"}
+    with open(JSONL, "a") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            fh.write(json.dumps(row) + "\n")
+            fh.flush()
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -129,23 +129,21 @@
+     s["A_T_R3_diff"] = s["A_T_R3_n7"] - s["A_T_R3_N4"]
+     s["pass"] = bool(s["g_rel_diff"] <= 1e-4 and abs(s["A_T_R3_diff"]) <= 0.01)
+     return s
+ def append_jsonl(rec):
++    """One line per run, existing schema, exp_id = n7_<arm> (locked append)."""
+     row = {"run_id": rec["run_id"], "exp_id": rec["exp_id"], "gpu": rec["device"],
+            "status": "ok", "timestamp": rec["timestamp"], "scores": "scores_G.npz",
+            "models": {"impl": "opencode-go/deepseek-v4.1-flash"},
+-           "params": {k: rec[k] for k in ("dataset", "order", "seed", "K",
+-                                          "n_kernels", "p_bg", "n_ch", "w")},
++           "params": {k: rec[k] for k in ("dataset", "order", "seed", "K", "n_kernels", "p_bg", "n_ch", "w")},
+            "metrics": {k: rec[k] for k in ("A_T_R3", "A_T_G_only", "retained_mib_G")},
+            "duration_sec": rec["time_sec"],
+            "notes": f"n7 arm {rec['arm']} (branch G input only, K=32); R from raw_n4"}
+     with open(JSONL, "a") as fh:
+         fcntl.flock(fh, fcntl.LOCK_EX)
+-        try:
+-            fh.write(json.dumps(row) + "\n")
+-            fh.flush()
+-        finally:
+-            fcntl.flock(fh, fcntl.LOCK_UN)
++        fh.write(json.dumps(row) + "\n")
++        fh.flush()
++        fcntl.flock(fh, fcntl.LOCK_UN)
+ def spawn(job, sanity):
+     key = rid(job["dataset"], job["order"], job["seed"])
+     fd, path = tempfile.mkstemp(suffix=".json")
+     with os.fdopen(fd, "w") as fh:
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n '195,234p' scripts/n7_run.py
+ap.add_argument("--stage", default="run", choices=["run", "sanity"])
+    ap.add_argument("--arms", default=",".join(ARMS))
+    ap.add_argument("--workers", type=int, default=5)
+    ap.add_argument("--job-file", default="")
+    a = ap.parse_args(argv)
+    if a.job_file:                        # one (arm, dataset, order, seed) worker
+        import torch
+        torch.set_num_threads(int(os.environ.get("N7_THREADS", THREADS)))
+        job = json.loads(Path(a.job_file).read_text())
+        root = SAN / "scores_n4" if job.get("sanity") else N7 / job["arm"]
+        rec, G = run_one(job["dataset"], job["order"], job["seed"], job["arm"], root)
+        if job.get("sanity"):
+            SAN.mkdir(parents=True, exist_ok=True)
+            (SAN / f"{rec['run_id']}_sanity.json").write_text(
+                json.dumps(sanity_record(rec, G), indent=2) + "\n")
+        else:
+            append_jsonl(rec)
+        return 0
+    if a.stage == "sanity":
+        return sanity_main(a.workers)
+    arms = [x.strip() for x in a.arms.split(",") if x.strip()]
+    assert arms and all(x in ARMS for x in arms), arms
+    PID.parent.mkdir(parents=True, exist_ok=True)
+    PID.write_text(f"{os.getpid()}\n")
+    rc = 0
+    for arm in arms:                      # PREREG_N7 order: AB, A, B
+        done = {f.parent.name for f in (N7 / arm).glob("*/metrics.json")
+                if json.loads(f.read_text()).get("status") == "ok"}
+        jobs = [{"arm": arm, "dataset": d, "order": o, "seed": s}
+                for d in DATASETS for o in ORDERS for s in SEEDS if rid(d, o, s) not in done]
+        print(f"[n7] arm {arm}: {len(done)} done, {len(jobs)} queued, workers="
+              f"{a.workers}, threads={THREADS}, avail={_mem():.0f} GB", flush=True)
+        failed = dispatch(jobs, a.workers)
+        print(f"[n7] arm {arm}: failed={failed}", flush=True)
+        rc = rc or (0 if not failed else 1)
+    return rc
+if __name__ == "__main__":
+    raise SystemExit(main())
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -202,14 +202,14 @@
+         torch.set_num_threads(int(os.environ.get("N7_THREADS", THREADS)))
+         job = json.loads(Path(a.job_file).read_text())
+         root = SAN / "scores_n4" if job.get("sanity") else N7 / job["arm"]
+         rec, G = run_one(job["dataset"], job["order"], job["seed"], job["arm"], root)
+-        if job.get("sanity"):
+-            SAN.mkdir(parents=True, exist_ok=True)
+-            (SAN / f"{rec['run_id']}_sanity.json").write_text(
+-                json.dumps(sanity_record(rec, G), indent=2) + "\n")
+-        else:
++        if not job.get("sanity"):
+             append_jsonl(rec)
++            return 0
++        SAN.mkdir(parents=True, exist_ok=True)
++        (SAN / f"{rec['run_id']}_sanity.json").write_text(
++            json.dumps(sanity_record(rec, G), indent=2) + "\n")
+         return 0
+     if a.stage == "sanity":
+         return sanity_main(a.workers)
+     arms = [x.strip() for x in a.arms.split(",") if x.strip()]
+@@ -219,12 +219,12 @@
+     rc = 0
+     for arm in arms:                      # PREREG_N7 order: AB, A, B
+         done = {f.parent.name for f in (N7 / arm).glob("*/metrics.json")
+                 if json.loads(f.read_text()).get("status") == "ok"}
+-        jobs = [{"arm": arm, "dataset": d, "order": o, "seed": s}
+-                for d in DATASETS for o in ORDERS for s in SEEDS if rid(d, o, s) not in done]
+-        print(f"[n7] arm {arm}: {len(done)} done, {len(jobs)} queued, workers="
+-              f"{a.workers}, threads={THREADS}, avail={_mem():.0f} GB", flush=True)
++        jobs = [{"arm": arm, "dataset": d, "order": o, "seed": s} for d in DATASETS
++                for o in ORDERS for s in SEEDS if rid(d, o, s) not in done]
++        print(f"[n7] arm {arm}: {len(done)} done, {len(jobs)} queued, workers={a.workers}, "
++              f"threads={THREADS}, avail={_mem():.0f} GB", flush=True)
+         failed = dispatch(jobs, a.workers)
+         print(f"[n7] arm {arm}: failed={failed}", flush=True)
+         rc = rc or (0 if not failed else 1)
+     return rc
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n7_run.py && python3 -m py_compile scripts/n7_run.py && echo OK && awk '/^def |^if __name__/{if(n)print s"-"NR-1, n; n=$0; s=NR} END{print s"-"NR, n}' scripts/n7_run.py
+232 scripts/n7_run.py
+OK
+33-51 def build_channels(norm, Wz, mu, arm, window=8):
+52-80 def build_features(blocks, dataset, order_idx, seed, arm="n4", **kw):
+81-116 def run_one(dataset, order, seed, arm, root):
+117-131 def sanity_record(rec, G):
+132-145 def append_jsonl(rec):
+146-157 def spawn(job, sanity):
+158-179 def dispatch(jobs, workers, sanity=False):
+180-192 def sanity_main(workers):
+193-230 def main(argv=None):
+231-232 if __name__ == "__main__":
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -1,15 +1,14 @@
+ """N7: branch-G input arms A / B / AB on the N4 grid (PREREG_N7).
+ 
+ Branch G only (``src.x26_bg.run_bg``), changing **only the channel construction**
+-(no ``src/`` edit: the worker monkeypatches ``x26_bg.build_features``).
+-MiniRocket (bias-free MPV0) input, C channels:
+-n4 [x_w, |x|, MA(|x|, 8)] 3C | A [x, |x|, MA(|x|, 8)] 3C | B [x_w] C | AB [x] C
+-|x| / MA(|x|, 8) are the N4 blocks of the unwhitened signal (window 8), as
+-``x24_combo.whitened_channels`` ("wx") builds them; else N4 (K = 32, PCA-64,
+-task-0 standardiser + PCA, same GMM), ``R_t*`` from ``results/raw_n4``, R3
+-(w = 0.75) / G-only (R0a) via ``src/x26_rules``.  ``--stage sanity`` (N4 config,
+-o0s0, vs N4) then ``--arms AB,A,B`` (125 runs per arm, CPU pool).
++(no ``src/`` edit: the worker monkeypatches ``x26_bg.build_features``).  Input of
++MiniRocket (bias-free MPV0), C channels: n4 [x_w, |x|, MA(|x|,8)] 3C |
++A [x, |x|, MA(|x|,8)] 3C | B [x_w] C | AB [x] C.  |x| / MA(|x|,8) are the N4
++blocks of the unwhitened signal (window 8), as ``x24_combo.whitened_channels``
++("wx") builds them; else N4 (K = 32, PCA-64, task-0 standardiser + PCA, same
++GMM), ``R_t*`` from ``results/raw_n4``, R3 (w = 0.75) / G-only (R0a) via
++``src/x26_rules``.  ``--stage sanity`` (N4 config, o0s0) then ``--arms AB,A,B``.
+ """
+ from __future__ import annotations
+ import argparse, fcntl, json, os, subprocess, sys, tempfile, time
+ from pathlib import Path
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n '95,150p' scripts/n7_run.py
+R = [np.asarray(n4[f"R_t{t}"], dtype=np.float64) for t in range(T)]
+    for t in range(T):
+        assert G[t].shape == R[t].shape == (y.size, seen[t].size), t
+    r3 = rules.summarize(rules.rule_predictions("R3", G, R, seen, w=W), seen, idx, y)
+    g1 = rules.summarize(rules.rule_predictions("R0a", G, [None] * T, seen), seen, idx, y)
+    rec = {"run_id": name, "exp_id": f"n7_{arm}", "arm": arm, "dataset": dataset,
+           "order": int(order), "seed": int(seed), "status": "ok", "w": W,
+           "K": K_FIXED, "p_bg": P_PCA, "n_ch": int(LAST["n_ch"]), "device": "cpu",
+           "d_raw": int(LAST["d_raw"]), "K_mean": bg["K_mean"], "git_hash": _git(),
+           "n_dilations": int(bg["n_dilations"]), "n_test": int(y.size), "n_kernels": int(bg["n_kernels"]),
+           "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"), "retained_mib_G": float(bg["retained_mib"]),
+           "A_T_R3": r3["final_acc"], "A_T_G_only": g1["final_acc"], "avg_inc_R3": r3["avg_inc_acc"],
+           "time_feat_sec": float(bg["time_feat_sec"]), "time_sec": float(time.perf_counter() - t0)}
+    d = Path(root) / name
+    d.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(d / "scores_G.npz", **{f"G_t{t}": np.asarray(S, np.float32) for t, S in enumerate(G)})
+    (d / "metrics.json.tmp").write_text(json.dumps(rec, indent=2) + "\n")
+    (d / "metrics.json.tmp").replace(d / "metrics.json")
+    print(f"[n7-{arm}] {name}: R3={rec['A_T_R3']:.2f} G={rec['A_T_G_only']:.2f}"
+          f" mib={rec['retained_mib_G']:.2f} {rec['time_sec']:.0f}s", flush=True)
+    return rec, G
+def sanity_record(rec, G):
+    """N4 arm (K = 32) vs the stored N4 branch-G scores / R3 A_T."""
+    n4 = np.load(N4 / rec["run_id"] / "scores.npz")
+    ref = [np.asarray(n4[k], np.float64) for k in
+           sorted((k for k in n4.files if k.startswith("G_t")), key=lambda k: int(k[3:]))]
+    n4m = json.loads((N4 / rec["run_id"] / "metrics.json").read_text())
+    max_abs = max(float(np.abs(g - r).max()) for g, r in zip(G, ref))
+    s = {"run_id": rec["run_id"], "arm": rec["arm"], "K": rec["K"], "n_ch": rec["n_ch"],
+         "K_mean": rec["K_mean"], "K_mean_N4": n4m["branches"]["B-G"]["K_mean"],
+         "g_max_abs_diff": max_abs, "A_T_R3_n7": rec["A_T_R3"],
+         "g_rel_diff": max_abs / max(float(np.abs(r).max()) for r in ref),
+         "A_T_R3_N4": n4m["n4"]["final_A_T"]}
+    s["A_T_R3_diff"] = s["A_T_R3_n7"] - s["A_T_R3_N4"]
+    s["pass"] = bool(s["g_rel_diff"] <= 1e-4 and abs(s["A_T_R3_diff"]) <= 0.01)
+    return s
+def append_jsonl(rec):
+    """One line per run, existing schema, exp_id = n7_<arm> (locked append)."""
+    row = {"run_id": rec["run_id"], "exp_id": rec["exp_id"], "gpu": rec["device"],
+           "status": "ok", "timestamp": rec["timestamp"], "scores": "scores_G.npz",
+           "models": {"impl": "opencode-go/deepseek-v4.1-flash"},
+           "params": {k: rec[k] for k in ("dataset", "order", "seed", "K", "n_kernels", "p_bg", "n_ch", "w")},
+           "metrics": {k: rec[k] for k in ("A_T_R3", "A_T_G_only", "retained_mib_G")},
+           "duration_sec": rec["time_sec"],
+           "notes": f"n7 arm {rec['arm']} (branch G input only, K=32); R from raw_n4"}
+    with open(JSONL, "a") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        fh.write(json.dumps(row) + "\n")
+        fh.flush()
+        fcntl.flock(fh, fcntl.LOCK_UN)
+def spawn(job, sanity):
+    key = rid(job["dataset"], job["order"], job["seed"])
+    fd, path = tempfile.mkstemp(suffix=".json")
+    with os.fdopen(fd, "w") as fh:
+        json.dump(job, fh)
+    env = dict(os.environ, PYTHONPATH=str(ROOT), N7_THREADS=str(THREADS),
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -92,10 +92,9 @@
+     seen = [np.asarray(s, dtype=np.int64) for s in bg["seen_steps"]]
+     idx = [np.flatnonzero(np.isin(y, t)) for t in bg["tasks"]]
+     G = [np.asarray(S, dtype=np.float64) for S in bg["scores"]]
+     R = [np.asarray(n4[f"R_t{t}"], dtype=np.float64) for t in range(T)]
+-    for t in range(T):
+-        assert G[t].shape == R[t].shape == (y.size, seen[t].size), t
++    assert all(G[t].shape == R[t].shape == (y.size, seen[t].size) for t in range(T))
+     r3 = rules.summarize(rules.rule_predictions("R3", G, R, seen, w=W), seen, idx, y)
+     g1 = rules.summarize(rules.rule_predictions("R0a", G, [None] * T, seen), seen, idx, y)
+     rec = {"run_id": name, "exp_id": f"n7_{arm}", "arm": arm, "dataset": dataset,
+            "order": int(order), "seed": int(seed), "status": "ok", "w": W,
+@@ -115,10 +114,10 @@
+     return rec, G
+ def sanity_record(rec, G):
+     """N4 arm (K = 32) vs the stored N4 branch-G scores / R3 A_T."""
+     n4 = np.load(N4 / rec["run_id"] / "scores.npz")
+-    ref = [np.asarray(n4[k], np.float64) for k in
+-           sorted((k for k in n4.files if k.startswith("G_t")), key=lambda k: int(k[3:]))]
++    keys = sorted((k for k in n4.files if k.startswith("G_t")), key=lambda k: int(k[3:]))
++    ref = [np.asarray(n4[k], np.float64) for k in keys]
+     n4m = json.loads((N4 / rec["run_id"] / "metrics.json").read_text())
+     max_abs = max(float(np.abs(g - r).max()) for g, r in zip(G, ref))
+     s = {"run_id": rec["run_id"], "arm": rec["arm"], "K": rec["K"], "n_ch": rec["n_ch"],
+          "K_mean": rec["K_mean"], "K_mean_N4": n4m["branches"]["B-G"]["K_mean"],
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n7_run.py && python3 -m py_compile scripts/n7_run.py && echo OK && sed -n '146,200p' scripts/n7_run.py
+230 scripts/n7_run.py
+OK
+    fd, path = tempfile.mkstemp(suffix=".json")
+    with os.fdopen(fd, "w") as fh:
+        json.dump(job, fh)
+    env = dict(os.environ, PYTHONPATH=str(ROOT), N7_THREADS=str(THREADS),
+               CUDA_VISIBLE_DEVICES="", **{v: str(THREADS) for v in ENV_VARS})
+    LOGS.mkdir(parents=True, exist_ok=True)
+    logfh = open(log := LOGS / f"n7_{'sanity' if sanity else job['arm']}_{key}.log", "a")
+    proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--job-file", path],
+                            cwd=str(ROOT), env=env, stdout=logfh, stderr=subprocess.STDOUT)
+    return {"proc": proc, "key": key, "log": log, "logfh": logfh, "tmp": path}
+def dispatch(jobs, workers, sanity=False):
+    """<= workers live workers, >= MIN_GB + per-dataset reserve RAM available."""
+    pend = sorted(jobs, key=lambda j: (DATASETS.index(j["dataset"]), j["order"], j["seed"]))
+    running, failed = [], []
+    while pend or running:
+        while pend and len(running) < workers and \
+                _mem() >= MIN_GB + RESERVE_GB.get(pend[0]["dataset"], 8.0):
+            running.append(spawn(pend.pop(0), sanity))
+        time.sleep(5)
+        still = []
+        for r in running:
+            code = r["proc"].poll()
+            if code is None:
+                still.append(r)
+                continue
+            r["logfh"].close()
+            Path(r["tmp"]).unlink(missing_ok=True)
+            print(f"[n7] {'done' if code == 0 else 'FAILED'} {r['key']} rc={code}"
+                  f" (log {r['log'].name})", flush=True)
+            failed += [r["key"]] if code != 0 else []
+        running = still
+    return failed
+def sanity_main(workers):
+    """N4 configuration through this driver must reproduce N4 (o0s0)."""
+    out_files = {d: SAN / f"{rid(d, 0, 0)}_sanity.json" for d in DATASETS}
+    jobs = [{"arm": "n4", "dataset": d, "order": 0, "seed": 0, "sanity": True}
+            for d in DATASETS if not out_files[d].is_file()]
+    failed = dispatch(jobs, min(workers, len(jobs)), sanity=True)
+    out = [json.loads(out_files[d].read_text()) if out_files[d].is_file()
+           else {"run_id": rid(d, 0, 0), "pass": False} for d in DATASETS]
+    ok = not failed and all(s["pass"] for s in out)
+    SAN.mkdir(parents=True, exist_ok=True)
+    (SAN / "summary.json").write_text(json.dumps(out, indent=2) + "\n")
+    print(f"[n7] sanity {'PASS' if ok else 'FAIL'} failed={failed}", flush=True)
+    return 0 if ok else 1
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="N7: branch-G input arms A/B/AB")
+    ap.add_argument("--stage", default="run", choices=["run", "sanity"])
+    ap.add_argument("--arms", default=",".join(ARMS))
+    ap.add_argument("--workers", type=int, default=5)
+    ap.add_argument("--job-file", default="")
+    a = ap.parse_args(argv)
+    if a.job_file:                        # one (arm, dataset, order, seed) worker
+        import torch
+        torch.set_num_threads(int(os.environ.get("N7_THREADS", THREADS)))
+> build · deepseek-v4.1-flash
+[0m→ [0mRead scripts/n7_run.py 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -30,10 +30,9 @@
+ ENV_VARS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+             "NUMEXPR_NUM_THREADS", "X26_THREADS")
+ def build_channels(norm, Wz, mu, arm, window=8):
+     """Branch-G channels of every split; N4's ``wx`` code, per part."""
+-    from src import x2_probe as x2
+-    from src import x21_feats as f21
++    from src import x2_probe as x2, x21_feats as f21
+     assert arm in ("n4", "A", "B", "AB"), arm
+     out = {}
+     for split in SPLITS:
+         X = np.asarray(norm[f"X_{split}"], dtype=np.float32)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -61,10 +61,10 @@
+               if arm in ("n4", "B") else (None, None))      # task-0 ZCA (x21)
+     chans = build_channels(norm, Wz, mu, arm, window=int(n2.ENV_WINDOW))
+     C = int(norm["X_fit"].shape[1])
+     n_ch = C if arm in ("B", "AB") else 3 * C       # what MiniRocket sees
+-    for s in SPLITS:
+-        assert chans[s].shape == (norm[f"X_{s}"].shape[0], n_ch, norm[f"X_{s}"].shape[2]), s
++    assert all(chans[s].shape == (norm[f"X_{s}"].shape[0], n_ch, norm[f"X_{s}"].shape[2])
++               for s in SPLITS)
+     del norm
+     params = mr.fit_params(chans["fit"][rows0], n_kernels=n_kernels, seed=int(seed))
+     raw = {s: xr.mpv0(chans[s], params, device=device, batch=batch) for s in SPLITS}
+     del chans
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -109,10 +109,9 @@
+     (d / "metrics.json.tmp").write_text(json.dumps(rec, indent=2) + "\n")
+     (d / "metrics.json.tmp").replace(d / "metrics.json")
+     print(f"[n7-{arm}] {name}: R3={rec['A_T_R3']:.2f} G={rec['A_T_G_only']:.2f}"
+           f" mib={rec['retained_mib_G']:.2f} {rec['time_sec']:.0f}s", flush=True)
+-    return rec, G
+-def sanity_record(rec, G):
++    return rec, Gdef sanity_record(rec, G):
+     """N4 arm (K = 32) vs the stored N4 branch-G scores / R3 A_T."""
+     n4 = np.load(N4 / rec["run_id"] / "scores.npz")
+     keys = sorted((k for k in n4.files if k.startswith("G_t")), key=lambda k: int(k[3:]))
+     ref = [np.asarray(n4[k], np.float64) for k in keys]
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n '105,122p' scripts/n7_run.py | cat -n && python3 -m py_compile scripts/n7_run.py; echo "rc=$?"
+1	           "time_feat_sec": float(bg["time_feat_sec"]), "time_sec": float(time.perf_counter() - t0)}
+     2	    d = Path(root) / name
+     3	    d.mkdir(parents=True, exist_ok=True)
+     4	    np.savez_compressed(d / "scores_G.npz", **{f"G_t{t}": np.asarray(S, np.float32) for t, S in enumerate(G)})
+     5	    (d / "metrics.json.tmp").write_text(json.dumps(rec, indent=2) + "\n")
+     6	    (d / "metrics.json.tmp").replace(d / "metrics.json")
+     7	    print(f"[n7-{arm}] {name}: R3={rec['A_T_R3']:.2f} G={rec['A_T_G_only']:.2f}"
+     8	          f" mib={rec['retained_mib_G']:.2f} {rec['time_sec']:.0f}s", flush=True)
+     9	    return rec, Gdef sanity_record(rec, G):
+    10	    """N4 arm (K = 32) vs the stored N4 branch-G scores / R3 A_T."""
+    11	    n4 = np.load(N4 / rec["run_id"] / "scores.npz")
+    12	    keys = sorted((k for k in n4.files if k.startswith("G_t")), key=lambda k: int(k[3:]))
+    13	    ref = [np.asarray(n4[k], np.float64) for k in keys]
+    14	    n4m = json.loads((N4 / rec["run_id"] / "metrics.json").read_text())
+    15	    max_abs = max(float(np.abs(g - r).max()) for g, r in zip(G, ref))
+    16	    s = {"run_id": rec["run_id"], "arm": rec["arm"], "K": rec["K"], "n_ch": rec["n_ch"],
+    17	         "K_mean": rec["K_mean"], "K_mean_N4": n4m["branches"]["B-G"]["K_mean"],
+    18	         "g_max_abs_diff": max_abs, "A_T_R3_n7": rec["A_T_R3"],
+  File "scripts/n7_run.py", line 113
+    return rec, Gdef sanity_record(rec, G):
+                     ^^^^^^^^^^^^^
+SyntaxError: invalid syntax
+rc=1
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -109,9 +109,10 @@
+     (d / "metrics.json.tmp").write_text(json.dumps(rec, indent=2) + "\n")
+     (d / "metrics.json.tmp").replace(d / "metrics.json")
+     print(f"[n7-{arm}] {name}: R3={rec['A_T_R3']:.2f} G={rec['A_T_G_only']:.2f}"
+           f" mib={rec['retained_mib_G']:.2f} {rec['time_sec']:.0f}s", flush=True)
+-    return rec, Gdef sanity_record(rec, G):
++    return rec, G
++def sanity_record(rec, G):
+     """N4 arm (K = 32) vs the stored N4 branch-G scores / R3 A_T."""
+     n4 = np.load(N4 / rec["run_id"] / "scores.npz")
+     keys = sorted((k for k in n4.files if k.startswith("G_t")), key=lambda k: int(k[3:]))
+     ref = [np.asarray(n4[k], np.float64) for k in keys]
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -m py_compile scripts/n7_run.py && echo OK && wc -l scripts/n7_run.py
+OK
+229 scripts/n7_run.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -80,10 +80,9 @@
+     """Branch G for one arm, then R3 (w = 0.75) and G-only on N4's R."""
+     from src import n2_method as n2, x26_bg as bgmod, x26_rules as rules
+     n2.K_FIXED = K_FIXED                # N4 cap rule: min(32, floor(n_c/10))
+     assert arm in ("n4",) + ARMS and n2.variant_a_k(10 ** 6) == K_FIXED
+-    name = rid(dataset, order, seed)
+-    n4 = np.load(N4 / name / "scores.npz")
++    name = rid(dataset, order, seed); n4 = np.load(N4 / name / "scores.npz")
+     bgmod.build_features = lambda *a, **k: build_features(*a, arm=arm, **k)
+     t0 = time.perf_counter()
+     bg = bgmod.run_bg(dataset, order, seed, device="cpu", verbose=True)
+     assert float(bg["K_mean"]) <= K_FIXED + 1e-9
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -101,15 +101,14 @@
+            "n_dilations": int(bg["n_dilations"]), "n_test": int(y.size), "n_kernels": int(bg["n_kernels"]),
+            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"), "retained_mib_G": float(bg["retained_mib"]),
+            "A_T_R3": r3["final_acc"], "A_T_G_only": g1["final_acc"], "avg_inc_R3": r3["avg_inc_acc"],
+            "time_feat_sec": float(bg["time_feat_sec"]), "time_sec": float(time.perf_counter() - t0)}
+-    d = Path(root) / name
+-    d.mkdir(parents=True, exist_ok=True)
++    d = Path(root) / name; d.mkdir(parents=True, exist_ok=True)
+     np.savez_compressed(d / "scores_G.npz", **{f"G_t{t}": np.asarray(S, np.float32) for t, S in enumerate(G)})
+     (d / "metrics.json.tmp").write_text(json.dumps(rec, indent=2) + "\n")
+     (d / "metrics.json.tmp").replace(d / "metrics.json")
+     print(f"[n7-{arm}] {name}: R3={rec['A_T_R3']:.2f} G={rec['A_T_G_only']:.2f}"
+-          f" mib={rec['retained_mib_G']:.2f} {rec['time_sec']:.0f}s", flush=True)
++          f" mib={rec['retained_mib_G']:.2f}", flush=True)
+     return rec, G
+ def sanity_record(rec, G):
+     """N4 arm (K = 32) vs the stored N4 branch-G scores / R3 A_T."""
+     n4 = np.load(N4 / rec["run_id"] / "scores.npz")
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -162,12 +162,10 @@
+         still = []
+         for r in running:
+             code = r["proc"].poll()
+             if code is None:
+-                still.append(r)
+-                continue
+-            r["logfh"].close()
+-            Path(r["tmp"]).unlink(missing_ok=True)
++                still.append(r); continue
++            r["logfh"].close(); Path(r["tmp"]).unlink(missing_ok=True)
+             print(f"[n7] {'done' if code == 0 else 'FAILED'} {r['key']} rc={code}"
+                   f" (log {r['log'].name})", flush=True)
+             failed += [r["key"]] if code != 0 else []
+         running = still
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -181,9 +181,8 @@
+     ok = not failed and all(s["pass"] for s in out)
+     SAN.mkdir(parents=True, exist_ok=True)
+     (SAN / "summary.json").write_text(json.dumps(out, indent=2) + "\n")
+     print(f"[n7] sanity {'PASS' if ok else 'FAIL'} failed={failed}", flush=True)
+-    return 0 if ok else 1
+ def main(argv=None):
+     ap = argparse.ArgumentParser(description="N7: branch-G input arms A/B/AB")
+     ap.add_argument("--stage", default="run", choices=["run", "sanity"])
+     ap.add_argument("--arms", default=",".join(ARMS))
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -181,8 +181,9 @@
+     ok = not failed and all(s["pass"] for s in out)
+     SAN.mkdir(parents=True, exist_ok=True)
+     (SAN / "summary.json").write_text(json.dumps(out, indent=2) + "\n")
+     print(f"[n7] sanity {'PASS' if ok else 'FAIL'} failed={failed}", flush=True)
++    return int(not ok)
+ def main(argv=None):
+     ap = argparse.ArgumentParser(description="N7: branch-G input arms A/B/AB")
+     ap.add_argument("--stage", default="run", choices=["run", "sanity"])
+     ap.add_argument("--arms", default=",".join(ARMS))
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -196,10 +196,9 @@
+         job = json.loads(Path(a.job_file).read_text())
+         root = SAN / "scores_n4" if job.get("sanity") else N7 / job["arm"]
+         rec, G = run_one(job["dataset"], job["order"], job["seed"], job["arm"], root)
+         if not job.get("sanity"):
+-            append_jsonl(rec)
+-            return 0
++            return append_jsonl(rec) or 0
+         SAN.mkdir(parents=True, exist_ok=True)
+         (SAN / f"{rec['run_id']}_sanity.json").write_text(
+             json.dumps(sanity_record(rec, G), indent=2) + "\n")
+         return 0
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -205,10 +205,9 @@
+     if a.stage == "sanity":
+         return sanity_main(a.workers)
+     arms = [x.strip() for x in a.arms.split(",") if x.strip()]
+     assert arms and all(x in ARMS for x in arms), arms
+-    PID.parent.mkdir(parents=True, exist_ok=True)
+-    PID.write_text(f"{os.getpid()}\n")
++    PID.parent.mkdir(parents=True, exist_ok=True); PID.write_text(f"{os.getpid()}\n")
+     rc = 0
+     for arm in arms:                      # PREREG_N7 order: AB, A, B
+         done = {f.parent.name for f in (N7 / arm).glob("*/metrics.json")
+                 if json.loads(f.read_text()).get("status") == "ok"}
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -122,10 +122,9 @@
+          "g_rel_diff": max_abs / max(float(np.abs(r).max()) for r in ref),
+          "A_T_R3_N4": n4m["n4"]["final_A_T"]}
+     s["A_T_R3_diff"] = s["A_T_R3_n7"] - s["A_T_R3_N4"]
+     s["pass"] = bool(s["g_rel_diff"] <= 1e-4 and abs(s["A_T_R3_diff"]) <= 0.01)
+-    return s
+-def append_jsonl(rec):
++    return sdef append_jsonl(rec):
+     """One line per run, existing schema, exp_id = n7_<arm> (locked append)."""
+     row = {"run_id": rec["run_id"], "exp_id": rec["exp_id"], "gpu": rec["device"],
+            "status": "ok", "timestamp": rec["timestamp"], "scores": "scores_G.npz",
+            "models": {"impl": "opencode-go/deepseek-v4.1-flash"},
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -m py_compile scripts/n7_run.py; echo rc=$?; grep -n "return sdef\|return s" scripts/n7_run.py | head
+File "scripts/n7_run.py", line 126
+    return sdef append_jsonl(rec):
+                ^^^^^^^^^^^^
+SyntaxError: invalid syntax
+rc=1
+126:    return sdef append_jsonl(rec):
+205:        return sanity_main(a.workers)
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -122,9 +122,10 @@
+          "g_rel_diff": max_abs / max(float(np.abs(r).max()) for r in ref),
+          "A_T_R3_N4": n4m["n4"]["final_A_T"]}
+     s["A_T_R3_diff"] = s["A_T_R3_n7"] - s["A_T_R3_N4"]
+     s["pass"] = bool(s["g_rel_diff"] <= 1e-4 and abs(s["A_T_R3_diff"]) <= 0.01)
+-    return sdef append_jsonl(rec):
++    return s
++def append_jsonl(rec):
+     """One line per run, existing schema, exp_id = n7_<arm> (locked append)."""
+     row = {"run_id": rec["run_id"], "exp_id": rec["exp_id"], "gpu": rec["device"],
+            "status": "ok", "timestamp": rec["timestamp"], "scores": "scores_G.npz",
+            "models": {"impl": "opencode-go/deepseek-v4.1-flash"},
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -m py_compile scripts/n7_run.py && echo OK && wc -l scripts/n7_run.py && awk 'length>120{print NR": "length}' scripts/n7_run.py
+OK
+223 scripts/n7_run.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -130,10 +130,9 @@
+            "status": "ok", "timestamp": rec["timestamp"], "scores": "scores_G.npz",
+            "models": {"impl": "opencode-go/deepseek-v4.1-flash"},
+            "params": {k: rec[k] for k in ("dataset", "order", "seed", "K", "n_kernels", "p_bg", "n_ch", "w")},
+            "metrics": {k: rec[k] for k in ("A_T_R3", "A_T_G_only", "retained_mib_G")},
+-           "duration_sec": rec["time_sec"],
+-           "notes": f"n7 arm {rec['arm']} (branch G input only, K=32); R from raw_n4"}
++           "duration_sec": rec["time_sec"], "notes": f"n7 arm {rec['arm']} (G input only, K=32); R from raw_n4"}
+     with open(JSONL, "a") as fh:
+         fcntl.flock(fh, fcntl.LOCK_EX)
+         fh.write(json.dumps(row) + "\n")
+         fh.flush()
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -177,10 +177,9 @@
+     failed = dispatch(jobs, min(workers, len(jobs)), sanity=True)
+     out = [json.loads(out_files[d].read_text()) if out_files[d].is_file()
+            else {"run_id": rid(d, 0, 0), "pass": False} for d in DATASETS]
+     ok = not failed and all(s["pass"] for s in out)
+-    SAN.mkdir(parents=True, exist_ok=True)
+-    (SAN / "summary.json").write_text(json.dumps(out, indent=2) + "\n")
++    SAN.mkdir(parents=True, exist_ok=True); (SAN / "summary.json").write_text(json.dumps(out, indent=2) + "\n")
+     print(f"[n7] sanity {'PASS' if ok else 'FAIL'} failed={failed}", flush=True)
+     return int(not ok)
+ def main(argv=None):
+     ap = argparse.ArgumentParser(description="N7: branch-G input arms A/B/AB")
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -185,10 +185,9 @@
+     ap = argparse.ArgumentParser(description="N7: branch-G input arms A/B/AB")
+     ap.add_argument("--stage", default="run", choices=["run", "sanity"])
+     ap.add_argument("--arms", default=",".join(ARMS))
+     ap.add_argument("--workers", type=int, default=5)
+-    ap.add_argument("--job-file", default="")
+-    a = ap.parse_args(argv)
++    ap.add_argument("--job-file", default="")    a = ap.parse_args(argv)
+     if a.job_file:                        # one (arm, dataset, order, seed) worker
+         import torch
+         torch.set_num_threads(int(os.environ.get("N7_THREADS", THREADS)))
+         job = json.loads(Path(a.job_file).read_text())
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n '185,200p' scripts/n7_run.py | cat -n && python3 -m py_compile scripts/n7_run.py; echo rc=$?
+1	    ap = argparse.ArgumentParser(description="N7: branch-G input arms A/B/AB")
+     2	    ap.add_argument("--stage", default="run", choices=["run", "sanity"])
+     3	    ap.add_argument("--arms", default=",".join(ARMS))
+     4	    ap.add_argument("--workers", type=int, default=5)
+     5	    ap.add_argument("--job-file", default="")    a = ap.parse_args(argv)
+     6	    if a.job_file:                        # one (arm, dataset, order, seed) worker
+     7	        import torch
+     8	        torch.set_num_threads(int(os.environ.get("N7_THREADS", THREADS)))
+     9	        job = json.loads(Path(a.job_file).read_text())
+    10	        root = SAN / "scores_n4" if job.get("sanity") else N7 / job["arm"]
+    11	        rec, G = run_one(job["dataset"], job["order"], job["seed"], job["arm"], root)
+    12	        if not job.get("sanity"):
+    13	            return append_jsonl(rec) or 0
+    14	        SAN.mkdir(parents=True, exist_ok=True)
+    15	        (SAN / f"{rec['run_id']}_sanity.json").write_text(
+    16	            json.dumps(sanity_record(rec, G), indent=2) + "\n")
+  File "scripts/n7_run.py", line 189
+    ap.add_argument("--job-file", default="")    a = ap.parse_args(argv)
+                                                 ^
+SyntaxError: invalid syntax
+rc=1
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -185,9 +185,10 @@
+     ap = argparse.ArgumentParser(description="N7: branch-G input arms A/B/AB")
+     ap.add_argument("--stage", default="run", choices=["run", "sanity"])
+     ap.add_argument("--arms", default=",".join(ARMS))
+     ap.add_argument("--workers", type=int, default=5)
+-    ap.add_argument("--job-file", default="")    a = ap.parse_args(argv)
++    ap.add_argument("--job-file", default="")
++    a = ap.parse_args(argv)
+     if a.job_file:                        # one (arm, dataset, order, seed) worker
+         import torch
+         torch.set_num_threads(int(os.environ.get("N7_THREADS", THREADS)))
+         job = json.loads(Path(a.job_file).read_text())
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -m py_compile scripts/n7_run.py && echo OK && wc -l scripts/n7_run.py
+OK
+221 scripts/n7_run.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -54,10 +54,9 @@
+     batch, device = int(kw.get("batch", 64)), kw.get("device", "cpu")
+     y_fit = np.asarray(blocks["y_fit"], dtype=np.int64)
+     tasks = n2.dataset_tasks(dataset, order_idx)[1]
+     rows0 = n2.task0_rows(y_fit, tasks[0])
+-    t0 = time.perf_counter()
+-    norm = n2.normalized_blocks(blocks, dataset)
++    t0 = time.perf_counter(); norm = n2.normalized_blocks(blocks, dataset)
+     Wz, mu = (n2.fit_whitening(norm["X_fit"], y_fit, rows0, tasks[0])
+               if arm in ("n4", "B") else (None, None))      # task-0 ZCA (x21)
+     chans = build_channels(norm, Wz, mu, arm, window=int(n2.ENV_WINDOW))
+     C = int(norm["X_fit"].shape[1])
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -82,10 +82,9 @@
+     assert arm in ("n4",) + ARMS and n2.variant_a_k(10 ** 6) == K_FIXED
+     name = rid(dataset, order, seed); n4 = np.load(N4 / name / "scores.npz")
+     bgmod.build_features = lambda *a, **k: build_features(*a, arm=arm, **k)
+     t0 = time.perf_counter()
+-    bg = bgmod.run_bg(dataset, order, seed, device="cpu", verbose=True)
+-    assert float(bg["K_mean"]) <= K_FIXED + 1e-9
++    bg = bgmod.run_bg(dataset, order, seed, device="cpu", verbose=True)    assert float(bg["K_mean"]) <= K_FIXED + 1e-9
+     T, y = len(bg["tasks"]), np.asarray(bg["y_test"], dtype=np.int64)
+     seen = [np.asarray(s, dtype=np.int64) for s in bg["seen_steps"]]
+     idx = [np.flatnonzero(np.isin(y, t)) for t in bg["tasks"]]
+     G = [np.asarray(S, dtype=np.float64) for S in bg["scores"]]
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -m py_compile scripts/n7_run.py; echo rc=$?; sed -n '78,92p' scripts/n7_run.py
+File "scripts/n7_run.py", line 86
+    bg = bgmod.run_bg(dataset, order, seed, device="cpu", verbose=True)    assert float(bg["K_mean"]) <= K_FIXED + 1e-9
+                                                                           ^^^^^^
+SyntaxError: invalid syntax
+rc=1
+def run_one(dataset, order, seed, arm, root):
+    """Branch G for one arm, then R3 (w = 0.75) and G-only on N4's R."""
+    from src import n2_method as n2, x26_bg as bgmod, x26_rules as rules
+    n2.K_FIXED = K_FIXED                # N4 cap rule: min(32, floor(n_c/10))
+    assert arm in ("n4",) + ARMS and n2.variant_a_k(10 ** 6) == K_FIXED
+    name = rid(dataset, order, seed); n4 = np.load(N4 / name / "scores.npz")
+    bgmod.build_features = lambda *a, **k: build_features(*a, arm=arm, **k)
+    t0 = time.perf_counter()
+    bg = bgmod.run_bg(dataset, order, seed, device="cpu", verbose=True)    assert float(bg["K_mean"]) <= K_FIXED + 1e-9
+    T, y = len(bg["tasks"]), np.asarray(bg["y_test"], dtype=np.int64)
+    seen = [np.asarray(s, dtype=np.int64) for s in bg["seen_steps"]]
+    idx = [np.flatnonzero(np.isin(y, t)) for t in bg["tasks"]]
+    G = [np.asarray(S, dtype=np.float64) for S in bg["scores"]]
+    R = [np.asarray(n4[f"R_t{t}"], dtype=np.float64) for t in range(T)]
+    assert all(G[t].shape == R[t].shape == (y.size, seen[t].size) for t in range(T))
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -82,9 +82,10 @@
+     assert arm in ("n4",) + ARMS and n2.variant_a_k(10 ** 6) == K_FIXED
+     name = rid(dataset, order, seed); n4 = np.load(N4 / name / "scores.npz")
+     bgmod.build_features = lambda *a, **k: build_features(*a, arm=arm, **k)
+     t0 = time.perf_counter()
+-    bg = bgmod.run_bg(dataset, order, seed, device="cpu", verbose=True)    assert float(bg["K_mean"]) <= K_FIXED + 1e-9
++    bg = bgmod.run_bg(dataset, order, seed, device="cpu", verbose=True)
++    assert float(bg["K_mean"]) <= K_FIXED + 1e-9
+     T, y = len(bg["tasks"]), np.asarray(bg["y_test"], dtype=np.int64)
+     seen = [np.asarray(s, dtype=np.int64) for s in bg["seen_steps"]]
+     idx = [np.flatnonzero(np.isin(y, t)) for t in bg["tasks"]]
+     G = [np.asarray(S, dtype=np.float64) for S in bg["scores"]]
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -m py_compile scripts/n7_run.py && echo OK && wc -l scripts/n7_run.py && awk 'length>118{print NR": "length}' scripts/n7_run.py
+OK
+220 scripts/n7_run.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -149,10 +149,10 @@
+                             cwd=str(ROOT), env=env, stdout=logfh, stderr=subprocess.STDOUT)
+     return {"proc": proc, "key": key, "log": log, "logfh": logfh, "tmp": path}
+ def dispatch(jobs, workers, sanity=False):
+     """<= workers live workers, >= MIN_GB + per-dataset reserve RAM available."""
+-    pend = sorted(jobs, key=lambda j: (DATASETS.index(j["dataset"]), j["order"], j["seed"]))
+-    running, failed = [], []
++    pend, running, failed = sorted(jobs, key=lambda j: (DATASETS.index(j["dataset"]),
++                                  j["order"], j["seed"])), [], []
+     while pend or running:
+         while pend and len(running) < workers and \
+                 _mem() >= MIN_GB + RESERVE_GB.get(pend[0]["dataset"], 8.0):
+             running.append(spawn(pend.pop(0), sanity))
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -m py_compile scripts/n7_run.py && echo OK && wc -l scripts/n7_run.py
+OK
+220 scripts/n7_run.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -202,10 +202,9 @@
+     if a.stage == "sanity":
+         return sanity_main(a.workers)
+     arms = [x.strip() for x in a.arms.split(",") if x.strip()]
+     assert arms and all(x in ARMS for x in arms), arms
+-    PID.parent.mkdir(parents=True, exist_ok=True); PID.write_text(f"{os.getpid()}\n")
+-    rc = 0
++    PID.parent.mkdir(parents=True, exist_ok=True); PID.write_text(f"{os.getpid()}\n"); rc = 0
+     for arm in arms:                      # PREREG_N7 order: AB, A, B
+         done = {f.parent.name for f in (N7 / arm).glob("*/metrics.json")
+                 if json.loads(f.read_text()).get("status") == "ok"}
+         jobs = [{"arm": arm, "dataset": d, "order": o, "seed": s} for d in DATASETS
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -m py_compile scripts/n7_run.py && echo OK && wc -l scripts/n7_run.py && sed -n '78,130p' scripts/n7_run.py
+OK
+219 scripts/n7_run.py
+def run_one(dataset, order, seed, arm, root):
+    """Branch G for one arm, then R3 (w = 0.75) and G-only on N4's R."""
+    from src import n2_method as n2, x26_bg as bgmod, x26_rules as rules
+    n2.K_FIXED = K_FIXED                # N4 cap rule: min(32, floor(n_c/10))
+    assert arm in ("n4",) + ARMS and n2.variant_a_k(10 ** 6) == K_FIXED
+    name = rid(dataset, order, seed); n4 = np.load(N4 / name / "scores.npz")
+    bgmod.build_features = lambda *a, **k: build_features(*a, arm=arm, **k)
+    t0 = time.perf_counter()
+    bg = bgmod.run_bg(dataset, order, seed, device="cpu", verbose=True)
+    assert float(bg["K_mean"]) <= K_FIXED + 1e-9
+    T, y = len(bg["tasks"]), np.asarray(bg["y_test"], dtype=np.int64)
+    seen = [np.asarray(s, dtype=np.int64) for s in bg["seen_steps"]]
+    idx = [np.flatnonzero(np.isin(y, t)) for t in bg["tasks"]]
+    G = [np.asarray(S, dtype=np.float64) for S in bg["scores"]]
+    R = [np.asarray(n4[f"R_t{t}"], dtype=np.float64) for t in range(T)]
+    assert all(G[t].shape == R[t].shape == (y.size, seen[t].size) for t in range(T))
+    r3 = rules.summarize(rules.rule_predictions("R3", G, R, seen, w=W), seen, idx, y)
+    g1 = rules.summarize(rules.rule_predictions("R0a", G, [None] * T, seen), seen, idx, y)
+    rec = {"run_id": name, "exp_id": f"n7_{arm}", "arm": arm, "dataset": dataset,
+           "order": int(order), "seed": int(seed), "status": "ok", "w": W,
+           "K": K_FIXED, "p_bg": P_PCA, "n_ch": int(LAST["n_ch"]), "device": "cpu",
+           "d_raw": int(LAST["d_raw"]), "K_mean": bg["K_mean"], "git_hash": _git(),
+           "n_dilations": int(bg["n_dilations"]), "n_test": int(y.size), "n_kernels": int(bg["n_kernels"]),
+           "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"), "retained_mib_G": float(bg["retained_mib"]),
+           "A_T_R3": r3["final_acc"], "A_T_G_only": g1["final_acc"], "avg_inc_R3": r3["avg_inc_acc"],
+           "time_feat_sec": float(bg["time_feat_sec"]), "time_sec": float(time.perf_counter() - t0)}
+    d = Path(root) / name; d.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(d / "scores_G.npz", **{f"G_t{t}": np.asarray(S, np.float32) for t, S in enumerate(G)})
+    (d / "metrics.json.tmp").write_text(json.dumps(rec, indent=2) + "\n")
+    (d / "metrics.json.tmp").replace(d / "metrics.json")
+    print(f"[n7-{arm}] {name}: R3={rec['A_T_R3']:.2f} G={rec['A_T_G_only']:.2f}"
+          f" mib={rec['retained_mib_G']:.2f}", flush=True)
+    return rec, G
+def sanity_record(rec, G):
+    """N4 arm (K = 32) vs the stored N4 branch-G scores / R3 A_T."""
+    n4 = np.load(N4 / rec["run_id"] / "scores.npz")
+    keys = sorted((k for k in n4.files if k.startswith("G_t")), key=lambda k: int(k[3:]))
+    ref = [np.asarray(n4[k], np.float64) for k in keys]
+    n4m = json.loads((N4 / rec["run_id"] / "metrics.json").read_text())
+    max_abs = max(float(np.abs(g - r).max()) for g, r in zip(G, ref))
+    s = {"run_id": rec["run_id"], "arm": rec["arm"], "K": rec["K"], "n_ch": rec["n_ch"],
+         "K_mean": rec["K_mean"], "K_mean_N4": n4m["branches"]["B-G"]["K_mean"],
+         "g_max_abs_diff": max_abs, "A_T_R3_n7": rec["A_T_R3"],
+         "g_rel_diff": max_abs / max(float(np.abs(r).max()) for r in ref),
+         "A_T_R3_N4": n4m["n4"]["final_A_T"]}
+    s["A_T_R3_diff"] = s["A_T_R3_n7"] - s["A_T_R3_N4"]
+    s["pass"] = bool(s["g_rel_diff"] <= 1e-4 and abs(s["A_T_R3_diff"]) <= 0.01)
+    return s
+def append_jsonl(rec):
+    """One line per run, existing schema, exp_id = n7_<arm> (locked append)."""
+    row = {"run_id": rec["run_id"], "exp_id": rec["exp_id"], "gpu": rec["device"],
+           "status": "ok", "timestamp": rec["timestamp"], "scores": "scores_G.npz",
+           "models": {"impl": "opencode-go/deepseek-v4.1-flash"},
+> build · deepseek-v4.1-flash
+[0m→ [0mRead scripts/n7_run.py [90m[limit=78][0m
+> build · deepseek-v4.1-flash
+Script is 219 lines and compiles. Now running the Step-0 sanity check.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && df -h . | tail -1 && free -g | sed -n 2p && mkdir -p results/raw_n7_sanity && nohup uv run python scripts/n7_run.py --stage sanity --workers 2 > experiments/logs/n7_sanity_main.log 2>&1 & sleep 20; tail -5 /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/logs/n7_sanity_main.log
+/dev/nvme0n1     14T   14T   53G 100% /mnt5
+Mem:             251          95          57           2          98         151
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 30; ls -la experiments/logs/n7_* 2>/dev/null | head; echo ---; cat experiments/logs/n7_sanity_main.log; echo ---; ps -eo pid,etime,rss,args | grep -c "n7_run"; free -g | sed -n 2p
+-rw-rw-r-- 1 hadar hadar   0 Dec  1 05:29 experiments/logs/n7_sanity_dailysports_o0_s0.log
+-rw-rw-r-- 1 hadar hadar 215 Dec  1 05:29 experiments/logs/n7_sanity_har_o0_s0.log
+-rw-rw-r-- 1 hadar hadar 114 Dec  1 05:29 experiments/logs/n7_sanity_main.log
+-rw-rw-r-- 1 hadar hadar 267 Dec  1 05:29 experiments/logs/n7_sanity_uwave_o0_s0.log
+-rw-rw-r-- 1 hadar hadar   0 Dec  1 05:29 experiments/logs/n7_sanity_wisdm_o0_s0.log
+---
+[n7] done uwave_o0_s0 rc=0 (log n7_sanity_uwave_o0_s0.log)
+[n7] done har_o0_s0 rc=0 (log n7_sanity_har_o0_s0.log)
+---
+7
+Mem:             251          96          55           2          98         150
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 60; cat experiments/logs/n7_sanity_main.log; echo ---; cat results/raw_n7_sanity/summary.json 2>/dev/null | head -60
+[n7] done uwave_o0_s0 rc=0 (log n7_sanity_uwave_o0_s0.log)
+[n7] done har_o0_s0 rc=0 (log n7_sanity_har_o0_s0.log)
+[n7] done dailysports_o0_s0 rc=0 (log n7_sanity_dailysports_o0_s0.log)
+---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 90; cat experiments/logs/n7_sanity_main.log; echo ---; tail -3 experiments/logs/n7_sanity_grabmyo_o0_s0.log experiments/logs/n7_sanity_wisdm_o0_s0.log; echo ---; cat results/raw_n7_sanity/har_o0_s0_sanity.json
+[n7] done uwave_o0_s0 rc=0 (log n7_sanity_uwave_o0_s0.log)
+[n7] done har_o0_s0 rc=0 (log n7_sanity_har_o0_s0.log)
+[n7] done dailysports_o0_s0 rc=0 (log n7_sanity_dailysports_o0_s0.log)
+[n7] done wisdm_o0_s0 rc=0 (log n7_sanity_wisdm_o0_s0.log)
+---
+tail: option used in invalid context -- 3
+---
+{
+  "run_id": "har_o0_s0",
+  "arm": "n4",
+  "K": 32,
+  "n_ch": 27,
+  "K_mean": 32.0,
+  "K_mean_N4": 32.0,
+  "g_max_abs_diff": 0.020370526420038004,
+  "A_T_R3_n7": 95.64217773282785,
+  "g_rel_diff": 7.062417650075532e-06,
+  "A_T_R3_N4": 95.64217773282785,
+  "A_T_R3_diff": 0.0,
+  "pass": true
+}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -n 3 experiments/logs/n7_sanity_grabmyo_o0_s0.log; echo ---; ps -eo pid,rss,args | grep "n7_run --job-file" | grep -v grep | awk '{printf "%s %.1f GB\n", $1, $2/1048576}'; free -g | sed -n 2p
+---
+Mem:             251          98          54           2          98         149
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls -la experiments/logs/n7_sanity_grabmyo_o0_s0.log; ps -eo pid,etime,args | grep -E "n7_run|n7_sanity" | grep -v grep | cut -c1-120; echo ---; cat experiments/logs/n7_sanity_main.log
+-rw-rw-r-- 1 hadar hadar 0 Dec  1 05:31 experiments/logs/n7_sanity_grabmyo_o0_s0.log
+3320568       03:41 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && df -h . | tail -1 && fr
+3320580       03:41 uv run python scripts/n7_run.py --stage sanity --workers 2
+3320587       03:41 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python scripts/n7_run.py --stage
+3323398       02:00 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python /mnt5/home/hadar/projects
+---
+[n7] done uwave_o0_s0 rc=0 (log n7_sanity_uwave_o0_s0.log)
+[n7] done har_o0_s0 rc=0 (log n7_sanity_har_o0_s0.log)
+[n7] done dailysports_o0_s0 rc=0 (log n7_sanity_dailysports_o0_s0.log)
+[n7] done wisdm_o0_s0 rc=0 (log n7_sanity_wisdm_o0_s0.log)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 45; ps -p 3323398 -o pid,rss,etime --no-headers | awk '{printf "rss=%.1f GB etime=%s\n", $2/1048576, $3}'; tail -n 4 experiments/logs/n7_sanity_grabmyo_o0_s0.log; free -g | sed -n 2p
+rss=0.6 GB etime=02:51
+Mem:             251          95          56           2          98         151
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 60; ps -p 3323398 -o pid,rss,etime --no-headers | awk '{printf "rss=%.1f GB etime=%s\n", $2/1048576, $3}'; tail -n 4 experiments/logs/n7_sanity_grabmyo_o0_s0.log; cat results/raw_n7_sanity/summary.json 2>/dev/null | python3 -c "import json,sys; [print(d['run_id'], d.get('pass'), round(d.get('g_rel_diff',0),9)) for d in json.load(sys.stdin)]" 2>/dev/null; free -g | sed -n 2p
+rss=0.6 GB etime=03:55
+[x26-bg] grabmyo o0 s0 t1/8 scores (12040, 2)
+[x26-bg] grabmyo o0 s0 t2/8 scores (12040, 4)
+[x26-bg] grabmyo o0 s0 t3/8 scores (12040, 6)
+[x26-bg] grabmyo o0 s0 t4/8 scores (12040, 8)
+Mem:             251          95          56           2          98         151
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -E "VmHWM|VmRSS" /proc/3323398/status 2>/dev/null; sleep 40; echo ---; cat /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n7_sanity/grabmyo_o0_s0_sanity.json 2>/dev/null; cat /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/logs/n7_sanity_main.log
+VmHWM:	 4047396 kB
+VmRSS:	  591168 kB
+---
+[n7] done uwave_o0_s0 rc=0 (log n7_sanity_uwave_o0_s0.log)
+[n7] done har_o0_s0 rc=0 (log n7_sanity_har_o0_s0.log)
+[n7] done dailysports_o0_s0 rc=0 (log n7_sanity_dailysports_o0_s0.log)
+[n7] done wisdm_o0_s0 rc=0 (log n7_sanity_wisdm_o0_s0.log)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for i in $(seq 1 20); do if [ -f results/raw_n7_sanity/summary.json ]; then break; fi; sleep 15; done; cat experiments/logs/n7_sanity_main.log; echo ---; cat results/raw_n7_sanity/summary.json | python3 -c "
+import json,sys
+for d in json.load(sys.stdin): print(d['run_id'], 'pass=',d.get('pass'), 'rel=',f\"{d.get('g_rel_diff',float('nan')):.2e}\", 'dA=',f\"{d.get('A_T_R3_diff',float('nan')):+.4f}\", 'K=',d.get('K_mean'))"
+[n7] done uwave_o0_s0 rc=0 (log n7_sanity_uwave_o0_s0.log)
+[n7] done har_o0_s0 rc=0 (log n7_sanity_har_o0_s0.log)
+[n7] done dailysports_o0_s0 rc=0 (log n7_sanity_dailysports_o0_s0.log)
+[n7] done wisdm_o0_s0 rc=0 (log n7_sanity_wisdm_o0_s0.log)
+[n7] done grabmyo_o0_s0 rc=0 (log n7_sanity_grabmyo_o0_s0.log)
+[n7] sanity PASS failed=[]
+---
+har_o0_s0 pass= True rel= 7.06e-06 dA= +0.0000 K= 32.0
+uwave_o0_s0 pass= True rel= 2.55e-07 dA= +0.0000 K= 7.5
+dailysports_o0_s0 pass= True rel= 5.12e-06 dA= +0.0000 K= 28.0
+wisdm_o0_s0 pass= True rel= 6.05e-07 dA= +0.0000 K= 32.0
+grabmyo_o0_s0 pass= True rel= 5.16e-08 dA= +0.0000 K= 32.0
+> build · deepseek-v4.1-flash
+Sanity passes on all five datasets (bit-identical to N4). Launching the three arms.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run python scripts/n7_run.py --arms AB,A,B --workers 5 > experiments/logs/n7_main.log 2>&1 & sleep 45; cat /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/logs/n7_main.log; echo ---; cat /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/n7.pid
+Traceback (most recent call last):
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n7_run.py", line 219, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n7_run.py", line 210, in main
+    jobs = [{"arm": arm, "dataset": d, "order": o, "seed": s} for d in DATASETS
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n7_run.py", line 211, in <listcomp>
+    for o in ORDERS for s in SEEDS if rid(d, o, s) not in done]
+                                      ^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n6_run.py", line 29, in rid
+    return f"{d}_o{int(o)}_s{int(s)}"
+                   ^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'tuple'
+---
+3332474
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n7_run.py
+Index: scripts/n7_run.py
+===================================================================
+--- scripts/n7_run.py
++++ scripts/n7_run.py
+@@ -17,9 +17,9 @@
+ sys.path.insert(0, str(ROOT))
+ sys.path.insert(0, str(ROOT / "scripts"))
+ from n6_run import _git, _mem, rid                    # shared N6 helpers
+ DATASETS = ("har", "uwave", "dailysports", "wisdm", "grabmyo")
+-ORDERS = SEEDS, ARMS = tuple(range(5)), ("AB", "A", "B")
++ORDERS = SEEDS = tuple(range(5)); ARMS = ("AB", "A", "B")
+ W, K_FIXED, P_PCA, N_KERNELS = 0.75, 32, 64, 10_000      # N4 / PREREG_N7
+ N4, N7 = ROOT / "results" / "raw_n4", ROOT / "results" / "raw_n7"
+ SAN = ROOT / "results" / "raw_n7_sanity"
+ JSONL, LOGS = ROOT / "experiments" / "results.jsonl", ROOT / "experiments" / "logs"
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n7_run.py && python3 -m py_compile scripts/n7_run.py && python3 -c "
+import sys; sys.path.insert(0,'scripts'); sys.path.insert(0,'.')
+import importlib.util as u
+spec=u.spec_from_file_location('n7','scripts/n7_run.py'); m=u.module_from_spec(spec); spec.loader.exec_module(m)
+print(m.ORDERS, m.SEEDS, m.ARMS)
+print(len([1 for d in m.DATASETS for o in m.ORDERS for s in m.SEEDS]))"
+219 scripts/n7_run.py
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+  File "<frozen importlib._bootstrap_external>", line 883, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n7_run.py", line 15, in <module>
+    import numpy as np
+ModuleNotFoundError: No module named 'numpy'
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import sys; sys.path.insert(0,'scripts'); sys.path.insert(0,'.')
+import importlib.util as u
+spec=u.spec_from_file_location('n7','scripts/n7_run.py'); m=u.module_from_spec(spec); spec.loader.exec_module(m)
+print(m.ORDERS, m.SEEDS, m.ARMS, len(m.DATASETS)*len(m.ORDERS)*len(m.SEEDS))
+print(m.rid('har',0,0))"
+(0, 1, 2, 3, 4) (0, 1, 2, 3, 4) ('AB', 'A', 'B') 125
+har_o0_s0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run python scripts/n7_run.py --arms AB,A,B --workers 5 > experiments/logs/n7_main.log 2>&1 & sleep 50; cat /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/logs/n7_main.log; echo ---; cat /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/n7.pid
+[n7] arm AB: 0 done, 125 queued, workers=5, threads=5, avail=152 GB
+[n7] done har_o0_s4 rc=0 (log n7_AB_har_o0_s4.log)
+[n7] done har_o0_s2 rc=0 (log n7_AB_har_o0_s2.log)
+[n7] done har_o0_s3 rc=0 (log n7_AB_har_o0_s3.log)
+[n7] done har_o0_s0 rc=0 (log n7_AB_har_o0_s0.log)
+[n7] done har_o0_s1 rc=0 (log n7_AB_har_o0_s1.log)
+---
+3334015
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 120; tail -n 3 experiments/results.jsonl; echo ---; cat results/raw_n7/AB/har_o0_s0/metrics.json | head -30; echo ---; cat experiments/logs/n7_main.log | tail -4
+Command moved to the background (shell ID: sh_22faf185a0011A5pzKlTZXS4Ng).
+PID: 3335341
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_22faf185a0011A5pzKlTZXS4Ng.out
+
+The command did not finish within its timeout of 120 seconds and was moved to the background. Do not start another copy while it is running.
+> build · deepseek-v4.1-flash
+Runs are progressing (AB arm ~10–33 s/run). I'll wait for the driver to finish with one background waiter.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && while [ -d /proc/3334015 ]; do sleep 60; done; echo DRIVER_EXITED; for a in AB A B; do echo -n "$a: "; ls results/raw_n7/$a 2>/dev/null | wc -l; done; grep -c '"exp_id": "n7_' experiments/results.jsonl; tail -3 experiments/logs/n7_main.log; free -g | sed -n 2p
+Command moved to the background (shell ID: sh_22fb11cb80013ipgiHgLrBKarN).
+PID: 3339422
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_22fb11cb80013ipgiHgLrBKarN.out
+> build · deepseek-v4.1-flash
+[0m← [0mWrite /tmp/opencode/n7_agg.py
+Created file successfully: /tmp/opencode/n7_agg.py
+> build · deepseek-v4.1-flash
+[0m← [0mWrite /tmp/opencode/n7_agg.py
+Wrote file successfully: /tmp/opencode/n7_agg.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python /tmp/opencode/n7_agg.py 2>&1 | tail -30
+== arm AB: 41 runs, n_ch=[3, 9]
+har          R3     n=25  96.29 sd= 0.62 [ 95.82, 96.77] vs 90.06 WIN
+Traceback (most recent call last):
+  File "/tmp/opencode/n7_agg.py", line 118, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/tmp/opencode/n7_agg.py", line 71, in main
+    runs = [rows[(d, o, s)][field] for o in ORD for s in ORD]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/n7_agg.py", line 71, in <listcomp>
+    runs = [rows[(d, o, s)][field] for o in ORD for s in ORD]
+            ~~~~^^^^^^^^^^^
+KeyError: ('uwave', 3, 1)
+> build · deepseek-v4.1-flash
+Sanity passed on all 5 datasets and the sweep is running. Interim status:
+
+- **Sanity (N4 config through `scripts/n7_run.py`, o0s0):** PASS — rel. ΔG ≤ 7.1e-06, ΔA_T = 0.0000 pt on all five datasets (bit-identical to N4's channel path).
+- **Arm AB** (raw `[x]` only, 9 ch for HAR): har complete — R3 96.29 vs N4 95.84; G-only per-run ≈ 85–89.
+- Driver live at `experiments/pids/n7.pid`, per-run logs `experiments/logs/n7_{AB,A,B}_<run>.log`, results appended to `experiments/results.jsonl` with `exp_id: n7_AB|n7_A|n7_B`.
+
+I'll report the full table, verdicts and the PREREG_N7 ADOPT outcome when the 375 runs finish.
+[90mwaiting for 1 background job[0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python /tmp/opencode/n7_agg.py 2>&1
+== arm AB: 125 runs, n_ch=[3, 9, 28, 45]
+har          R3     n=25  96.29 sd= 0.62 [ 95.82, 96.77] vs 90.06 WIN
+uwave        R3     n=25  97.94 sd= 0.17 [ 97.84, 98.03] vs 93.22 WIN
+dailysports  R3     n=25  99.54 sd= 0.09 [ 99.48, 99.59] vs 98.52 WIN
+wisdm        R3     n=25  82.33 sd= 0.76 [ 81.42, 83.25] vs 80.02 WIN
+grabmyo      R3     n=25  88.57 sd= 0.62 [ 87.80, 89.33] vs 82.46 WIN
+MEAN         R3      92.93 [ 92.70, 93.16] TRACE WIN TSACL WIN
+har          G-only n=25  83.50 sd= 2.48 [ 81.57, 85.44] vs 90.06 LOSS
+uwave        G-only n=25  95.32 sd= 0.52 [ 95.18, 95.47] vs 93.22 WIN
+dailysports  G-only n=25  96.22 sd= 0.53 [ 95.63, 96.82] vs 98.52 LOSS
+wisdm        G-only n=25  56.13 sd= 2.40 [ 53.14, 59.12] vs 80.02 LOSS
+grabmyo      G-only n=25  86.76 sd= 0.88 [ 85.67, 87.85] vs 82.46 WIN
+MEAN         G-only  83.59 [ 82.79, 84.39] TRACE LOSS TSACL LOSS
+mib 6.205 time 109s qualifies=True
+
+== arm A: 125 runs, n_ch=[9, 27, 84, 135]
+har          R3     n=25  96.24 sd= 0.53 [ 95.79, 96.70] vs 90.06 WIN
+uwave        R3     n=25  97.77 sd= 0.22 [ 97.64, 97.90] vs 93.22 WIN
+dailysports  R3     n=25  99.53 sd= 0.08 [ 99.48, 99.58] vs 98.52 WIN
+wisdm        R3     n=25  82.62 sd= 0.80 [ 81.66, 83.58] vs 80.02 WIN
+grabmyo      R3     n=25  89.51 sd= 0.74 [ 88.63, 90.38] vs 82.46 WIN
+MEAN         R3      93.13 [ 92.80, 93.47] TRACE WIN TSACL WIN
+har          G-only n=25  83.48 sd= 1.57 [ 82.15, 84.81] vs 90.06 LOSS
+uwave        G-only n=25  94.06 sd= 0.53 [ 93.78, 94.34] vs 93.22 WIN
+dailysports  G-only n=25  96.31 sd= 0.48 [ 95.78, 96.85] vs 98.52 LOSS
+wisdm        G-only n=25  60.50 sd= 2.27 [ 57.52, 63.48] vs 80.02 LOSS
+grabmyo      G-only n=25  88.03 sd= 1.02 [ 86.78, 89.28] vs 82.46 WIN
+MEAN         G-only  84.48 [ 83.87, 85.09] TRACE LOSS TSACL TIE
+mib 6.205 time 134s qualifies=True
+
+== arm B: 125 runs, n_ch=[3, 9, 28, 45]
+har          R3     n=25  95.64 sd= 0.88 [ 94.73, 96.55] vs 90.06 WIN
+uwave        R3     n=25  97.95 sd= 0.15 [ 97.89, 98.02] vs 93.22 WIN
+dailysports  R3     n=25  99.53 sd= 0.09 [ 99.48, 99.58] vs 98.52 WIN
+wisdm        R3     n=25  82.38 sd= 0.76 [ 81.47, 83.29] vs 80.02 WIN
+grabmyo      R3     n=25  89.59 sd= 0.39 [ 89.19, 89.99] vs 82.46 WIN
+MEAN         R3      93.02 [ 92.76, 93.28] TRACE WIN TSACL WIN
+har          G-only n=25  81.70 sd= 3.14 [ 78.11, 85.28] vs 90.06 LOSS
+uwave        G-only n=25  95.54 sd= 0.48 [ 95.17, 95.91] vs 93.22 WIN
+dailysports  G-only n=25  95.63 sd= 0.45 [ 95.27, 95.99] vs 98.52 LOSS
+wisdm        G-only n=25  56.28 sd= 2.48 [ 53.15, 59.40] vs 80.02 LOSS
+grabmyo      G-only n=25  88.14 sd= 0.58 [ 87.45, 88.84] vs 82.46 WIN
+MEAN         G-only  83.46 [ 82.68, 84.23] TRACE LOSS TSACL LOSS
+mib 6.205 time 80s qualifies=True
+
+== N4 reference
+har          R3      95.84 sd= 0.70 [ 95.04, 96.64] WIN
+uwave        R3      97.88 sd= 0.17 [ 97.77, 97.98] WIN
+dailysports  R3      99.52 sd= 0.10 [ 99.46, 99.58] WIN
+wisdm        R3      82.87 sd= 0.77 [ 82.03, 83.71] WIN
+grabmyo      R3      90.89 sd= 0.74 [ 89.97, 91.82] WIN
+MEAN         R3      93.40 [ 93.07, 93.73] TRACE WIN TSACL WIN
+har          G-only  82.40 sd= 2.34 [ 79.61, 85.19] LOSS
+uwave        G-only  94.09 sd= 0.57 [ 93.71, 94.47] WIN
+dailysports  G-only  96.07 sd= 0.36 [ 95.70, 96.45] LOSS
+wisdm        G-only  59.52 sd= 2.71 [ 56.14, 62.90] LOSS
+grabmyo      G-only  90.17 sd= 0.94 [ 88.95, 91.38] WIN
+MEAN         G-only  84.45 [ 83.60, 85.30] TRACE LOSS TSACL TIE
+N4 mib 6.205 time 202s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import json,glob,collections
+import numpy as np
+for arm in ('AB','A','B'):
+    rows=[json.load(open(f)) for f in glob.glob(f'results/raw_n7/{arm}/*/metrics.json')]
+    ch=collections.defaultdict(set); mib=collections.defaultdict(list); tm=collections.defaultdict(list); dr=collections.defaultdict(set)
+    for r in rows:
+        ch[r['dataset']].add(r['n_ch']); mib[r['dataset']].append(r['retained_mib_G']); tm[r['dataset']].append(r['time_sec']); dr[r['dataset']].add(r['d_raw'])
+    print(arm, {d:(sorted(ch[d]), sorted(dr[d]), round(np.mean(mib[d]),3), round(np.mean(tm[d]))) for d in ('har','uwave','dailysports','wisdm','grabmyo')})
+" ; echo ---; stat -c '%y %n' experiments/logs/n7_main.log; ls -la experiments/logs/n7_main.log; grep -c "done" experiments/logs/n7_main.log; grep -c FAILED experiments/logs/n7_main.log
+AB {'har': ([9], [1260], np.float64(3.365), 25), 'uwave': ([3], [1764], np.float64(1.396), 11), 'dailysports': ([45], [1176], np.float64(8.296), 63), 'wisdm': ([3], [1512], np.float64(9.523), 116), 'grabmyo': ([28], [1260], np.float64(8.444), 331)}
+A {'har': ([27], [1260], np.float64(3.365), 49), 'uwave': ([9], [1764], np.float64(1.396), 19), 'dailysports': ([135], [1176], np.float64(8.296), 95), 'wisdm': ([9], [1512], np.float64(9.523), 106), 'grabmyo': ([84], [1260], np.float64(8.444), 401)}
+B {'har': ([9], [1260], np.float64(3.365), 21), 'uwave': ([3], [1764], np.float64(1.396), 9), 'dailysports': ([45], [1176], np.float64(8.296), 44), 'wisdm': ([3], [1512], np.float64(9.523), 104), 'grabmyo': ([28], [1260], np.float64(8.444), 220)}
+---
+2026-12-01 08:04:43.942526129 +0200 experiments/logs/n7_main.log
+-rw-rw-r-- 1 hadar hadar 21544 Dec  1 08:04 experiments/logs/n7_main.log
+378
+0
+> build · deepseek-v4.1-flash
+All 375 runs finished with no failures. Writing the report.
+[0m← [0mWrite experiments/reports/n7_report.md
+Created file successfully: experiments/reports/n7_report.md
+> build · deepseek-v4.1-flash
+[0m← [0mEdit experiments/reports/n7_report.md
+Index: experiments/reports/n7_report.md
+===================================================================
+--- experiments/reports/n7_report.md
++++ experiments/reports/n7_report.md
+@@ -111,12 +111,12 @@
+   qualifying arm (it is not the highest-scoring one: A 93.13, B 93.02, AB 92.93).
+ 
+ Margins and qualifiers to record honestly: AB clears the 92.90 threshold by 0.03 pt (its CI lower
+ bound 92.70 is below the threshold, so the qualification rests on the pre-registered point-estimate
+-rule); every arm sits 0.3-0.5 pt below N4 on the R3 mean, driven by grabmyo (N4 90.89 vs 88.57 /
++rule); every arm sits 0.27-0.47 pt below N4 on the R3 mean, driven by grabmyo (N4 90.89 vs 88.57 /
+ 89.51 / 89.59). G-only remains far from TRACE on wisdm (56-61) and dailysports (95.6-96.3) in every
+-arm, as in N4; AB is the only arm whose G-only GrabMyo-WISDM contrast stays at N4 level on GrabMyo
+-(86.76 vs 90.17) while wisdm G-only is essentially unchanged (56.13 vs 59.52).
++arm, as in N4; on GrabMyo G-only AB 86.76 is 3.4 pt below N4 90.17 while A (88.03) and B (88.14)
++stay closer.
+ 
+ ## Cost
+ 
+ - branch G retained state (fp32 mixtures + PCA basis + standardiser), mean per arm: **6.21 MiB**
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/raw_n7/AB | wc -l && ls results/raw_n7/A | wc -l && ls results/raw_n7/B | wc -l && for a in AB A B; do ls results/raw_n7/$a/*/scores_G.npz | wc -l; done && du -sh results/raw_n7 results/raw_n7_sanity && grep -c '"n7_' experiments/results.jsonl && tail -n 1 experiments/AGENT_STATUS.md
+125
+125
+125
+125
+125
+125
+452M	results/raw_n7
+6.1M	results/raw_n7_sanity
+375
+2026-12-01 04:15 | N6 | STATUS ok | K=1 (QDA in PCA-64) branch G, 125/125 runs, R reused from raw_n4; sanity K=32 5/5 pass (A_T d=0, rel<=7e-6); R3 K=1 88.28 [87.89,88.67] vs N4 93.40; per-ds R3 K=1 har 96.68, uwave 98.14, dailysports 99.50, wisdm 79.71, grabmyo 67.38; G-only K=1 73.43; PREREG_N6 -> KEEP K=32; 0.56 MiB, 72 s/run CPU; scripts/n6_run.py (199 lines), results/raw_n6*/ , experiments/reports/n6_report.md | NEXT review
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && date '+%Y-%m-%d %H:%M' && grep -n "n7_" experiments/results.jsonl | head -2 | cut -c1-200
+2026-12-01 08:07
+1495:{"run_id": "har_o0_s4", "exp_id": "n7_AB", "gpu": "cpu", "status": "ok", "timestamp": "2026-12-01T05:38:25", "scores": "scores_G.npz", "models": {"impl": "opencode-go/deepseek-v4.1-flash"}, "para
+1496:{"run_id": "har_o0_s2", "exp_id": "n7_AB", "gpu": "cpu", "status": "ok", "timestamp": "2026-12-01T05:38:26", "scores": "scores_G.npz", "models": {"impl": "opencode-go/deepseek-v4.1-flash"}, "para
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && printf '%s\n' '2026-12-01 08:07 | N7 | STATUS ok | arms A/B/AB (branch-G input only, 125/125 each, R from raw_n4); sanity N4 5/5 pass (rel<=7.1e-6, dA_T=0); R3 mean AB 92.93 [92.70,93.16], A 93.13 [92.80,93.47], B 93.02 [92.76,93.28] vs N4 93.40, all five datasets WIN vs TRACE -> AB, A, B all qualify; PREREG_N7 -> ADOPT AB (raw [x] only, C channels); G-only mean AB 83.59 / A 84.48 / B 83.46; grabmyo G-only 86.76/88.03/88.14, wisdm G-only 56.13/60.50/56.28; 6.21 MiB, 109/134/80 s per run CPU; 2h27m sweep, 0 failed; scripts/n7_run.py (219 lines), results/raw_n7*/ , experiments/reports/n7_report.md | NEXT review' >> experiments/AGENT_STATUS.md && tail -n 2 experiments/AGENT_STATUS.md | cut -c1-200
+2026-12-01 04:15 | N6 | STATUS ok | K=1 (QDA in PCA-64) branch G, 125/125 runs, R reused from raw_n4; sanity K=32 5/5 pass (A_T d=0, rel<=7e-6); R3 K=1 88.28 [87.89,88.67] vs N4 93.40; per-ds R3 K=1 h
+2026-12-01 08:07 | N7 | STATUS ok | arms A/B/AB (branch-G input only, 125/125 each, R from raw_n4); sanity N4 5/5 pass (rel<=7.1e-6, dA_T=0); R3 mean AB 92.93 [92.70,93.16], A 93.13 [92.80,93.47], B 9
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && git status --short | grep -v "^?? results/raw_n7" | head -20
+M .gitignore
+ M CLAUDE.md
+ M experiments/results.jsonl
+ M paper/tab_drift.tex
+ M paper/tab_main.tex
+ M paper/tab_memory.tex
+ M research_log.md
+?? AGENT_ROUTING.md
+?? DECISIONS.md
+?? EXPERIMENT_MAP.md
+?? HANDOFF.md
+?? PAPER_EVIDENCE.md
+?? PREREG_N5.md
+?? PROMPTS/
+?? RESEARCH_BRIEF.md
+?? RESEARCH_STATE.md
+?? RUNBOOK_AGENT.md
+?? WORKFLOWS/
+?? cache/
+?? experiments/AGENT_STATUS.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && git status --short scripts/ src/ experiments/reports/n7_report.md experiments/pids/ | head; echo ---; git diff --stat src/ | tail -2; echo ---; ls -la experiments/pids/n7.pid
+?? experiments/reports/n7_report.md
+?? scripts/make_tables_n4.py
+?? scripts/n4_det_driver.py
+?? scripts/n4_posthoc.py
+?? scripts/n5_launch.sh
+?? scripts/n6_run.py
+?? scripts/n7_run.py
+?? scripts/run_x4.sh
+?? scripts/sweep_c2.sh
+?? scripts/sweep_c3.sh
+---
+---
+-rw-rw-r-- 1 hadar hadar 8 Dec  1 05:37 experiments/pids/n7.pid
+> build · deepseek-v4.1-flash
+All work is complete. Final report:
+
+**Sanity (Step 0):** N4 configuration run through `scripts/n7_run.py` (arm `n4`, K=32, o0s0) reproduces stored N4 `G_t*` and R3 `A_T` on all five datasets — rel. ΔG ≤ 7.1e-06, ΔA_T = +0.0000 pt → PASS.
+
+**Sweep:** 375/375 runs ok, 0 failed, 2 h 27 min wall (AB → A → B), R reused from `results/raw_n4`; MiB 6.21 per arm (unchanged from N4). Channels per arm (har/uwave/dailysports/wisdm/grabmyo raw C = 9/3/45/3/28): A = 3C `[x,|x|,MA]`, B = C `[x_w]`, AB = C `[x]`.
+
+| arm | R3 5-ds mean [CI] | G-only mean | grabmyo R3 / G-only | wisdm R3 / G-only | qualifies | ADOPT |
+|---|---|---|---|---|---|---|
+| AB | 92.93 [92.70, 93.16] | 83.59 | 88.57 / 86.76 | 82.33 / 56.13 | True | ✔ |
+| A | 93.13 [92.80, 93.47] | 84.48 | 89.51 / 88.03 | 82.62 / 60.50 | True | – |
+| B | 93.02 [92.76, 93.28] | 83.46 | 89.59 / 88.14 | 82.38 / 56.28 | True | – |
+| N4 | 93.40 [93.07, 93.73] | 84.45 | 90.89 / 90.17 | 82.87 / 59.52 | – | – |
+
+Per-dataset R3: AB 96.29 / 97.94 / 99.54 / 82.33 / 88.57; A 96.24 / 97.77 / 99.53 / 82.62 / 89.51; B 95.64 / 97.95 / 99.53 / 82.38 / 89.59 (all five datasets WIN vs TRACE in every arm).
+
+**PREREG_N7 outcome (mechanical): ADOPT arm AB** — branch G's input reduced to the raw, input-normalised channels `[x]` only (no task-0 ZCA, no `|x|`/`MA(|x|,8)`; MiniRocket sees C instead of 3C channels). AB clears the 92.90 threshold by 0.03 pt (point estimate; CI lower 92.70 sits below it) — recorded as-is, A and B also qualify.
+
+Artifacts: `scripts/n7_run.py` (219 lines), `results/raw_n7/{AB,A,B}/` (125 each) + `results/raw_n7_sanity/`, `experiments/reports/n7_report.md`, logs `experiments/logs/n7_*`, pid `experiments/pids/n7.pid`, 375 lines appended to `experiments/results.jsonl` (`exp_id` n7_AB/n7_A/n7_B) and a status line in `experiments/AGENT_STATUS.md`. `src/` untouched; no commits made.

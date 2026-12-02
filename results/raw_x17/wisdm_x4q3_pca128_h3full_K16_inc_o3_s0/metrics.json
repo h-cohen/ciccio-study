@@ -1,0 +1,137 @@
+{
+  "final_acc": 68.15260915728543,
+  "pooled_acc": 68.04684922467831,
+  "avg_inc_acc": 78.62475908143905,
+  "forgetting": 9.800495870504372,
+  "per_task_final": [
+    67.40412979351032,
+    54.142857142857146,
+    71.7125382262997,
+    66.56891495601172,
+    88.27893175074183,
+    77.38619676945669,
+    84.54545454545455,
+    63.51145038167939,
+    39.823008849557525
+  ],
+  "per_task_best": [
+    98.82005899705014,
+    80.71428571428572,
+    82.41590214067278,
+    75.0733137829912,
+    90.50445103857567,
+    82.96622613803231,
+    84.84848484848484,
+    66.41221374045801,
+    39.823008849557525
+  ],
+  "run_id": "wisdm_x4q3_pca128_h3full_K16_inc_o3_s0",
+  "exp_id": "x17_gmm_incr",
+  "mode": "incremental",
+  "dataset": "wisdm",
+  "features": "x4q3",
+  "proj": "pca",
+  "p": 128,
+  "family": "inc",
+  "head_tag": "H3-full-K16",
+  "spec": {
+    "kind": "h3",
+    "cov": "full",
+    "K": 16,
+    "seed": 0,
+    "max_iter": 10
+  },
+  "order": 3,
+  "seed": 0,
+  "class_order": [
+    14,
+    3,
+    6,
+    10,
+    13,
+    5,
+    8,
+    12,
+    17,
+    1,
+    0,
+    15,
+    16,
+    2,
+    4,
+    9,
+    7,
+    11
+  ],
+  "task_classes": [
+    [
+      14,
+      3
+    ],
+    [
+      6,
+      10
+    ],
+    [
+      13,
+      5
+    ],
+    [
+      8,
+      12
+    ],
+    [
+      17,
+      1
+    ],
+    [
+      0,
+      15
+    ],
+    [
+      16,
+      2
+    ],
+    [
+      4,
+      9
+    ],
+    [
+      7,
+      11
+    ]
+  ],
+  "n_classes": 18,
+  "n_tasks": 9,
+  "d": 10026,
+  "n_fit": 14542,
+  "retained_mib": 23.15196990966797,
+  "time_sec": 24.58720850199461,
+  "timestamp": "2026-11-26T23:14:02",
+  "gpu": {
+    "device": "cuda:0",
+    "uuid": "GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248",
+    "gpu_name": "NVIDIA GeForce RTX 2080 Ti",
+    "vram_free_mib": 10667,
+    "torch_version": "2.5.1+cu121",
+    "torch_cuda": "12.1"
+  },
+  "feature_meta": {
+    "features": "x4q3",
+    "dataset": "wisdm",
+    "base_probe": "Q3",
+    "block_dims": {
+      "mini": 9996,
+      "n_kernels": 10000,
+      "n_input_channels": 9,
+      "classic": 24,
+      "cov": 6
+    },
+    "source": "x4 Q3",
+    "d": 10026,
+    "build_sec": 307.24708258360624,
+    "cache": "hit",
+    "cache_dir": "/mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/wisdm_s0",
+    "git_hash_now": "fc95230873f3f2ad8c1cd407f25469c0fd287a40"
+  }
+}

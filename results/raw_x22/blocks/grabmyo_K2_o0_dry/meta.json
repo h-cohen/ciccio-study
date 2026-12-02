@@ -1,0 +1,39 @@
+{
+  "dataset": "grabmyo",
+  "kernel": "K2",
+  "order": 0,
+  "seed": 0,
+  "n_kernels": 240,
+  "p": 32,
+  "pools": [
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5",
+    "p1l",
+    "p2l",
+    "p4l"
+  ],
+  "pool_cols": {
+    "p1": 1,
+    "p2": 1,
+    "p3": 1,
+    "p4": 9,
+    "p5": 12,
+    "p1l": 1,
+    "p2l": 1,
+    "p4l": 9
+  },
+  "raw_features": 240,
+  "n_channels": 84,
+  "n_timepoints": 128,
+  "n_fit": 1200,
+  "n_test": 1200,
+  "n_task0_fit": 141,
+  "max_rows": 1200,
+  "sec_freeze": 1.6937233433127403,
+  "sec_project": 19.72710894048214,
+  "sec_total": 28.35436276346445,
+  "dry": true
+}

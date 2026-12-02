@@ -1,0 +1,862 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by reading the spec and the files I need to reuse.
+[0m→ [0mRead experiments/specs/n1_main.md 
+[0m→ [0mRead experiments/specs/x1_offline.md 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/tscil_data.py 
+[0m→ [0mRead src/features.py 
+[0m→ [0mRead src/head.py 
+> build · deepseek-v4.1-flash
+[0m$ [0mls; echo ---; ls src scripts tests experiments results results/agg 2>/dev/null
+CLAUDE.md
+configs
+data
+DECISIONS.md
+experiments
+paper
+PREREG.md
+pyproject.toml
+research_log.md
+results
+scripts
+src
+tests
+third_party
+uv.lock
+---
+experiments:
+agent_logs
+logs
+pids
+reports
+reviews
+specs
+
+results:
+agg
+raw
+registry.csv
+
+results/agg:
+decision.csv
+main.csv
+
+scripts:
+download_tscil_data.sh
+make_tables.py
+__pycache__
+reference_numbers.py
+sweep_c2.sh
+sweep_c3.sh
+sweep_n1.sh
+
+src:
+features.py
+head.py
+__pycache__
+run_n1.py
+tscil_data.py
+
+tests:
+conftest.py
+__pycache__
+test_data.py
+test_features.py
+test_head.py
+test_make_tables.py
+test_n1.py
+[0m$ [0mnvidia-smi --query-gpu=index,memory.used,memory.total --format=csv 2>&1 | head -5; echo ---; nproc; echo ---; cat results/agg/main.csv 2>/dev/null | head -20
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+---
+40
+---
+dataset,cond,n_runs,n_orders,final_acc_mean,final_acc_sd_runs,final_acc_sd_orders,pooled_final_acc_mean,ci95_lo,ci95_hi,avg_inc_acc_mean,avg_forgetting_mean,oracle_final_acc_mean,memory_f32_mib,memory_f64_mib,trace_reported,trace_n0_reported,trace_memory_reported,ts_acl_reported
+har,C1,25,5,95.890865,0.706321,0.713260,95.904988,95.005236,96.776495,98.322336,3.609578,96.379371,381.605608,763.151564,90.060000,89.550000,4.940000,89.810000
+har,C2,25,5,96.185618,0.445979,0.376428,96.207669,95.718221,96.653016,98.373093,3.578596,96.719428,381.605608,763.151564,90.060000,89.550000,4.940000,89.810000
+uwave,C1,25,5,94.934096,1.151867,1.238101,94.944724,93.396790,96.471402,96.648453,4.399903,96.856794,381.678765,763.300992,93.220000,92.790000,6.100000,93.830000
+uwave,C2,25,5,95.060951,1.061798,1.058584,95.070910,93.746545,96.375357,96.765839,4.265956,96.800374,381.678765,763.300992,93.220000,92.790000,6.100000,93.830000
+uwave,C3,1,1,96.458264,,,96.454495,96.458264,96.458264,97.731202,2.032386,97.244907,1527.630436,3054.424904,93.220000,92.790000,6.100000,93.830000
+dailysports,C1,25,5,98.575926,0.289207,0.297984,98.575926,98.205930,98.945922,99.312206,0.802083,99.501852,382.061758,764.065340,98.520000,98.690000,12.010000,97.410000
+dailysports,C2,25,5,98.594444,0.265239,0.251828,98.594444,98.281759,98.907130,99.326252,0.781250,99.496296,382.061758,764.065340,98.520000,98.690000,12.010000,97.410000
+wisdm,C1,25,5,65.766484,5.615997,4.812481,65.800726,59.790999,71.741969,77.019049,13.579144,71.410548,382.057478,764.061060,80.020000,,11.960000,80.220000
+wisdm,C2,25,5,67.425276,4.066398,3.565652,67.449687,62.997933,71.852618,78.427626,12.569386,71.113572,382.057478,764.061060,80.020000,,11.960000,80.220000
+grabmyo,C1,25,5,56.165331,1.763742,0.585279,56.166113,55.438611,56.892050,71.772083,18.557750,57.388333,381.986964,763.914275,82.460000,73.820000,10.820000,61.800000
+5-dataset mean,C1,125,5,82.266540,,1.138071,82.278495,80.853438,83.679643,88.614826,8.189692,84.307380,381.878114,763.698646,88.850000,88.710000,9.170000,84.610000
+5-dataset mean,C2,100,5,89.316572,,0.996926,89.330677,88.078725,90.554420,93.223202,5.298797,91.032418,381.850902,763.644739,88.850000,88.710000,9.170000,84.610000
+5-dataset mean,C3,1,1,96.458264,,,96.454495,96.458264,96.458264,97.731202,2.032386,97.244907,1527.630436,3054.424904,88.850000,88.710000,9.170000,84.610000
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/run_n1.py 
+[0m$ [0mcat results/agg/main.csv | tail -8; echo ---; cat pyproject.toml; echo ---; ls experiments/agent_logs experiments/reports
+dailysports,C1,25,5,98.575926,0.289207,0.297984,98.575926,98.205930,98.945922,99.312206,0.802083,99.501852,382.061758,764.065340,98.520000,98.690000,12.010000,97.410000
+dailysports,C2,25,5,98.594444,0.265239,0.251828,98.594444,98.281759,98.907130,99.326252,0.781250,99.496296,382.061758,764.065340,98.520000,98.690000,12.010000,97.410000
+wisdm,C1,25,5,65.766484,5.615997,4.812481,65.800726,59.790999,71.741969,77.019049,13.579144,71.410548,382.057478,764.061060,80.020000,,11.960000,80.220000
+wisdm,C2,25,5,67.425276,4.066398,3.565652,67.449687,62.997933,71.852618,78.427626,12.569386,71.113572,382.057478,764.061060,80.020000,,11.960000,80.220000
+grabmyo,C1,25,5,56.165331,1.763742,0.585279,56.166113,55.438611,56.892050,71.772083,18.557750,57.388333,381.986964,763.914275,82.460000,73.820000,10.820000,61.800000
+5-dataset mean,C1,125,5,82.266540,,1.138071,82.278495,80.853438,83.679643,88.614826,8.189692,84.307380,381.878114,763.698646,88.850000,88.710000,9.170000,84.610000
+5-dataset mean,C2,100,5,89.316572,,0.996926,89.330677,88.078725,90.554420,93.223202,5.298797,91.032418,381.850902,763.644739,88.850000,88.710000,9.170000,84.610000
+5-dataset mean,C3,1,1,96.458264,,,96.454495,96.458264,96.458264,97.731202,2.032386,97.244907,1527.630436,3054.424904,88.850000,88.710000,9.170000,84.610000
+---
+[project]
+name = "minirocket-incremental-learning"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "aeon>=1.6",
+    "numpy>=2.4.6",
+    "pandas>=2.0,<3.1",
+    "pytest>=9.2.0",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+]
+
+[project.optional-dependencies]
+baseline = [
+    "ipython>=9.19.1",
+    "matplotlib>=3.11.2",
+    "numba>=0.68.1",
+    "psutil>=7.2.2",
+    "pytz>=2026.6",
+    "seaborn>=0.13.2",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "tsai>=0.2.17,<0.3",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv]
+# aeon 1.6 caps numba<0.64; the baseline extra pins numba>=0.68.1 for TSCIL soft-DTW.
+# numba is backward compatible, so override the cap instead of downgrading.
+override-dependencies = ["numba>=0.68.1"]
+---
+experiments/agent_logs:
+anchor.log
+data.log
+impl.log
+lit.log
+paper.log
+review_r1.log
+sweep_launch.log
+tables_fix.log
+x1.log
+
+experiments/reports:
+anchor_report.md
+data_report.md
+impl_report.md
+lit_report.md
+paper_report.md
+tables_fix.md
+> build · deepseek-v4.1-flash
+[0m$ [0mwc -l experiments/agent_logs/x1.log; tail -5 experiments/agent_logs/x1.log; echo ---; ls results/raw_x1 2>&1 | head; echo ---; git status --short | head -20
+158 experiments/agent_logs/x1.log
+impl_report.md
+lit_report.md
+paper_report.md
+tables_fix.md
+> build · deepseek-v4.1-flash
+---
+ls: cannot access 'results/raw_x1': No such file or directory
+---
+ M paper/tab_drift.tex
+ M paper/tab_main.tex
+ M paper/tab_memory.tex
+ M research_log.md
+?? DECISIONS.md
+?? experiments/agent_logs/
+?? experiments/specs/x1_offline.md
+?? results/
+?? scripts/sweep_c2.sh
+?? scripts/sweep_c3.sh
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import aeon, inspect
+print('aeon', aeon.__version__)
+from aeon.transformations.collection.convolution_based import MultiRocket, MiniRocket
+from aeon.transformations.collection import HydraTransformer
+print(inspect.signature(MultiRocket.__init__))
+print(inspect.signature(HydraTransformer.__init__))
+" 2>&1 | tail -20
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+ImportError: cannot import name 'HydraTransformer' from 'aeon.transformations.collection' (/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/aeon/transformations/collection/__init__.py)
+aeon 1.6.0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import aeon, inspect
+from aeon.transformations.collection.convolution_based import MultiRocket
+print('MultiRocket', inspect.signature(MultiRocket.__init__))
+import aeon.transformations.collection as c
+print([n for n in dir(c) if 'ydra' in n])
+from aeon.transformations.collection.hydra import HydraTransformer
+print('Hydra', inspect.signature(HydraTransformer.__init__))
+" 2>&1 | tail -10
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+ModuleNotFoundError: No module named 'aeon.transformations.collection.hydra'
+MultiRocket (self, n_kernels=6250, max_dilations_per_kernel=32, n_features_per_kernel=4, normalise=False, n_jobs=1, random_state=None)
+[]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls .venv/lib/python3.11/site-packages/aeon/transformations/collection/convolution_based/ && grep -rl "Hydra" .venv/lib/python3.11/site-packages/aeon/transformations/collection/ | head
+_hydra.py
+__init__.py
+_minirocket.py
+_multirocket.py
+__pycache__
+rocketGPU
+_rocket.py
+tests
+.venv/lib/python3.11/site-packages/aeon/transformations/collection/convolution_based/tests/test_hydra.py
+.venv/lib/python3.11/site-packages/aeon/transformations/collection/convolution_based/__pycache__/__init__.cpython-311.pyc
+.venv/lib/python3.11/site-packages/aeon/transformations/collection/convolution_based/__pycache__/_hydra.cpython-311.pyc
+.venv/lib/python3.11/site-packages/aeon/transformations/collection/convolution_based/__pycache__/_minirocket.cpython-311.pyc
+.venv/lib/python3.11/site-packages/aeon/transformations/collection/convolution_based/_minirocket.py
+.venv/lib/python3.11/site-packages/aeon/transformations/collection/convolution_based/__init__.py
+.venv/lib/python3.11/site-packages/aeon/transformations/collection/convolution_based/_hydra.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,80p .venv/lib/python3.11/site-packages/aeon/transformations/collection/convolution_based/_hydra.py
+"""Hydra Transformer."""
+
+__maintainer__ = ["TonyBagnall"]
+__all__ = ["HydraTransformer"]
+
+import numpy as np
+import pandas as pd
+from sklearn.utils import check_random_state
+
+from aeon.transformations.collection import BaseCollectionTransformer
+from aeon.utils.validation import check_n_jobs
+from aeon.utils.validation._dependencies import _check_soft_dependencies
+
+
+class HydraTransformer(BaseCollectionTransformer):
+    """Hydra Transformer.
+
+    The algorithm utilises convolutional kernels grouped into ``g`` groups per dilation
+    with ``k`` kernels per group. It transforms input time series using these kernels
+    and counts the kernels representing the closest match to the input at each time
+    point. This counts for each group are then concatenated and returned.
+
+    The algorithm combines aspects of both Rocket (convolutional approach)
+    and traditional dictionary methods (pattern counting), It extracts features from
+    both the base series and first-order differences of the series.
+
+    Parameters
+    ----------
+    n_kernels : int, default=8
+        Number of kernels per group.
+    n_groups : int, default=64
+        Number of groups per dilation.
+    max_num_channels : int, default=8
+        Maximum number of channels to use for each dilation.
+    n_jobs : int, default=1
+        The number of jobs to run in parallel for both `fit` and `predict`.
+        ``-1`` means using all processors.
+    random_state : int, RandomState instance or None, default=None
+        If `int`, random_state is the seed used by the random number generator;
+        If `RandomState` instance, random_state is the random number generator;
+        If `None`, the random number generator is the `RandomState` instance used
+        by `np.random`.
+    output_type : str, default='tensor'
+        The output type of the transformer.
+        Can be either 'tensor' or 'numpy' or 'dataframe'.
+        If 'tensor', the output will be a PyTorch tensor. If 'numpy', the output
+        will be a NumPy array. If 'dataframe', the output will be a pandas DataFrame.
+
+
+    See Also
+    --------
+    HydraClassifier
+    MultiRocketHydraClassifier
+
+    Notes
+    -----
+    Original code: https://github.com/angus924/hydra
+
+    References
+    ----------
+    .. [1] Dempster, A., Schmidt, D.F. and Webb, G.I., 2023. Hydra: Competing
+        convolutional kernels for fast and accurate time series classification.
+        Data Mining and Knowledge Discovery, pp.1-27.
+
+    Examples
+    --------
+    >>> from aeon.transformations.collection.convolution_based import HydraTransformer
+    >>> from aeon.testing.data_generation import make_example_3d_numpy
+    >>> X, _ = make_example_3d_numpy(n_cases=10, n_channels=1, n_timepoints=12,
+    ...                              random_state=0)
+    >>> clf = HydraTransformer(random_state=0)  # doctest: +SKIP
+    >>> clf.fit(X)  # doctest: +SKIP
+    HydraTransformer(random_state=0)
+    >>> clf.transform(X)[0]  # doctest: +SKIP
+    tensor([0.6077, 1.3868, 0.2571,  ..., 1.0000, 1.0000, 2.0000])
+    """
+
+    _tags = {
+        "capability:multivariate": True,
+        "capability:multithreading": True,
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import torch; print('torch', torch.__version__)
+import inspect
+from aeon.transformations.collection.convolution_based import HydraTransformer
+print(inspect.signature(HydraTransformer.__init__))
+src=inspect.getsource(HydraTransformer._transform)
+print(src[:1500])
+" 2>&1 | tail -40
+torch 2.15.0+cpu
+(self, n_kernels=8, n_groups=64, max_num_channels=8, n_jobs=1, random_state=None, output_type='tensor')
+    def _transform(self, X, y=None):
+        transformed = self._hydra(torch.tensor(X).float())
+        if (self.output_type == "numpy") or (self.output_type == "dataframe"):
+            transformed = transformed.detach().numpy()
+        if self.output_type == "dataframe":
+            transformed = pd.DataFrame(transformed)
+        return transformed
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat > /tmp/probe.py <<'EOF'
+import os
+for v in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","NUMEXPR_NUM_THREADS","VECLIB_MAXIMUM_THREADS","NUMBA_NUM_THREADS"):
+    os.environ[v]="4"
+import numpy as np, time
+from aeon.transformations.collection.convolution_based import MiniRocket, MultiRocket, HydraTransformer
+rng=np.random.default_rng(0)
+X=rng.standard_normal((12,3,200)).astype(np.float32)
+for name,tr in [("mini",MiniRocket(n_kernels=100)),("multi",MultiRocket(n_kernels=100)),("multi6250",MultiRocket(n_kernels=6250)),("hydra",HydraTransformer(n_kernels=8,n_groups=64,n_jobs=1,random_state=0,output_type="numpy"))]:
+    t=time.time(); Z=tr.fit_transform(X); print(name, Z.shape, f"{time.time()-t:.2f}s")
+EOF
+uv run python /tmp/probe.py 2>&1 | tail -10
+mini (12, 84) 31.13s
+multi (12, 672) 65.23s
+multi6250 (12, 49728) 0.69s
+hydra (12, 5120) 0.24s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat > /tmp/probe2.py <<'EOF'
+import os
+for v in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","NUMEXPR_NUM_THREADS","VECLIB_MAXIMUM_THREADS","NUMBA_NUM_THREADS"):
+    os.environ[v]="4"
+import numpy as np
+from aeon.transformations.collection.convolution_based import MiniRocket, MultiRocket, HydraTransformer
+rng=np.random.default_rng(0)
+for L,C in [(200,3),(128,28)]:
+    X=rng.standard_normal((16,C,L)).astype(np.float32)
+    h=HydraTransformer(n_kernels=8,n_groups=64,n_jobs=1,random_state=0,output_type="numpy").fit_transform(X)
+    m=MiniRocket(n_kernels=10000,n_jobs=1,random_state=0).fit_transform(X)
+    print(f"L={L} C={C} hydra={h.shape[1]} mini={m.shape[1]}", flush=True)
+    for nk in (700,900,1100,1300):
+        Z=MultiRocket(n_kernels=nk,n_jobs=1,random_state=0).fit_transform(X)
+        print(f"  multi nk={nk} d={Z.shape[1]} ratio={Z.shape[1]/nk:.3f}", flush=True)
+EOF
+uv run python /tmp/probe2.py 2>&1 | tail -15
+L=200 C=3 hydra=5120 mini=9996
+  multi nk=700 d=5376 ratio=7.680
+  multi nk=900 d=6720 ratio=7.467
+  multi nk=1100 d=8736 ratio=7.942
+  multi nk=1300 d=10080 ratio=7.754
+L=128 C=28 hydra=4096 mini=9996
+  multi nk=700 d=5376 ratio=7.680
+  multi nk=900 d=6720 ratio=7.467
+  multi nk=1100 d=8736 ratio=7.942
+  multi nk=1300 d=10080 ratio=7.754
+> build · deepseek-v4.1-flash
+[0m$ [0mfree -g; echo ---; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+from src.tscil_data import load_dataset, DATASETS
+import numpy as np
+for ds in ['wisdm','grabmyo']:
+    Xtr,ytr,Xte,yte=load_dataset(ds)
+    print(ds,'train',Xtr.shape,'test',Xte.shape,'classes',DATASETS[ds]['n_classes'])
+    print('  per-class train counts', np.bincount(ytr).min(), np.bincount(ytr).max(), 'total', ytr.size)
+" 2>&1 | tail -8
+total        used        free      shared  buff/cache   available
+Mem:             251          44          93           2         113         202
+Swap:              1           1           0
+---
+wisdm train (18184, 3, 200) test (6062, 3, 200) classes 18
+  per-class train counts 934 1079 total 18184
+grabmyo train (36120, 28, 128) test (12040, 28, 128) classes 16
+  per-class train counts 2257 2258 total 36120
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tests/conftest.py 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat scripts/sweep_n1.sh; echo ---; head -3 experiments/pids/*.pid 2>/dev/null; ls experiments/pids
+#!/usr/bin/env bash
+mkdir -p experiments/logs experiments/pids
+
+for COND in C1 C3 C2; do
+  for DATASET in uwave har dailysports wisdm grabmyo; do
+    echo "START ${DATASET} ${COND} $(date -Is)"
+    set +e
+    uv run python -m src.run_n1 \
+      --dataset "$DATASET" \
+      --cond "$COND" \
+      --orders 0-4 \
+      --seeds 0-4 \
+      --n-jobs 6 \
+      --threads 4
+    rc=$?
+    set -e
+    echo "DONE ${DATASET} ${COND} exit=${rc}"
+  done
+done
+---
+==> experiments/pids/anchor_agent.pid <==
+2104491
+
+==> experiments/pids/anchor_uwave.pid <==
+2111932
+
+==> experiments/pids/data.pid <==
+2077828
+
+==> experiments/pids/impl.pid <==
+2104490
+
+==> experiments/pids/lit.pid <==
+2077826
+
+==> experiments/pids/paper.pid <==
+2277952
+
+==> experiments/pids/review_r1.pid <==
+2172844
+
+==> experiments/pids/sweep_c2.pid <==
+2642693
+
+==> experiments/pids/sweep_c3.pid <==
+2820334
+
+==> experiments/pids/sweep_n1.pid <==
+2189968
+
+==> experiments/pids/tables_fix.pid <==
+2191481
+
+==> experiments/pids/x1_agent.pid <==
+2930490
+anchor_agent.pid
+anchor_uwave.pid
+data.pid
+impl.pid
+_launch.py
+lit.pid
+paper.pid
+review_r1.pid
+sweep_c2.pid
+sweep_c3.pid
+sweep_n1.pid
+tables_fix.pid
+x1_agent.pid
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for p in sweep_c2 sweep_c3 x1_agent; do pid=$(cat experiments/pids/$p.pid); ps -p $pid -o pid,etime,stat --no-headers 2>/dev/null | sed "s/^/$p /"; done; echo ---; uptime
+sweep_c2 2642693    03:52:45 S
+sweep_c3 2820334    01:14:56 S
+x1_agent 2930490       05:19 S
+---
+ 04:20:01 up 226 days, 16:10, 25 users,  load average: 30.39, 30.22, 31.28
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "set_num_threads\|n_jobs\|numba" .venv/lib/python3.11/site-packages/aeon/transformations/collection/convolution_based/_hydra.py | head -30
+11:from aeon.utils.validation import check_n_jobs
+35:    n_jobs : int, default=1
+91:        n_jobs=1,
+98:        self.n_jobs = n_jobs
+105:        self._n_jobs = check_n_jobs(self.n_jobs)
+118:        torch.set_num_threads(self._n_jobs)
+> build · deepseek-v4.1-flash
+Now I'll write the tests (TDD) and the implementation.
+[0m← [0mWrite tests/test_x1.py
+Created file successfully: tests/test_x1.py
+> build · deepseek-v4.1-flash
+[0m← [0mWrite src/x1_offline.py
+Created file successfully: src/x1_offline.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x1_offline.py
+Index: src/x1_offline.py
+===================================================================
+--- src/x1_offline.py
++++ src/x1_offline.py
+@@ -220,28 +220,34 @@
+     return int(best_nk)
+ 
+ 
+ def make_transforms(feat: str, seed: int, scale: dict, X_pilot: np.ndarray):
+-    """Untransformed aeon objects for one feature set, in concatenation order."""
++    """Untransformed aeon objects for one feature set, in concatenation order.
++
++    Returns ``(transforms, kernels)`` where ``kernels`` records the counts used.
++    """
+     from aeon.transformations.collection.convolution_based import (
+         HydraTransformer,
+         MiniRocket,
+         MultiRocket,
+     )
+ 
+     trs = []
++    kernels = {"mini": int(scale["mini"]), "multi": None,
++               "hydra_k": int(scale["hydra_k"]), "hydra_g": int(scale["hydra_g"])}
+     for part in FEATURE_PARTS[feat]:
+         if part == "mini":
+             trs.append(MiniRocket(n_kernels=int(scale["mini"]), n_jobs=1, random_state=seed))
+         elif part == "multi":
+             nk = int(scale["multi"]) if scale["multi"] else choose_multi_kernels(X_pilot)
++            kernels["multi"] = int(nk)
+             trs.append(MultiRocket(n_kernels=nk, n_jobs=1, random_state=seed))
+         else:
+             trs.append(HydraTransformer(
+                 n_kernels=int(scale["hydra_k"]), n_groups=int(scale["hydra_g"]),
+                 n_jobs=1, random_state=seed, output_type="numpy",
+             ))
+-    return trs
++    return trs, kernels
+ 
+ 
+ def featurize(trs, X: np.ndarray) -> np.ndarray:
+     """Concatenate the float64 feature blocks of every fitted transform."""
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x1_offline.py
+Index: src/x1_offline.py
+===================================================================
+--- src/x1_offline.py
++++ src/x1_offline.py
+@@ -300,9 +300,9 @@
+     y_val = y_tr[val_idx]
+     y_tst = y_te[test_idx]
+ 
+     t0 = time.perf_counter()
+-    trs = make_transforms(feat, seed, cfg["scale"], X_fit[:8])
++    trs, kernels = make_transforms(feat, seed, cfg["scale"], X_fit[:8])
+     for tr in trs:
+         tr.fit(X_fit)
+     Phi_fit = featurize(trs, X_fit)
+     t_xform += time.perf_counter() - t0
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x1_offline.py
+Index: src/x1_offline.py
+===================================================================
+--- src/x1_offline.py
++++ src/x1_offline.py
+@@ -312,9 +312,8 @@
+     t_xform += time.perf_counter() - t0
+ 
+     d = int(Phi_fit.shape[1])
+     assert Phi_val.shape[1] == d and Phi_tst.shape[1] == d
+-    assert d + 1 <= MAX_PRIMAL_D or feat in FEATURE_SETS  # dual path would be used
+ 
+     t0 = time.perf_counter()
+     mean, std = standardize_all(Phi_fit)
+     Z_fit = standardize_apply(Phi_fit, mean, std)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x1_offline.py
+Index: src/x1_offline.py
+===================================================================
+--- src/x1_offline.py
++++ src/x1_offline.py
+@@ -390,15 +390,9 @@
+             "solve": float(t_solve),
+             "evaluate": float(t_eval),
+             "total": float(total),
+         },
+-        "n_kernels": {
+-            "mini": int(cfg["scale"]["mini"]),
+-            "multi": int(cfg["scale"]["multi"]) if cfg["scale"]["multi"]
+-            else (choose_multi_kernels(X_fit[:8]) if "multi" in FEATURE_PARTS[feat] else None),
+-            "hydra_k": int(cfg["scale"]["hydra_k"]),
+-            "hydra_g": int(cfg["scale"]["hydra_g"]),
+-        },
++        "n_kernels": kernels,
+         "threads": int(cfg["threads"]),
+         "aeon_version": cfg["aeon_version"],
+         "numpy_version": np.__version__,
+         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x1_offline.py
+Index: src/x1_offline.py
+===================================================================
+--- src/x1_offline.py
++++ src/x1_offline.py
+@@ -261,8 +261,40 @@
+ 
+ # --------------------------------------------------------------------------- #
+ # one run
+ # --------------------------------------------------------------------------- #
++def _append_results_jsonl(metrics: dict) -> None:
++    """One JSON line per run in experiments/results.jsonl (flock-protected)."""
++    import fcntl
++
++    path = REPO_ROOT / "experiments" / "results.jsonl"
++    path.parent.mkdir(parents=True, exist_ok=True)
++    line = json.dumps({
++        "run_id": metrics["run_id"],
++        "exp_id": "x1_offline",
++        "timestamp": metrics["timestamp"],
++        "gpu": None,
++        "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": None},
++        "params": {"dataset": metrics["dataset"], "feat": metrics["feat"],
++                   "seed": metrics["seed"], "d": metrics["d"],
++                   "n_kernels": metrics["n_kernels"], "threads": metrics["threads"]},
++        "metrics": {"acc_std": metrics["acc_std"], "acc_ext": metrics["acc_ext"],
++                    "macro_std": metrics["macro_std"], "macro_ext": metrics["macro_ext"],
++                    "lambda_std": metrics["lambda_std"],
++                    "lambda_ext": metrics["lambda_ext"]},
++        "duration_sec": metrics["time_sec"]["total"],
++        "status": "ok",
++        "notes": "dry_run" if metrics["dry_run"] else "",
++    })
++    with open(path, "a") as fh:
++        fcntl.flock(fh, fcntl.LOCK_EX)
++        try:
++            fh.write(line + "\n")
++            fh.flush()
++        finally:
++            fcntl.flock(fh, fcntl.LOCK_UN)
++
++
+ def run_one(dataset: str, feat: str, seed: int, cfg: dict) -> dict:
+     """One (dataset, feature set, seed) cell; writes metrics.json + config.json."""
+     t_start = time.perf_counter()
+     dry = bool(cfg["dry_run"])
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x1_offline.py
+Index: src/x1_offline.py
+===================================================================
+--- src/x1_offline.py
++++ src/x1_offline.py
+@@ -438,8 +438,9 @@
+         "n_test": int(test_idx.size), "n_kernels": metrics["n_kernels"],
+         "early_stop_used": False,  # ridge has no iterative training
+         "split": "per-class 80/10/10, np.random.default_rng(seed), all classes",
+     }, indent=2) + "\n")
++    _append_results_jsonl(metrics)
+     return metrics
+ 
+ 
+ # --------------------------------------------------------------------------- #
+
+> build · deepseek-v4.1-flash
+Now run the tests.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run pytest -q tests/test_x1.py 2>&1 | tail -25
+........F                                                                [100%]
+=================================== FAILURES ===================================
+________________________ test_pooled_and_macro_accuracy ________________________
+
+    def test_pooled_and_macro_accuracy():
+        pred = np.array([0, 0, 1, 1, 2, 2])
+        target = np.array([0, 1, 1, 1, 0, 2])
+        pooled = x1.accuracy_pooled(pred, target)
+        macro = x1.accuracy_macro(pred, target)
+>       assert np.isclose(pooled, 100.0 * 3 / 6)
+E       assert np.False_
+E        +  where np.False_ = <function isclose at 0x7f53d0710ff0>(66.66666666666666, ((100.0 * 3) / 6))
+E        +    where <function isclose at 0x7f53d0710ff0> = np.isclose
+
+tests/test_x1.py:113: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_x1.py::test_pooled_and_macro_accuracy - assert np.False_
+1 failed, 8 passed in 0.86s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x1.py
+Index: tests/test_x1.py
+===================================================================
+--- tests/test_x1.py
++++ tests/test_x1.py
+@@ -109,7 +109,7 @@
+     pred = np.array([0, 0, 1, 1, 2, 2])
+     target = np.array([0, 1, 1, 1, 0, 2])
+     pooled = x1.accuracy_pooled(pred, target)
+     macro = x1.accuracy_macro(pred, target)
+-    assert np.isclose(pooled, 100.0 * 3 / 6)
+-    # class 0: 1/2, class 1: 1/2, class 2: 1/1 -> mean 2/3
+-    assert np.isclose(macro, 100.0 * (0.5 + 0.5 + 1.0) / 3)
++    assert np.isclose(pooled, 100.0 * 4 / 6)
++    # class 0: 1/2, class 1: 2/3, class 2: 1/1
++    assert np.isclose(macro, 100.0 * (0.5 + 2.0 / 3.0 + 1.0) / 3)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run pytest -q tests/test_x1.py 2>&1 | tail -5
+.........                                                                [100%]
+9 passed in 0.58s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && mkdir -p experiments/logs && timeout 1800 uv run python -m src.x1_offline --datasets wisdm,grabmyo --feats F1-F5 --threads 8 --dry-run 2>&1 | tail -30
+[x1] datasets=['wisdm', 'grabmyo'] feats=['F1', 'F2', 'F3', 'F4', 'F5'] seeds=[0] threads=8 dry_run=True aeon=1.6.0
+[x1] wisdm_F1_s0_dry: d=420 acc_std=32.60 acc_ext=32.60 lam_std=31.62 lam_ext=31.62 edge=False/False total=7s
+[x1] wisdm_F2_s0_dry: d=1344 acc_std=29.10 acc_ext=29.10 lam_std=1000 lam_ext=1000 edge=False/False total=86s
+[x1] wisdm_F3_s0_dry: d=160 acc_std=19.70 acc_ext=19.70 lam_std=3.162 lam_ext=3.162 edge=False/False total=2s
+[x1] wisdm_F4_s0_dry: d=1504 acc_std=29.60 acc_ext=29.60 lam_std=316.2 lam_ext=316.2 edge=False/False total=4s
+[x1] wisdm_F5_s0_dry: d=580 acc_std=30.00 acc_ext=30.00 lam_std=10 lam_ext=10 edge=False/False total=3s
+[x1] grabmyo_F1_s0_dry: d=420 acc_std=40.20 acc_ext=40.20 lam_std=1000 lam_ext=1000 edge=False/False total=9s
+[x1] grabmyo_F2_s0_dry: d=1344 acc_std=35.50 acc_ext=35.50 lam_std=1e+04 lam_ext=1e+04 edge=True/False total=8s
+[x1] grabmyo_F3_s0_dry: d=128 acc_std=24.80 acc_ext=24.80 lam_std=1000 lam_ext=1000 edge=False/False total=6s
+[x1] grabmyo_F4_s0_dry: d=1472 acc_std=36.00 acc_ext=36.00 lam_std=3162 lam_ext=3162 edge=False/False total=9s
+[x1] grabmyo_F5_s0_dry: d=548 acc_std=40.10 acc_ext=40.10 lam_std=3162 lam_ext=3162 edge=False/False total=7s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 1800 uv run python -m src.x1_offline --datasets wisdm --feats F1 --seeds 0 --threads 8 2>&1 | tail -5
+[x1] note: spec datasets are wisdm + grabmyo
+[x1] datasets=['wisdm'] feats=['F1'] seeds=[0] threads=8 dry_run=False aeon=1.6.0
+[x1] wisdm_F1_s0: d=9996 acc_std=70.55 acc_ext=70.55 lam_std=100 lam_ext=100 edge=False/False total=252s
+[x1] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/results/agg/x1_offline.csv
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import json
+m=json.load(open('results/raw_x1/wisdm_F1_s0/metrics.json'))
+print(m['d'], m['n_fit'], m['n_val'], m['n_test'], m['solver'])
+print(m['time_sec'])
+"
+9996 14542 1832 6062 primal
+{'transform': 83.1276819370687, 'standardize': 2.8416267558932304, 'gram_eigh': 157.43664675205946, 'solve': 6.182113837450743, 'evaluate': 0.7106145359575748, 'total': 251.57433247566223}
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x1_offline.py
+Index: src/x1_offline.py
+===================================================================
+--- src/x1_offline.py
++++ src/x1_offline.py
+@@ -560,8 +560,10 @@
+     p.add_argument("--datasets", default="wisdm,grabmyo")
+     p.add_argument("--feats", default="F1-F5")
+     p.add_argument("--seeds", default="0-4")
+     p.add_argument("--threads", type=int, default=8)
++    p.add_argument("--n-jobs", type=int, default=1,
++                   help="parallel runs; n_jobs * threads must be <= 8 (node cap)")
+     p.add_argument("--results-dir", default=str(REPO_ROOT / "results"))
+     p.add_argument("--dry-run", action="store_true",
+                    help="1 seed, tiny kernels, 400 fit / 400 val / 1000 test samples")
+     return p
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x1_offline.py
+Index: src/x1_offline.py
+===================================================================
+--- src/x1_offline.py
++++ src/x1_offline.py
+@@ -572,8 +572,12 @@
+ def main(argv=None) -> list[dict]:
+     args = build_parser().parse_args(argv)
+     if args.threads < 1 or args.threads > 8:
+         raise SystemExit("--threads must be in 1..8 (shared node cap)")
++    if args.n_jobs < 1 or args.n_jobs * args.threads > 8:
++        raise SystemExit(
++            f"--n-jobs * --threads = {args.n_jobs * args.threads} > 8 (shared node cap)"
++        )
+     for var in THREAD_ENV_VARS:
+         os.environ[var] = str(args.threads)
+ 
+     datasets = [d.strip() for d in args.datasets.split(",") if d.strip()]
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x1_offline.py
+Index: src/x1_offline.py
+===================================================================
+--- src/x1_offline.py
++++ src/x1_offline.py
+@@ -602,18 +602,31 @@
+           f"threads={args.threads} dry_run={args.dry_run} aeon={cfg['aeon_version']}",
+           flush=True)
+ 
+     results = []
+-    for dataset in datasets:
+-        for feat in feats:
+-            for seed in seeds:
+-                m = run_one(dataset, feat, seed, cfg)
+-                results.append(m)
+-                print(f"[x1] {m['run_id']}: d={m['d']} "
+-                      f"acc_std={m['acc_std']:.2f} acc_ext={m['acc_ext']:.2f} "
+-                      f"lam_std={m['lambda_std']:.4g} lam_ext={m['lambda_ext']:.4g} "
+-                      f"edge={m['edge_std']}/{m['edge_ext']} "
+-                      f"total={m['time_sec']['total']:.0f}s", flush=True)
++    cells = [(dataset, feat, seed) for dataset in datasets
++             for feat in feats for seed in seeds]
++    if args.n_jobs == 1:
++        for dataset, feat, seed in cells:
++            m = run_one(dataset, feat, seed, cfg)
++            results.append(m)
++            print(f"[x1] {m['run_id']}: d={m['d']} "
++                  f"acc_std={m['acc_std']:.2f} acc_ext={m['acc_ext']:.2f} "
++                  f"lam_std={m['lambda_std']:.4g} lam_ext={m['lambda_ext']:.4g} "
++                  f"edge={m['edge_std']}/{m['edge_ext']} "
++                  f"total={m['time_sec']['total']:.0f}s", flush=True)
++    else:
++        from joblib import Parallel, delayed
++
++        results = Parallel(n_jobs=args.n_jobs, verbose=10)(
++            delayed(run_one)(dataset, feat, seed, cfg) for dataset, feat, seed in cells
++        )
++        for m in results:
++            print(f"[x1] {m['run_id']}: d={m['d']} "
++                  f"acc_std={m['acc_std']:.2f} acc_ext={m['acc_ext']:.2f} "
++                  f"lam_std={m['lambda_std']:.4g} lam_ext={m['lambda_ext']:.4g} "
++                  f"edge={m['edge_std']}/{m['edge_ext']} "
++                  f"total={m['time_sec']['total']:.0f}s", flush=True)
+     if not args.dry_run:
+         path = aggregate(cfg["results_dir"])
+         print(f"[x1] wrote {path}", flush=True)
+     return results
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x1_offline.py
+Index: src/x1_offline.py
+===================================================================
+--- src/x1_offline.py
++++ src/x1_offline.py
+@@ -424,8 +424,9 @@
+             "total": float(total),
+         },
+         "n_kernels": kernels,
+         "threads": int(cfg["threads"]),
++        "threads_env": os.environ.get("OMP_NUM_THREADS"),
+         "aeon_version": cfg["aeon_version"],
+         "numpy_version": np.__version__,
+         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
+         "test_used_for_reporting_only": True,
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run python -m src.x1_offline --datasets wisdm --feats F1 --threads 4 --n-jobs 2 --dry-run 2>&1 | tail -5 && uv run python -c "
+import json;m=json.load(open('results/raw_x1/wisdm_F1_s0_dry/metrics.json'));print('env threads',m['threads_env'],'cfg',m['threads'])"
+[x1] datasets=['wisdm'] feats=['F1'] seeds=[0] threads=4 dry_run=True aeon=1.6.0
+[Parallel(n_jobs=2)]: Using backend LokyBackend with 2 concurrent workers.
+[Parallel(n_jobs=2)]: Done   1 tasks      | elapsed:    7.7s
+[x1] wisdm_F1_s0_dry: d=420 acc_std=32.60 acc_ext=32.60 lam_std=31.62 lam_ext=31.62 edge=False/False total=7s
+env threads 4 cfg 4
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run python -m src.x1_offline --datasets wisdm,grabmyo --feats F1-F5 --seeds 0-4 --threads 4 --n-jobs 2 > experiments/logs/x1.log 2>&1 &
+echo $! > experiments/pids/x1.pid; sleep 30; cat experiments/pids/x1.pid; ps -p $(cat experiments/pids/x1.pid) -o pid,etime,stat --no-headers; tail -5 experiments/logs/x1.log
+2954230
+2954230       00:30 S
+[x1] datasets=['wisdm', 'grabmyo'] feats=['F1', 'F2', 'F3', 'F4', 'F5'] seeds=[0, 1, 2, 3, 4] threads=4 dry_run=False aeon=1.6.0
+[Parallel(n_jobs=2)]: Using backend LokyBackend with 2 concurrent workers.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && while kill -0 $(cat experiments/pids/x1.pid) 2>/dev/null; do sleep 60; done; echo "X1_PROCESS_EXITED"
+Command moved to the background (shell ID: sh_215b0d586001Om9q9QsXiCzYeu).
+PID: 2955140
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_215b0d586001Om9q9QsXiCzYeu.out
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 420; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -6 experiments/logs/x1.log; echo ---; for f in results/raw_x1/wisdm_F1_s*/metrics.json; do uv run python -c "
+import json,sys; m=json.load(open('$f')); print(m['run_id'], m['d'], round(m['acc_std'],2), round(m['acc_ext'],2), m['lambda_ext'], m['time_sec']['total'])" 2>/dev/null; done
+[x1] datasets=['wisdm', 'grabmyo'] feats=['F1', 'F2', 'F3', 'F4', 'F5'] seeds=[0, 1, 2, 3, 4] threads=4 dry_run=False aeon=1.6.0
+[Parallel(n_jobs=2)]: Using backend LokyBackend with 2 concurrent workers.
+[Parallel(n_jobs=2)]: Done   1 tasks      | elapsed:  6.8min
+---
+wisdm_F1_s0_dry 420 32.6 32.6 31.622776601683793 7.156752746552229
+wisdm_F1_s0 9996 70.55 70.55 100.0 410.0576706491411
+wisdm_F1_s1 9996 71.45 71.45 316.2277660168379 450.5655889697373
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && while kill -0 $(cat experiments/pids/x1.pid) 2>/dev/null; do sleep 60; done; echo "X1_PROCESS_EXITED"
+Command moved to the background (shell ID: sh_215b7897b00127j62F30LS3wx0).
+PID: 2969173
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_215b7897b00127j62F30LS3wx0.out
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat results/agg/x1_offline.csv
+dataset,feat,d,n_seeds,acc_std_mean,acc_std_sd,acc_ext_mean,acc_ext_sd,macro_std_mean,macro_ext_mean,lambda_std_mean,lambda_ext_mean,edge_std_n,edge_ext_n,time_mean_sec,solver,c1_main,c1_main_sd,tscil_offline_cnn
+wisdm,F1,9996,1,70.55427251732101,,70.55427251732101,,70.49824784505343,70.49824784505343,100.0,100.0,0,0,251.57433247566223,primal,65.766484,5.615997,85.83
+> build · deepseek-v4.1-flash
+Full sweep launched (2 workers × 4 threads, 50 runs, PID recorded in `experiments/pids/x1.pid`, log `experiments/logs/x1.log`). Early WISDM F1 runs: 70.55 / 71.45 (C2 reference 67.43). Waiting for completion.
+[90mwaiting for 1 background job[0m

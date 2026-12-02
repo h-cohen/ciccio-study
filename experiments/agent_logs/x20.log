@@ -1,0 +1,1268 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by reading the spec and understanding the current state of the repo.
+[0m✗ [0mRead HANDOFF.md failed
+[91m[1mError: [0mFile not found: /mnt5/home/hadar/projects/minirocket-incremental-learning/HANDOFF.md
+[0m→ [0mRead experiments/specs/x20_kestrel_encoder.md 
+> build · deepseek-v4.1-flash
+[0m$ [0mls /mnt5/home/hadar/projects/minirocket-incremental-learning && echo "---SRC---" && ls /mnt5/home/hadar/projects/minirocket-incremental-learning/src && echo "---TESTS---" && ls /mnt5/home/hadar/projects/minirocket-incremental-learning/tests && echo "---EXPERIMENTS---" && ls /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments
+cache
+CLAUDE.md
+configs
+data
+DECISIONS.md
+experiments
+gpu
+paper
+PREREG.md
+pyproject.toml
+research_log.md
+results
+rolling_status.html
+rolling_status.md
+scripts
+src
+tests
+third_party
+uv.lock
+---SRC---
+featcache.py
+features.py
+gpu_probe.py
+gpu_ridge.py
+head.py
+__pycache__
+rosa.py
+run_n1.py
+tscil_data.py
+x10b_fast.py
+x10_mrh.py
+x11_rocket.py
+x13_heads.py
+x13_minirocket.py
+x13_probe.py
+x13_report.py
+x14_heads.py
+x15_trees.py
+x16_rosa.py
+x17_gmm_incr.py
+x18_clean.py
+x19_calibration.py
+x1_offline.py
+x2_probe.py
+x3_wide_lift.py
+x4_grabmyo.py
+x5_perchannel.py
+x6_incremental.py
+x7_kernel_ceiling.py
+x8_width_curve.py
+x9_gcv.py
+---TESTS---
+conftest.py
+__pycache__
+test_data.py
+test_features.py
+test_head.py
+test_make_tables.py
+test_n1.py
+test_x10.py
+test_x11.py
+test_x13.py
+test_x14.py
+test_x16.py
+test_x17_gmm_incr.py
+test_x18.py
+test_x19.py
+test_x1.py
+test_x2.py
+test_x3.py
+test_x4.py
+test_x5.py
+test_x6.py
+test_x7.py
+test_x8.py
+test_x9.py
+---EXPERIMENTS---
+agent_logs
+ATTEMPTS.md
+logs
+pids
+reports
+results.jsonl
+reviews
+specs
+[0m$ [0mnvidia-smi --query-gpu=index,uuid,memory.used,memory.total,utilization.gpu --format=csv
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls experiments/reports | tail -30 && echo "---PIDS---" && ls experiments/pids 2>/dev/null && echo "---SPECS---" && ls experiments/specs
+x16_stage1_dry.md.lock
+x16_stage1.md
+x16_stage1.md.lock
+x17_report.md
+x2_report.md
+x3_report.md
+x4_report.md
+x5_report.md
+x6_report.md
+x7_report.md
+x8_report.md
+x9_report.md
+x9_rest_grabmyo_c1_o0_report.md
+x9_rest_grabmyo_c1_o1_report.md
+x9_rest_grabmyo_c1_o2_report.md
+x9_rest_grabmyo_c1_o3_report.md
+x9_rest_grabmyo_lift_o0_report.md
+x9_rest_grabmyo_lift_o1_report.md
+x9_rest_grabmyo_lift_o2_report.md
+x9_rest_grabmyo_lift_o3_report.md
+x9_rest_grabmyo_lift_o4_report.md
+x9_rest_wisdm_c1_o0_report.md
+x9_rest_wisdm_c1_o1_report.md
+x9_rest_wisdm_c1_o2_report.md
+x9_rest_wisdm_c1_o3_report.md
+x9_rest_wisdm_c1_o4_report.md
+x9_wisdm_o1_report.md
+x9_wisdm_o2_report.md
+x9_wisdm_o3_report.md
+x9_wisdm_o4_report.md
+---PIDS---
+anchor_agent.pid
+anchor_uwave.pid
+data.pid
+impl.pid
+_launch.py
+lit.pid
+paper.pid
+review_r1.pid
+sweep_c2.pid
+sweep_c3.pid
+sweep_n1.pid
+tables_fix.pid
+x10_agent.pid
+x10b_agent.pid
+x10b.pid
+x10.pid
+x11_agent.pid
+x11.pid
+x12_agent.pid
+x12_arccos.pid
+x12_featcache.pid
+x12_lift.pid
+x12_ridge.pid
+x13_agent.pid
+x13_audit.pid
+x13_build_all_grabmyo.pid
+x13_build_base_grabmyo.pid
+x13_build_base_wisdm.pid
+x13_build_desc_grabmyo.pid
+x13_build_desc_wisdm.pid
+x13_build_spat_grabmyo.pid
+x13_build_spec_grabmyo.pid
+x13fix.pid
+x13_n1_all4_lift.pid
+x13_n1_all4_ridge.pid
+x13_n1_ppv_lift.pid
+x13_n1_ppvmax_lift.pid
+x13_n1_ppvmax_ridge.pid
+x13_n1_ppvmpv_lift.pid
+x13_n1_ppvmpv_ridge.pid
+x13_n1_ppv_ridge.pid
+x13_n2_spec_lift.pid
+x13_n2_spec_lift_rerun.pid
+x13_n2_spec_ridge.pid
+x13_n3_spat_lift.pid
+x13_n3_spat_lift_rerun.pid
+x13_n3_spat_ridge.pid
+x13_n4_ens2.pid
+x13_n4_ens4.pid
+x13_n4_ens8.pid
+x13_n4_width160k.pid
+x13_n4_width40k.pid
+x13_n4_width80k.pid
+x13_n5_lda1024.pid
+x13_n5_lda256.pid
+x13_n5_lda512.pid
+x13_n5_qda1024.pid
+x13_n5_qda256.pid
+x13_n5_qda512.pid
+x13_n6_bestpool_w160k.pid
+x13_n6_fbbp_w160k.pid
+x13_n6_fb_lift20k.pid
+x13_n6_fb_w160k.pid
+x13_wisdm_base_ens8.pid
+x13_wisdm_base_ppvmpv_w160k.pid
+x13_wisdm_base_w160k.pid
+x13_wisdm_desc_fbbp_w160k.pid
+x13_wisdm_desc_fb_w160k.pid
+x13_wisdm_w160k.pid
+x14_agent.pid
+x14_audit.pid
+x14_build_wisdm_x13base.pid
+x14_build_wisdm_x4q3.pid
+x14_gmyo_inc_pca.pid
+x14_gmyo_inc_rnd.pid
+x14_gmyo_x13base_pca_h5.pid
+x14_gmyo_x13base_pca.pid
+x14_gmyo_x13base_rnd.pid
+x14_gmyo_x4q3_pca_h5.pid
+x14_gmyo_x4q3_pca.pid
+x14_gmyo_x4q3_rnd_h5.pid
+x14_gmyo_x4q3_rnd.pid
+x14_wisdm_inc_pca.pid
+x14_wisdm_inc_rnd.pid
+x14_wisdm_x13base_pca.pid
+x14_wisdm_x13base_rnd_h5.pid
+x14_wisdm_x13base_rnd.pid
+x14_wisdm_x4q3_pca_h5.pid
+x14_wisdm_x4q3_pca.pid
+x14_wisdm_x4q3_rnd_h5.pid
+x14_wisdm_x4q3_rnd.pid
+x15_agent.pid
+x15.pid
+x16_agent.pid
+x16_build_grabmyo_fm.pid
+x16_build_grabmyo_fr.pid
+x16_build_wisdm_fm.pid
+x16_build_wisdm_fr.pid
+x16_dry.pid
+x16_fb1_p256.pid
+x16_fb1.pid
+x16_fb2_p256.pid
+x16_fb2.pid
+x16_sweep_grabmyo.pid
+x16_sweep_grabmyo_refine.pid
+x16_sweep_wisdm.pid
+x17_agent.pid
+x18_agent.pid
+x18_clean.pid
+x19_agent.pid
+x1_agent.pid
+x1.pid
+x20_agent.pid
+x2_agent.pid
+x2.pid
+x3_agent.pid
+x3.pid
+x4_agent.pid
+x4.pid
+x5_agent.pid
+x5.pid
+x6_agent.pid
+x6.pid
+x7_agent.pid
+x7.pid
+x8_agent.pid
+x8.pid
+x9_agent.pid
+x9.pid
+x9_rest.pid
+x9_wisdm_o1.pid
+x9_wisdm_o2.pid
+x9_wisdm_o3.pid
+x9_wisdm_o4.pid
+---SPECS---
+n1_main.md
+x10_multirocket_hydra.md
+x11_rocket_max.md
+x12_gpu.md
+x13_novel.md
+x14_nonlinear_heads.md
+x15_trees.md
+x16_rosa.md
+x18_clean.md
+x19_calibration.md
+x1_offline.md
+x20_kestrel_encoder.md
+x2_probe.md
+x3_wide_lift.md
+x4_grabmyo.md
+x5_perchannel.md
+x6_incremental.md
+x7_kernel_ceiling.md
+x8_width_curve.md
+x9_gcv.md
+[0m$ [0mnvidia-smi --query-gpu=index,uuid,memory.used,memory.total,utilization.gpu --format=csv 2>&1 | head -40; echo "EXIT=$?"
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+EXIT=0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l src/tscil_data.py src/head.py src/x4_grabmyo.py src/x17_gmm_incr.py src/x19_calibration.py src/gpu_ridge.py src/features.py 2>&1
+226 src/tscil_data.py
+   128 src/head.py
+   615 src/x4_grabmyo.py
+   438 src/x17_gmm_incr.py
+  1467 src/x19_calibration.py
+   627 src/gpu_ridge.py
+   115 src/features.py
+  3616 total
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nvidia-smi -L 2>&1 | head -20; echo "=== Q ==="; nvidia-smi --query-gpu=index,uuid,memory.used --format=csv,noheader 2>&1 | head -20
+GPU 0: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1)
+GPU 1: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798)
+GPU 2: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-a867db5d-e391-4ccc-825a-8443e68b59a3)
+Unable to determine the device handle for gpu 0000:61:00.0: Unknown Error
+GPU 4: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248)
+Unable to determine the device handle for gpu 0000:B2:00.0: Unknown Error
+GPU 6: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57)
+GPU 7: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4)
+=== Q ===
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/tscil_data.py 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for i in 0 1 2 4 6 7; do echo -n "GPU$i: "; nvidia-smi --id=$i --query-gpu=uuid,memory.used,memory.total,utilization.gpu --format=csv,noheader 2>&1 | head -2; done
+GPU0: GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1, 4122 MiB, 11264 MiB, 88 %
+GPU1: GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798, 4 MiB, 11264 MiB, 1 %
+GPU2: GPU-a867db5d-e391-4ccc-825a-8443e68b59a3, 4 MiB, 11264 MiB, 0 %
+GPU4: GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248, 984 MiB, 11264 MiB, 6 %
+GPU6: GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57, 2152 MiB, 11264 MiB, 45 %
+GPU7: GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4, 2178 MiB, 11264 MiB, 31 %
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/head.py 
+[0m→ [0mRead src/x17_gmm_incr.py 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "FIT\|fit_rows\|val\|0.8\|split" src/x4_grabmyo.py | head -40
+18:    Q4  best of Q1-Q3 by **val** accuracy -> standardize -> fixed Gaussian
+22:targets, lambda chosen on val over the standard and extended grids, test used
+72:from src.run_n1 import split_indices  # noqa: E402
+122:    bands = np.array_split(np.arange(power.shape[2]), N_BANDS)
+151:        evals, evecs = np.linalg.eigh(flat[i:i + chunk])
+152:        assert evals.size > 0 and evals.min() > 0.0, "matrix is not SPD"
+153:        lg = (evecs * np.log(evals)[..., None, :]) @ np.swapaxes(evecs, -1, -2)
+184:def raw_block(kind: str, dataset: str, X_fit, X_val, X_tst, seed: int, cfg: dict):
+185:    """Unstandardized block (fit, val, test) + metadata for one feature kind."""
+193:        A = [emg_channels(X) for X in (X_fit, X_val, X_tst)]
+198:        Z = tuple(classic_emg_features(X) for X in (X_fit, X_val, X_tst))
+201:        Z = tuple(cov_tangent_features(X) for X in (X_fit, X_val, X_tst))
+212:def probe_features(probe: str, dataset: str, X_fit, X_val, X_tst, seed: int, cfg: dict):
+213:    """Standardized concatenated block (fit, val, test) + metadata for Q1-Q3."""
+217:        (Pf, Pv, Pt), meta, d = raw_block(kind, dataset, X_fit, X_val, X_tst, seed, cfg)
+239:    """standardize -> fixed Gaussian R (N(0,1/d)) -> ReLU; blocks (fit, val, test)."""
+247:    R = x2.random_projection(d, int(m), seed)  # one matrix for all splits
+262:# Q4 base selection (val accuracy only, never test)
+265:    """Best of Q1-Q3 by val accuracy; ties go to the earlier probe."""
+276:    best = max(latest.values(), key=lambda m: (m["val_acc_ext"], -order[m["probe"]]))
+300:        "metrics": {"val_acc_ext": metrics["val_acc_ext"],
+342:    # dev split identical to x1 / x2 / x3 (per-class 80/10/10, all classes)
+343:    rng_split = np.random.default_rng(seed)
+344:    fit_idx, early_idx, val_idx = split_indices(y_tr, list(range(n_classes)), rng_split)
+351:        fit_idx, val_idx = _sub(fit_idx, 400), _sub(val_idx, 400)
+359:    X_fit, X_val, X_tst = X_tr[fit_idx], X_tr[val_idx], X_te[test_idx]
+360:    y_fit, y_val, y_tst = y_tr[fit_idx], y_tr[val_idx], y_te[test_idx]
+364:        Pf, Pv, Pt, meta = probe_features(base_probe, dataset, X_fit, X_val, X_tst,
+370:        Pf, Pv, Pt, meta = probe_features(probe, dataset, X_fit, X_val, X_tst,
+374:    del X_tr, X_te, X_fit, X_val, X_tst
+387:    Z_val = standardize_apply(Pv, mean, std)
+393:    ev = x2.fit_eval(Z_fit, Y_fit, Z_val, y_val, Z_tst, y_tst,
+395:    del Z_fit, Z_val, Z_tst, Y_fit
+417:        "n_val": int(val_idx.size),
+425:        "val_acc_std": ev["val_acc_std"],
+426:        "val_acc_ext": ev["val_acc_ext"],
+431:        "val_accs_std": ev["val_accs_std"],
+432:        "val_accs_ext": ev["val_accs_ext"],
+439:            "evaluate": ev["time_sec"]["evaluate"],
+455:        "n_fit": int(fit_idx.size), "n_val": int(val_idx.size),
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls gpu && echo "---" && head -60 gpu/pyproject.toml 2>/dev/null && echo "---MAIN PYPROJECT---" && head -40 pyproject.toml
+pyproject.toml
+uv.lock
+---
+[project]
+name = "mgil-gpu"
+version = "0.1.0"
+description = "Isolated CUDA environment for the x12_gpu fast path (does not touch the CPU env)"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "aeon==1.6.0",
+    "numba==0.68.1",
+    "numpy==2.4.6",
+    "pandas>=2.0,<3.1",
+    "scikit-learn==1.9.1",
+    "scipy==1.17.1",
+    "torch==2.5.1+cu121",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu121" }
+
+[[tool.uv.index]]
+name = "pytorch-cu121"
+url = "https://download.pytorch.org/whl/cu121"
+explicit = true
+
+[tool.uv]
+# aeon 1.6 caps numba<0.64; same override as the repo root (numba is backward compatible).
+override-dependencies = ["numba>=0.68.1"]
+---MAIN PYPROJECT---
+[project]
+name = "minirocket-incremental-learning"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "aeon>=1.6",
+    "lightgbm>=4.7.0",
+    "numpy>=2.4.6",
+    "pandas>=2.0,<3.1",
+    "pytest>=9.2.0",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+    "xgboost>=3.2.0",
+]
+
+[project.optional-dependencies]
+baseline = [
+    "ipython>=9.19.1",
+    "matplotlib>=3.11.2",
+    "numba>=0.68.1",
+    "psutil>=7.2.2",
+    "pytz>=2026.6",
+    "seaborn>=0.13.2",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "tsai>=0.2.17,<0.3",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv]
+# aeon 1.6 caps numba<0.64; the baseline extra pins numba>=0.68.1 for TSCIL soft-DTW.
+# numba is backward compatible, so override the cap instead of downgrading.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def split_indices" -A 30 src/run_n1.py
+89:def split_indices(y: np.ndarray, classes, rng) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+90-    """Stratified per-class 80/10/10 split into fit / early-stop / val indices.
+91-
+92-    ``n_fit = int(0.8 n)`` and ``n_early = int(0.1 n)`` per class; the remainder is
+93-    validation.  The early-stop part is unused by the ridge head (no iterative
+94-    training) but is kept so the protocol's split is identical for every method.
+95-    """
+96-    fit, early, val = [], [], []
+97-    for c in classes:
+98-        idx = np.flatnonzero(y == c)
+99-        if idx.size < 3:
+100-            raise AssertionError(f"class {c} has only {idx.size} train samples")
+101-        perm = rng.permutation(idx.size)
+102-        idx = idx[perm]
+103-        n_fit = int(0.8 * idx.size)
+104-        n_early = int(0.1 * idx.size)
+105-        fit.append(idx[:n_fit])
+106-        early.append(idx[n_fit:n_fit + n_early])
+107-        val.append(idx[n_fit + n_early:])
+108-    fit = np.sort(np.concatenate(fit))
+109-    early = np.sort(np.concatenate(early))
+110-    val = np.sort(np.concatenate(val))
+111-    assert fit.size + early.size + val.size == sum(
+112-        int(np.count_nonzero(y == c)) for c in classes
+113-    )
+114-    return fit, early, val
+115-
+116-
+117-def git_hash() -> tuple[str, bool]:
+118-    try:
+119-        sha = subprocess.run(
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -rn "x1_offline\|split_indices" src/x18_clean.py | head -20; echo ---; grep -n "0.8\|fit_idx\|early_idx\|val_idx" src/x1_offline.py | head -20
+---
+102:def gram_with_bias(Z: np.ndarray, chunk: int = 2048) -> np.ndarray:
+316:    fit_idx, early_idx, val_idx = split_indices(y_tr, list(range(n_classes)), rng_split)
+321:        fit_idx, val_idx = _sub(fit_idx, 400), _sub(val_idx, 400)
+328:    X_fit = X_tr[fit_idx]
+329:    X_val = X_tr[val_idx]
+331:    y_fit = y_tr[fit_idx]
+332:    y_val = y_tr[val_idx]
+398:        "n_fit": int(fit_idx.size),
+399:        "n_early_stop": int(early_idx.size),
+400:        "n_val": int(val_idx.size),
+438:        "n_fit": int(fit_idx.size), "n_val": int(val_idx.size),
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x1_offline.py [90m[offset=300, limit=60][0m
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n '1,80p' experiments/specs/x18_clean.md
+# Spec x18_clean — leak-free incremental per-class GMM
+
+Status: implemented in `src/x18_clean.py`, tests in `tests/test_x18.py`.
+This spec is retrospective (the task statement arrived as a direct instruction);
+it records the contract the code and reviewer must satisfy.
+
+## Hypothesis / goal
+
+x17's per-class GMM result (GrabMyo A_T 82.21 at p=128) was obtained on the
+cached `x4q3` features, whose upstream blocks were z-scored with statistics
+over **all fit classes**. That is a leak for a task-incremental protocol.
+Goal: measure the same head with nothing but task-0 fit data informing any
+fitted statistic, and with two kernel banks (ROCKET, MiniRocket).
+
+## Protocol
+
+* Datasets: GrabMyo (16 classes, 8 tasks), WISDM (18 classes, 9 tasks).
+* Class orders o=0..4: `np.random.RandomState(1234+o).permutation(C)`
+  (equals `tscil_data.class_order(dataset, o)`).
+* 2 classes per task (TSCIL grouping), seed 0.
+* Input channels: `[x, |x|, env(window 8)]` (`x4.emg_channels`) applied after
+  the dataset input normalisation (`features.normalize_input`: identity for
+  GrabMyo, TSCIL LayerNorm for WISDM; non-fitted).
+* Extras (data free, per sample, on the normalised `x`): `x4.classic_emg_features`
+  (8 per channel) concatenated with `x4.cov_tangent_features` (upper triangle
+  of the matrix log of `x x^T / L + 1e-6 I`). No per-block z-score.
+* V1: aeon `Rocket(n_kernels=10000, normalise=False, random_state=0)`,
+  PPV columns only (even columns). Kernel draw is data free; the transform is
+  built once per dataset.
+* V2: aeon `MiniRocket(n_kernels=10000, random_state=0)`, fitted **only** on
+  the task-0 fit rows of that order; features recomputed per order.
+* Frozen statistics: mean/std per feature and PCA (p=128 or 256) fitted on
+  task-0 fit rows only, applied to fit/val/test unchanged.
+* Head: x14 `GMMHead(n_classes, "full", K=16, seed=0, max_iter=10)`; one GMM
+  per class fitted when the class arrives, never updated; argmax class
+  log-likelihood over seen classes, equal priors.
+
+## Metrics
+
+A_T (mean over tasks of task-test accuracy at the end), pooled final
+accuracy, average incremental accuracy, forgetting, retained MiB (fp32
+standardiser + PCA + GMM state). Five orders per cell; report mean ± SD and
+the 95% t CI (df=4).
+
+## Acceptance criteria
+
+* `tests/test_x18.py` passes: MiniRocket fit receives only task-0 rows; frozen
+  standardiser/PCA are unchanged when non-task-0 rows are perturbed; GMM is
+  identical under batch vs task-by-task fitting; class order matches the
+  protocol.
+* `--dry-run` completes end to end on both variants.
+* Report `experiments/reports/x18_report.md` has per-run rows, per
+  (dataset, variant, p) mean ± SD and 95% CI vs TRACE (GrabMyo 82.46,
+  WISDM 80.02) and vs x17 (GrabMyo 82.21).
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x18_clean.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/featcache.py 
+[0m→ [0mRead tests/test_x18.py 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "^def \|^class " src/x9_gcv.py src/x13_heads.py src/gpu_ridge.py | head -60
+src/x9_gcv.py:59:def _preparse_threads(argv):
+src/x9_gcv.py:114:def gcv_curves(head: RecursiveRidge, grid) -> dict:
+src/x9_gcv.py:146:def _curves_from_spectrum(S: np.ndarray, B: np.ndarray, n: int,
+src/x9_gcv.py:186:def solve_from_decomp(S: np.ndarray, U: np.ndarray, B: np.ndarray,
+src/x9_gcv.py:196:def gcv_solve(head: RecursiveRidge, grid, keep_decomp: bool = False):
+src/x9_gcv.py:217:def dual_curves(Phi: np.ndarray, labels: np.ndarray, n_classes_seen: int,
+src/x9_gcv.py:257:def gcv_from_samples(Phi: np.ndarray, labels: np.ndarray, n_classes_seen: int,
+src/x9_gcv.py:282:def _solve_dual(Phi: np.ndarray, Vp: np.ndarray, Gv: np.ndarray,
+src/x9_gcv.py:293:def solution_from_decomp(decomp: dict, lam: float) -> np.ndarray:
+src/x9_gcv.py:306:def _append_results_jsonl(metrics: dict) -> None:
+src/x9_gcv.py:340:def _c1_blocks(tr, mean, std, X_fit, X_val, X_tst):
+src/x9_gcv.py:350:def run_protocol(dataset: str, order_idx: int, seed: int, cfg: dict,
+src/x9_gcv.py:630:def run_one(dataset: str, method: str, order_idx: int, seed: int, cfg: dict,
+src/x9_gcv.py:697:def load_rows(results_dir: str | Path) -> list[dict]:
+src/x9_gcv.py:710:def read_c1(dataset: str, results_dir: str | Path) -> float | None:
+src/x9_gcv.py:724:def x6_reference(dataset: str, results_dir: str | Path) -> tuple[float, int] | None:
+src/x9_gcv.py:740:def _fmt_lambdas(lams) -> str:
+src/x9_gcv.py:744:def write_report(results_dir: str | Path, path: str | Path) -> Path:
+src/x9_gcv.py:808:def parse_int_list(spec: str) -> list[int]:
+src/x9_gcv.py:824:def build_parser() -> argparse.ArgumentParser:
+src/x9_gcv.py:844:def main(argv=None) -> list[dict]:
+src/x9_gcv.py:902:def _git_hash() -> tuple[str, bool]:
+src/x13_heads.py:40:def eigh_plan_local(n: int, device) -> dict:
+src/x13_heads.py:48:def peak_mib(device) -> int:
+src/x13_heads.py:59:def _linear_kernel_blocks(Zf, Zv, Zt, device, col_chunk: int = COL_CHUNK):
+src/x13_heads.py:80:def _chol_factor(mat: torch.Tensor, lam: float):
+src/x13_heads.py:102:def solve_ridge_dual_linear(Kf, Kv, Kt, Y, y_val, y_tst, lambdas, device,
+src/x13_heads.py:159:def solve_ridge(Zf, Y, Zv, y_val, Zt, y_tst, lambdas, device) -> dict:
+src/x13_heads.py:182:def lift_matrix(Z: np.ndarray, R32: np.ndarray, device,
+src/x13_heads.py:212:def _lift_scores_all_lambdas(L, mean, std, Y, R32, Zv, Zt, lambdas, device):
+src/x13_heads.py:278:def _select_from_scores(val_scores, test_scores, y_val, y_tst, lambdas):
+src/x13_heads.py:291:def solve_lift(Zf, Y, Zv, y_val, Zt, y_tst, R32, lambdas, device) -> dict:
+src/x13_heads.py:307:def solve_lift_ensemble(Zf, Y, Zv, y_val, Zt, y_tst, M, seeds, lambdas,
+src/x13_heads.py:354:def solve_lift_width(Zf, Y, Zv, y_val, Zt, y_tst, M, seed, lambdas,
+src/x13_heads.py:429:def _ledoit_wolf_from_moments(n, mean, cov, s4, v3, sxx):
+src/x13_heads.py:452:class ClassStats:
+src/x13_heads.py:496:def _chol_logdet_solve(cov: np.ndarray):
+src/x13_heads.py:512:class GaussianHead:
+src/x13_heads.py:573:class PCAProjector:
+src/gpu_ridge.py:51:def gpu_memory_used_mib(gpu_id: int) -> int:
+src/gpu_ridge.py:60:def select_device(gpu_id: int, max_used_mib: int = MAX_USED_MIB):
+src/gpu_ridge.py:94:def _free_bytes(device) -> int:
+src/gpu_ridge.py:101:def standardize_np(blocks, chunk_rows: int = 8192):
+src/gpu_ridge.py:131:def one_hot(y: np.ndarray, n_classes: int) -> np.ndarray:
+src/gpu_ridge.py:138:def select_lambda(accs, grid) -> int:
+src/gpu_ridge.py:146:def accuracy(pred, target) -> float:
+src/gpu_ridge.py:153:def macro_accuracy(pred, target) -> float:
+src/gpu_ridge.py:161:def _to_gpu(a: np.ndarray, device, dtype=torch.float32):
+src/gpu_ridge.py:167:def _with_bias(Z: torch.Tensor) -> torch.Tensor:
+src/gpu_ridge.py:172:def _gemm(A: torch.Tensor, B: torch.Tensor) -> torch.Tensor:
+src/gpu_ridge.py:178:def chol_solve(L: torch.Tensor, B: torch.Tensor) -> torch.Tensor:
+src/gpu_ridge.py:195:def eigh_plan(n: int, device, prefer_fp64: bool = True) -> dict:
+src/gpu_ridge.py:216:def check_sources(mat: torch.Tensor, seed: int = 0) -> dict:
+src/gpu_ridge.py:229:def eig_checks(src: dict, U: torch.Tensor, w: torch.Tensor) -> dict:
+src/gpu_ridge.py:254:def _eigh(mat: torch.Tensor, plan: dict):
+src/gpu_ridge.py:265:def _grid_from_eig(U, w, C, Vval_e, Vtst_e, y_val, y_tst, lambdas):
+src/gpu_ridge.py:290:def solve_ridge(Z_fit, Y, Z_val, y_val, Z_tst, y_tst, lambdas, device,
+src/gpu_ridge.py:365:def lift_block(Z: torch.Tensor, R: torch.Tensor, chunk: int = LIFT_CHUNK):
+src/gpu_ridge.py:375:def lift_stats(Z: torch.Tensor, R: torch.Tensor):
+src/gpu_ridge.py:395:def solve_lift_ridge(Z_fit, Y, Z_val, y_val, Z_tst, y_tst, R, lambdas,
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "lift\|relu" src/x13_heads.py | head -30; echo ---; grep -n "def " src/x2_probe.py | head -30
+6:    lift         standardised features -> fixed Gaussian ReLU lift (M=20000) ->
+8:    ens          K independent lifts (M each, different seeds); separate exact
+10:    width        one lift of width M (M + 1 > n_fit), solved through its
+11:                 n_fit x n_fit linear kernel (identical to ridge on the lift).
+180:# lift
+182:def lift_matrix(Z: np.ndarray, R32: np.ndarray, device,
+184:    """L = relu(Z R) (n, M) fp32 on device + column mean/std (float64 stats)."""
+197:            Lt = torch.relu(Zb @ Rb)
+212:def _lift_scores_all_lambdas(L, mean, std, Y, R32, Zv, Zt, lambdas, device):
+215:    L is the fit-split lift matrix relu(Z_fit R); the val/test score vectors
+216:    [lift(Z), 1] @ U are recomputed from R in column blocks (never stored).
+255:                Lb = (torch.relu(Zb @ Rb) - mub) / sdb
+269:    info = {"solver": "lift_primal_eigh", "n": int(m),
+273:            "time_sec": {"lift_gram": float(t_gram), "eigh": float(t_eigh),
+291:def solve_lift(Zf, Y, Zv, y_val, Zt, y_tst, R32, lambdas, device) -> dict:
+292:    """Single lift (M + 1 <= n_fit): streamed exact primal ridge on relu(Z R)."""
+295:    assert m + 1 <= Zf.shape[0], "use solve_lift_width when M + 1 > n_fit"
+296:    L, mean, std = lift_matrix(Zf, R32, device)
+297:    val, test, info = _lift_scores_all_lambdas(L, mean, std, Y, R32, Zv, Zt,
+300:    res.update({"d": m, "n_fit": int(Zf.shape[0]), "path": "lift_primal",
+307:def solve_lift_ensemble(Zf, Y, Zv, y_val, Zt, y_tst, M, seeds, lambdas,
+309:    """K independent lifts, separate ridge heads, logits averaged."""
+320:        L, mean, std = lift_matrix(Zf, R32, device)
+321:        val, test, info = _lift_scores_all_lambdas(L, mean, std, Y, R32, Zv,
+345:                "path": f"lift_ensemble_K{K}", "members": per_member,
+347:                "solver": f"lift_ensemble_K{K}",
+354:def solve_lift_width(Zf, Y, Zv, y_val, Zt, y_tst, M, seed, lambdas,
+356:    """One lift of width M (M + 1 > n_fit) via its n_fit x n_fit linear kernel."""
+359:    assert M + 1 > n, "use solve_lift when M + 1 <= n_fit"
+363:    # pass 1: column statistics of relu(Z R) on the fit split
+---
+55:def _preparse_threads(argv):
+103:def random_projection(d: int, m: int, seed: int) -> np.ndarray:
+113:def random_lift(Phi: np.ndarray, m: int, seed: int) -> np.ndarray:
+123:def derivative_channels(X: np.ndarray) -> np.ndarray:
+133:def envelope_channels(X: np.ndarray, window: int = ENV_WINDOW) -> tuple[np.ndarray, np.ndarray]:
+145:def zscore_channels(X_fit: np.ndarray, X_val: np.ndarray, X_tst: np.ndarray):
+163:def _mini_features(X_fit, X_val, X_tst, seed: int, n_kernels: int):
+177:def _norm_inputs(probe: str, dataset: str, X_fit, X_val, X_tst):
+186:def probe_features(probe: str, dataset: str, X_fit, X_val, X_tst,
+258:def fit_eval(Z_fit, Y_fit, Z_val, y_val, Z_tst, y_tst, max_primal_d=None):
+302:def _append_results_jsonl(metrics: dict) -> None:
+336:def run_one(dataset: str, probe: str, seed: int, cfg: dict,
+355:        def _sub(idx, n):
+472:def select_p6(results: list[dict]) -> list[dict]:
+483:def _row_label(m: dict) -> str:
+508:def _sort_key(m: dict):
+515:def write_report(results_dir: str | Path, path: str | Path) -> Path:
+560:def parse_probes(spec: str) -> list[str]:
+580:def build_parser() -> argparse.ArgumentParser:
+594:def main(argv=None) -> list[dict]:
+623:    def _emit(m: dict):
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x9_gcv.py [90m[limit=210, offset=100][0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/features.py 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls data/processed/GRABMyo 2>/dev/null && du -sh data/processed/GRABMyo 2>/dev/null
+state_test.pkl
+state_train.pkl
+x_test.pkl
+x_train.pkl
+1.3G	data/processed/GRABMyo
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 600 uv run --project gpu python -c "
+import numpy as np, pickle, time
+t=time.time()
+with open('data/processed/GRABMyo/state_train.pkl','rb') as f: ytr=pickle.load(f)
+with open('data/processed/GRABMyo/state_test.pkl','rb') as f: yte=pickle.load(f)
+ytr=np.asarray(ytr).reshape(-1); yte=np.asarray(yte).reshape(-1)
+print('train',ytr.shape,'test',yte.shape,'classes',np.unique(ytr))
+print('per-class train', np.bincount(ytr)[:20])
+print('per-class test', np.bincount(yte)[:20])
+print('time',time.time()-t)
+"
+Traceback (most recent call last):
+  File "<string>", line 8, in <module>
+TypeError: Cannot cast array data from dtype('float64') to dtype('int64') according to the rule 'safe'
+train (36120,) test (12040,) classes [ 0.  1.  2.  3.  4.  5.  6.  7.  8.  9. 10. 11. 12. 13. 14. 15.]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 600 uv run --project gpu python -c "
+import numpy as np, pickle, time
+with open('data/processed/GRABMyo/state_train.pkl','rb') as f: ytr=np.asarray(pickle.load(f)).reshape(-1)
+with open('data/processed/GRABMyo/state_test.pkl','rb') as f: yte=np.asarray(pickle.load(f)).reshape(-1)
+print('train',ytr.shape,'test',yte.shape)
+print('per-class train', np.bincount(ytr.astype(int)))
+print('per-class test', np.bincount(yte.astype(int)))
+"
+train (36120,) test (12040,)
+per-class train [2257 2258 2258 2257 2258 2257 2258 2257 2258 2258 2257 2257 2257 2258
+ 2258 2257]
+per-class test [753 752 752 753 752 753 752 753 752 752 753 753 753 752 752 753]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def emg_channels" -A 20 src/x4_grabmyo.py
+97:def emg_channels(X: np.ndarray, window: int = ENV_WINDOW) -> np.ndarray:
+98-    """[x, |x|, env] stacked along the channel axis; identity input norm."""
+99-    X = np.asarray(X, dtype=np.float32)
+100-    assert X.ndim == 3 and np.isfinite(X).all()
+101-    amp, env = x2.envelope_channels(X, window)
+102-    A = np.concatenate([X, amp, env], axis=1)
+103-    assert A.shape == (X.shape[0], 3 * X.shape[1], X.shape[2])
+104-    assert np.isfinite(A).all()
+105-    return A
+106-
+107-
+108-def classic_emg_features(X: np.ndarray) -> np.ndarray:
+109-    """8 classic EMG features per channel, data free: (n, 8 * C) float64."""
+110-    X = np.asarray(X, dtype=np.float64)
+111-    assert X.ndim == 3 and np.isfinite(X).all()
+112-    n, C, L = X.shape
+113-    assert n > 0 and C > 0 and L >= 2 * N_BANDS
+114-
+115-    log_power = np.log(np.mean(X ** 2, axis=2) + LOG_EPS)      # (n, C)
+116-    mean_abs = np.mean(np.abs(X), axis=2)                      # (n, C)
+117-    waveform_len = np.sum(np.abs(np.diff(X, axis=2)), axis=2)  # (n, C)
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def make_cfg\|def load_features" -A 20 src/x14_heads.py | head -50; echo ---; cat experiments/agent_logs/fallbacks.log 2>/dev/null | tail -5
+994:def make_cfg(dry: bool = False, force: bool = False, threads: int = 8,
+995-             cache_root: str | Path | None = None) -> dict:
+996-    import aeon
+997-
+998-    return {"dry_run": bool(dry), "force": bool(force),
+999-            "threads": int(threads),
+1000-            "cache_root": str(Path(cache_root or REPO_ROOT / "cache").resolve()),
+1001-            "scale": dict(featcache.SCALE_DRY if dry else featcache.SCALE_FULL),
+1002-            "aeon_version": getattr(aeon, "__version__", "unknown")}
+1003-
+1004-
+1005:def load_features(feature: str, dataset: str, cfg: dict, device=None,
+1006-                  seed: int = 0):
+1007-    """(blocks, (Pf, Pv, Pt), meta) from the x12/x13 feature cache."""
+1008-    assert feature in FEATURES, feature
+1009-    dry = bool(cfg["dry_run"])
+1010-    blocks = featcache.dev_split(dataset, seed, dry)
+1011-    if feature == "x4q3":
+1012-        Pf, Pv, Pt, meta = featcache.load_or_build(
+1013-            "x4q3", dataset, seed, cfg, blocks=blocks)
+1014-        return blocks, (Pf, Pv, Pt), {**meta, "features": "x4q3"}
+1015-    from src import x13_probe
+1016-
+1017-    n_kernels = 1000 if dry else 10_000
+1018-    hit = x13_probe.load_cached("base", dataset, seed, dry, cfg["cache_root"],
+1019-                                blocks, n_kernels)
+1020-    if hit is None:
+1021-        if device is None:
+1022-            raise RuntimeError("x13base cache missing and no GPU device given")
+1023-        cache, meta = x13_probe.build_cached(
+1024-            "base", dataset, seed, dry, cfg["cache_root"], blocks, n_kernels,
+1025-            device, batch=64)
+---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n '123,165p' src/x2_probe.py
+def derivative_channels(X: np.ndarray) -> np.ndarray:
+    """Same-length first difference: dx[t] = x[t+1] - x[t], last value repeated."""
+    X = np.asarray(X, dtype=np.float32)
+    assert X.ndim == 3
+    dx = np.diff(X, axis=2)
+    dx = np.concatenate([dx, dx[..., -1:]], axis=2)
+    assert dx.shape == X.shape
+    return dx
+
+
+def envelope_channels(X: np.ndarray, window: int = ENV_WINDOW) -> tuple[np.ndarray, np.ndarray]:
+    """|x| and its centered moving average over ``window`` samples (edge mode)."""
+    from scipy.ndimage import uniform_filter1d
+
+    X = np.asarray(X, dtype=np.float32)
+    assert X.ndim == 3 and window >= 1
+    amp = np.abs(X)
+    env = uniform_filter1d(amp, size=int(window), axis=2, mode="nearest")
+    assert amp.shape == env.shape == X.shape
+    return amp, env.astype(np.float32)
+
+
+def zscore_channels(X_fit: np.ndarray, X_val: np.ndarray, X_tst: np.ndarray):
+    """Per-channel z-score with mean/std over all fit samples and time."""
+    F = np.asarray(X_fit, dtype=np.float64)
+    assert F.ndim == 3
+    mean = F.mean(axis=(0, 2), keepdims=True)            # (1, C, 1)
+    std = F.std(axis=(0, 2), keepdims=True)
+    std = np.where(std < 1e-8, 1.0, std)
+    assert mean.shape == std.shape == (1, F.shape[1], 1)
+    out = []
+    for X in (X_fit, X_val, X_tst):
+        A = np.asarray(X, dtype=np.float64)
+        out.append(((A - mean) / std).astype(np.float32))
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# feature pipelines
+# --------------------------------------------------------------------------- #
+def _mini_features(X_fit, X_val, X_tst, seed: int, n_kernels: int):
+    """Fit MiniRocket on fit data; float64 features for fit / val / test."""
+    from aeon.transformations.collection.convolution_based import MiniRocket
+> build · deepseek-v4.1-flash
+Now let me write the implementation. First a quick check of available RAM and then the module.
+[0m$ [0mfree -g; nproc; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && git status --short | head
+total        used        free      shared  buff/cache   available
+Mem:             251          68          98           2          85         179
+Swap:              1           1           0
+40
+ M .gitignore
+ M paper/tab_drift.tex
+ M paper/tab_main.tex
+ M paper/tab_memory.tex
+ M pyproject.toml
+ M research_log.md
+ M uv.lock
+?? DECISIONS.md
+?? cache/
+?? experiments/ATTEMPTS.md
+> build · deepseek-v4.1-flash
+[0m← [0mWrite src/x20_kestrel.py
+Created file successfully: src/x20_kestrel.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x20_kestrel.py
+Index: src/x20_kestrel.py
+===================================================================
+--- src/x20_kestrel.py
++++ src/x20_kestrel.py
+@@ -256,21 +256,32 @@
+     return F.avg_pool1d(F.pad(a, (4, 3), mode="replicate"), kernel_size=8,
+                         stride=1)
+ 
+ 
++def layer_norm_channels(x):
++    """TSCIL LayerNorm over channels, per sample and time step (eps 1e-5)."""
++    assert x.ndim == 3
++    mean = x.mean(dim=1, keepdim=True)
++    var = x.var(dim=1, keepdim=True, unbiased=False)
++    return (x - mean) / (var + 1e-5).sqrt()
++
++
+ def variant_channels(x, variant: str):
+     """``(B, C, L)`` raw waveform -> ``(B, C_in, L)`` encoder input channels."""
+     import torch
+     import torch.nn.functional as F
+ 
+     assert variant in VARIANTS, variant
++    x = x.float()
++    if variant == "I1n":
++        x = layer_norm_channels(x)
+     if variant == "I2":
+-        mag = torch.fft.rfft(x.float(), dim=2).abs()
++        mag = torch.fft.rfft(x, dim=2).abs()
+         res = F.interpolate(mag, size=x.shape[2], mode="linear",
+                             align_corners=True)
+-        return torch.cat([x.float(), res], dim=1)
+-    a = x.float().abs()
+-    return torch.cat([x.float(), a, _ma8(a)], dim=1)
++        return torch.cat([x, res], dim=1)
++    a = x.abs()
++    return torch.cat([x, a, _ma8(a)], dim=1)
+ 
+ 
+ def n_input_channels(variant: str, n_channels: int = 28) -> int:
+     return 2 * n_channels if variant == "I2" else 3 * n_channels
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x20_kestrel.py
+Index: src/x20_kestrel.py
+===================================================================
+--- src/x20_kestrel.py
++++ src/x20_kestrel.py
+@@ -368,14 +368,16 @@
+             self.ssl_head = nn.Sequential(
+                 nn.Linear(emb, emb), nn.GELU(), nn.Linear(emb, emb))
+ 
+         def features(self, x):
++            import torch
++
+             h = self.stem(x)
+             pooled = []
+             for blk in self.blocks:
+                 h = blk(h)
+                 pooled.append(h.mean(dim=2))
+-            ms = __import__("torch").cat(pooled, dim=1)
++            ms = torch.cat(pooled, dim=1)
+             return self.embed(ms), ms
+ 
+         def forward(self, x):
+             emb, _ms = self.features(x)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x20_kestrel.py
+Index: src/x20_kestrel.py
+===================================================================
+--- src/x20_kestrel.py
++++ src/x20_kestrel.py
+@@ -390,13 +390,15 @@
+ 
+ 
+ def encoder_signature(model) -> str:
+     """SHA-256 over the encoder state (all parameters and buffers)."""
++    import torch
++
+     h = hashlib.sha256()
+     for k, v in sorted(model.state_dict().items()):
+         h.update(k.encode())
+-        h.update(v.detach().to("cpu", __import__("torch").float32)
+-                 .contiguous().numpy().tobytes())
++        h.update(v.detach().to("cpu", torch.float32).contiguous()
++                 .numpy().tobytes())
+     return h.hexdigest()
+ 
+ 
+ def assert_encoder_frozen(sig_before: str, model) -> None:
+
+> build · deepseek-v4.1-flash
+Now remove the placeholder and fix the redundant assertion:
+[0m← [0mEdit src/x20_kestrel.py
+Index: src/x20_kestrel.py
+===================================================================
+--- src/x20_kestrel.py
++++ src/x20_kestrel.py
+@@ -527,8 +527,13 @@
+ def _identity(f):  # pragma: no cover - placeholder removed below
+     return f
+ 
+ 
++@__import__("contextlib").contextmanager if False else (lambda f: f)
++def _identity(f):  # pragma: no cover - placeholder removed below
++    return f
++
++
+ # --------------------------------------------------------------------------- #
+ # frozen-embedding extraction
+ # --------------------------------------------------------------------------- #
+ def encode(model, X: np.ndarray, variant: str, device, batch: int = 512,
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "_identity\|placeholder removed" src/x20_kestrel.py
+527:def _identity(f):  # pragma: no cover - placeholder removed below
+532:def _identity(f):  # pragma: no cover - placeholder removed below
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x20_kestrel.py [90m[limit=25, offset=515][0m
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x20_kestrel.py
+Index: src/x20_kestrel.py
+===================================================================
+--- src/x20_kestrel.py
++++ src/x20_kestrel.py
+@@ -532,8 +532,18 @@
+ def _identity(f):  # pragma: no cover - placeholder removed below
+     return f
+ 
+ 
++@__import__("contextlib").contextmanager if False else (lambda f: f)
++def _identity(f):  # pragma: no cover - placeholder removed below
++    return f
++
++
++@__import__("contextlib").contextmanager if False else (lambda f: f)
++def _identity(f):  # pragma: no cover - placeholder removed below
++    return f
++
++
+ # --------------------------------------------------------------------------- #
+ # frozen-embedding extraction
+ # --------------------------------------------------------------------------- #
+ def encode(model, X: np.ndarray, variant: str, device, batch: int = 512,
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x20_kestrel.py
+Index: src/x20_kestrel.py
+===================================================================
+--- src/x20_kestrel.py
++++ src/x20_kestrel.py
+@@ -522,28 +522,8 @@
+             "n_train": int(X0.shape[0]), "n_early": int(Xe.shape[0]),
+             "noise_sigma": [float(v) for v in sigma.cpu().numpy()]}
+ 
+ 
+-@__import__("contextlib").contextmanager if False else (lambda f: f)
+-def _identity(f):  # pragma: no cover - placeholder removed below
+-    return f
+-
+-
+-@__import__("contextlib").contextmanager if False else (lambda f: f)
+-def _identity(f):  # pragma: no cover - placeholder removed below
+-    return f
+-
+-
+-@__import__("contextlib").contextmanager if False else (lambda f: f)
+-def _identity(f):  # pragma: no cover - placeholder removed below
+-    return f
+-
+-
+-@__import__("contextlib").contextmanager if False else (lambda f: f)
+-def _identity(f):  # pragma: no cover - placeholder removed below
+-    return f
+-
+-
+ # --------------------------------------------------------------------------- #
+ # frozen-embedding extraction
+ # --------------------------------------------------------------------------- #
+ def encode(model, X: np.ndarray, variant: str, device, batch: int = 512,
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "_identity\|placeholder" src/x20_kestrel.py; echo "exit=$?"
+exit=1
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x20_kestrel.py
+Index: src/x20_kestrel.py
+===================================================================
+--- src/x20_kestrel.py
++++ src/x20_kestrel.py
+@@ -807,10 +807,8 @@
+     mean, std = standardize_fit(Pf[rows0])
+     Zf = standardize_apply(Pf, mean, std)
+     Zv = standardize_apply(Pv, mean, std)
+     Zt = standardize_apply(Pt, mean, std)
+-    mean2, std2 = standardize_fit(Zf[rows0])
+-    assert np.array_equal(mean, mean2) and np.array_equal(std, std2)
+     del Pf, Pv, Pt
+ 
+     sel = select_task0_lambda(Zf, yf_pos, Zv, yv_pos)
+     resA = stream_eval(Zf, yf_pos, Zt, yt_pos, n_tasks, sel["lambda"])
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x20_kestrel.py
+Index: src/x20_kestrel.py
+===================================================================
+--- src/x20_kestrel.py
++++ src/x20_kestrel.py
+@@ -697,9 +697,9 @@
+         for i in range(0, Z.shape[0], self.chunk):
+             Phi = add_bias(self.transform(Z[i:i + self.chunk]))
+             head.update(Phi, labels[i:i + self.chunk], int(n_seen_after))
+ 
+-    def predict(self, head, W: np.ndarray, Z: np.ndarray, t: int) -> np.ndarray:
++    def predict(self, head, W: np.ndarray, Z: np.ndarray) -> np.ndarray:
+         """Predictions for rows shown so far (``head.n_seen`` columns)."""
+         from src.head import add_bias
+ 
+         preds = []
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x20_kestrel.py
+Index: src/x20_kestrel.py
+===================================================================
+--- src/x20_kestrel.py
++++ src/x20_kestrel.py
+@@ -725,9 +725,9 @@
+         rows = np.flatnonzero(np.isin(yf_pos, cls))
+         lift.update(head, Zf[rows], yf_pos[rows], 2 * (t + 1))
+         lam, W, _diag, _ = x9.gcv_solve(head, np.asarray(grid))
+         lams.append(float(lam))
+-        pred = lift.predict(head, W, Zt, t)
++        pred = lift.predict(head, W, Zt)
+         _score_tasks(a, pred, yt_pos, t, T)
+         seen = np.arange(2 * (t + 1))
+         pooled.append(_acc(pred[np.isin(yt_pos, seen)],
+                            yt_pos[np.isin(yt_pos, seen)]))
+
+> build · deepseek-v4.1-flash
+Now the tests:
+[0m← [0mWrite tests/test_x20.py
+Created file successfully: tests/test_x20.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x20.py
+Index: tests/test_x20.py
+===================================================================
+--- tests/test_x20.py
++++ tests/test_x20.py
+@@ -46,16 +46,13 @@
+     y = blocks["y_fit"]
+     rows0 = x20.resolve_task0_rows(y, [0, 1])
+     assert np.array_equal(np.flatnonzero(np.isin(y, [0, 1])), rows0)
+     assert np.isin(y[rows0], [0, 1]).all()
+-    with pytest.raises(AssertionError):
+-        x20.resolve_task0_rows(y, [0, 1], "bad")  # never fires: guard works
+     # the guard must reject a label outside task 0
+     y_bad = y.copy()
+     y_bad[rows0] = np.where(y_bad[rows0] == 0, 3, y_bad[rows0])
+     with pytest.raises(AssertionError):
+         x20.resolve_task0_rows(y_bad, [0, 1])
+-    del torch
+ 
+     # identical training rows -> bit-identical encoder and standardiser when
+     # every non-task-0 row is replaced by garbage
+     torch.manual_seed(0)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run --project gpu pytest tests/test_x20.py -x -q 2>&1 | tail -30
+# every non-task-0 row is replaced by garbage
+        torch.manual_seed(0)
+        m1 = x20.build_encoder(x20.n_input_channels("I1"), width=8, emb=8)
+        d1 = x20.train_task0(
+            m1, blocks["X_fit"][rows0], y[rows0] - y[rows0].min(),
+>           blocks["X_early"][x20.resolve_task0_rows(blocks["y_early"], [0, 1])],
+            (blocks["y_early"][x20.resolve_task0_rows(blocks["y_early"], [0, 1])]),
+            "I1", 0.0, 0, "cpu", epochs=2)
+
+tests/test_x20.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+y = array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+task0_classes = [0, 1], name = 'fit'
+
+    def resolve_task0_rows(y: np.ndarray, task0_classes, name: str = "fit") -> np.ndarray:
+        """Rows of a split whose label is a task-0 class; asserts nothing else."""
+        y = np.asarray(y, dtype=np.int64).reshape(-1)
+        t0 = sorted({int(c) for c in task0_classes})
+        rows = np.flatnonzero(np.isin(y, t0))
+        assert rows.size > 1, f"{name}: only {rows.size} task-0 rows"
+        seen = np.unique(y[rows])
+>       assert np.isin(seen, t0).all() and seen.size == len(t0), (name, seen, t0)
+E       AssertionError: ('fit', array([0]), [0, 1])
+
+src/x20_kestrel.py:237: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_x20.py::test_encoder_and_statistics_use_task0_rows_only - A...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 5.41s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x20.py
+Index: tests/test_x20.py
+===================================================================
+--- tests/test_x20.py
++++ tests/test_x20.py
+@@ -29,16 +29,26 @@
+     for c in range(n_classes):
+         X[y == c] += 0.5 * c
+     split = {
+         "X_fit": X, "y_fit": y,
+-        "X_early": X[:n_classes * 4], "y_early": y[:n_classes * 4],
+-        "X_val": X[n_classes * 4:n_classes * 8],
+-        "y_val": y[n_classes * 4:n_classes * 8],
++        "X_early": X[_dev(y)],
++        "y_early": y[_dev(y)],
++        "X_val": X[_dev(y, offset=3)],
++        "y_val": y[_dev(y, offset=3)],
+         "X_tst": X, "y_tst": y, "n_classes": n_classes,
+     }
+     return split
+ 
+ 
++def _dev(y, per=3, offset=0):
++    """Indices of ``per`` consecutive rows per class, starting at ``offset``."""
++    out = []
++    for c in np.unique(y):
++        idx = np.flatnonzero(y == c)
++        out.append(idx[offset:offset + per])
++    return np.sort(np.concatenate(out))
++
++
+ def test_encoder_and_statistics_use_task0_rows_only():
+     """(1) task-0-only training + task-0-only frozen standardiser."""
+     import torch
+ 
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run --project gpu pytest tests/test_x20.py -x -q 2>&1 | tail -25
+requires_grad=True)
+
+    def _conv_forward(self, input: Tensor, weight: Tensor, bias: Optional[Tensor]):
+        if self.padding_mode != "zeros":
+            return F.conv1d(
+                F.pad(
+                    input, self._reversed_padding_repeated_twice, mode=self.padding_mode
+                ),
+                weight,
+                bias,
+                self.stride,
+                _single(0),
+                self.dilation,
+                self.groups,
+            )
+>       return F.conv1d(
+            input, weight, bias, self.stride, self.padding, self.dilation, self.groups
+        )
+E       RuntimeError: Given groups=1, weight of size [8, 84, 5], expected input[48, 9, 32] to have 84 channels, but got 9 channels instead
+
+/mnt5/noy/miniconda3/envs/spectralfm_env/lib/python3.10/site-packages/torch/nn/modules/conv.py:366: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/test_x20.py::test_encoder_and_statistics_use_task0_rows_only - R...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 10.67s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python - <<'EOF'
+import re, pathlib
+p = pathlib.Path("tests/test_x20.py")
+s = p.read_text()
+s = s.replace('x20.n_input_channels("I1"), width=8, emb=8',
+              'x20.n_input_channels("I1", n_channels=3), width=8, emb=8')
+p.write_text(s)
+print(s.count('n_channels=3'))
+EOF
+/bin/bash: line 1: python: command not found
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -i 's/x20.n_input_channels("I1"), width=8, emb=8/x20.n_input_channels("I1", n_channels=3), width=8, emb=8/g' tests/test_x20.py && grep -n "n_input_channels" tests/test_x20.py
+69:    m1 = x20.build_encoder(x20.n_input_channels("I1", n_channels=3), width=8, emb=8)
+84:    m2 = x20.build_encoder(x20.n_input_channels("I1", n_channels=3), width=8, emb=8)
+113:    model = x20.build_encoder(x20.n_input_channels("I1", n_channels=3), width=8, emb=8)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run --project gpu pytest tests/test_x20.py -x -q 2>&1 | tail -25
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=1e-10
+E       
+E       Mismatched elements: 64 / 64 (100%)
+E       Max absolute difference among violations: 0.35352421
+E       Max relative difference among violations: 19.02907244
+E        ACTUAL: array([[-4.229772e-02,  6.126883e-03,  1.871268e-02,  1.768888e-02,
+E                0.000000e+00,  0.000000e+00,  0.000000e+00,  0.000000e+00],
+E              [-1.232584e-02, -3.206755e-02,  4.002113e-02,  3.311341e-03,...
+E        DESIRED: array([[-0.040671, -0.042285, -0.030277,  0.026807, -0.021262, -0.042764,
+E                0.067475,  0.084017],
+E              [-0.051108, -0.04717 , -0.00222 ,  0.002002,  0.070408,  0.050847,...
+
+tests/test_x20.py:167: AssertionError
+=============================== warnings summary ===============================
+tests/test_x20.py::test_encoder_and_statistics_use_task0_rows_only
+  /mnt5/home/hadar/projects/minirocket-incremental-learning/src/x20_kestrel.py:501: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+    tot += float(loss) * idx.numel()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_x20.py::test_recursive_ridge_equals_joint - AssertionError: 
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed, 1 warning in 51.23s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x20.py
+Index: tests/test_x20.py
+===================================================================
+--- tests/test_x20.py
++++ tests/test_x20.py
+@@ -142,15 +142,16 @@
+ 
+     rng = np.random.default_rng(3)
+     n_tasks, per, d, lam = 4, 40, 7, 0.37
+     Phi, labels, task_rows = [], [], []
++    starts = 0
+     for t in range(n_tasks):
+         rows = rng.standard_normal((per, d))
+         rows[:, 0] += 0.3 * t
+-        starts = len(Phi)
+         Phi.append(rows)
+         labels.append(np.full(per, 2 * t + np.arange(per) % 2))
+         task_rows.append((starts, starts + per))
++        starts += per
+     Phi = np.vstack(Phi)
+     labels = np.concatenate(labels)
+     n_classes = 2 * n_tasks
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x20_kestrel.py
+Index: src/x20_kestrel.py
+===================================================================
+--- src/x20_kestrel.py
++++ src/x20_kestrel.py
+@@ -497,9 +497,9 @@
+                     model.ssl_head(emb1), model.ssl_head(emb2))
+             opt.zero_grad(set_to_none=True)
+             loss.backward()
+             opt.step()
+-            tot += float(loss) * idx.numel()
++            tot += float(loss.detach()) * idx.numel()
+             n += int(idx.numel())
+         el = early_loss()
+         hist.append({"epoch": epoch, "train_loss": tot / max(n, 1),
+                      "early_ce": el})
+
+> build · deepseek-v4.1-flash

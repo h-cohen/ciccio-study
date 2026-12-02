@@ -1,0 +1,4 @@
+{"family": "h3d", "p": 32, "spec": {"kind": "h3", "cov": "diag", "K": 4, "seed": 0, "max_iter": 15}, "val_acc": 25.75, "test_acc": 27.400000000000002, "macro_test": 26.812920594405366, "state_bytes": 16640, "time_sec": 1.2921218164265156}
+{"family": "h3d", "p": 32, "spec": {"kind": "h3", "cov": "diag", "K": 16, "seed": 0, "max_iter": 15}, "val_acc": 20.0, "test_acc": 23.3, "macro_test": 22.743382441820543, "state_bytes": 66560, "time_sec": 0.5752315483987331}
+{"family": "h3f", "p": 32, "spec": {"kind": "h3", "cov": "full", "K": 4, "seed": 0, "max_iter": 10}, "val_acc": 25.75, "test_acc": 28.4, "macro_test": 27.784791163006297, "state_bytes": 270592, "time_sec": 2.7841905020177364}
+{"family": "h3f", "p": 32, "spec": {"kind": "h3", "cov": "full", "K": 16, "seed": 0, "max_iter": 10}, "val_acc": 13.0, "test_acc": 17.4, "macro_test": 16.25126028077114, "state_bytes": 1082368, "time_sec": 7.813344489783049}

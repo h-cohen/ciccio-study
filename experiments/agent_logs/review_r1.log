@@ -1,0 +1,162 @@
+[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead PREREG.md 
+[0m→ [0mRead experiments/specs/n1_main.md 
+[0m→ [0mRead experiments/reports/impl_report.md 
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "^#+ |^## ", "" [90min experiments/reports/lit_report.md · 4 matches[0m
+[0m$ [0mwc -l src/features.py src/head.py src/run_n1.py scripts/make_tables.py scripts/reference_numbers.py tests/*.py experiments/reports/lit_report.md
+115 src/features.py
+  128 src/head.py
+  418 src/run_n1.py
+  250 scripts/make_tables.py
+   83 scripts/reference_numbers.py
+    4 tests/conftest.py
+  106 tests/test_data.py
+  128 tests/test_features.py
+  117 tests/test_head.py
+   96 tests/test_n1.py
+   47 experiments/reports/lit_report.md
+ 1492 total
+> build · mimo-v2.6-pro
+[0m→ [0mRead src/features.py 
+[0m→ [0mRead src/head.py 
+[0m→ [0mRead experiments/reports/lit_report.md [90m[offset=16, limit=20][0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead src/run_n1.py 
+> build · mimo-v2.6-pro
+Now the scripts and tests:
+[0m→ [0mRead scripts/make_tables.py 
+[0m→ [0mRead scripts/reference_numbers.py 
+> build · mimo-v2.6-pro
+Now the tests:
+[0m→ [0mRead tests/test_head.py 
+[0m→ [0mRead tests/test_n1.py 
+[0m→ [0mRead tests/test_features.py 
+> build · mimo-v2.6-pro
+Now verify loader details (class order formula, task counts) against the checklist:
+[0m✱ [0mGrep "1234|permutation|n_tasks|n_classes|def class_order|def task_classes|RandomState" [90min src/tscil_data.py · 32 matches[0m
+[0m✱ [0mGrep "n_tasks|n_classes|channels|length" [90min tests/test_data.py · 4 matches[0m
+> build · mimo-v2.6-pro
+Class order `RandomState(1234+o).permutation(C)` ✓, task counts 3/4/9/9/8 ✓. Now run the mandated checks:
+[0m$ [0muv lock --check
+Resolved 147 packages in 4ms
+[0m$ [0muv run pytest -q 2>&1 | tail -n 15
+........................................                                 [100%]
+40 passed in 16.80s
+> build · mimo-v2.6-pro
+Tests pass (40), lock in sync. Now the dry-run (uwave C1) and a quick memory-accounting sanity check:
+[0m$ [0muv run python -m src.run_n1 --dataset uwave --cond C1 --dry-run 2>&1 | tail -n 5
+[run_n1] uwave C1: 1 runs, n_kernels=500, dry_run=True, n_jobs=4, threads=8, git=b71f5301-dirty
+[run_n1] dry_uwave_C1_o0_s0: final_acc=92.35 lambda=3162 oracle=95.16 total=7.6s
+> build · mimo-v2.6-pro
+Dry-run passes (92.35, inside the 85–97 sanity band). One last verification — that `transform_param_nbytes` covers the fitted aeon arrays:
+[0m$ [0muv run python - <<'EOF'
+import numpy as np
+from src.features import make_transform, fit_transform, transform_param_nbytes
+X = np.random.default_rng(0).standard_normal((20, 3, 64)).astype(np.float32)
+for cond in ("C1", "C3"):
+    tr = make_transform(cond, 0, 500)
+    fit_transform(tr, X)
+    attrs = {k: type(v).__name__ for k, v in vars(tr).items()}
+    counted = transform_param_nbytes(tr)
+    total = 0
+    for k, v in vars(tr).items():
+        for arr in (v if isinstance(v, (tuple, list)) else (v,)):
+            if isinstance(arr, np.ndarray):
+                total += arr.nbytes
+    print(cond, "attrs:", attrs, "counted:", counted, "all_ndarray_bytes:", total)
+EOF
+C1 attrs: {'n_kernels': 'int', 'max_dilations_per_kernel': 'int', 'n_jobs': 'int', 'random_state': 'int', 'metadata_': 'dict', 'is_fitted': 'bool', '_tags_dynamic': 'dict', '_n_jobs': 'int', 'n_kernels_': 'int', 'parameters': 'tuple', 'fit_time_millis_': 'int'} counted: 5340 all_ndarray_bytes: 5340
+C3 attrs: {'n_kernels': 'int', 'normalise': 'bool', 'n_jobs': 'int', 'random_state': 'int', 'metadata_': 'dict', 'is_fitted': 'bool', '_tags_dynamic': 'dict', '_n_jobs': 'int', '_random_state': 'int', 'kernels': 'tuple', 'fit_time_millis_': 'int'} counted: 43592 all_ndarray_bytes: 43592
+> build · mimo-v2.6-pro
+Counted bytes match all ndarray bytes exactly. Let me confirm what those arrays are (shapes) to be thorough about the memory spec:
+[0m$ [0muv run python - <<'EOF'
+import numpy as np
+from src.features import make_transform, fit_transform
+X = np.random.default_rng(0).standard_normal((20, 3, 64)).astype(np.float32)
+tr = make_transform("C1", 0, 500)
+fit_transform(tr, X)
+for i, arr in enumerate(tr.parameters):
+    if isinstance(arr, np.ndarray):
+        print("param", i, arr.shape, arr.dtype, arr.nbytes)
+    else:
+        print("param", i, type(arr).__name__, arr)
+EOF
+param 0 (336,) int32 1344
+param 1 (571,) int32 2284
+param 2 (4,) int32 16
+param 3 (4,) int32 16
+param 4 (420,) float32 1680
+> build · mimo-v2.6-pro
+All memory accounting verified. Final check — test-set class balance, to settle whether `final_acc` (macro over tasks) can diverge from pooled accuracy:
+[0m$ [0muv run python - <<'EOF'
+import numpy as np
+from src.tscil_data import DATASETS, load_dataset
+for name in DATASETS:
+    _, _, _, y_te = load_dataset(name)
+    counts = np.bincount(y_te)
+    print(name, "per-class test counts:", counts.tolist(), "balanced:", bool(counts.min() == counts.max()))
+EOF
+har per-class test counts: [496, 471, 420, 491, 532, 537] balanced: False
+uwave per-class test counts: [437, 452, 454, 450, 433, 449, 447, 460] balanced: False
+dailysports per-class test counts: [120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] balanced: True
+wisdm per-class test counts: [353, 339, 322, 334, 340, 311, 340, 342, 330, 315, 360, 336, 352, 343, 344, 328, 338, 335] balanced: False
+grabmyo per-class test counts: [753, 752, 752, 753, 752, 753, 752, 753, 752, 752, 753, 753, 753, 752, 752, 753] balanced: False
+> build · mimo-v2.6-pro
+One quick quantification of a concern I found (`final_acc` macro-vs-micro definition) from the dry-run artifact:
+[0m$ [0muv run python - <<'EOF'
+import json
+m = json.load(open("results/raw/dry_uwave_C1_o0_s0/metrics.json"))
+c = json.load(open("results/raw/dry_uwave_C1_o0_s0/config.json"))
+print("final_acc (macro over tasks):", m["final_acc"])
+print("acc_per_task[-1] (pooled):   ", m["acc_per_task"][-1])
+print("acc_matrix last row:", m["acc_matrix"][-1])
+print("n_test per task:", c["n_test"])
+nt = c["n_test"]; a = m["acc_matrix"][-1]
+print("micro final =", sum(x*n for x, n in zip(a, nt)) / sum(nt))
+EOF
+final_acc (macro over tasks): 92.34977018486117
+acc_per_task[-1] (pooled):    92.35064209938582
+acc_matrix last row: [89.0728476821192, 95.36199095022624, 89.90929705215419, 95.05494505494505]
+n_test per task: [906, 884, 882, 910]
+micro final = 92.35064209938582
+> build · mimo-v2.6-pro
+Everything else checks out. Before finalizing I found one definition question worth resolving — let me check whether any governing doc pins the accuracy definition:
+[0m✱ [0mGrep "final|accuracy|average" [90min experiments/reports/data_report.md · 2 matches[0m
+[0m✱ [0mGlob "*.md" [90m9 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/reports/data_report.md [90m[limit=14, offset=52][0m
+> build · mimo-v2.6-pro
+The data report settles it: the benchmark's own metric `A_T` = mean over tasks of task-test accuracy at the end (data_report.md L58), which is exactly the code's `final_acc`. All checklist items verified. Writing the verdict:
+[0m← [0mWrite experiments/reviews/n1_main_r1.md
+Created file successfully: experiments/reviews/n1_main_r1.md
+> build · mimo-v2.6-pro
+The file exceeds the 20-line reply budget — tightening it so the file and reply match:
+[0m← [0mWrite experiments/reviews/n1_main_r1.md
+Wrote file successfully: experiments/reviews/n1_main_r1.md
+> build · mimo-v2.6-pro
+# Review n1_main round 1 — code vs spec n1_main / PREREG
+
+VERDICT: APPROVE
+
+Checked and correct: recursive G/C update + label expansion (tested); eigh W(lambda) for all lambdas;
+standardization frozen on task-0 fit (std<1e-8->1) + bias column; lambda legit = task-0 val only, oracle =
+all-task val with final head, test never used for choice; fit/early/val/test disjoint; C1 task-0 fit, C2
+union of fits (oracle), C3 data-free (tested noise-vs-real); class order RandomState(1234+o).permutation(C);
+2 classes/task, tasks 3/4/9/9/8; acc_per_task pooled, acc_matrix, final_acc = benchmark A_T (data_report L58),
+avg_forgetting per spec; per-sample norms match torch refs; seeding; memory accounting verified (G d'^2, C
+d'xK, 2d stats, all fitted aeon arrays, fp32/f64); make_tables CI t df=4 over 5 order-level means and 5-dataset
+CI from order-level 5-dataset means; reference numbers match lit_report §2; tex from CSV only.
+
+Issues:
+1. minor, src/run_n1.py:282 — final_acc (A_T macro) differs from acc_per_task[-1] (pooled) on imbalanced
+   test sets (HAR 420-537/class); record/name both so the TRACE comparison is unambiguous.
+2. minor, tests/test_n1.py:38-45 — order/task-count tests self-referential; hard-code 3/4/9/9/8 and
+   RandomState(1234+o) expectations.
+3. minor, scripts/make_tables.py:117 — 5-dataset-mean SD is over order-level means, dataset rows' SD over
+   25 runs; label or unify.
+4. minor, scripts/reference_numbers.py — PREREG informational N=0 numbers (89.55/92.79/98.69/73.82) missing.
+
+Checks: uv run pytest -q -> 40 passed; uv lock --check -> clean; --dry-run uwave C1 -> PASS (final_acc 92.35,
+in the 85-97 band).

@@ -1,0 +1,72 @@
+[0m
+> build · glm-5.3-flash
+[0m→ [0mRead experiments/reports/data_report.md 
+[0m✱ [0mGlob "src/*.py" [90m57 matches[0m
+> build · glm-5.3-flash
+[0m→ [0mRead src/x26_br.py 
+[0m→ [0mRead src/x26_bg.py 
+> build · glm-5.3-flash
+[0m→ [0mRead src/x4_grabmyo.py 
+[0m→ [0mRead src/x13_minirocket.py [90m[limit=120][0m
+> build · glm-5.3-flash
+[0m→ [0mRead src/x13_minirocket.py [90m[offset=121, limit=120][0m
+[0m→ [0mRead src/x25_feats.py [90m[limit=80][0m
+> build · glm-5.3-flash
+[0m→ [0mRead src/x9_gcv.py [90m[limit=100][0m
+[0m→ [0mRead src/x25_heads.py [90m[limit=160][0m
+> build · glm-5.3-flash
+[0m→ [0mRead src/n2_method.py 
+> build · glm-5.3-flash
+[0m→ [0mRead src/x14_heads.py [90m[limit=160][0m
+[0m→ [0mRead src/x21_feats.py [90m[limit=140][0m
+> build · glm-5.3-flash
+[0m✱ [0mGrep "class GMMHead|reg_covar|tol|kmeans|n_init|covariance" [90min src/x14_heads.py · 18 matches[0m
+[0m✱ [0mGrep "eps|1e-|zscore|z_score|s_G|tau|prior|loglik|log_prob" [90min src/x26_rules.py · 37 matches[0m
+> build · glm-5.3-flash
+[0m→ [0mRead src/x26_rules.py [90m[limit=100, offset=30][0m
+[0m→ [0mRead src/x14_heads.py [90m[limit=90, offset=460][0m
+> build · glm-5.3-flash
+[0m→ [0mRead src/x14_heads.py [90m[limit=120, offset=550][0m
+[0m→ [0mRead src/x14_heads.py [90m[limit=60, offset=318][0m
+> build · glm-5.3-flash
+[0m✱ [0mGrep "def random_projection|normal|sqrt|1e-" [90min src/x2_probe.py · 8 matches[0m
+[0m✱ [0mGrep "def input_norm|NORM|LayerNorm|InstanceNorm|instance|layer|none|def fit_standardizer" [90min src/x22_features.py · 3 matches[0m
+[0m→ [0mRead src/x14_heads.py [90m[limit=60, offset=690][0m
+> build · glm-5.3-flash
+[0m→ [0mRead src/x22_features.py [90m[limit=70, offset=25][0m
+[0m✱ [0mGrep "NORM_BY_DATASET|def normalize_input|instance|layer|wisdm|har|uwave|dailysports|grabmyo" [90min src/features.py · 21 matches[0m
+> build · glm-5.3-flash
+[0m→ [0mRead src/x26_rocket.py [90m[limit=120][0m
+> build · glm-5.3-flash
+[0m✱ [0mGrep "d_raw" [90min experiments · 40 matches[0m
+> build · glm-5.3-flash
+[0m→ [0mRead experiments/reports/x26_report.md [90m[limit=25, offset=120][0m
+[0m→ [0mRead experiments/reports/n7_report.md [90m[limit=20, offset=22][0m
+> build · glm-5.3-flash
+[0m✱ [0mGrep "def select_lambda|argmin|edge|tie" [90min src/head.py · 2 matches[0m
+[0m✱ [0mGrep "argmin|edge|select|def solve|lambda" [90min src/x25_heads.py · 16 matches[0m
+> build · glm-5.3-flash
+[0m✱ [0mGrep "def scores" [90min src/x14_heads.py · 4 matches[0m
+> build · glm-5.3-flash
+[0m→ [0mRead src/x14_heads.py [90m[limit=20, offset=805][0m
+> build · glm-5.3-flash
+[0m→ [0mRead src/x2_probe.py [90m[limit=20, offset=100][0m
+[0m✱ [0mGrep "def envelope_channels|edge|replicate|pad|ENV_WINDOW" [90min src/x2_probe.py · 12 matches[0m
+> build · glm-5.3-flash
+[0m✱ [0mGrep "_class_loglik|logsumexp|def _scores_gpu" [90min src/x14_heads.py · 9 matches[0m
+> build · glm-5.3-flash
+All facts gathered. Writing `paper/FACTS.md`:
+[0m← [0mWrite paper/FACTS.md
+Created file successfully: paper/FACTS.md
+> build · glm-5.3-flash
+Done. Wrote `paper/FACTS.md` (69 lines, every fact with `file:line` citations).
+
+Key facts extracted:
+- **Branch R features**: `[x, |x|, MA(|x|,8)]` channels + MiniRocket PPV/MPV at task-0-fitted biases + 8 classic EMG stats/channel + covariance tangent (matrix log, upper triangle, C(C+1)/2) (src/x4_grabmyo.py:108-175).
+- **Branch G**: Ledoit-Wolf ZCA whitening (task-0 rows) → bias-free MiniRocket, MPV0 = mean of positive conv values, 84×n_dilations columns → task-0 standardiser + PCA to 64 (src/n2_method.py:8-20).
+- **d_raw**: R = 20109/20022/21387/20022/20622; G = 1260/1764/1176/1512/1260 for har/uwave/DSA/WISDM/GrabMyo (arithmetic verified: aeon rounds 10k→9996 features; 84×n_dil).
+- **Lift**: R entries N(0,1/d), no bias in R, appended constant 1 column, d'=M+1, M=40 000 for H3.
+- **GCV**: logspace(-3,7,41), exact spectral form, ties → smallest lambda (first argmin).
+- **GMM**: K=32 capped floor(n_c/10), EM max_iter 10 / tol 5e-4, Ledoit-Wolf shrinkage + jitter max(1e-8·tr, 1e-10), k-means++ init seeded `seed+1000·c`.
+- **Fusion**: per-row z-score with SD floor 1e-12; R2 = 0.5·z(s_G)+0.5·z(s_R); s_G = mixture loglik (component weights in, class priors equal/absent).
+- **Datasets table** with C×L, splits, and per-dataset input norm from the TSCIL table; one nuance flagged: the method pipeline forces GrabMyo to identity norm (src/x22_features.py:44-46), differing from the benchmark's LayerNorm row.

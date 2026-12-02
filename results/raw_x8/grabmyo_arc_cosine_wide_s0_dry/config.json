@@ -1,0 +1,18 @@
+{
+  "run_id": "grabmyo_arc_cosine_wide_s0_dry",
+  "dataset": "grabmyo",
+  "variant": "arc_cosine",
+  "m": null,
+  "seed": 0,
+  "dry_run": true,
+  "threads": 16,
+  "d": 1218,
+  "n_fit": 400,
+  "n_val": 400,
+  "n_test": 1000,
+  "lambda_grid": "logspace(-6, 7, 27)",
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes",
+  "solver": "dual ridge, one eigendecomposition of the fit Gram",
+  "kernel": "arc-cosine order 1 (exact infinite-width ReLU lift limit)",
+  "R": "n/a (exact kernel via inner products)"
+}

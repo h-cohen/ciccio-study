@@ -1,0 +1,175 @@
+[0m
+> build · glm-5.3
+I'll execute task G0. Starting by reading the relevant source files.
+[0m✱ [0mGlob "src/x26_*.py" [90m5 matches[0m
+[0m$ [0mls src/ scripts/ 2>/dev/null && wc -l src/n4_run.py src/n4_gpu.py src/featcache.py src/x26_*.py 2>/dev/null
+scripts/:
+download_tscil_data.sh
+make_tables_n4.py
+make_tables.py
+n2_grabmyo.sh
+n3w_finish.sh
+n3w_launch.sh
+n4_launch.sh
+__pycache__
+reference_numbers.py
+run_x4.sh
+sweep_c2.sh
+sweep_c3.sh
+sweep_n1.sh
+x13_launch.sh
+x13_wave.sh
+x25_stage1.sh
+x9_rest.sh
+
+src/:
+featcache.py
+features.py
+gpu_probe.py
+gpu_ridge.py
+head.py
+n2_method.py
+n2_pca.py
+n2_run.py
+n4_gpu.py
+n4_run.py
+__pycache__
+rosa.py
+run_n1.py
+tscil_data.py
+x10b_fast.py
+x10_mrh.py
+x11_rocket.py
+x13_heads.py
+x13_minirocket.py
+x13_probe.py
+x13_report.py
+x14_heads.py
+x15_trees.py
+x16_rosa.py
+x17_gmm_incr.py
+x18_clean.py
+x19_calibration.py
+x1_offline.py
+x20_kestrel.py
+x21_feats.py
+x21_heads.py
+x22_features.py
+x22_heads.py
+x22_mech.py
+x22_rocket.py
+x22_run.py
+x23_l2_incr.py
+x24_combo.py
+x25_feats.py
+x25_heads.py
+x25_run.py
+x26_bg.py
+x26_br.py
+x26_rocket.py
+x26_rules.py
+x26_run.py
+x2_probe.py
+x3_wide_lift.py
+x4_grabmyo.py
+x5_perchannel.py
+x6_incremental.py
+x7_kernel_ceiling.py
+x8_width_curve.py
+x9_gcv.py
+   841 src/n4_run.py
+   241 src/n4_gpu.py
+   348 src/featcache.py
+   159 src/x26_bg.py
+   307 src/x26_br.py
+   193 src/x26_rocket.py
+   242 src/x26_rules.py
+   962 src/x26_run.py
+  3293 total
+> build · glm-5.3
+[0m→ [0mRead src/n4_run.py 
+> build · glm-5.3
+Now reading the core branch implementation files:
+[0m→ [0mRead src/x26_br.py 
+[0m→ [0mRead src/x26_run.py 
+> build · glm-5.3
+Now reading the head implementation (x25_heads) and remaining files:
+[0m→ [0mRead src/x25_heads.py 
+> build · glm-5.3
+Key findings so far in `x25_heads.py`. Now reading branch G, feature/norm modules, and supporting files:
+[0m→ [0mRead src/x26_bg.py 
+[0m→ [0mRead src/x22_features.py 
+> build · glm-5.3
+[0m→ [0mRead src/n2_method.py 
+> build · glm-5.3
+Now reading feature-cache, projection, MiniRocket, and GMM head modules:
+[0m→ [0mRead src/x25_feats.py 
+[0m→ [0mRead src/x2_probe.py 
+> build · glm-5.3
+[0m→ [0mRead src/x13_minirocket.py 
+[0m→ [0mRead src/x14_heads.py 
+> build · glm-5.3
+[0m→ [0mRead src/featcache.py 
+[0m→ [0mRead src/n4_gpu.py 
+> build · glm-5.3
+[0m→ [0mRead src/features.py 
+[0m→ [0mRead src/head.py 
+> build · glm-5.3
+[0m→ [0mRead src/x26_rocket.py 
+[0m✱ [0mGrep "def (_apply_chunked|emg_channels|classic_emg_features|cov_tangent_features|fit_zca_task0|assert_task0_rows|select_branch|select_weight)" [90min src · 8 matches[0m
+> build · glm-5.3
+[0m→ [0mRead src/x26_rules.py 
+[0m→ [0mRead src/x21_feats.py [90m[limit=130][0m
+> build · glm-5.3
+[0m→ [0mRead src/x9_gcv.py [90m[limit=80][0m
+[0m→ [0mRead src/x4_grabmyo.py [90m[offset=90, limit=120][0m
+> build · glm-5.3
+All code read. Now checking one allowed metrics.json for the retained-MiB facts (GrabMyo, the largest state):
+[0m$ [0mgrep -o '"retained_mib": [0-9.]*\|"state_bytes": [0-9]*\|"d_raw": [0-9]*\|"n_fit": [0-9]*\|"m": [0-9]*\|"n_task0_fit": [0-9]*\|"n_classes": [0-9]*\|"final_acc": [0-9.]*\|"g_accumulated": [a-z]*\|"cache_hit": [a-z]*\|"source": "[a-z_0-9]*"\|"in_dim": [0-9]*' results/raw_n4/grabmyo_o0_s0/metrics.json | sort | uniq -c
+1 "cache_hit": false
+      1 "d_raw": 1260
+      1 "d_raw": 20622
+      2 "final_acc": 75.74685373952694
+      1 "final_acc": 81.51968390398962
+      1 "final_acc": 85.49816789690746
+      3 "final_acc": 88.306184544708
+      1 "final_acc": 88.72142843413933
+      1 "final_acc": 89.63466904894031
+      1 "g_accumulated": true
+      1 "m": 40000
+      1 "n_classes": 16
+      2 "n_fit": 28888
+      2 "n_task0_fit": 3611
+      2 "retained_mib": 6103.820804595947
+      5 "retained_mib": 6112.264987945557
+      3 "retained_mib": 8.444183349609375
+      1 "source": "x26_reuse"
+> build · glm-5.3
+I now have all the facts. Let me check the status file and current time, then write the report:
+[0m$ [0mdate '+%Y-%m-%d %H:%M'; tail -n 3 experiments/AGENT_STATUS.md 2>/dev/null; ls experiments/reports/ | head -5
+2026-11-30 21:37
+2026-11-28 23:26:28 | JOB 1 | running | n4 124/125 | RAM avail 200G
+2026-11-29 00:26:30 | JOB 1 | running | n4 124/125 | RAM avail 201G
+2026-11-30 02:49 | JOB T6 | STATUS done | committed N3/N4 code (src/n4_*.py, src/x25_*.py, src/x26_*.py, scripts/n4_launch.sh, tests/test_n4.py, tests/test_x25.py, tests/test_x26.py, pyproject.toml, uv.lock); commit f3a060c4da800801f6d13a8c323b6cb69157b32d | pytest -m 'not slow' 288 passed, 5 deselected | uv lock --check ok | no push | NEXT T7 tables
+anchor_report.md
+data_report.md
+impl_report.md
+lit_report.md
+n2_report.md
+> build · glm-5.3
+[0m← [0mWrite experiments/reports/g0_audit.md
+Created file successfully: experiments/reports/g0_audit.md
+> build · glm-5.3
+[0m$ [0mwc -l experiments/reports/g0_audit.md && printf '%s\n' "2026-11-30 21:37 | G0 | STATUS ok | UNCLEAR - reported state is honestly one fp32 Gram and GCV/solve are functions of (G,C), but the code keeps a full lifted-row buffer phi of all past tasks and reads it at every solve (x25_heads.py:140,211) | NEXT none" >> experiments/AGENT_STATUS.md && tail -n 1 experiments/AGENT_STATUS.md
+50 experiments/reports/g0_audit.md
+2026-11-30 21:37 | G0 | STATUS ok | UNCLEAR - reported state is honestly one fp32 Gram and GCV/solve are functions of (G,C), but the code keeps a full lifted-row buffer phi of all past tasks and reads it at every solve (x25_heads.py:140,211) | NEXT none
+> build · glm-5.3
+G0 complete. Report: `experiments/reports/g0_audit.md` (50 lines); status line appended to `experiments/AGENT_STATUS.md`. Read-only; nothing run or edited.
+
+**Verdict: UNCLEAR** — the reported state is honestly exactly one fp32 Gram, and the GCV/solve are algebraically computable from the retained (G, C) (`x25_heads.py:79-84`, `x9_gcv.py:5-18`). But the implementation keeps a full lifted-row buffer `phi` of **all** tasks alive across the whole run and reads it at every solve/lambda choice (`x25_heads.py:140,211`) — the paper claim is true of the method's math and reported state, not literally of the running code.
+
+**Q4 total MiB** (grabmyo_o0_s0, M=40000, d_raw=20622, n_fit=28888): reported B-R = 6103.82 (Gram only, `state_mib` `x25_heads.py:321-323`), B-G = 8.44, R3 = 6112.26. Not counted: C=X^T Y (not stored, would be 4.9), lift weights 20622×40000 fp32 = **3148 MiB** (needed at deployment, freed mid-run), B-R standardizer 0.3, whitening W (~0.003, also omitted from B-G's 8.44), labels 0.2, transient phi buffer 4404. Full deployment total ≈ 9270 MiB.
+
+**Q6**: M is **not** a CLI/config flag of `n4_run.py`; hard-coded chain `x26_run.py:160` → `x26_br.py:48` → `LIFT_M_WIDE = 40_000` at `x25_heads.py:52` (minimal edit point, or `run_br(m=...)`). Pre-lift F2 features are cached per (dataset, order, seed, n_kernels) under `/tmp/opencode/x25_cache`, independent of M — only lift+Gram+eigh re-run per M. Output redirectable via `N4_DIR` globals.
+
+**Surprising**: (1) the `phi` buffer vs the "fit statistics only" wording in the module's own docstring; (2) the 3148 MiB lift matrix is a real deployment cost absent from the 6103.8 figure; (3) the reused GrabMyo o0s0 record is a CPU run inside otherwise-GPU N4 GrabMyo cells, and near-tied fp32 GCV lambdas can flip with eigensolver route (documented up to ~0.7 A_T on WISDM). No leakage found (Q5: every shared statistic is task-0-only or data-free).

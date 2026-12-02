@@ -1,0 +1,70 @@
+{
+  "dataset": "grabmyo",
+  "order": 0,
+  "seed": 0,
+  "n_kernels": 10000,
+  "task0_classes": [
+    13,
+    11
+  ],
+  "n_task0_test": 1505,
+  "n_unseen_test": 10535,
+  "rows": [
+    {
+      "n_samples": 1505,
+      "n_features": 9996,
+      "frac_lt_002": 0.07424072619080854,
+      "frac_gt_098": 0.07754031845296258,
+      "frac_saturated": 0.15178104464377112,
+      "frac_features_half_saturated": 0.11294517807122849,
+      "mean_ppv": 0.5002420128817836,
+      "mean_feature_var": 0.008834296593519192,
+      "median_feature_var": 0.008045706824345501,
+      "biases": "a",
+      "group": "task0"
+    },
+    {
+      "n_samples": 10535,
+      "n_features": 9996,
+      "frac_lt_002": 0.07694023978836907,
+      "frac_gt_098": 0.08025513954988735,
+      "frac_saturated": 0.15719537933825642,
+      "frac_features_half_saturated": 0.11464585834333733,
+      "mean_ppv": 0.5002103268219531,
+      "mean_feature_var": 0.010046315883394233,
+      "median_feature_var": 0.009707370308574746,
+      "biases": "a",
+      "group": "unseen"
+    },
+    {
+      "n_samples": 1505,
+      "n_features": 9996,
+      "frac_lt_002": 0.08207395915176702,
+      "frac_gt_098": 0.08459064688998523,
+      "frac_saturated": 0.16666460604175226,
+      "frac_features_half_saturated": 0.13135254101640656,
+      "mean_ppv": 0.501049847663989,
+      "mean_feature_var": 0.008746267178656147,
+      "median_feature_var": 0.007885511690357897,
+      "biases": "b",
+      "group": "task0"
+    },
+    {
+      "n_samples": 10535,
+      "n_features": 9996,
+      "frac_lt_002": 0.08322872575703276,
+      "frac_gt_098": 0.08585070478120056,
+      "frac_saturated": 0.16907943053823332,
+      "frac_features_half_saturated": 0.1292517006802721,
+      "mean_ppv": 0.5010093624362465,
+      "mean_feature_var": 0.009978552834448233,
+      "median_feature_var": 0.009607830121749813,
+      "biases": "b",
+      "group": "unseen"
+    }
+  ],
+  "sec": 121.63147906586528,
+  "timestamp": "2026-11-27T01:36:00",
+  "unseen_delta_sat": -0.011884051199976903,
+  "supported": false
+}

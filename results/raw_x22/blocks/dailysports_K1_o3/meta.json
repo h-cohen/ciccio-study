@@ -1,0 +1,39 @@
+{
+  "dataset": "dailysports",
+  "kernel": "K1",
+  "order": 3,
+  "seed": 0,
+  "n_kernels": 10000,
+  "p": 128,
+  "pools": [
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5",
+    "p1l",
+    "p2l",
+    "p4l"
+  ],
+  "pool_cols": {
+    "p1": 1,
+    "p2": 1,
+    "p3": 1,
+    "p4": 9,
+    "p5": 12,
+    "p1l": 1,
+    "p2l": 1,
+    "p4l": 9
+  },
+  "raw_features": 1176,
+  "n_channels": 135,
+  "n_timepoints": 125,
+  "n_fit": 5184,
+  "n_test": 2160,
+  "n_task0_fit": 576,
+  "max_rows": null,
+  "sec_freeze": 3.8912756741046906,
+  "sec_project": 9.508004229515791,
+  "sec_total": 21.752064760774374,
+  "dry": false
+}

@@ -1,0 +1,7 @@
+{
+  "probe": "D",
+  "variant": "D_raw",
+  "d": 168,
+  "task0_val_acc": 94.7136563876652,
+  "note": "D_raw: J3Q1 (val 94.7); D_abs: J4Q1 (val 94.3)"
+}

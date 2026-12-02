@@ -1,0 +1,994 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m$ [0mls /mnt5/home/hadar/projects/minirocket-incremental-learning && echo "---SRC---" && ls /mnt5/home/hadar/projects/minirocket-incremental-learning/src
+CLAUDE.md
+configs
+data
+DECISIONS.md
+experiments
+paper
+PREREG.md
+pyproject.toml
+research_log.md
+results
+scripts
+src
+tests
+third_party
+uv.lock
+---SRC---
+features.py
+head.py
+__pycache__
+run_n1.py
+tscil_data.py
+x10_mrh.py
+x1_offline.py
+x2_probe.py
+x3_wide_lift.py
+x4_grabmyo.py
+x5_perchannel.py
+x6_incremental.py
+x7_kernel_ceiling.py
+x8_width_curve.py
+x9_gcv.py
+[0m$ [0mls /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/specs /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/logs /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports 2>&1 | head -60
+/mnt5/home/hadar/projects/minirocket-incremental-learning/experiments:
+agent_logs
+logs
+pids
+reports
+results.jsonl
+reviews
+specs
+
+/mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/logs:
+anchor_uwave.log
+sweep_c2.log
+sweep_c3.log
+sweep_n1.log
+x10.log
+x1.log
+x2.log
+x3.log
+x4.log
+x5.log
+x6.log
+x7.log
+x8.log
+x9_grabmyo_lift_o0.log
+x9_grabmyo_lift_o1.log
+x9_grabmyo_lift_o2.log
+x9_grabmyo_lift_o3.log
+x9.log
+x9_rest_launch.log
+x9_rest.log
+x9_wisdm_o1.log
+x9_wisdm_o2.log
+x9_wisdm_o3.log
+x9_wisdm_o4.log
+
+/mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids:
+anchor_agent.pid
+anchor_uwave.pid
+data.pid
+impl.pid
+_launch.py
+lit.pid
+paper.pid
+review_r1.pid
+sweep_c2.pid
+sweep_c3.pid
+sweep_n1.pid
+tables_fix.pid
+x10_agent.pid
+x10b_agent.pid
+x10.pid
+x1_agent.pid
+x1.pid
+x2_agent.pid
+x2.pid
+x3_agent.pid
+x3.pid
+x4_agent.pid
+x4.pid
+x5_agent.pid
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l experiments/specs/x10_multirocket_hydra.md src/x10_mrh.py src/x4_grabmyo.py src/x8_width_curve.py src/x8*.py src/features.py src/head.py 2>&1
+37 experiments/specs/x10_multirocket_hydra.md
+  1539 src/x10_mrh.py
+   615 src/x4_grabmyo.py
+   777 src/x8_width_curve.py
+   777 src/x8_width_curve.py
+   115 src/features.py
+   128 src/head.py
+  3988 total
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls experiments/reports experiments/pids | head -80 && echo "---x10b report?---" && ls -la experiments/reports/x10b_report.md experiments/logs/x10b.log experiments/pids/x10b.pid 2>&1
+experiments/pids:
+anchor_agent.pid
+anchor_uwave.pid
+data.pid
+impl.pid
+_launch.py
+lit.pid
+paper.pid
+review_r1.pid
+sweep_c2.pid
+sweep_c3.pid
+sweep_n1.pid
+tables_fix.pid
+x10_agent.pid
+x10b_agent.pid
+x10.pid
+x1_agent.pid
+x1.pid
+x2_agent.pid
+x2.pid
+x3_agent.pid
+x3.pid
+x4_agent.pid
+x4.pid
+x5_agent.pid
+x5.pid
+x6_agent.pid
+x6.pid
+x7_agent.pid
+x7.pid
+x8_agent.pid
+x8.pid
+x9_agent.pid
+x9.pid
+x9_rest.pid
+x9_wisdm_o1.pid
+x9_wisdm_o2.pid
+x9_wisdm_o3.pid
+x9_wisdm_o4.pid
+
+experiments/reports:
+anchor_report.md
+data_report.md
+impl_report.md
+lit_report.md
+paper_report.md
+tables_fix.md
+x2_report.md
+x3_report.md
+x4_report.md
+x5_report.md
+x6_report.md
+x7_report.md
+x8_report.md
+x9_report.md
+x9_rest_grabmyo_lift_o0_report.md
+x9_rest_grabmyo_lift_o1_report.md
+x9_wisdm_o1_report.md
+x9_wisdm_o2_report.md
+x9_wisdm_o3_report.md
+x9_wisdm_o4_report.md
+---x10b report?---
+ls: cannot access 'experiments/reports/x10b_report.md': No such file or directory
+ls: cannot access 'experiments/logs/x10b.log': No such file or directory
+ls: cannot access 'experiments/pids/x10b.pid': No such file or directory
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/specs/x10_multirocket_hydra.md 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for p in x10b_agent x10_agent x10; do echo "== $p"; cat experiments/pids/$p.pid 2>/dev/null; ps -p $(cat experiments/pids/$p.pid 2>/dev/null) -o pid,etime,stat,cmd 2>/dev/null | tail -2; done
+== x10b_agent
+3773463
+    PID     ELAPSED STAT CMD
+3773463       00:13 Sl   opencode run --auto -m opencode-go/deepseek-v4.1-flash#high -f /tmp/claude-1040/x10b.txt Follow the attached instructions exactly.
+== x10_agent
+3631943
+    PID     ELAPSED STAT CMD
+== x10
+3770532
+    PID     ELAPSED STAT CMD
+3770532       02:31 Sl   uv run python -m src.x10_mrh --stage 1 --datasets grabmyo,wisdm --extractors MR,HY128,HY256,MRH --workers 4 --threads 4 --report experiments/reports/x10_report.md
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x4_grabmyo.py 
+[0m→ [0mRead src/x8_width_curve.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x2_probe.py [90m[limit=160][0m
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "^def \|^class \|^[A-Z_]* = \|MultiRocket\|Hydra\|n_jobs\|aeon" src/x10_mrh.py | head -100
+1:"""Spec x10_multirocket_hydra: honest MultiRocket / Hydra with the x2-x9 fixes.
+3:EXPLORATORY.  x1 handicapped MultiRocket (cut to ~10k features) and Hydra
+5:redoes both properly and adds the MultiRocket-Hydra combination.
+7:Feature extractors (aeon, fitted on the fit split; reported ``d`` is the actual
+8:transform width, which depends on the aeon version):
+10:    MR    aeon MultiRocket at its DEFAULT configuration (n_kernels=6250 in
+11:          aeon 1.6.0 -> 49,728 features for any C, L: 4 pooling operators on
+13:    HY128 HydraTransformer(n_kernels=8, n_groups=128)   (aeon extracts the base
+16:    MRH   MR + Hydra(best n_groups by VAL) concatenated (Dempster et al.'s
+17:          MultiRocket-Hydra combination; aeon's MultiRocketHydraClassifier
+70:THREAD_ENV_VARS = (
+80:def _preparse_threads(argv):
+87:_THREADS_ARG = _preparse_threads(sys.argv[1:])
+116:REPO_ROOT = Path(__file__).resolve().parents[1]
+118:EXP_ID = "x10_mrh"
+119:SEED = 0
+120:GRID = np.logspace(-6, 7, 27)
+121:EXTRACTORS = ("MR", "HY128", "HY256", "MRH")
+122:NORMS = ("tscil", "identity")
+123:ENV_OPTS = (False, True)
+125:PICK_ORDER = tuple((n, e) for n in NORMS for e in ENV_OPTS)
+126:HEADS = ("A", "B20k", "B40k")
+127:AEON_MR_KERNELS_DEFAULT = 6250  # aeon 1.6.0 MultiRocket default n_kernels
+128:HYDRA_KERNELS = 8
+129:LIFT_M = 20_000
+130:LIFT_M_BEST = 40_000
+131:LIFT_BLOCK = 2048  # lift columns generated per block (memory bounded, seeded)
+132:N_CLASSES_PER_TASK = 2
+133:BASELINE_VAL = {"grabmyo": 72.76982378854625, "wisdm": 81.11353711790393}
+134:BASELINE_TEST = {"grabmyo": 73.11, "wisdm": 81.59}
+135:TRACE_REF = {"wisdm": 80.02, "grabmyo": 82.46}
+137:SCALE_FULL = {
+144:SCALE_DRY = {
+158:# feature extractors (aeon MultiRocket / Hydra, reused x4 extras)
+160:def make_extractors(name: str, seed: int, scale: dict, mrh_groups: str = "HY128"):
+161:    """Unfitted aeon transformers for one extractor; MRH returns [MR, Hydra]."""
+162:    from aeon.transformations.collection.convolution_based import (
+163:        HydraTransformer,
+164:        MultiRocket,
+171:        # aeon defaults otherwise: max_dilations_per_kernel=32,
+173:        return MultiRocket(
+174:            n_kernels=int(scale["mr_kernels"]), n_jobs=1, random_state=int(seed)
+178:        return HydraTransformer(
+181:            n_jobs=1,
+195:def _fit_extractors(trs, X_fit: np.ndarray) -> None:
+200:def _extract_with(trs, X: np.ndarray) -> np.ndarray:
+205:def hydra_group_of(extractor: str, mrh_groups: str) -> str:
+213:def extract_blocks(name: str, X_fit, X_val, X_tst, dataset: str, norm: str,
+252:def extras_stats(A_norm: np.ndarray) -> dict:
+264:def extras_apply(A_norm: np.ndarray, stats: dict) -> np.ndarray:
+276:def add_extras(Z: list[np.ndarray], A_norm) -> tuple[list[np.ndarray], dict]:
+293:def standardize_blocks(P: list[np.ndarray]):
+303:def lift_blocks(Z: list[np.ndarray], m: int, seed: int) -> list[np.ndarray]:
+333:class DualRidge:
+375:def offline_solve(Z_fit, Y_fit, Z_val, y_val, Z_tst, y_tst, grid=GRID):
+438:def _sub(idx: np.ndarray, n: int, rng) -> np.ndarray:
+442:def _one_hot(y: np.ndarray, n_classes: int) -> np.ndarray:
+446:def stage1_run_id(dataset, extractor, norm, env, extras, head) -> str:
+451:def stage1_spec(cfg: dict, dataset: str, extractor: str, norm: str, env: bool,
+467:def _scale_key(scale: dict) -> str:
+474:def run_stage1(spec: dict, data=None) -> dict:
+590:        "aeon_version": cfg["aeon_version"],
+616:        "aeon_version": cfg["aeon_version"],
+632:def stage2_run_id(dataset, extractor, norm, env, extras, head, order_idx,
+638:def stage2_spec(cfg: dict, base: dict, order_idx: int) -> dict:
+643:def _dual_gcv(Phi: np.ndarray, labels: np.ndarray, n_classes_seen: int,
+709:def _phi_t_q(Phi: np.ndarray, Q: np.ndarray) -> np.ndarray:
+721:def _dual_weights(decomp: dict, Phi: np.ndarray, lam: float) -> np.ndarray:
+727:def _scores(Zb: np.ndarray, W: np.ndarray) -> np.ndarray:
+740:def _add_bias32(Z: np.ndarray) -> np.ndarray:
+750:def run_incremental(spec: dict, data=None) -> dict:
+1020:        "aeon_version": cfg["aeon_version"],
+1048:        "aeon_version": cfg["aeon_version"],
+1063:def _append_results_jsonl(metrics: dict) -> None:
+1114:def load_stage(results_dir, stage: int, dry: bool = False) -> list[dict]:
+1125:def pick_variant(rows: list[dict], dataset: str, extractor: str) -> dict:
+1137:def pick_best(rows: list[dict], dataset: str) -> dict:
+1146:def _best_rows_by_extractor(rows: list[dict], dataset: str) -> list[dict]:
+1156:def qualifying_configs(rows: list[dict], datasets) -> list[dict]:
+1178:def _fmt_lam(m: dict) -> str:
+1183:def write_report(results_dir, path, dry: bool = False) -> Path:
+1191:        "# x10_mrh — honest MultiRocket / Hydra + x2-x9 fixes (EXPLORATORY)",
+1192:        "Spec: experiments/specs/x10_multirocket_hydra.md. aeon 1.6.0: "
+1193:        "MultiRocket(n_kernels=6250, max_dilations_per_kernel=32, "
+1195:        "HydraTransformer(n_kernels=8, n_groups=g, max_num_channels=8, "
+1197:        "g=128/256; Hydra extracts base+diff natively; MRH = MR + HY(best g).",
+1274:def parse_int_list(spec: str) -> list[int]:
+1290:def _git_hash() -> tuple[str, bool]:
+1305:def _workers_for(dataset: str, extractor: str, cfg: dict) -> int:
+1313:def run_one(spec: dict, data=None) -> dict:
+1319:def _run_batch(specs, cfg, data=None, on_done=None):
+1357:def run_stage1_driver(cfg: dict, datasets, extractors, report: str | None):
+1372:                    print(f"[x10] {dataset}: MRH uses best Hydra groups = "
+1422:def run_stage2_driver(cfg: dict, datasets, orders, report: str | None,
+1465:def build_parser() -> argparse.ArgumentParser:
+1488:def main(argv=None) -> list[dict]:
+1508:    import aeon
+1516:        "aeon_version": getattr(aeon, "__version__", "unknown"),
+1523:          f"scale={cfg['scale']} aeon={cfg['aeon_version']}", flush=True)
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x10_mrh.py [90m[offset=260, limit=220][0m
+[0m→ [0mRead src/x10_mrh.py [90m[offset=60, limit=200][0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/features.py 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def _input_norm" -A 20 src/x3_wide_lift.py && grep -n "def standardize_all\|MAX_PRIMAL_D\|def featurize\|def transform\b\|def fit_transform" -A 12 src/x1_offline.py src/features.py | head -80 && echo "=== sizes ===" && grep -rn "n_fit\|n_val\|n_test" results/raw_x4/grabmyo_Q3_s0/metrics.json 2>/dev/null | head && nproc && free -g | head -3
+118:def _input_norm(norm: str, X: np.ndarray, dataset: str) -> np.ndarray:
+119-    """TSCIL-normalised (``features.normalize_input``) or identity input."""
+120-    assert norm in NORMS, f"unknown input norm {norm!r}"
+121-    if norm == "identity":
+122-        X = np.asarray(X, dtype=np.float32)
+123-        assert X.ndim == 3 and np.isfinite(X).all()
+124-        return X
+125-    return features.normalize_input(X, dataset)
+126-
+127-
+128-def lift_block(dataset: str, X_fit, X_val, X_tst, m: int, seed: int,
+129-               norm: str, n_kernels: int = MINI_KERNELS):
+130-    """MiniRocket -> standardise -> relu(Phi R): blocks (fit, val, test).
+131-
+132-    Exactly x2's P1 pipeline (same standardisation, same seeded R, same
+133-    relu), with the input normalisation chosen explicitly.
+134-    """
+135-    assert norm in NORMS and int(m) > 0 and int(n_kernels) > 0
+136-    Xf = _input_norm(norm, X_fit, dataset)
+137-    Xv = _input_norm(norm, X_val, dataset)
+138-    Xt = _input_norm(norm, X_tst, dataset)
+src/x1_offline.py:72:MAX_PRIMAL_D = 25_000
+src/x1_offline.py-73-
+src/x1_offline.py-74-FEATURE_SETS = ("F1", "F2", "F3", "F4", "F5")
+src/x1_offline.py-75-FEATURE_PARTS = {
+src/x1_offline.py-76-    "F1": ("mini",),
+src/x1_offline.py-77-    "F2": ("multi",),
+src/x1_offline.py-78-    "F3": ("hydra",),
+src/x1_offline.py-79-    "F4": ("multi", "hydra"),
+src/x1_offline.py-80-    "F5": ("mini", "hydra"),
+src/x1_offline.py-81-}
+src/x1_offline.py-82-MULTI_TARGET_FEATURES = 10_000
+src/x1_offline.py-83-MULTI_KERNEL_CANDIDATES = (1000, 1300, 1600, 2000)
+src/x1_offline.py-84-
+--
+src/x1_offline.py:96:def standardize_all(Phi: np.ndarray):
+src/x1_offline.py-97-    """Per-feature mean/std over ALL fit features (ddof=0, std < 1e-8 -> 1)."""
+src/x1_offline.py-98-    assert np.asarray(Phi).ndim == 2
+src/x1_offline.py-99-    return standardize_fit(Phi)
+src/x1_offline.py-100-
+src/x1_offline.py-101-
+src/x1_offline.py-102-def gram_with_bias(Z: np.ndarray, chunk: int = 2048) -> np.ndarray:
+src/x1_offline.py-103-    """G = Zb^T Zb with Zb = [Z, 1], accumulated over row chunks (float64)."""
+src/x1_offline.py-104-    Z = np.asarray(Z, dtype=np.float64)
+src/x1_offline.py-105-    assert Z.ndim == 2 and Z.shape[0] > 0
+src/x1_offline.py-106-    n, d = Z.shape
+src/x1_offline.py-107-    G = np.zeros((d + 1, d + 1), dtype=np.float64)
+src/x1_offline.py-108-    for i in range(0, n, chunk):
+--
+src/x1_offline.py:121:    def __init__(self, Z: np.ndarray, Y: np.ndarray, max_primal_d: int = MAX_PRIMAL_D):
+src/x1_offline.py-122-        Z = np.asarray(Z, dtype=np.float64)
+src/x1_offline.py-123-        Y = np.asarray(Y, dtype=np.float64)
+src/x1_offline.py-124-        assert Z.ndim == 2 and Y.ndim == 2 and Z.shape[0] == Y.shape[0]
+src/x1_offline.py-125-        assert Z.shape[0] > 1 and Y.shape[0] > 1
+src/x1_offline.py-126-        self.n, self.d = Z.shape
+src/x1_offline.py-127-        self.k = Y.shape[1]
+src/x1_offline.py-128-        self.max_primal_d = int(max_primal_d)
+src/x1_offline.py-129-        self.mode = "primal" if self.d + 1 <= self.max_primal_d else "dual"
+src/x1_offline.py-130-
+src/x1_offline.py-131-        if self.mode == "primal":
+src/x1_offline.py-132-            self.G = gram_with_bias(Z)
+src/x1_offline.py-133-            n_chunk = min(self.n, max(1, 2_000_000 // max(1, self.d + 1)))
+--
+src/x1_offline.py:252:def featurize(trs, X: np.ndarray) -> np.ndarray:
+src/x1_offline.py-253-    """Concatenate the float64 feature blocks of every fitted transform."""
+src/x1_offline.py-254-    X = np.asarray(X, dtype=np.float32)
+src/x1_offline.py-255-    assert X.ndim == 3 and np.isfinite(X).all()
+src/x1_offline.py-256-    blocks = [np.asarray(tr.transform(X), dtype=np.float64) for tr in trs]
+src/x1_offline.py-257-    Z = blocks[0] if len(blocks) == 1 else np.hstack(blocks)
+src/x1_offline.py-258-    assert Z.ndim == 2 and Z.shape[0] == X.shape[0] and np.isfinite(Z).all()
+src/x1_offline.py-259-    return Z
+src/x1_offline.py-260-
+src/x1_offline.py-261-
+src/x1_offline.py-262-# --------------------------------------------------------------------------- #
+src/x1_offline.py-263-# one run
+src/x1_offline.py-264-# --------------------------------------------------------------------------- #
+--
+src/features.py:86:def fit_transform(tr, X: np.ndarray) -> None:
+src/features.py-87-    """Fit the kernel parameters in place; asserts the expected input rank."""
+src/features.py-88-    X = np.asarray(X, dtype=np.float32)
+src/features.py-89-    assert X.ndim == 3, f"expected (N, C, L), got {X.shape}"
+src/features.py-90-    assert np.isfinite(X).all(), "non-finite fit input"
+src/features.py-91-    tr.fit(X)
+src/features.py-92-
+src/features.py-93-
+src/features.py:94:def transform(tr, X: np.ndarray) -> np.ndarray:
+src/features.py-95-    """Transform ``(N, C, L)`` float32 input to float64 ``(N, n_features)``."""
+src/features.py-96-    X = np.asarray(X, dtype=np.float32)
+src/features.py-97-    assert X.ndim == 3, f"expected (N, C, L), got {X.shape}"
+src/features.py-98-    assert np.isfinite(X).all(), "non-finite transform input"
+src/features.py-99-    Z = np.asarray(tr.transform(X), dtype=np.float64)
+src/features.py-100-    assert Z.ndim == 2 and Z.shape[0] == X.shape[0], f"bad feature shape {Z.shape}"
+src/features.py-101-    assert np.isfinite(Z).all(), "non-finite features"
+src/features.py-102-    return Z
+src/features.py-103-
+src/features.py-104-
+src/features.py-105-def transform_param_nbytes(tr) -> int:
+src/features.py-106-    """Bytes of the fitted kernel arrays in their native dtype."""
+=== sizes ===
+22:  "n_fit": 28888,
+24:  "n_val": 3632,
+25:  "n_test": 12040,
+40
+               total        used        free      shared  buff/cache   available
+Mem:             251          75         109           2          66         171
+Swap:              1           1           0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/raw_x10 2>/dev/null | head -20; echo "---"; grep -rn "grabmyo" experiments/reports/x10_report.md 2>/dev/null | head
+stage1
+---
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -n 12 experiments/logs/x10.log && echo "=== aeon ===" && uv run python -c "
+import aeon, inspect
+from aeon.transformations.collection.convolution_based import MultiRocket, HydraTransformer
+print('aeon', aeon.__version__)
+print('MR sig:', inspect.signature(MultiRocket.__init__))
+print('HY sig:', inspect.signature(HydraTransformer.__init__))
+" 2>&1 | tail -8
+=== x10 stage 1 start 2026-11-26T14:38:12+02:00 host=Geoffrey ===
+[x10] stage=1 datasets=['grabmyo', 'wisdm'] extractors=['MR', 'HY128', 'HY256', 'MRH'] workers=4 threads=1 dry_run=False scale={'mr_kernels': 6250, 'hydra_kernels': 8, 'hydra_groups': {'HY128': 128, 'HY256': 256}, 'lift_m': 20000, 'lift_m_best': 40000} aeon=1.6.0
+[x10] stage1 grabmyo: loading data
+[x10] stage1 grabmyo/MR: 4 Head-A variants, workers=4
+[x10] stage=1 datasets=['grabmyo', 'wisdm'] extractors=['MR', 'HY128', 'HY256', 'MRH'] workers=4 threads=4 dry_run=False scale={'mr_kernels': 6250, 'hydra_kernels': 8, 'hydra_groups': {'HY128': 128, 'HY256': 256}, 'lift_m': 20000, 'lift_m_best': 40000} aeon=1.6.0
+[x10] stage1 grabmyo: loading data
+[x10] stage1 grabmyo/MR: 4 Head-A variants, workers=4
+workers*threads must be <= 16 (spec x10 cap)
+[x10] stage=1 datasets=['grabmyo', 'wisdm'] extractors=['MR', 'HY128', 'HY256', 'MRH'] workers=4 threads=4 dry_run=False scale={'mr_kernels': 6250, 'hydra_kernels': 8, 'hydra_groups': {'HY128': 128, 'HY256': 256}, 'lift_m': 20000, 'lift_m_best': 40000} aeon=1.6.0
+[x10] stage1 grabmyo: loading data
+[x10] stage1 grabmyo/MR: 4 Head-A variants, workers=4
+=== aeon ===
+aeon 1.6.0
+MR sig: (self, n_kernels=6250, max_dilations_per_kernel=32, n_features_per_kernel=4, normalise=False, n_jobs=1, random_state=None)
+HY sig: (self, n_kernels=8, n_groups=64, max_num_channels=8, n_jobs=1, random_state=None, output_type='tensor')
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import inspect
+from aeon.transformations.collection.convolution_based import HydraTransformer
+src=inspect.getsource(HydraTransformer)
+import re
+for i,l in enumerate(src.splitlines()):
+    if any(k in l for k in ['_transform','output','reshape','n_groups','n_kernels','dtype']):
+        print(i,l)
+" 2>&1 | head -50
+14     n_kernels : int, default=8
+16     n_groups : int, default=64
+28     output_type : str, default='tensor'
+29         The output type of the transformer.
+31         If 'tensor', the output will be a PyTorch tensor. If 'numpy', the output
+32         will be a NumPy array. If 'dataframe', the output will be a pandas DataFrame.
+66         "output_data_type": "Tabular",
+73         n_kernels=8,
+74         n_groups=64,
+78         output_type="tensor",
+80         self.n_kernels = n_kernels
+81         self.n_groups = n_groups
+85         self.output_type = output_type
+108             k=self.n_kernels,
+109             g=self.n_groups,
+113     def _transform(self, X, y=None):
+115         if (self.output_type == "numpy") or (self.output_type == "dataframe"):
+117         if self.output_type == "dataframe":
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import inspect
+from aeon.transformations.collection.convolution_based import HydraTransformer
+print(inspect.getsource(HydraTransformer._transform))
+print(inspect.getsource(HydraTransformer._fit)[:1500])
+" 2>&1 | head -60
+def _transform(self, X, y=None):
+        transformed = self._hydra(torch.tensor(X).float())
+        if (self.output_type == "numpy") or (self.output_type == "dataframe"):
+            transformed = transformed.detach().numpy()
+        if self.output_type == "dataframe":
+            transformed = pd.DataFrame(transformed)
+        return transformed
+
+    def _fit(self, X, y=None):
+        self._n_jobs = check_n_jobs(self.n_jobs)
+
+        import torch
+
+        rng = check_random_state(self.random_state)
+        seed = (
+            rng.randint(np.iinfo(np.int32).max)
+            if isinstance(self.random_state, np.random.RandomState)
+            else self.random_state
+        )
+        if seed is not None:
+            torch.manual_seed(seed)
+
+        torch.set_num_threads(self._n_jobs)
+
+        self._hydra = _HydraInternal(
+            X.shape[2],
+            X.shape[1],
+            k=self.n_kernels,
+            g=self.n_groups,
+            max_num_channels=self.max_num_channels,
+        )
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x10_mrh.py [90m[limit=160, offset=474][0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import inspect
+from aeon.transformations.collection.convolution_based import MultiRocket
+src=inspect.getsource(MultiRocket)
+for i,l in enumerate(src.splitlines()):
+    if any(k in l for k in ['n_jobs','_transform','multirocket','set_num','Parallel','_fit']):
+        print(i,l)
+" 2>&1 | head -40
+22     n_jobs : int, default=1
+80         n_jobs=1,
+89         self.n_jobs = n_jobs
+96     def _fit(self, X, y=None):
+109         self._n_jobs = check_n_jobs(self.n_jobs)
+133             self.parameter = self._fit_univariate(X)
+135             self.parameter1 = self._fit_univariate(_X1)
+137             self.parameter = self._fit_multivariate(X)
+139             self.parameter1 = self._fit_multivariate(_X1)
+143     def _transform(self, X, y=None):
+161         # change n_jobs depending on value and existing cores
+163         if self._n_jobs < 1 or self._n_jobs > multiprocessing.cpu_count():
+164             n_jobs = multiprocessing.cpu_count()
+166             n_jobs = self._n_jobs
+167         set_num_threads(n_jobs)
+172             X = _transform_multi(
+184             X = _transform_uni(
+196         set_num_threads(prev_threads)
+199     def _fit_univariate(self, X):
+204         dilations, n_features_per_dilation = _fit_dilations(
+212         biases = _fit_biases_univariate(
+223     def _fit_multivariate(self, X):
+228         dilations, n_features_per_dilation = _fit_dilations(
+258         biases = _fit_biases_multivariate(
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def fit_eval" -A 45 src/x2_probe.py && grep -n "def select_lambda\|def accuracy" -A 20 src/head.py
+258:def fit_eval(Z_fit, Y_fit, Z_val, y_val, Z_tst, y_tst, max_primal_d=None):
+259-    """Ridge on the common protocol; returns chosen lambdas, accs and timings."""
+260-    t0 = time.perf_counter()
+261-    mpd = x1.MAX_PRIMAL_D if max_primal_d is None else int(max_primal_d)
+262-    ridge = x1.OfflineRidge(Z_fit, Y_fit, max_primal_d=mpd)
+263-    t_gram = time.perf_counter() - t0
+264-
+265-    t0 = time.perf_counter()
+266-    lam_std, idx_std, val_accs_std = x1.pick_lambda(ridge, Z_val, y_val, x1.GRID_STD)
+267-    lam_ext, idx_ext, val_accs_ext = x1.pick_lambda(ridge, Z_val, y_val, x1.GRID_EXT)
+268-    t_solve = time.perf_counter() - t0
+269-
+270-    t0 = time.perf_counter()
+271-    W_std = ridge.solve_all([lam_std])[0]
+272-    W_ext = ridge.solve_all([lam_ext])[0]
+273-    pred_std = x1.predict(Z_tst, W_std)
+274-    pred_ext = x1.predict(Z_tst, W_ext)
+275-    out = {
+276-        "solver": ridge.mode,
+277-        "lambda_std": lam_std,
+278-        "lambda_ext": lam_ext,
+279-        "edge_std": x1.on_grid_edge(idx_std, x1.GRID_STD),
+280-        "edge_ext": x1.on_grid_edge(idx_ext, x1.GRID_EXT),
+281-        "val_acc_std": float(val_accs_std[idx_std]),
+282-        "val_acc_ext": float(val_accs_ext[idx_ext]),
+283-        "acc_std": x1.accuracy_pooled(pred_std, y_tst),
+284-        "acc_ext": x1.accuracy_pooled(pred_ext, y_tst),
+285-        "macro_std": x1.accuracy_macro(pred_std, y_tst),
+286-        "macro_ext": x1.accuracy_macro(pred_ext, y_tst),
+287-        "per_class_acc_ext": {
+288-            int(c): float(100.0 * np.mean(pred_ext[y_tst == c] == c))
+289-            for c in np.unique(y_tst)
+290-        },
+291-        "val_accs_std": [float(a) for a in val_accs_std],
+292-        "val_accs_ext": [float(a) for a in val_accs_ext],
+293-        "time_sec": {"gram_eigh": float(t_gram), "solve": float(t_solve),
+294-                     "evaluate": float(time.perf_counter() - t0)},
+295-    }
+296-    return out
+297-
+298-
+299-# --------------------------------------------------------------------------- #
+300-# one run
+301-# --------------------------------------------------------------------------- #
+302-def _append_results_jsonl(metrics: dict) -> None:
+303-    """One JSON line per run in experiments/results.jsonl (flock-protected)."""
+114:def accuracy(pred: np.ndarray, target: np.ndarray) -> float:
+115-    """Accuracy in percent."""
+116-    pred = np.asarray(pred).reshape(-1)
+117-    target = np.asarray(target).reshape(-1)
+118-    assert pred.shape == target.shape and pred.size > 0
+119-    return float(np.mean(pred == target) * 100.0)
+120-
+121-
+122:def select_lambda(accs, grid) -> int:
+123-    """Index of the max accuracy; ties go to the larger lambda (grid ascending)."""
+124-    accs = np.asarray(accs, dtype=np.float64)
+125-    grid = np.asarray(grid, dtype=np.float64)
+126-    assert accs.shape == grid.shape and accs.size > 0
+127-    best = accs.max()
+128-    return int(np.flatnonzero(accs == best)[-1])
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x1_offline.py [90m[limit=110, offset=118][0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && date && tail -n 5 experiments/logs/x10.log && ps -p $(cat experiments/pids/x10.pid) -o pid,etime,pcpu,rss,stat --no-headers 2>/dev/null
+Thu 26 Nov 2026 16:11:51 IST
+[x10] stage1 grabmyo/MR: 4 Head-A variants, workers=4
+workers*threads must be <= 16 (spec x10 cap)
+[x10] stage=1 datasets=['grabmyo', 'wisdm'] extractors=['MR', 'HY128', 'HY256', 'MRH'] workers=4 threads=4 dry_run=False scale={'mr_kernels': 6250, 'hydra_kernels': 8, 'hydra_groups': {'HY128': 128, 'HY256': 256}, 'lift_m': 20000, 'lift_m_best': 40000} aeon=1.6.0
+[x10] stage1 grabmyo: loading data
+[x10] stage1 grabmyo/MR: 4 Head-A variants, workers=4
+3770532       04:53  0.0 33780 Sl
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && OMP_NUM_THREADS=2 NUMBA_NUM_THREADS=2 uv run python -c "
+import time, numpy as np
+from aeon.transformations.collection.convolution_based import HydraTransformer, MultiRocket
+X=np.random.randn(8,28,300).astype(np.float32)
+t=time.time(); hy=HydraTransformer(n_kernels=8,n_groups=256,n_jobs=2,random_state=0,output_type='numpy'); Z=hy.fit_transform(X); print('HY', Z.shape, f'{time.time()-t:.2f}s')
+t=time.time(); mr=MultiRocket(n_jobs=2,random_state=0); Z=mr.fit_transform(X); print('MR', Z.shape, f'{time.time()-t:.2f}s')
+" 2>&1 | tail -5
+HY (8, 24576) 0.98s
+MR (8, 49728) 1.88s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -rn "grabmyo" -A 12 src/tscil_data.py | head -40 && nvidia-smi --query-gpu=index,memory.used,memory.total,utilization.gpu --format=csv 2>&1 | head -4
+71:    "grabmyo": dict(
+72-        dir="GRABMyo", n_classes=16, n_tasks=8, n_tasks_val=3,
+73-        length=128, channels=28, preset_order=list(range(16)),
+74-        official_test="no official split: 75/25 stratified (random_state=0)",
+75-    ),
+76-}
+77-
+78-for _info in DATASETS.values():
+79-    _info["classes_per_task"] = _info["n_classes"] // _info["n_tasks"]
+80-    _info["n_tasks_exp"] = (
+81-        _info["n_tasks"] if _info["n_tasks"] < 5
+82-        else _info["n_tasks"] - _info["n_tasks_val"]
+83-    )
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · deepseek-v4.1-flash
+Now I understand the pipeline. Let me check `src/__init__.py` and the report logic, then write the new probe module.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -c src/__init__.py && sed -n '1,20p' src/head.py && grep -n "def one_hot" -A 8 src/x6_incremental.py
+wc: src/__init__.py: No such file or directory
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n '1,20p' src/head.py; grep -n "def one_hot" -A 8 src/x6_incremental.py
+"""Exact recursive ridge head with an expanding label space.
+
+State (float64):
+    G = sum_i phi_i phi_i^T          (d' x d', d' = d + 1 for the bias column)
+    C = sum_i phi_i y_i^T            (d' x K_seen, columns appended per task)
+
+After each task ``W = (G + lambda I)^-1 C``.  Because the solve is column-wise,
+weights of a class depend only on that class's column of C: expanding the label
+space never changes earlier columns (tested in tests/test_head.py).
+
+For a lambda grid, one eigendecomposition ``G = U S U^T`` gives every solution
+``W(lambda) = U diag(1 / (S + lambda)) U^T C``; otherwise a Cholesky solve is used.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+from scipy.linalg import cho_factor, cho_solve
+
+LAMBDA_GRID = np.logspace(-3, 4, 15)
+115:def one_hot(labels: np.ndarray, n_seen: int) -> np.ndarray:
+116-    """One-hot {0,1} targets in the global class index ordered by arrival."""
+117-    labels = np.asarray(labels, dtype=np.int64).reshape(-1)
+118-    assert labels.size > 0 and labels.min() >= 0 and labels.max() < n_seen
+119-    Y = np.zeros((labels.size, int(n_seen)), dtype=np.float64)
+120-    Y[np.arange(labels.size), labels] = 1.0
+121-    return Y
+122-
+123-
+> build · deepseek-v4.1-flash
+[0m← [0mWrite src/x10b_fast.py
+Created file successfully: src/x10b_fast.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run python -m src.x10b_fast --threads 16 --dry-run 2>&1 | tail -25
+[x10b] dataset=grabmyo configs=['B1', 'B2'] seed=0 threads=16 dry_run=True aeon=1.6.0
+[x10b] thread env: OMP=16 NUMBA=16
+[x10b] grabmyo: n_fit=400 n_val=200 n_test=400 C=28 L=128
+[x10b] B1 (MultiRocket): extracting ...
+[x10b] B1: d_pre=1974 (extractor 1344 + extras 630) transform=13s
+[x10b] B1/A: d=1974 solver=dual val=35.00 test=38.50 lam=1000 time=13s
+[x10b] B1/B: d=400 solver=dual val=25.50 test=30.25 lam=1000 time=14s
+[x10b] B1: done (14s)
+[x10b] B2 (Hydra(g256)): extracting ...
+[x10b] B2: d_pre=758 (extractor 128 + extras 630) transform=2s
+[x10b] B2/A: d=758 solver=dual val=35.50 test=35.00 lam=3162 time=3s
+[x10b] B2/B: d=400 solver=dual val=28.50 test=27.25 lam=3162 time=4s
+[x10b] B2: done (4s)
+[x10b] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x10b_report_dry.md
+[x10b] all done
+> build · deepseek-v4.1-flash
+Dry run passes. Launching the full run detached with nohup:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run python -m src.x10b_fast --threads 16 > experiments/logs/x10b.log 2>&1 & echo $! > experiments/pids/x10b.pid && sleep 45 && cat experiments/pids/x10b.pid && tail -n 8 experiments/logs/x10b.log && ps -p $(cat experiments/pids/x10b.pid) -o pid,etime,pcpu,rss,stat --no-headers
+3781090
+[x10b] dataset=grabmyo configs=['B1', 'B2'] seed=0 threads=16 dry_run=False aeon=1.6.0
+[x10b] thread env: OMP=16 NUMBA=16
+[x10b] grabmyo: n_fit=28888 n_val=3632 n_test=12040 C=28 L=128
+[x10b] B1 (MultiRocket): extracting ...
+3781090       00:45  0.0  1896 S
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 270 && tail -n 6 experiments/logs/x10b.log && ps -p $(cat experiments/pids/x10b.pid) -o pid,etime,pcpu,rss,stat --no-headers && nproc --all && uptime
+[x10b] dataset=grabmyo configs=['B1', 'B2'] seed=0 threads=16 dry_run=False aeon=1.6.0
+[x10b] thread env: OMP=16 NUMBA=16
+[x10b] grabmyo: n_fit=28888 n_val=3632 n_test=12040 C=28 L=128
+[x10b] B1 (MultiRocket): extracting ...
+3781090       05:20  0.0  1896 S
+40
+ 16:20:00 up 227 days,  4:10, 25 users,  load average: 22.23, 23.53, 22.97
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && P=$(cat experiments/pids/x10b.pid) && grep -E "State|Threads|voluntary_ctxt_switches" /proc/$P/status && cat /proc/$P/wchan; echo; ps -L -p $P -o pid,tid,pcpu,stat,comm --no-headers | head -20
+State:	S (sleeping)
+Threads:	1
+voluntary_ctxt_switches:	1
+nonvoluntary_ctxt_switches:	0
+do_wait
+3781090 3781090  0.0 S    bash
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ps -eo pid,ppid,etime,pcpu,rss,stat,comm,args --sort=pid | grep -E "x10b|uv run python" | grep -v grep
+3715920 3715919    01:03:14  0.0 34144 Sl   uv              uv run python -m src.x9_gcv --datasets grabmyo --methods lift --orders 3 --seed 0 --threads 8 --report experiments/reports/x9_rest_grabmyo_lift_o3_report.md
+3715921 3715918    01:03:14  0.0 34484 Sl   uv              uv run python -m src.x9_gcv --datasets grabmyo --methods lift --orders 2 --seed 0 --threads 8 --report experiments/reports/x9_rest_grabmyo_lift_o2_report.md
+3770532       1       13:13  0.0 33724 Sl   uv              uv run python -m src.x10_mrh --stage 1 --datasets grabmyo,wisdm --extractors MR,HY128,HY256,MRH --workers 4 --threads 4 --report experiments/reports/x10_report.md
+3773463       1       10:55  0.5 83256 Sl   opencode        opencode run --auto -m opencode-go/deepseek-v4.1-flash#high -f /tmp/claude-1040/x10b.txt Follow the attached instructions exactly.
+3781090       1       05:32  0.0  1896 S    bash            /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run python -m src.x10b_fast --threads 16 > experiments/logs/x10b.log 2>&1 & echo $! > experiments/pids/x10b.pid && sleep 45 && cat experiments/pids/x10b.pid && tail -n 8 experiments/logs/x10b.log && ps -p $(cat experiments/pids/x10b.pid) -o pid,etime,pcpu,rss,stat --no-headers
+3781092 3781090       05:32  0.0 33536 Sl   uv              uv run python -m src.x10b_fast --threads 16
+3781098 3781092       05:32  537 18839052 Rl python         /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.x10b_fast --threads 16
+> build · deepseek-v4.1-flash
+The wrapper PID was captured instead of the Python process. Fixing the pid file to the real job (3781098), which is running at ~5.4 cores and 18 GB RSS:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && echo 3781098 > experiments/pids/x10b.pid && cat experiments/pids/x10b.pid && sleep 240 && tail -n 8 experiments/logs/x10b.log && ps -p 3781098 -o pid,etime,pcpu,rss,stat --no-headers
+3781098
+[x10b] dataset=grabmyo configs=['B1', 'B2'] seed=0 threads=16 dry_run=False aeon=1.6.0
+[x10b] thread env: OMP=16 NUMBA=16
+[x10b] grabmyo: n_fit=28888 n_val=3632 n_test=12040 C=28 L=128
+[x10b] B1 (MultiRocket): extracting ...
+[x10b] B1: d_pre=50358 (extractor 49728 + extras 630) transform=334s
+3781098       09:42  868 20332792 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 240 && tail -n 6 experiments/logs/x10b.log && cat experiments/reports/x10b_report.md 2>/dev/null | tail -6 && ps -p 3781098 -o pid,etime,pcpu,rss,stat --no-headers
+[x10b] dataset=grabmyo configs=['B1', 'B2'] seed=0 threads=16 dry_run=False aeon=1.6.0
+[x10b] thread env: OMP=16 NUMBA=16
+[x10b] grabmyo: n_fit=28888 n_val=3632 n_test=12040 C=28 L=128
+[x10b] B1 (MultiRocket): extracting ...
+[x10b] B1: d_pre=50358 (extractor 49728 + extras 630) transform=334s
+# x10b_fast — GrabMyo offline, seed 0, identity norm, 16 threads (EXPLORATORY)
+Config B1 = aeon MultiRocket (default, ~50k) | B2 = Hydra(n_kernels=8, n_groups=256); channels [x, |x|, env(w=8)] + x4 EMG/cov extras; standardized; lambda on val over logspace(-6,7,27); test reporting only.
+Baseline to beat: 73.11 (x4 MiniRocket 10k, lift 20k). time = cumulative config wall time.
+
+| config | head | d | val | test | lambda | time |
+|---|---|---|---|---|---|---|
+3781098       13:46 1055 22139128 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 240 && tail -n 4 experiments/logs/x10b.log && tail -n 2 experiments/reports/x10b_report.md && ps -p 3781098 -o pid,etime,pcpu,rss,stat --no-headers
+[x10b] thread env: OMP=16 NUMBA=16
+[x10b] grabmyo: n_fit=28888 n_val=3632 n_test=12040 C=28 L=128
+[x10b] B1 (MultiRocket): extracting ...
+[x10b] B1: d_pre=50358 (extractor 49728 + extras 630) transform=334s
+| config | head | d | val | test | lambda | time |
+|---|---|---|---|---|---|---|
+3781098       17:50 1169 24381688 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import json
+m=json.load(open('results/raw_x8/GRABMyO_arc_cosine_wide_s0/metrics.json'))
+print(m.get('time_sec'))
+" 2>/dev/null || ls results/raw_x8 | head; tail -n 2 experiments/reports/x10b_report.md
+grabmyo_arc_cosine_wide_s0
+grabmyo_arc_cosine_wide_s0_dry
+grabmyo_lift_m10000_s0
+grabmyo_lift_m100_s0_dry
+grabmyo_lift_m160000_s0
+grabmyo_lift_m20000_s0
+grabmyo_lift_m200_s0_dry
+grabmyo_lift_m320000_s0
+grabmyo_lift_m40000_s0
+grabmyo_lift_m80000_s0
+| config | head | d | val | test | lambda | time |
+|---|---|---|---|---|---|---|
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for f in results/raw_x8/grabmyo_arc_cosine_wide_s0 results/raw_x8/grabmyo_lift_m20000_s0; do echo $f; grep -A6 '"time_sec"' $f/metrics.json | head -8; done
+results/raw_x8/grabmyo_arc_cosine_wide_s0
+  "time_sec": {
+    "lift_gram": 354.45486851781607,
+    "eigh": 2028.4520403891802,
+    "grid": 26.37243478000164,
+    "test_eval": 0.4416959322988987,
+    "total": 2409.721039619297
+  },
+results/raw_x8/grabmyo_lift_m20000_s0
+  "time_sec": {
+    "lift_gram": 243.11234493553638,
+    "eigh": 1716.0285086408257,
+    "grid": 22.030960526317358,
+    "test_eval": 0.34118014201521873,
+    "total": 1981.5129942446947
+  },
+> build · deepseek-v4.1-flash
+Eigh of the n=28,888 Gram took ~30 min in the prior x8 runs, so this stage is expected to be slow. Waiting.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 600 && tail -n 5 experiments/logs/x10b.log && tail -n 2 experiments/reports/x10b_report.md && ps -p 3781098 -o pid,etime,pcpu,rss,stat --no-headers
+[x10b] dataset=grabmyo configs=['B1', 'B2'] seed=0 threads=16 dry_run=False aeon=1.6.0
+[x10b] thread env: OMP=16 NUMBA=16
+[x10b] grabmyo: n_fit=28888 n_val=3632 n_test=12040 C=28 L=128
+[x10b] B1 (MultiRocket): extracting ...
+[x10b] B1: d_pre=50358 (extractor 49728 + extras 630) transform=334s
+| config | head | d | val | test | lambda | time |
+|---|---|---|---|---|---|---|
+3781098       28:11 1280 38251980 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 600 && tail -n 5 experiments/logs/x10b.log && tail -n 2 experiments/reports/x10b_report.md && ps -p 3781098 -o pid,etime,pcpu,rss,stat --no-headers
+[x10b] dataset=grabmyo configs=['B1', 'B2'] seed=0 threads=16 dry_run=False aeon=1.6.0
+[x10b] thread env: OMP=16 NUMBA=16
+[x10b] grabmyo: n_fit=28888 n_val=3632 n_test=12040 C=28 L=128
+[x10b] B1 (MultiRocket): extracting ...
+[x10b] B1: d_pre=50358 (extractor 49728 + extras 630) transform=334s
+| config | head | d | val | test | lambda | time |
+|---|---|---|---|---|---|---|
+3781098       38:16 1292 38251980 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 480 && tail -n 6 experiments/logs/x10b.log && tail -n 3 experiments/reports/x10b_report.md && ps -p 3781098 -o pid,etime,pcpu,rss,stat --no-headers
+[x10b] dataset=grabmyo configs=['B1', 'B2'] seed=0 threads=16 dry_run=False aeon=1.6.0
+[x10b] thread env: OMP=16 NUMBA=16
+[x10b] grabmyo: n_fit=28888 n_val=3632 n_test=12040 C=28 L=128
+[x10b] B1 (MultiRocket): extracting ...
+[x10b] B1: d_pre=50358 (extractor 49728 + extras 630) transform=334s
+
+| config | head | d | val | test | lambda | time |
+|---|---|---|---|---|---|---|
+3781098       46:20 1274 38216916 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 600 && tail -n 5 experiments/logs/x10b.log && tail -n 2 experiments/reports/x10b_report.md && ps -p 3781098 -o pid,etime,pcpu,rss,stat --no-headers
+[x10b] dataset=grabmyo configs=['B1', 'B2'] seed=0 threads=16 dry_run=False aeon=1.6.0
+[x10b] thread env: OMP=16 NUMBA=16
+[x10b] grabmyo: n_fit=28888 n_val=3632 n_test=12040 C=28 L=128
+[x10b] B1 (MultiRocket): extracting ...
+[x10b] B1: d_pre=50358 (extractor 49728 + extras 630) transform=334s
+| config | head | d | val | test | lambda | time |
+|---|---|---|---|---|---|---|
+3781098       56:27 1203 38207544 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0mP=3781098; echo "threads running:"; ps -L -p $P -o stat --no-headers | sort | uniq -c; echo "--- py-spy ---"; timeout 120 uvx --from py-spy py-spy dump --pid $P 2>&1 | head -30
+threads running:
+     16 Rl
+     30 Sl
+--- py-spy ---
+Downloading py-spy (2.8MiB)
+ Downloaded py-spy
+Installed 1 package in 66ms
+Permission Denied: Try running again with elevated permissions by going 'sudo env "PATH=$PATH" !!'
+> build · deepseek-v4.1-flash
+Compute-bound (16 threads in LAPACK). Continuing to wait.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 600 && tail -n 5 experiments/logs/x10b.log && tail -n 2 experiments/reports/x10b_report.md && ps -p 3781098 -o pid,etime,pcpu,rss,stat --no-headers
+[x10b] thread env: OMP=16 NUMBA=16
+[x10b] grabmyo: n_fit=28888 n_val=3632 n_test=12040 C=28 L=128
+[x10b] B1 (MultiRocket): extracting ...
+[x10b] B1: d_pre=50358 (extractor 49728 + extras 630) transform=334s
+[x10b] B1/A: d=50358 solver=dual val=65.23 test=64.79 lam=3.162e+04 time=3830s
+|---|---|---|---|---|---|---|
+| B1 | A | 50358 | 65.23 | 64.79 | 3.162e+04 | 3830s |
+3781098    01:06:42 1250 21566988 Rl
+> build · deepseek-v4.1-flash
+B1 head A finished (val 65.23 / test 64.79); lift head B running. Waiting.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 720 && tail -n 4 experiments/logs/x10b.log && tail -n 2 experiments/reports/x10b_report.md && ps -p 3781098 -o pid,etime,pcpu,rss,stat --no-headers
+[x10b] grabmyo: n_fit=28888 n_val=3632 n_test=12040 C=28 L=128
+[x10b] B1 (MultiRocket): extracting ...
+[x10b] B1: d_pre=50358 (extractor 49728 + extras 630) transform=334s
+[x10b] B1/A: d=50358 solver=dual val=65.23 test=64.79 lam=3.162e+04 time=3830s
+|---|---|---|---|---|---|---|
+| B1 | A | 50358 | 65.23 | 64.79 | 3.162e+04 | 3830s |
+3781098    01:18:48 1256 32042528 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 720 && tail -n 3 experiments/logs/x10b.log && tail -n 2 experiments/reports/x10b_report.md && ps -p 3781098 -o pid,etime,pcpu,rss,stat --no-headers
+[x10b] B1 (MultiRocket): extracting ...
+[x10b] B1: d_pre=50358 (extractor 49728 + extras 630) transform=334s
+[x10b] B1/A: d=50358 solver=dual val=65.23 test=64.79 lam=3.162e+04 time=3830s
+|---|---|---|---|---|---|---|
+| B1 | A | 50358 | 65.23 | 64.79 | 3.162e+04 | 3830s |
+3781098    01:30:52 1292 38289644 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 720 && tail -n 3 experiments/logs/x10b.log && tail -n 3 experiments/reports/x10b_report.md && ps -p 3781098 -o pid,etime,pcpu,rss,stat --no-headers
+[x10b] B1: done (5538s)
+[x10b] B2 (Hydra(g256)): extracting ...
+[x10b] B2: d_pre=17014 (extractor 16384 + extras 630) transform=426s
+|---|---|---|---|---|---|---|
+| B1 | A | 50358 | 65.23 | 64.79 | 3.162e+04 | 3830s |
+| B1 | B | 20000 | 64.12 | 64.24 | 1e+04 | 5537s |
+3781098    01:42:56 1264 12497480 Rl
+> build · deepseek-v4.1-flash
+B1 complete. B2 extraction done (d=17,014), now in head A. Waiting.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 720 && tail -n 3 experiments/logs/x10b.log && tail -n 3 experiments/reports/x10b_report.md && ps -p 3781098 -o pid,etime,pcpu,rss,stat --no-headers
+[x10b] B1: done (5538s)
+[x10b] B2 (Hydra(g256)): extracting ...
+[x10b] B2: d_pre=17014 (extractor 16384 + extras 630) transform=426s
+|---|---|---|---|---|---|---|
+| B1 | A | 50358 | 65.23 | 64.79 | 3.162e+04 | 3830s |
+| B1 | B | 20000 | 64.12 | 64.24 | 1e+04 | 5537s |
+3781098    01:55:03 1292 26792164 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 900 && tail -n 3 experiments/logs/x10b.log && tail -n 4 experiments/reports/x10b_report.md && ps -p 3781098 -o pid,etime,pcpu,rss,stat --no-headers
+[x10b] B1: done (5538s)
+[x10b] B2 (Hydra(g256)): extracting ...
+[x10b] B2: d_pre=17014 (extractor 16384 + extras 630) transform=426s
+| config | head | d | val | test | lambda | time |
+|---|---|---|---|---|---|---|
+| B1 | A | 50358 | 65.23 | 64.79 | 3.162e+04 | 3830s |
+| B1 | B | 20000 | 64.12 | 64.24 | 1e+04 | 5537s |
+3781098    02:10:07 1298 26792332 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 900 && tail -n 3 experiments/logs/x10b.log && tail -n 4 experiments/reports/x10b_report.md && ps -p 3781098 -o pid,etime,pcpu,rss,stat --no-headers
+[x10b] B2 (Hydra(g256)): extracting ...
+[x10b] B2: d_pre=17014 (extractor 16384 + extras 630) transform=426s
+[x10b] B2/A: d=17014 solver=dual val=56.58 test=55.27 lam=3.162e+04 time=2591s
+|---|---|---|---|---|---|---|
+| B1 | A | 50358 | 65.23 | 64.79 | 3.162e+04 | 3830s |
+| B1 | B | 20000 | 64.12 | 64.24 | 1e+04 | 5537s |
+| B2 | A | 17014 | 56.58 | 55.27 | 3.162e+04 | 2591s |
+3781098    02:25:10 1288 20454044 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 720 && tail -n 4 experiments/logs/x10b.log && tail -n 5 experiments/reports/x10b_report.md && ps -p 3781098 -o pid,etime,pcpu,rss,stat --no-headers
+[x10b] B1: done (5538s)
+[x10b] B2 (Hydra(g256)): extracting ...
+[x10b] B2: d_pre=17014 (extractor 16384 + extras 630) transform=426s
+[x10b] B2/A: d=17014 solver=dual val=56.58 test=55.27 lam=3.162e+04 time=2591s
+| config | head | d | val | test | lambda | time |
+|---|---|---|---|---|---|---|
+| B1 | A | 50358 | 65.23 | 64.79 | 3.162e+04 | 3830s |
+| B1 | B | 20000 | 64.12 | 64.24 | 1e+04 | 5537s |
+| B2 | A | 17014 | 56.58 | 55.27 | 3.162e+04 | 2591s |
+3781098    02:37:14 1294 26701040 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 600 && tail -n 4 experiments/logs/x10b.log && tail -n 5 experiments/reports/x10b_report.md && ps -p 3781098 -o pid,etime,pcpu,rss,stat --no-headers
+[x10b] B2/B: d=20000 solver=primal val=56.03 test=55.22 lam=1e+05 time=4084s
+[x10b] B2: done (4084s)
+[x10b] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x10b_report.md
+[x10b] all done
+|---|---|---|---|---|---|---|
+| B1 | A | 50358 | 65.23 | 64.79 | 3.162e+04 | 3830s |
+| B1 | B | 20000 | 64.12 | 64.24 | 1e+04 | 5537s |
+| B2 | A | 17014 | 56.58 | 55.27 | 3.162e+04 | 2591s |
+| B2 | B | 20000 | 56.03 | 55.22 | 1e+05 | 4084s |
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat experiments/reports/x10b_report.md && echo "--- log tail ---" && tail -n 12 experiments/logs/x10b.log && echo "--- pids/results ---" && ls results/raw_x10b && tail -n 4 experiments/results.jsonl && (ps -p 3781098 -o pid,stat --no-headers || echo "job finished")
+# x10b_fast — GrabMyo offline, seed 0, identity norm, 16 threads (EXPLORATORY)
+Config B1 = aeon MultiRocket (default, ~50k) | B2 = Hydra(n_kernels=8, n_groups=256); channels [x, |x|, env(w=8)] + x4 EMG/cov extras; standardized; lambda on val over logspace(-6,7,27); test reporting only.
+Baseline to beat: 73.11 (x4 MiniRocket 10k, lift 20k). time = cumulative config wall time.
+
+| config | head | d | val | test | lambda | time |
+|---|---|---|---|---|---|---|
+| B1 | A | 50358 | 65.23 | 64.79 | 3.162e+04 | 3830s |
+| B1 | B | 20000 | 64.12 | 64.24 | 1e+04 | 5537s |
+| B2 | A | 17014 | 56.58 | 55.27 | 3.162e+04 | 2591s |
+| B2 | B | 20000 | 56.03 | 55.22 | 1e+05 | 4084s |
+--- log tail ---
+[x10b] B1 (MultiRocket): extracting ...
+[x10b] B1: d_pre=50358 (extractor 49728 + extras 630) transform=334s
+[x10b] B1/A: d=50358 solver=dual val=65.23 test=64.79 lam=3.162e+04 time=3830s
+[x10b] B1/B: d=20000 solver=primal val=64.12 test=64.24 lam=1e+04 time=5537s
+[x10b] B1: done (5538s)
+[x10b] B2 (Hydra(g256)): extracting ...
+[x10b] B2: d_pre=17014 (extractor 16384 + extras 630) transform=426s
+[x10b] B2/A: d=17014 solver=dual val=56.58 test=55.27 lam=3.162e+04 time=2591s
+[x10b] B2/B: d=20000 solver=primal val=56.03 test=55.22 lam=1e+05 time=4084s
+[x10b] B2: done (4084s)
+[x10b] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x10b_report.md
+[x10b] all done
+--- pids/results ---
+grabmyo_B1_A_s0
+grabmyo_B1_B_s0
+grabmyo_B2_A_s0
+grabmyo_B2_B_s0
+{"run_id": "grabmyo_B2_B_s0", "exp_id": "x10b_fast", "timestamp": "2026-11-26T18:55:07", "gpu": null, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "config": "B2", "head": "B", "seed": 0, "d": 20000, "lift_m": 20000, "threads": 16}, "metrics": {"val_acc": 56.02973568281938, "test_acc": 55.22425249169435, "lambda": 100000.0, "edge": false}, "duration_sec": 4084.187577664852, "status": "ok", "notes": "B2/B"}
+{"run_id": "wisdm_c1_o1_s0", "exp_id": "x9_gcv", "timestamp": "2026-11-26T18:57:54", "gpu": null, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "method": "c1", "order_idx": 1, "seed": 0, "input_norm": "tscil", "m": 0, "n_kernels": 10000, "threads": 8}, "metrics": {"final_acc": 70.15764869401771, "avg_inc_acc": 81.87904926243229, "avg_forgetting": 11.293192007182899, "lambdas_per_task": [100.0, 31.622776601683793, 177.82794100389228, 177.82794100389228, 316.2277660168379, 562.341325190349, 562.341325190349, 562.341325190349, 562.341325190349], "oracle_lambda": 100.0, "oracle_final_acc": 73.16152888698247}, "duration_sec": 1333.0384991392493, "status": "ok", "notes": "x9_gcv"}
+{"run_id": "grabmyo_x4q3_arccos_s0", "exp_id": "x12_gpu", "timestamp": "2026-11-26T18:58:11", "gpu": 2, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x4q3", "head": "arccos", "M": null, "seed": 0, "d": 10626, "n_fit": 28888, "threads": 16}, "metrics": {"val_acc": 83.50770925110133, "test_acc": 82.86544850498339, "macro_test": 82.8639784832302, "lambda": 0.001, "edge": true}, "duration_sec": 89.76565200462937, "status": "ok", "notes": "solver=arccos_dual_chol eigh=torch.float32"}
+{"run_id": "wisdm_c1_o2_s0", "exp_id": "x9_gcv", "timestamp": "2026-11-26T18:58:44", "gpu": null, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "method": "c1", "order_idx": 2, "seed": 0, "input_norm": "tscil", "m": 0, "n_kernels": 10000, "threads": 8}, "metrics": {"final_acc": 70.5466529008895, "avg_inc_acc": 83.72238138279886, "avg_forgetting": 11.948370117553647, "lambdas_per_task": [0.001, 100.0, 177.82794100389228, 177.82794100389228, 316.2277660168379, 316.2277660168379, 316.2277660168379, 562.341325190349, 562.341325190349], "oracle_lambda": 316.2277660168379, "oracle_final_acc": 72.03718371445409}, "duration_sec": 1383.2107885442674, "status": "ok", "notes": "x9_gcv"}
+job finished
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep '"exp_id": "x10b_fast"' experiments/results.jsonl && echo "--- metrics ---" && for r in B1_A B1_B B2_A B2_B; do uv run python -c "
+import json; m=json.load(open('results/raw_x10b/grabmyo_${r}_s0/metrics.json'))
+print('$r', 'd=',m['d'],'val=%.2f'%m['val_acc'],'test=%.2f'%m['test_acc'],'lam=',m['lambda'],'edge=',m['edge'],'solver=',m['solver'])
+"; done
+{"run_id": "grabmyo_B1_A_s0", "exp_id": "x10b_fast", "timestamp": "2026-11-26T17:18:35", "gpu": null, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "config": "B1", "head": "A", "seed": 0, "d": 50358, "lift_m": null, "threads": 16}, "metrics": {"val_acc": 65.22577092511013, "test_acc": 64.79235880398672, "lambda": 31622.776601683792, "edge": false}, "duration_sec": 3829.9468242824078, "status": "ok", "notes": "B1/A"}
+{"run_id": "grabmyo_B1_B_s0", "exp_id": "x10b_fast", "timestamp": "2026-11-26T17:47:02", "gpu": null, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "config": "B1", "head": "B", "seed": 0, "d": 20000, "lift_m": 20000, "threads": 16}, "metrics": {"val_acc": 64.12444933920705, "test_acc": 64.24418604651163, "lambda": 10000.0, "edge": false}, "duration_sec": 5537.393875602633, "status": "ok", "notes": "B1/B"}
+{"run_id": "grabmyo_B2_A_s0", "exp_id": "x10b_fast", "timestamp": "2026-11-26T18:30:14", "gpu": null, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "config": "B2", "head": "A", "seed": 0, "d": 17014, "lift_m": null, "threads": 16}, "metrics": {"val_acc": 56.580396475770925, "test_acc": 55.265780730897006, "lambda": 31622.776601683792, "edge": false}, "duration_sec": 2591.425468415022, "status": "ok", "notes": "B2/A"}
+{"run_id": "grabmyo_B2_B_s0", "exp_id": "x10b_fast", "timestamp": "2026-11-26T18:55:07", "gpu": null, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "config": "B2", "head": "B", "seed": 0, "d": 20000, "lift_m": 20000, "threads": 16}, "metrics": {"val_acc": 56.02973568281938, "test_acc": 55.22425249169435, "lambda": 100000.0, "edge": false}, "duration_sec": 4084.187577664852, "status": "ok", "notes": "B2/B"}
+--- metrics ---
+B1_A d= 50358 val=65.23 test=64.79 lam= 31622.776601683792 edge= False solver= dual
+B1_B d= 20000 val=64.12 test=64.24 lam= 10000.0 edge= False solver= primal
+B2_A d= 17014 val=56.58 test=55.27 lam= 31622.776601683792 edge= False solver= dual
+B2_B d= 20000 val=56.03 test=55.22 lam= 100000.0 edge= False solver= primal
+> build · deepseek-v4.1-flash
+All four runs finished. The report is at `experiments/reports/x10b_report.md`; log `experiments/logs/x10b.log`; metrics in `results/raw_x10b/`; rows appended to `experiments/results.jsonl` (exp_id `x10b_fast`).
+
+| config | head | d | val | test | lambda | time |
+|---|---|---|---|---|---|---|
+| B1 | A | 50358 | 65.23 | 64.79 | 3.162e+04 | 3830s |
+| B1 | B | 20000 | 64.12 | 64.24 | 1e+04 | 5537s |
+| B2 | A | 17014 | 56.58 | 55.27 | 3.162e+04 | 2591s |
+| B2 | B | 20000 | 56.03 | 55.22 | 1e+05 | 4084s |
+
+Notes:
+- Baseline 73.11 (x4 MiniRocket 10k + lift 20k) was **not** beaten. B1 lift 20k reached 64.24 test; head A without lift 64.79. B2 (Hydra) is much lower, ~55.
+- Extractors at default/requested size: MultiRocket d=49,728 (+630 extras = 50,358); Hydra g=256,k=8 gave d=16,384 (+630 = 17,014) because aeon's Hydra dilation count scales with series length L=128.
+- All in one process with 16 threads (`n_jobs=16` for the aeon transform; OMP/OpenBLAS/MKL/NUMEXPR/NUMBA=16). Lambda chosen on val over logspace(-6,7,27); no grid-edge selections; test used for reporting only.
+- Extraction times: MR 334 s, Hydra 426 s. The rest of each row's time is the exact dual (head A) / lift + primal (head B) ridge eigh; a 28,888² eigendecomposition dominates (~40–80 min each).

@@ -1,0 +1,27 @@
+{
+  "run_id": "wisdm_P6_P4+P1_M20000_s0",
+  "dataset": "wisdm",
+  "probe": "P6",
+  "variant": "P4+P1_M20000",
+  "p6_sources": [
+    {
+      "probe": "P4",
+      "variant": null
+    },
+    {
+      "probe": "P1",
+      "variant": "M20000"
+    }
+  ],
+  "seed": 0,
+  "dry_run": false,
+  "threads": 8,
+  "n_fit": 14542,
+  "n_val": 1832,
+  "n_test": 6062,
+  "n_kernels": [
+    10000,
+    10000
+  ],
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes"
+}

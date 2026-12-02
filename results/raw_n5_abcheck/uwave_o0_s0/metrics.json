@@ -1,0 +1,61 @@
+{
+  "run_id": "uwave_o0_s0",
+  "check": "branch_G_AB_vs_n7",
+  "exp_id": "n5_abcheck",
+  "dataset": "uwave",
+  "order": 0,
+  "seed": 0,
+  "status": "ok",
+  "g_input": "AB",
+  "n_ch": 3,
+  "d_raw": 1764,
+  "K_mean": 7.5,
+  "n_kernels": 10000,
+  "p": 64,
+  "device": "cpu",
+  "threads": 5,
+  "tolerance_rel": 0.0001,
+  "max_rel": 4.582313153540196e-08,
+  "steps": [
+    {
+      "t": 0,
+      "shape": [
+        3582,
+        2
+      ],
+      "max_abs": 5.744614759350952e-05,
+      "rel": 4.582313153540196e-08
+    },
+    {
+      "t": 1,
+      "shape": [
+        3582,
+        4
+      ],
+      "max_abs": 5.744614759350952e-05,
+      "rel": 4.582313153540196e-08
+    },
+    {
+      "t": 2,
+      "shape": [
+        3582,
+        6
+      ],
+      "max_abs": 6.067028289180598e-05,
+      "rel": 3.86046338403769e-08
+    },
+    {
+      "t": 3,
+      "shape": [
+        3582,
+        8
+      ],
+      "max_abs": 6.067028289180598e-05,
+      "rel": 3.86046338403769e-08
+    }
+  ],
+  "pass": true,
+  "seconds": 10.372210454195738,
+  "timestamp": "2026-12-01T15:17:49",
+  "reference": "results/raw_n7/AB/uwave_o0_s0/scores_G.npz"
+}

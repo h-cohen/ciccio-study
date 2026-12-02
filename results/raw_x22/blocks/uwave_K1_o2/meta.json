@@ -1,0 +1,39 @@
+{
+  "dataset": "uwave",
+  "kernel": "K1",
+  "order": 2,
+  "seed": 0,
+  "n_kernels": 10000,
+  "p": 128,
+  "pools": [
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5",
+    "p1l",
+    "p2l",
+    "p4l"
+  ],
+  "pool_cols": {
+    "p1": 1,
+    "p2": 1,
+    "p3": 1,
+    "p4": 9,
+    "p5": 12,
+    "p1l": 1,
+    "p2l": 1,
+    "p4l": 9
+  },
+  "raw_features": 1764,
+  "n_channels": 9,
+  "n_timepoints": 315,
+  "n_fit": 641,
+  "n_test": 3582,
+  "n_task0_fit": 156,
+  "max_rows": null,
+  "sec_freeze": 2.3334273919463158,
+  "sec_project": 10.487467739731073,
+  "sec_total": 18.70431173220277,
+  "dry": false
+}

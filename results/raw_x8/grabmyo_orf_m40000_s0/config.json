@@ -1,0 +1,21 @@
+{
+  "run_id": "grabmyo_orf_m40000_s0",
+  "dataset": "grabmyo",
+  "variant": "relu_orf",
+  "m": 40000,
+  "seed": 0,
+  "dry_run": false,
+  "threads": 16,
+  "d": 28888,
+  "n_fit": 28888,
+  "n_val": 3632,
+  "n_test": 12040,
+  "lambda_grid": "logspace(-6, 7, 27)",
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes",
+  "solver": "dual ridge, one eigendecomposition of the fit Gram",
+  "lift": "relu(Z R), R from ceil(M/d) d x d orthogonal blocks (QR of Gaussian), block scale 1/sqrt(n_blocks)",
+  "orf_d": 10626,
+  "orf_note": "full feature dimension",
+  "orf_scale": 0.5,
+  "chunk_cols": 5000
+}

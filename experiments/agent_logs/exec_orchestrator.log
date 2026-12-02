@@ -1,0 +1,1474 @@
+[0m
+> build · glm-5.3
+[0m→ [0mRead RUNBOOK_AGENT.md 
+[0m→ [0mRead AGENT_ROUTING.md 
+[0m→ [0mRead experiments/AGENT_STATUS.md 
+> build · glm-5.3
+[0m$ [0mls -la experiments/pids/ 2>/dev/null; echo "---"; ls results/raw_n4/*/metrics.json 2>/dev/null | wc -l; echo "---"; free -g; echo "---"; ps -eo pid,etimes,args --sort=etimes | grep "[s]rc.n4_run\|[n]4_launch" | head -n 10
+total 912
+drwxrwxr-x  2 hadar hadar 12288 Nov 28 00:22 .
+drwxrwxr-x 10 hadar hadar  4096 Nov 27 23:54 ..
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:39 anchor_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:44 anchor_uwave.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:24 data.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:22 exec_loop.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:39 impl.pid
+-rw-rw-r--  1 hadar hadar   320 Nov 25 19:42 _launch.py
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:24 lit.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:56 n2_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:35 n2dbg_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 05:33 n2g_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 05:43 n2_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:06 n2_har_o1_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:27 n3w_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 n3w.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:51 n4_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 18:05 n4dbg_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 18:18 n4fin_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 18:42 n4.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 18:42 n4_reg_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 18:42 n4_reg_wisdm.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 21:47 paper.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 20:31 review_r1.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 00:27 sweep_c2.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 03:05 sweep_c3.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 20:43 sweep_n1.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 20:45 tables_fix.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:13 wisdm_F1_H1_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:58 wisdm_F1_H2K4_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:58 wisdm_F1_H2K8_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:55 wisdm_F1_H3_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:55 wisdm_F2_H1_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:58 wisdm_F2_H2K4_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:58 wisdm_F2_H2K8_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:23 wisdm_F2_H2K8_o1_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:14 wisdm_F2_H2K8_o2_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:23 wisdm_F2_H2K8_o3_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:14 wisdm_F2_H2K8_o4_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 wisdm_F2_H3_o0_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:41 wisdm_F2_H3_o0_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:45 wisdm_F2_H3_o0_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:49 wisdm_F2_H3_o0_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:23 wisdm_F2_H3_o1_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 wisdm_F2_H3_o1_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:41 wisdm_F2_H3_o1_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:45 wisdm_F2_H3_o1_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:51 wisdm_F2_H3_o1_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:14 wisdm_F2_H3_o2_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 wisdm_F2_H3_o2_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:41 wisdm_F2_H3_o2_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:49 wisdm_F2_H3_o2_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:51 wisdm_F2_H3_o2_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:14 wisdm_F2_H3_o3_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 wisdm_F2_H3_o3_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:45 wisdm_F2_H3_o3_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:49 wisdm_F2_H3_o3_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:51 wisdm_F2_H3_o3_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:23 wisdm_F2_H3_o4_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:41 wisdm_F2_H3_o4_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:45 wisdm_F2_H3_o4_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:49 wisdm_F2_H3_o4_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:51 wisdm_F2_H3_o4_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:06 wisdm_F3_H1_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:06 wisdm_F3_H2K4_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:06 wisdm_F3_H2K8_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:06 wisdm_F3_H3_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 13:50 x10_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 16:09 x10b_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 16:20 x10b.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 16:07 x10.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:11 x11_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:17 x11.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:12 x12_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:17 x12_arccos.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:25 x12_featcache.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:04 x12_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:35 x12_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:01 x13_agent.pid
+-rw-rw-r--  1 hadar hadar     5 Nov 26 21:51 x13_audit.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:44 x13_build_all_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:31 x13_build_base_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:15 x13_build_base_wisdm.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:15 x13_build_desc_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:15 x13_build_desc_wisdm.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:44 x13_build_spat_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:31 x13_build_spec_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:05 x13fix.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:34 x13_n1_all4_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:51 x13_n1_all4_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:34 x13_n1_ppv_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:34 x13_n1_ppvmax_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:54 x13_n1_ppvmax_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:34 x13_n1_ppvmpv_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:54 x13_n1_ppvmpv_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:34 x13_n1_ppv_ridge.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:05 x13_n2_spec_lift.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:07 x13_n2_spec_lift_rerun.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:57 x13_n2_spec_ridge.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:05 x13_n3_spat_lift.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:12 x13_n3_spat_lift_rerun.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:57 x13_n3_spat_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:40 x13_n4_ens2.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:40 x13_n4_ens4.pid
+-rw-rw-r--  1 hadar hadar     5 Nov 26 21:54 x13_n4_ens8.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:59 x13_n4_width160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:59 x13_n4_width40k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:59 x13_n4_width80k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_lda1024.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_lda256.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_lda512.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_qda1024.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_qda256.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_qda512.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:40 x13_n6_bestpool_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:43 x13_n6_fbbp_w160k.pid
+-rw-rw-r--  1 hadar hadar     5 Nov 26 21:51 x13_n6_fb_lift20k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:21 x13_n6_fb_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:40 x13_wisdm_base_ens8.pid
+-rw-rw-r--  1 hadar hadar     5 Nov 26 21:54 x13_wisdm_base_ppvmpv_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:50 x13_wisdm_base_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:15 x13_wisdm_desc_fbbp_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:50 x13_wisdm_desc_fb_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:43 x13_wisdm_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:08 x14_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:15 x14_audit.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:12 x14_build_wisdm_x13base.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:12 x14_build_wisdm_x4q3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 22:58 x14_gmyo_inc_pca.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 22:58 x14_gmyo_inc_rnd.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:53 x14_gmyo_x13base_pca_h5.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:42 x14_gmyo_x13base_pca.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:42 x14_gmyo_x13base_rnd.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:49 x14_gmyo_x4q3_pca_h5.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:42 x14_gmyo_x4q3_pca.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:53 x14_gmyo_x4q3_rnd_h5.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:46 x14_gmyo_x4q3_rnd.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_inc_pca.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_inc_rnd.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:43 x14_wisdm_x13base_pca.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_x13base_rnd_h5.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:43 x14_wisdm_x13base_rnd.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_x4q3_pca_h5.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:45 x14_wisdm_x4q3_pca.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_x4q3_rnd_h5.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:43 x14_wisdm_x4q3_rnd.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:10 x15_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:57 x15.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:00 x16_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:20 x16_build_grabmyo_fm.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:20 x16_build_grabmyo_fr.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:26 x16_build_wisdm_fm.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:26 x16_build_wisdm_fr.pid
+-rw-rw-r--  1 hadar hadar    12 Nov 26 21:15 x16_dry.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 00:10 x16_fb1_p256.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:21 x16_fb1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 00:10 x16_fb2_p256.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:21 x16_fb2.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:13 x16_sweep_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:37 x16_sweep_grabmyo_refine.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:45 x16_sweep_wisdm.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:39 x17_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:17 x18_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:31 x18_clean.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 00:43 x19_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 04:14 x1_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 04:30 x1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:09 x20_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:16 x21_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_A.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_B.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_C.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_D.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_E.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 04:11 x21_F.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:44 x21_gmmrest.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:26 x21_ridge_AB.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:26 x21_ridge_CD.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:26 x21_ridge_E.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:23 x22_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:52 x22_gate.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:42 x22_grabmyo_o0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:32 x22_heads_gpu2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:00 x22_heads_gpu.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:13 x22_hg_cpu2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:51 x22_hg_cpu.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:53 x22_hr_gpu.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:33 x22_mech.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:48 x22_wisdm_blocks.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:51 x22_wisdm_heads.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:54 x23_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:13 x23_gmm_o0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:14 x23_h3_o0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:29 x24_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:09 x24_gate.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:49 x24_order0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:32 x25_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 13:43 x26_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_grabmyo_o1_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_grabmyo_o2_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_grabmyo_o3_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_grabmyo_o4_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 14:48 x26_order0_gpu.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 14:24 x26_order0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_orders14.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 04:45 x2_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 04:52 x2.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 05:44 x3_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 05:49 x3.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 06:23 x4_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 06:28 x4.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 06:45 x5_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 06:50 x5.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 07:39 x6_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:35 x6.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 07:59 x7_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 08:10 x7.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 09:00 x8_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 09:10 x8.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 09:30 x9_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:05 x9.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 13:32 x9_rest.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:34 x9_wisdm_o1.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:34 x9_wisdm_o2.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:34 x9_wisdm_o3.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:34 x9_wisdm_o4.pid
+---
+10
+---
+               total        used        free      shared  buff/cache   available
+Mem:             251          39         203           2           8         207
+Swap:              1           1           0
+---
+> build · glm-5.3
+The status file shows Job 0 stopped everything with 10/125 done, and no `src.n4_run`/`n4_launch` processes are alive. Let me check the remaining PID files of interest to make sure nothing relevant is already running (especially `exec_loop.pid`, `n4.pid`, `n4_supervisor.pid`, and any watchdog).
+[0m$ [0mfor f in exec_loop n4 n4_supervisor n4_watchdog n4_agent n4fin_agent n4dbg_agent n4_reg_grabmyo n4_reg_wisdm; do p=$(cat experiments/pids/$f.pid 2>/dev/null); if [ -n "$p" ]; then s=$(ps -p $p -o pid=,etime=,stat=,args= 2>/dev/null); echo "$f ($p): ${s:-DEAD}"; else echo "$f: no pid file"; fi; done; echo "---"; date '+%F %T'
+exec_loop (2104308): 2104308       00:13 S    bash -c while ! grep -qE "ALL JOBS DONE|STOP" experiments/AGENT_STATUS.md; do   opencode run --auto -m opencode-go/glm-5.3#high -f orchestrator_prompt.txt "Execute the attached task" \     >> experiments/agent_logs/exec_orchestrator.log 2>&1   sleep 10800 done
+n4 (1770496): DEAD
+n4_supervisor: no pid file
+n4_watchdog: no pid file
+n4_agent (1568992): DEAD
+n4fin_agent (1735554): DEAD
+n4dbg_agent (1719106): DEAD
+n4_reg_grabmyo (1770458): 1770458    05:39:54 Sl   uv run pytest tests/test_n4.py -m slow -k grabmyo
+n4_reg_wisdm (1770460): DEAD
+---
+2026-11-28 00:22:16
+> build · glm-5.3
+State check complete. Key findings:
+- Count is **10/125**, no `n4_launch`/`src.n4_run` processes alive, no supervisor/watchdog PID files — so Job 1 (restart N4) is the next due step.
+- There's an outer `exec_loop` (PID 2104308) that re-invokes this orchestrator every 3 h — that's my caller, I leave it alone.
+- One leftover process: PID 1770458 (`uv run pytest tests/test_n4.py -m slow -k grabmyo`, running ~5h40m). Per RUNBOOK rules I must not kill anything that is not `src.n4_run` or the launcher, so I leave it and note it.
+- RAM is fine: 207 GB available.
+
+Let me verify a few facts before dispatching: the launcher script exists, UTC time (DeepSeek peak-pricing check), and the model catalog.
+[0m⚙ [0mexecute {"code":"const r = await search({ query: \"models\", limit: 10 });\nreturn r.items.map(i => i.path + \" — \" + i.description).join(\"\\n\");"} 
+[0m$ [0mdate -u '+%F %T UTC (%a)'; ls -la scripts/n4_launch.sh; tail -n 3 experiments/results.jsonl | cut -c1-200; wc -l experiments/results.jsonl
+2026-11-27 22:23:14 UTC (Fri)
+-rwxrwxr-x 1 hadar hadar 1694 Nov 27 18:34 scripts/n4_launch.sh
+{"run_id": "grabmyo_o0_s1", "exp_id": "n4", "timestamp": "2026-11-27T22:42:49", "gpu": "cuda:0", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grab
+{"run_id": "grabmyo_o1_s0", "exp_id": "n4", "timestamp": "2026-11-27T23:38:45", "gpu": "cuda:0", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grab
+{"run_id": "grabmyo_o0_s3", "exp_id": "n4", "timestamp": "2026-11-27T23:51:40", "gpu": "cuda:0", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grab
+968 experiments/results.jsonl
+> build · glm-5.3
+The launcher script exists, UTC is Fri 22:23 (outside DeepSeek peak windows 01:00–04:00 / 06:00–10:00 UTC, so Job 2 can use DeepSeek as specified). I also see the N4 dispatcher already writes `exp_id: n4` records to `results.jsonl` itself, so Job 2 only fills gaps. Now verifying the model slugs before dispatch:
+[0m⚙ [0mexecute {"code":"const r = await tools.opencode.models({});\nconst items = r.models || r.items || r;\nconst want = [\"glm-5.3-flash\", \"deepseek-v4.1-flash\", \"mimo-v2.6-pro\", \"hy4-flash-free\", \"glm-5.3\"];\nlet out = [];\nfor (const m of items) {\n  const id = (m.id || m.model || JSON.stringify(m).slice(0,80));\n  if (want.some(w => String(id).includes(w))) out.push(id + (m.pricing ? \" | \" + JSON.stringify(m.pricing).slice(0,120) : \"\"));\n}\nreturn out.join(\"\\n\") || JSON.stringify(r).slice(0, 1500);"} 
+> build · glm-5.3
+[0m⚙ [0mexecute {"code":"const r = await tools.opencode.models({});\nreturn JSON.stringify(r).slice(0, 3000);"} 
+> build · glm-5.3
+[0m⚙ [0mexecute {"code":"const r = await tools.opencode.models({ query: \"glm-5.3\" });\nreturn JSON.stringify(r).slice(0, 2500);"} 
+> build · glm-5.3
+All model slugs verified active: `glm-5.3-flash` (low variant OK), `deepseek-v4.1-flash` (high OK), `mimo-v2.6-pro` (no effort suffix, as the routing doc notes). Now let me check where prompt files conventionally live in this repo:
+[0m$ [0mls PROMPTS/ 2>/dev/null | head -n 20; echo "---"; ls experiments/agent_logs/ | tail -n 10
+experiment-review.md
+paper-audit-opus.md
+paper-draft.md
+research-decision.md
+---
+x25.log
+x26.log
+x2.log
+x3.log
+x4.log
+x5.log
+x6.log
+x7.log
+x8.log
+x9.log
+> build · glm-5.3
+`PROMPTS/` is the right place. Writing the three sub-agent prompt files now:
+[0m← [0mWrite PROMPTS/agent_job2_ledger.md
+Created file successfully: PROMPTS/agent_job2_ledger.md
+[0m← [0mWrite PROMPTS/agent_job1_ops.md
+Created file successfully: PROMPTS/agent_job1_ops.md
+[0m← [0mWrite PROMPTS/agent_job3_diag.md
+Created file successfully: PROMPTS/agent_job3_diag.md
+> build · glm-5.3
+Prompt files ready. Now dispatching all three sub-agents in parallel (nohup, detached, with PID files and logs):
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning
+nohup opencode run --auto -m opencode-go/glm-5.3-flash#low -f PROMPTS/agent_job1_ops.md "Execute the attached task" > experiments/agent_logs/job1_ops.log 2>&1 &
+echo $! > experiments/pids/job1_agent.pid
+nohup opencode run --auto -m opencode-go/deepseek-v4.1-flash#high -f PROMPTS/agent_job2_ledger.md "Execute the attached task" > experiments/agent_logs/job2_ledger.log 2>&1 &
+echo $! > experiments/pids/job2_agent.pid
+nohup opencode run --auto -m opencode-go/glm-5.3-flash#low -f PROMPTS/agent_job3_diag.md "Execute the attached task" > experiments/agent_logs/job3_diag.log 2>&1 &
+echo $! > experiments/pids/job3_agent.pid
+sleep 2
+for f in job1_agent job2_agent job3_agent; do p=$(cat experiments/pids/$f.pid); echo "$f: $p -> $(ps -p $p -o stat=,args= | cut -c1-80)"; done
+job1_agent: 2107362 -> Sl   opencode run --auto -m opencode-go/glm-5.3-flash#low -f PROMPTS/agent_job1_
+job2_agent: 2107363 -> Sl   opencode run --auto -m opencode-go/deepseek-v4.1-flash#high -f PROMPTS/agen
+job3_agent: 2107365 -> Sl   opencode run --auto -m opencode-go/glm-5.3-flash#low -f PROMPTS/agent_job3_
+> build · glm-5.3
+All three sub-agents are running. Job 1's agent needs ~2–3 minutes (60 s startup check + verifications). Let me wait and then verify the launcher and watchdog actually came up before I append my status line and exit.
+[0m$ [0msleep 200; cd /mnt5/home/hadar/projects/minirocket-incremental-learning
+echo "=== pid files ==="; for f in n4_supervisor n4_watchdog n4; do p=$(cat experiments/pids/$f.pid 2>/dev/null); echo "$f: ${p:-missing} -> $(ps -p ${p:-0} -o etime=,args= 2>/dev/null | cut -c1-70 || echo DEAD)"; done
+echo "=== AGENT_STATUS tail ==="; tail -n 4 experiments/AGENT_STATUS.md
+echo "=== job logs (last 3 lines each) ==="; for j in job1_ops job2_ledger job3_diag; do echo "-- $j"; tail -n 3 experiments/agent_logs/$j.log; done
+echo "=== workers ==="; ps -eo pid,etimes,args --sort=etimes | grep "[s]rc.n4_run\|[n]4_launch" | head -n 5
+echo "=== count ==="; ls results/raw_n4/*/metrics.json | wc -l
+=== pid files ===
+n4_supervisor: 2108001 ->       03:19 bash scripts/n4_launch.sh
+n4_watchdog: 2110737 ->       02:11 bash -c  i=0 while true; do   c=$(ls results/raw_n4/*/metr
+n4: 2108030 ->       03:19 /mnt5/home/hadar/projects/minirocket-incremental-learning/
+=== AGENT_STATUS tail ===
+2026-11-27 23:54 | JOB 0 | STATUS stopped | orchestrator stopped all N4 processes (supervisor 1770474, dispatcher 1770496, workers); 10/125 runs done | NEXT agent follows RUNBOOK_AGENT.md Job 1
+2026-11-28 00:24 | JOB 3 | STATUS ok | n4_selection_diag.md written for 10 runs; branch R task-0 VAL acc < 60% in 10 runs | NEXT none
+2026-11-28 00:25 | JOB 2 | STATUS ok | ledger backfill: n1 +255, n3w +25, n4 +5 records | checks N1 C1 mean 82.2713 (target 82.27+-0.01) PASS, N3 WISDM mean 83.4835 (target 83.48+-0.01) PASS | NEXT none
+2026-11-28 00:26 | JOB 1 | STATUS ok | n4 launcher + watchdog started (supervisor 2108001, watchdog 2110737) | count 10/125 | NEXT monitor via orchestrator every 2-3 h
+=== job logs (last 3 lines each) ===
+-- job1_ops
+- **RAM available:** 217 GB.
+- **Errors:** none. Leftover pytest PID 1770458 untouched.
+- Status line appended to `experiments/AGENT_STATUS.md`.
+-- job2_ledger
+- Unparseable rows/files: none.
+- Note: registry contains 3 duplicated C1 rows (uwave/har/grabmyo `o0_s0`, identical values); recorded once per row as instructed, which does not change either check.
+- `experiments/AGENT_STATUS.md`: one line appended, `STATUS ok`.
+-- job3_diag
+- **Written:** `experiments/reports/n4_selection_diag.md` (table + one summary line, no commentary)
+- **Missing keys:** none — all 10 `metrics.json` had the `selection` block (`R1.val_acc_G`, `R1.val_acc_R`, `R3.w`) and `rules.R3/R0a/R0b.final_acc`
+- `experiments/AGENT_STATUS.md` appended: `STATUS ok` at 2026-11-28 00:24
+=== workers ===
+2108176     198 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmprtgkl42l.json
+2108177     198 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpbvnbniag.json
+2108178     198 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmprj7z9atx.json
+2108179     198 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmprzc_meg2.json
+2108180     198 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpqdfa1vap.json
+=== count ===
+10
+> build · glm-5.3
+All three jobs are up and healthy:
+
+- **Job 1**: launcher (supervisor 2108001) + dispatcher (2108030) running, 5 workers active, watchdog (2110737) armed; count 10/125; RAM 217 GB. Leftover pytest PID 1770458 untouched, as required.
+- **Job 2**: ledger backfill done — n1 +255, n3w +25, n4 +5 records; both checks PASS (N1 C1 mean 82.2713, N3 WISDM 83.4835).
+- **Job 3**: diagnostic `experiments/reports/n4_selection_diag.md` written for the 10 finished runs; 10 runs have branch R task-0 VAL acc < 60% (reported as-is, no interpretation).
+
+I verified the watchdog's grep pattern (`[s]rc.n4_run --job`) matches the actual worker cmdline (`src.n4_run --job-file ...`), so its kill/exit logic will engage correctly. Now appending my orchestrator status line and stopping — monitoring continues via the exec_loop, which re-invokes this orchestrator every 3 h.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning
+printf '%s | JOB 0 | STATUS ok | dispatched Jobs 1-3: launcher+watchdog up (supervisor 2108001, watchdog 2110737), ledger backfilled (n1 +255, n3w +25, n4 +5, checks PASS), n4_selection_diag.md written (10 runs); n4 10/125; leftover pytest 1770458 left untouched | NEXT monitor every 2-3 h via exec_loop; Job 4 when count=125\n' "$(date '+%F %T')" >> experiments/AGENT_STATUS.md
+tail -n 2 experiments/AGENT_STATUS.md
+2026-11-28 00:26 | JOB 1 | STATUS ok | n4 launcher + watchdog started (supervisor 2108001, watchdog 2110737) | count 10/125 | NEXT monitor via orchestrator every 2-3 h
+2026-11-28 00:28:17 | JOB 0 | STATUS ok | dispatched Jobs 1-3: launcher+watchdog up (supervisor 2108001, watchdog 2110737), ledger backfilled (n1 +255, n3w +25, n4 +5, checks PASS), n4_selection_diag.md written (10 runs); n4 10/125; leftover pytest 1770458 left untouched | NEXT monitor every 2-3 h via exec_loop; Job 4 when count=125
+> build · glm-5.3
+Done. Status line appended to `experiments/AGENT_STATUS.md`; this session stops here as instructed ("do the next due step only, append one status line, then exit").
+
+## Summary
+
+**Pre-flight checks:** AGENT_STATUS showed everything stopped at 10/125 with no live N4 processes (verified via PID files + `ps`); no supervisor/watchdog existed, so Job 1 was the next due step. Verified all three model slugs are active in the catalog (and DeepSeek peak-pricing windows don't apply — it's 22:28 UTC Friday). One leftover process (`uv run pytest tests/test_n4.py -m slow -k grabmyo`, PID 1770458) was found alive; per the RUNBOOK's kill rules I left it untouched and noted it in the status file.
+
+**Dispatched (one sub-agent per job, prompts in `PROMPTS/agent_job*_*.md`, logs in `experiments/agent_logs/`):**
+1. **Job 1** (glm-5.3-flash#low) — N4 launcher restarted (supervisor 2108001, dispatcher 2108030, 5 workers running) plus the no-LLM RAM watchdog (PID 2110737, recorded in `experiments/pids/n4_watchdog.pid`): kills the newest `src.n4_run` worker if available RAM < 15 GB, logs to AGENT_STATUS every 60 min, exits at 125/125. I confirmed its grep/kill pattern matches the actual worker cmdline (`src.n4_run --job-file ...`).
+2. **Job 2** (deepseek-v4.1-flash#high) — ledger backfill complete: n1 +255, n3w +25, n4 +5 records; verification checks PASS (N1 C1 mean 82.2713, N3 WISDM 83.4835).
+3. **Job 3** (glm-5.3-flash#low) — `experiments/reports/n4_selection_diag.md` written for the 10 finished runs; all 10 have branch R task-0 VAL acc < 60% (reported as fact only, no interpretation).
+
+**Next steps (handled by future exec_loop invocations, every 3 h):** monitor progress/RAM; if the supervisor dies with count < 125, one restart per RUNBOOK Job 1 step 4; when count = 125, dispatch Job 4 (N4 report, deepseek) and the independent MiMo review, then write `ALL JOBS DONE`.
+[0m
+> build · glm-5.3
+[0m→ [0mRead RUNBOOK_AGENT.md 
+[0m→ [0mRead experiments/AGENT_STATUS.md 
+[0m→ [0mRead experiments/pids 
+> build · glm-5.3
+The last status line says JOB 1 is still running (not ALL JOBS DONE/STOP), so the next due step is monitoring: check progress with cheap commands and append one status line.
+[0m$ [0mdate '+%F %T'; ls results/raw_n4/*/metrics.json | wc -l; free -g | awk '/^Mem/{print "RAM avail "$7"G"}'
+2026-11-28 03:28:30
+10
+RAM avail 32G
+[0m$ [0mps -p $(cat experiments/pids/n4_supervisor.pid) -o pid,etime,stat,args 2>&1; ps -p $(cat experiments/pids/n4_watchdog.pid) -o pid,etime,stat,args 2>&1; ps -p $(cat experiments/pids/n4.pid) -o pid,etime,stat,args 2>&1
+PID     ELAPSED STAT COMMAND
+2108001    03:03:46 S    bash scripts/n4_launch.sh
+    PID     ELAPSED STAT COMMAND
+2110737    03:02:38 S    bash -c  i=0 while true; do   c=$(ls results/raw_n4/*/metrics.json 2>/dev/null | wc -l)   if [ "$c" -ge 125 ] && ! pgrep -f "[s]rc.n4_run --job" >/dev/null; then exit 0; fi   avail=$(free -g | awk "/^Mem:/{print \$7}")   if [ "$avail" -lt 15 ]; then     pid=$(ps -eo pid,etimes,args --sort=etimes | grep "[s]rc.n4_run --job" | head -n 1 | awk "{print \$1}")     if [ -n "$pid" ]; then kill "$pid"; fi   fi   i=$((i+1))   if [ "$i" -ge 60 ]; then     i=0     echo "$(date "+%F %T") | JOB 1 | running | n4 ${c}/125 | RAM avail ${avail}G" >> experiments/AGENT_STATUS.md   fi   sleep 60 done 
+    PID     ELAPSED STAT COMMAND
+2108030    03:03:46 Sl   /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.n4_run --stage run --verbose
+> build · glm-5.3
+Supervisor, watchdog, and dispatcher are all alive; RAM 32G is above the 15G kill threshold. Count has been stuck at 10/125 for ~3h, which is plausible only if the workers are on long GrabMyo runs — let me verify workers are actually running.
+[0m$ [0mps -eo pid,etimes,args --sort=-etimes | grep "[s]rc.n4_run --job" | awk '{printf "%s %ss ", $1, $2; for(i=3;i<=NF;i++) if($i ~ /--job/) {print $(i+1); break}}'
+2108176 11031s /tmp/tmprtgkl42l.json
+2108177 11031s /tmp/tmpbvnbniag.json
+2108178 11031s /tmp/tmprj7z9atx.json
+2108179 11031s /tmp/tmprzc_meg2.json
+2108180 11031s /tmp/tmpqdfa1vap.json
+2108181 11031s /tmp/tmpr0d8zxyr.json
+> build · glm-5.3
+Six workers have been running ~3.06 h — consistent with long GrabMyo runs. Let me confirm which runs they are (tiny JSON job files, cheap check).
+[0m$ [0mfor f in /tmp/tmprtgkl42l.json /tmp/tmpbvnbniag.json /tmp/tmprj7z9atx.json /tmp/tmprzc_meg2.json /tmp/tmpqdfa1vap.json /tmp/tmpr0d8zxyr.json; do head -c 300 "$f"; printf '\n'; done
+{"dataset": "grabmyo", "order": 0, "seed": 4, "dry": false, "rules": ["R0a", "R0b", "R1", "R2", "R3", "R4", "R5"], "branches": ["G", "R"]}
+{"dataset": "grabmyo", "order": 1, "seed": 1, "dry": false, "rules": ["R0a", "R0b", "R1", "R2", "R3", "R4", "R5"], "branches": ["G", "R"]}
+{"dataset": "grabmyo", "order": 1, "seed": 2, "dry": false, "rules": ["R0a", "R0b", "R1", "R2", "R3", "R4", "R5"], "branches": ["G", "R"]}
+{"dataset": "grabmyo", "order": 1, "seed": 3, "dry": false, "rules": ["R0a", "R0b", "R1", "R2", "R3", "R4", "R5"], "branches": ["G", "R"]}
+{"dataset": "grabmyo", "order": 1, "seed": 4, "dry": false, "rules": ["R0a", "R0b", "R1", "R2", "R3", "R4", "R5"], "branches": ["G", "R"]}
+{"dataset": "grabmyo", "order": 2, "seed": 0, "dry": false, "rules": ["R0a", "R0b", "R1", "R2", "R3", "R4", "R5"], "branches": ["G", "R"]}
+> build · glm-5.3
+All healthy: 6 GrabMyo workers (~37 GB each, ~3.06 h elapsed of an expected 3–4 h) explain both the stalled count and the RAM decline (139G → 32G, still above the 15G kill threshold). Supervisor, watchdog, and dispatcher are alive; Jobs 2–3 are done; no restart or Job 4 is due yet. The only remaining step for this session is to append one status line and exit.
+[0m← [0mEdit experiments/AGENT_STATUS.md
+Index: experiments/AGENT_STATUS.md
+===================================================================
+--- experiments/AGENT_STATUS.md
++++ experiments/AGENT_STATUS.md
+@@ -5,4 +5,5 @@
+ 2026-11-28 00:28:17 | JOB 0 | STATUS ok | dispatched Jobs 1-3: launcher+watchdog up (supervisor 2108001, watchdog 2110737), ledger backfilled (n1 +255, n3w +25, n4 +5, checks PASS), n4_selection_diag.md written (10 runs); n4 10/125; leftover pytest 1770458 left untouched | NEXT monitor every 2-3 h via exec_loop; Job 4 when count=125
+ 2026-11-28 01:24:58 | JOB 1 | running | n4 10/125 | RAM avail 139G
+ 2026-11-28 02:25:04 | JOB 1 | running | n4 10/125 | RAM avail 61G
+ 2026-11-28 03:25:10 | JOB 1 | running | n4 10/125 | RAM avail 33G
++2026-11-28 03:29 | JOB 0 | STATUS running | orchestrator check: supervisor 2108001, watchdog 2110737, dispatcher 2108030 alive; n4 10/125; 6 grabmyo workers ~3.1h elapsed (gmyo o0_s4, o1_s1-s4, o2_s0), expected 3-4h each; RAM avail 32G > 15G, no watchdog kills; Jobs 2-3 done | NEXT monitor in 2-3h; Job 4 when count=125
+
+> build · glm-5.3
+Monitoring check complete — status line appended to `experiments/AGENT_STATUS.md`. Summary:
+
+- **No action needed**: the last line was `running` (not ALL JOBS DONE/STOP), so I performed only the next due step (progress check) and exited.
+- **Job 1 (N4)**: count 10/125. Supervisor 2108001, dispatcher 2108030, and RAM watchdog 2110737 all alive. Six GrabMyo workers (`o0_s4`, `o1_s1`–`s4`, `o2_s0`) at ~3.1 h elapsed — within the expected 3–4 h per GrabMyo run, so the stalled count and RAM decline (139G → 32G available) are expected, not failures. No watchdog kills (RAM > 15G threshold).
+- **Jobs 2 & 3**: already done (ledger backfill checks PASS; `n4_selection_diag.md` written).
+- **Job 4**: not due (count < 125).
+
+Next session should re-check in 2–3 h; the watchdog continues autonomous 60-min logging and RAM protection.
+[0m
+> build · glm-5.3
+[0m→ [0mRead RUNBOOK_AGENT.md 
+[0m→ [0mRead AGENT_ROUTING.md 
+[0m→ [0mRead experiments/AGENT_STATUS.md 
+> build · glm-5.3
+The status file shows Jobs 2–3 are done and Job 1 (N4 launcher + watchdog) is already running from a previous session. The next due step for me is only step 3: a cheap progress check. Let me verify what's actually running.
+[0m$ [0mls results/raw_n4/*/metrics.json | wc -l
+15
+[0m$ [0mls experiments/pids/
+anchor_agent.pid
+anchor_uwave.pid
+data.pid
+exec_loop.pid
+impl.pid
+job1_agent.pid
+job2_agent.pid
+job3_agent.pid
+_launch.py
+lit.pid
+n2_agent.pid
+n2dbg_agent.pid
+n2g_agent.pid
+n2_grabmyo.pid
+n2_har_o1_s1.pid
+n3w_agent.pid
+n3w.pid
+n4_agent.pid
+n4dbg_agent.pid
+n4fin_agent.pid
+n4.pid
+n4_reg_grabmyo.pid
+n4_reg_wisdm.pid
+n4_supervisor.pid
+n4_watchdog.pid
+paper.pid
+review_r1.pid
+sweep_c2.pid
+sweep_c3.pid
+sweep_n1.pid
+tables_fix.pid
+wisdm_F1_H1_o0_s0.pid
+wisdm_F1_H2K4_o0_s0.pid
+wisdm_F1_H2K8_o0_s0.pid
+wisdm_F1_H3_o0_s0.pid
+wisdm_F2_H1_o0_s0.pid
+wisdm_F2_H2K4_o0_s0.pid
+wisdm_F2_H2K8_o0_s0.pid
+wisdm_F2_H2K8_o1_s0.pid
+wisdm_F2_H2K8_o2_s0.pid
+wisdm_F2_H2K8_o3_s0.pid
+wisdm_F2_H2K8_o4_s0.pid
+wisdm_F2_H3_o0_s1.pid
+wisdm_F2_H3_o0_s2.pid
+wisdm_F2_H3_o0_s3.pid
+wisdm_F2_H3_o0_s4.pid
+wisdm_F2_H3_o1_s0.pid
+wisdm_F2_H3_o1_s1.pid
+wisdm_F2_H3_o1_s2.pid
+wisdm_F2_H3_o1_s3.pid
+wisdm_F2_H3_o1_s4.pid
+wisdm_F2_H3_o2_s0.pid
+wisdm_F2_H3_o2_s1.pid
+wisdm_F2_H3_o2_s2.pid
+wisdm_F2_H3_o2_s3.pid
+wisdm_F2_H3_o2_s4.pid
+wisdm_F2_H3_o3_s0.pid
+wisdm_F2_H3_o3_s1.pid
+wisdm_F2_H3_o3_s2.pid
+wisdm_F2_H3_o3_s3.pid
+wisdm_F2_H3_o3_s4.pid
+wisdm_F2_H3_o4_s0.pid
+wisdm_F2_H3_o4_s1.pid
+wisdm_F2_H3_o4_s2.pid
+wisdm_F2_H3_o4_s3.pid
+wisdm_F2_H3_o4_s4.pid
+wisdm_F3_H1_o0_s0.pid
+wisdm_F3_H2K4_o0_s0.pid
+wisdm_F3_H2K8_o0_s0.pid
+wisdm_F3_H3_o0_s0.pid
+x10_agent.pid
+x10b_agent.pid
+x10b.pid
+x10.pid
+x11_agent.pid
+x11.pid
+x12_agent.pid
+x12_arccos.pid
+x12_featcache.pid
+x12_lift.pid
+x12_ridge.pid
+x13_agent.pid
+x13_audit.pid
+x13_build_all_grabmyo.pid
+x13_build_base_grabmyo.pid
+x13_build_base_wisdm.pid
+x13_build_desc_grabmyo.pid
+x13_build_desc_wisdm.pid
+x13_build_spat_grabmyo.pid
+x13_build_spec_grabmyo.pid
+x13fix.pid
+x13_n1_all4_lift.pid
+x13_n1_all4_ridge.pid
+x13_n1_ppv_lift.pid
+x13_n1_ppvmax_lift.pid
+x13_n1_ppvmax_ridge.pid
+x13_n1_ppvmpv_lift.pid
+x13_n1_ppvmpv_ridge.pid
+x13_n1_ppv_ridge.pid
+x13_n2_spec_lift.pid
+x13_n2_spec_lift_rerun.pid
+x13_n2_spec_ridge.pid
+x13_n3_spat_lift.pid
+x13_n3_spat_lift_rerun.pid
+x13_n3_spat_ridge.pid
+x13_n4_ens2.pid
+x13_n4_ens4.pid
+x13_n4_ens8.pid
+x13_n4_width160k.pid
+x13_n4_width40k.pid
+x13_n4_width80k.pid
+x13_n5_lda1024.pid
+x13_n5_lda256.pid
+x13_n5_lda512.pid
+x13_n5_qda1024.pid
+x13_n5_qda256.pid
+x13_n5_qda512.pid
+x13_n6_bestpool_w160k.pid
+x13_n6_fbbp_w160k.pid
+x13_n6_fb_lift20k.pid
+x13_n6_fb_w160k.pid
+x13_wisdm_base_ens8.pid
+x13_wisdm_base_ppvmpv_w160k.pid
+x13_wisdm_base_w160k.pid
+x13_wisdm_desc_fbbp_w160k.pid
+x13_wisdm_desc_fb_w160k.pid
+x13_wisdm_w160k.pid
+x14_agent.pid
+x14_audit.pid
+x14_build_wisdm_x13base.pid
+x14_build_wisdm_x4q3.pid
+x14_gmyo_inc_pca.pid
+x14_gmyo_inc_rnd.pid
+x14_gmyo_x13base_pca_h5.pid
+x14_gmyo_x13base_pca.pid
+x14_gmyo_x13base_rnd.pid
+x14_gmyo_x4q3_pca_h5.pid
+x14_gmyo_x4q3_pca.pid
+x14_gmyo_x4q3_rnd_h5.pid
+x14_gmyo_x4q3_rnd.pid
+x14_wisdm_inc_pca.pid
+x14_wisdm_inc_rnd.pid
+x14_wisdm_x13base_pca.pid
+x14_wisdm_x13base_rnd_h5.pid
+x14_wisdm_x13base_rnd.pid
+x14_wisdm_x4q3_pca_h5.pid
+x14_wisdm_x4q3_pca.pid
+x14_wisdm_x4q3_rnd_h5.pid
+x14_wisdm_x4q3_rnd.pid
+x15_agent.pid
+x15.pid
+x16_agent.pid
+x16_build_grabmyo_fm.pid
+x16_build_grabmyo_fr.pid
+x16_build_wisdm_fm.pid
+x16_build_wisdm_fr.pid
+x16_dry.pid
+x16_fb1_p256.pid
+x16_fb1.pid
+x16_fb2_p256.pid
+x16_fb2.pid
+x16_sweep_grabmyo.pid
+x16_sweep_grabmyo_refine.pid
+x16_sweep_wisdm.pid
+x17_agent.pid
+x18_agent.pid
+x18_clean.pid
+x19_agent.pid
+x1_agent.pid
+x1.pid
+x20_agent.pid
+x21_agent.pid
+x21_A.pid
+x21_B.pid
+x21_C.pid
+x21_D.pid
+x21_E.pid
+x21_F.pid
+x21_gmmrest.pid
+x21_ridge_AB.pid
+x21_ridge_CD.pid
+x21_ridge_E.pid
+x22_agent.pid
+x22_gate.pid
+x22_grabmyo_o0.pid
+x22_heads_gpu2.pid
+x22_heads_gpu.pid
+x22_hg_cpu2.pid
+x22_hg_cpu.pid
+x22_hr_gpu.pid
+x22_mech.pid
+x22_wisdm_blocks.pid
+x22_wisdm_heads.pid
+x23_agent.pid
+x23_gmm_o0.pid
+x23_h3_o0.pid
+x24_agent.pid
+x24_gate.pid
+x24_order0.pid
+x25_agent.pid
+x26_agent.pid
+x26_grabmyo_o1_s0.pid
+x26_grabmyo_o2_s0.pid
+x26_grabmyo_o3_s0.pid
+x26_grabmyo_o4_s0.pid
+x26_order0_gpu.pid
+x26_order0.pid
+x26_orders14.pid
+x2_agent.pid
+x2.pid
+x3_agent.pid
+x3.pid
+x4_agent.pid
+x4.pid
+x5_agent.pid
+x5.pid
+x6_agent.pid
+x6.pid
+x7_agent.pid
+x7.pid
+x8_agent.pid
+x8.pid
+x9_agent.pid
+x9.pid
+x9_rest.pid
+x9_wisdm_o1.pid
+x9_wisdm_o2.pid
+x9_wisdm_o3.pid
+x9_wisdm_o4.pid
+[0m$ [0mfree -g
+total        used        free      shared  buff/cache   available
+Mem:             251         191          44           2          15          56
+Swap:              1           1           0
+> build · glm-5.3
+Count is 15/125, RAM available 56 GB. Now check the supervisor, watchdog, and dispatcher PIDs.
+[0m$ [0mcat experiments/pids/n4_supervisor.pid experiments/pids/n4_watchdog.pid experiments/pids/n4.pid
+2108001
+2110737
+2108030
+> build · glm-5.3
+[0m$ [0mps -p 2108001,2110737,2108030 -o pid,etime,stat,args
+PID     ELAPSED STAT COMMAND
+2108001    06:04:17 S    bash scripts/n4_launch.sh
+2108030    06:04:17 Sl   /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.n4_run --stage run --verbose
+2110737    06:03:09 S    bash -c  i=0 while true; do   c=$(ls results/raw_n4/*/metrics.json 2>/dev/null | wc -l)   if [ "$c" -ge 125 ] && ! pgrep -f "[s]rc.n4_run --job" >/dev/null; then exit 0; fi   avail=$(free -g | awk "/^Mem:/{print \$7}")   if [ "$avail" -lt 15 ]; then     pid=$(ps -eo pid,etimes,args --sort=etimes | grep "[s]rc.n4_run --job" | head -n 1 | awk "{print \$1}")     if [ -n "$pid" ]; then kill "$pid"; fi   fi   i=$((i+1))   if [ "$i" -ge 60 ]; then     i=0     echo "$(date "+%F %T") | JOB 1 | running | n4 ${c}/125 | RAM avail ${avail}G" >> experiments/AGENT_STATUS.md   fi   sleep 60 done
+> build · glm-5.3
+All Job 1 processes are alive and healthy (supervisor 2108001, dispatcher 2108030, watchdog 2110737; ~6h uptime). Count is 15/125 and RAM is fine. Jobs 2 and 3 are already done per the status log, so the only due step is a progress check + status line. Let me check the active workers and current time before appending.
+[0m$ [0mps -eo pid,etimes,args --sort=-etimes | grep "[s]rc.n4_run" | head -n 10; date "+%F %T"
+2108003   21861 uv run python -m src.n4_run --stage run --verbose
+2108030   21861 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.n4_run --stage run --verbose
+2108181   21860 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpr0d8zxyr.json
+2324723    7895 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpi8gu4l1c.json
+2386641    3876 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpsvgwiqme.json
+2404659    2861 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpoqsbrt1u.json
+2405505    2818 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpfl68b9cs.json
+2424002    1811 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpr_mfym_0.json
+2026-11-28 06:29:05
+> build · glm-5.3
+All healthy: supervisor, dispatcher, watchdog alive; 6 workers running; 15/125 done; RAM 56 GB. No intervention needed — the next due step is just appending a status line and exiting. Job 4 is not due (count far from 125).
+[0m$ [0mecho "2026-11-28 06:29 | JOB 0 | STATUS running | orchestrator check: supervisor 2108001, dispatcher 2108030, watchdog 2110737 alive; n4 15/125; 6 workers running (oldest ~6.1h); RAM avail 56G > 15G, no watchdog kills; Jobs 2-3 done | NEXT monitor in 2-3h; Job 4 when count=125" >> experiments/AGENT_STATUS.md
+(no output)
+> build · glm-5.3
+[0m$ [0mtail -n 2 experiments/AGENT_STATUS.md
+2026-11-28 06:25:28 | JOB 1 | running | n4 15/125 | RAM avail 56G
+2026-11-28 06:29 | JOB 0 | STATUS running | orchestrator check: supervisor 2108001, dispatcher 2108030, watchdog 2110737 alive; n4 15/125; 6 workers running (oldest ~6.1h); RAM avail 56G > 15G, no watchdog kills; Jobs 2-3 done | NEXT monitor in 2-3h; Job 4 when count=125
+> build · glm-5.3
+Status line appended. Exiting now per the "one due step per session" rule.
+
+**Session summary:**
+
+- **Checked state first:** `experiments/AGENT_STATUS.md` shows Jobs 2 (ledger backfill) and 3 (selection diagnostic) already done by a previous session, and Job 1 (N4 launcher + watchdog) running since 00:26.
+- **Verified processes:** supervisor 2108001, dispatcher 2108030, and RAM watchdog 2110737 all alive (~6h uptime); 6 `src.n4_run` workers running.
+- **Progress:** 15/125 runs finished; RAM available 56 GB (well above the 15 GB kill threshold); no watchdog kills.
+- **Next due steps (for a future session):** monitor again in 2–3 h; when count reaches 125, dispatch Job 4 (report per `PREREG_N4.md`, deepseek-v4.1-flash#high) followed by the independent review (mimo-v2.6-pro) and write `REVIEW: match|mismatch`.
+[0m
+> build · glm-5.3
+[0m→ [0mRead RUNBOOK_AGENT.md 
+[0m→ [0mRead AGENT_ROUTING.md 
+[0m→ [0mRead experiments/AGENT_STATUS.md 
+[0m$ [0mls -la experiments/pids/ 2>/dev/null
+total 932
+drwxrwxr-x  2 hadar hadar 12288 Nov 28 00:25 .
+drwxrwxr-x 10 hadar hadar  4096 Nov 28 00:25 ..
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:39 anchor_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:44 anchor_uwave.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:24 data.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:22 exec_loop.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:39 impl.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:24 job1_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:24 job2_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:24 job3_agent.pid
+-rw-rw-r--  1 hadar hadar   320 Nov 25 19:42 _launch.py
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:24 lit.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:56 n2_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:35 n2dbg_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 05:33 n2g_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 05:43 n2_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:06 n2_har_o1_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:27 n3w_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 n3w.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:51 n4_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 18:05 n4dbg_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 18:18 n4fin_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:24 n4.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:45 n4_reg_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 18:42 n4_reg_wisdm.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:25 n4_supervisor.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:25 n4_watchdog.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 21:47 paper.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 20:31 review_r1.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 00:27 sweep_c2.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 03:05 sweep_c3.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 20:43 sweep_n1.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 20:45 tables_fix.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:13 wisdm_F1_H1_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:58 wisdm_F1_H2K4_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:58 wisdm_F1_H2K8_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:55 wisdm_F1_H3_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:55 wisdm_F2_H1_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:58 wisdm_F2_H2K4_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:58 wisdm_F2_H2K8_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:23 wisdm_F2_H2K8_o1_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:14 wisdm_F2_H2K8_o2_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:23 wisdm_F2_H2K8_o3_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:14 wisdm_F2_H2K8_o4_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 wisdm_F2_H3_o0_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:41 wisdm_F2_H3_o0_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:45 wisdm_F2_H3_o0_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:49 wisdm_F2_H3_o0_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:23 wisdm_F2_H3_o1_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 wisdm_F2_H3_o1_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:41 wisdm_F2_H3_o1_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:45 wisdm_F2_H3_o1_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:51 wisdm_F2_H3_o1_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:14 wisdm_F2_H3_o2_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 wisdm_F2_H3_o2_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:41 wisdm_F2_H3_o2_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:49 wisdm_F2_H3_o2_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:51 wisdm_F2_H3_o2_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:14 wisdm_F2_H3_o3_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 wisdm_F2_H3_o3_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:45 wisdm_F2_H3_o3_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:49 wisdm_F2_H3_o3_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:51 wisdm_F2_H3_o3_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:23 wisdm_F2_H3_o4_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:41 wisdm_F2_H3_o4_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:45 wisdm_F2_H3_o4_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:49 wisdm_F2_H3_o4_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:51 wisdm_F2_H3_o4_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:06 wisdm_F3_H1_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:06 wisdm_F3_H2K4_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:06 wisdm_F3_H2K8_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:06 wisdm_F3_H3_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 13:50 x10_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 16:09 x10b_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 16:20 x10b.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 16:07 x10.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:11 x11_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:17 x11.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:12 x12_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:17 x12_arccos.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:25 x12_featcache.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:04 x12_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:35 x12_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:01 x13_agent.pid
+-rw-rw-r--  1 hadar hadar     5 Nov 26 21:51 x13_audit.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:44 x13_build_all_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:31 x13_build_base_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:15 x13_build_base_wisdm.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:15 x13_build_desc_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:15 x13_build_desc_wisdm.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:44 x13_build_spat_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:31 x13_build_spec_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:05 x13fix.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:34 x13_n1_all4_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:51 x13_n1_all4_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:34 x13_n1_ppv_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:34 x13_n1_ppvmax_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:54 x13_n1_ppvmax_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:34 x13_n1_ppvmpv_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:54 x13_n1_ppvmpv_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:34 x13_n1_ppv_ridge.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:05 x13_n2_spec_lift.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:07 x13_n2_spec_lift_rerun.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:57 x13_n2_spec_ridge.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:05 x13_n3_spat_lift.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:12 x13_n3_spat_lift_rerun.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:57 x13_n3_spat_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:40 x13_n4_ens2.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:40 x13_n4_ens4.pid
+-rw-rw-r--  1 hadar hadar     5 Nov 26 21:54 x13_n4_ens8.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:59 x13_n4_width160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:59 x13_n4_width40k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:59 x13_n4_width80k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_lda1024.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_lda256.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_lda512.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_qda1024.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_qda256.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_qda512.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:40 x13_n6_bestpool_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:43 x13_n6_fbbp_w160k.pid
+-rw-rw-r--  1 hadar hadar     5 Nov 26 21:51 x13_n6_fb_lift20k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:21 x13_n6_fb_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:40 x13_wisdm_base_ens8.pid
+-rw-rw-r--  1 hadar hadar     5 Nov 26 21:54 x13_wisdm_base_ppvmpv_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:50 x13_wisdm_base_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:15 x13_wisdm_desc_fbbp_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:50 x13_wisdm_desc_fb_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:43 x13_wisdm_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:08 x14_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:15 x14_audit.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:12 x14_build_wisdm_x13base.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:12 x14_build_wisdm_x4q3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 22:58 x14_gmyo_inc_pca.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 22:58 x14_gmyo_inc_rnd.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:53 x14_gmyo_x13base_pca_h5.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:42 x14_gmyo_x13base_pca.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:42 x14_gmyo_x13base_rnd.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:49 x14_gmyo_x4q3_pca_h5.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:42 x14_gmyo_x4q3_pca.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:53 x14_gmyo_x4q3_rnd_h5.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:46 x14_gmyo_x4q3_rnd.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_inc_pca.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_inc_rnd.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:43 x14_wisdm_x13base_pca.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_x13base_rnd_h5.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:43 x14_wisdm_x13base_rnd.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_x4q3_pca_h5.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:45 x14_wisdm_x4q3_pca.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_x4q3_rnd_h5.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:43 x14_wisdm_x4q3_rnd.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:10 x15_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:57 x15.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:00 x16_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:20 x16_build_grabmyo_fm.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:20 x16_build_grabmyo_fr.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:26 x16_build_wisdm_fm.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:26 x16_build_wisdm_fr.pid
+-rw-rw-r--  1 hadar hadar    12 Nov 26 21:15 x16_dry.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 00:10 x16_fb1_p256.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:21 x16_fb1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 00:10 x16_fb2_p256.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:21 x16_fb2.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:13 x16_sweep_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:37 x16_sweep_grabmyo_refine.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:45 x16_sweep_wisdm.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:39 x17_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:17 x18_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:31 x18_clean.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 00:43 x19_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 04:14 x1_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 04:30 x1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:09 x20_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:16 x21_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_A.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_B.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_C.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_D.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_E.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 04:11 x21_F.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:44 x21_gmmrest.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:26 x21_ridge_AB.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:26 x21_ridge_CD.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:26 x21_ridge_E.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:23 x22_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:52 x22_gate.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:42 x22_grabmyo_o0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:32 x22_heads_gpu2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:00 x22_heads_gpu.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:13 x22_hg_cpu2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:51 x22_hg_cpu.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:53 x22_hr_gpu.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:33 x22_mech.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:48 x22_wisdm_blocks.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:51 x22_wisdm_heads.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:54 x23_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:13 x23_gmm_o0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:14 x23_h3_o0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:29 x24_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:09 x24_gate.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:49 x24_order0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:32 x25_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 13:43 x26_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_grabmyo_o1_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_grabmyo_o2_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_grabmyo_o3_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_grabmyo_o4_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 14:48 x26_order0_gpu.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 14:24 x26_order0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_orders14.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 04:45 x2_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 04:52 x2.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 05:44 x3_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 05:49 x3.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 06:23 x4_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 06:28 x4.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 06:45 x5_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 06:50 x5.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 07:39 x6_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:35 x6.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 07:59 x7_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 08:10 x7.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 09:00 x8_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 09:10 x8.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 09:30 x9_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:05 x9.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 13:32 x9_rest.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:34 x9_wisdm_o1.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:34 x9_wisdm_o2.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:34 x9_wisdm_o3.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:34 x9_wisdm_o4.pid
+> build · glm-5.3
+Jobs 2 and 3 are already done, and Job 1 (N4 launcher + watchdog) is already running per AGENT_STATUS.md. The next due step for me is a progress check (step 3). Let me verify the current state with cheap commands.
+[0m$ [0mdate '+%Y-%m-%d %H:%M:%S'; ls results/raw_n4/*/metrics.json | wc -l; free -g | awk '/^Mem:/ {print "RAM avail "$7"G"}'
+2026-11-28 09:29:29
+17
+RAM avail 64G
+[0m$ [0mps -eo pid,etimes,args --sort=-etimes | grep "[s]rc.n4_run --job" | head -n 10
+2108181   32684 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpr0d8zxyr.json
+2404659   13685 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpoqsbrt1u.json
+2405505   13642 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpfl68b9cs.json
+2424002   12635 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpr_mfym_0.json
+2583194    3331 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.n4_run --job-file /tmp/tmppntzxs5d.json
+2615244    1356 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.n4_run --job-file /tmp/tmpx5873udi.json
+2630881     342 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmp12utu8r9.json
+2634381     115 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmp80bbr2m5.json
+[0m$ [0mps -p $(cat experiments/pids/n4_supervisor.pid) -o pid,etime,stat,args 2>&1; ps -p $(cat experiments/pids/n4_watchdog.pid) -o pid,etime,stat,args 2>&1; ps -p $(cat experiments/pids/n4.pid) -o pid,etime,stat,args 2>&1
+PID     ELAPSED STAT COMMAND
+2108001    09:04:45 S    bash scripts/n4_launch.sh
+    PID     ELAPSED STAT COMMAND
+2110737    09:03:37 S    bash -c  i=0 while true; do   c=$(ls results/raw_n4/*/metrics.json 2>/dev/null | wc -l)   if [ "$c" -ge 125 ] && ! pgrep -f "[s]rc.n4_run --job" >/dev/null; then exit 0; fi   avail=$(free -g | awk "/^Mem:/{print \$7}")   if [ "$avail" -lt 15 ]; then     pid=$(ps -eo pid,etimes,args --sort=etimes | grep "[s]rc.n4_run --job" | head -n 1 | awk "{print \$1}")     if [ -n "$pid" ]; then kill "$pid"; fi   fi   i=$((i+1))   if [ "$i" -ge 60 ]; then     i=0     echo "$(date "+%F %T") | JOB 1 | running | n4 ${c}/125 | RAM avail ${avail}G" >> experiments/AGENT_STATUS.md   fi   sleep 60 done 
+    PID     ELAPSED STAT COMMAND
+2108030    09:04:45 Sl   /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.n4_run --stage run --verbose
+> build · glm-5.3
+Everything is healthy and the next due step is only a progress check (Jobs 2–3 done, Job 1 running, count < 125 so Job 4 is not due):
+
+- **Supervisor** 2108001 alive (~9h), **dispatcher** 2108030 alive, **watchdog** 2110737 alive — no restart needed (RUNBOOK Job 1 step 4 does not apply).
+- **Count**: 17/125 finished runs, up from 15 at the last check (~3h ago). Consistent with GrabMyo runs taking ~3–4 h each.
+- **RAM**: 64G available, well above the 15G kill threshold — no watchdog kills needed.
+- **Workers**: 8 `src.n4_run` workers running (oldest ~9h, several newer ones).
+
+No stop conditions triggered. Appending my status line now.
+[0m$ [0mecho "$(date '+%Y-%m-%d %H:%M:%S') | JOB 0 | STATUS running | orchestrator check: supervisor 2108001, dispatcher 2108030, watchdog 2110737 alive; n4 17/125; 8 workers (oldest ~9h); RAM avail 64G > 15G, no watchdog kills; Jobs 2-3 done | NEXT monitor in 2-3h; Job 4 when count=125" >> experiments/AGENT_STATUS.md; tail -n 3 experiments/AGENT_STATUS.md
+2026-11-28 08:25:40 | JOB 1 | running | n4 16/125 | RAM avail 22G
+2026-11-28 09:25:46 | JOB 1 | running | n4 17/125 | RAM avail 54G
+2026-11-28 09:29:36 | JOB 0 | STATUS running | orchestrator check: supervisor 2108001, dispatcher 2108030, watchdog 2110737 alive; n4 17/125; 8 workers (oldest ~9h); RAM avail 64G > 15G, no watchdog kills; Jobs 2-3 done | NEXT monitor in 2-3h; Job 4 when count=125
+> build · glm-5.3
+Status line appended. Per the orchestrator instructions ("do the next due step only, then exit"), my work here is done.
+
+**Summary of this session's check (2026-11-28 09:29):**
+- **Job 1 (N4 sweep)**: running normally — supervisor 2108001, dispatcher 2108030, RAM watchdog 2110737 all alive; 17/125 runs finished; 8 workers active; RAM 64G available (no kills triggered). No restart needed.
+- **Jobs 2 & 3**: already done (ledger backfill checks PASS; n4_selection_diag.md written).
+- **Job 4**: not due — count is 17/125, far below the 125 threshold.
+- No stop conditions encountered (no failures, no impossible results, no excessive watchdog kills).
+
+Status appended to `experiments/AGENT_STATUS.md`; next session should re-check in ~2–3 h and dispatch Job 4 when count = 125.
+[0m
+> build · glm-5.3
+[0m→ [0mRead RUNBOOK_AGENT.md 
+[0m→ [0mRead AGENT_ROUTING.md 
+[0m→ [0mRead experiments/AGENT_STATUS.md 
+> build · glm-5.3
+The status file shows Jobs 2–3 are done and Job 1 (N4 sweep) is running under supervisor PID 2108001 with a watchdog. The next due step is a progress check with cheap commands. Let me verify the current state.
+[0m$ [0mdate '+%Y-%m-%d %H:%M:%S'; ls results/raw_n4/*/metrics.json | wc -l; free -g | head -n 2; ps -p $(cat experiments/pids/n4_supervisor.pid) -o pid,etime,stat; ps -p $(cat experiments/pids/n4_watchdog.pid) -o pid,etime,stat 2>/dev/null; cat experiments/pids/n4.pid 2>/dev/null
+2026-11-28 12:29:49
+21
+               total        used        free      shared  buff/cache   available
+Mem:             251         207          32           2          11          39
+    PID     ELAPSED STAT
+2108001    12:05:05 S
+    PID     ELAPSED STAT
+2110737    12:03:57 S
+2108030
+> build · glm-5.3
+Supervisor (2108001), watchdog (2110737), and dispatcher (2108030) are all alive; count is 21/125 with 39 GB RAM available. Let me do a quick worker check and append my orchestrator status line.
+[0m$ [0mps -p 2108030 -o pid,etime,stat; ps -eo pid,etimes,args --sort=etimes | grep "[s]rc.n4_run --job" | awk '{printf "%s %.1fh %s\n", $1, $2/3600, $NF}'
+PID     ELAPSED STAT
+2108030    12:05:08 Sl
+2800252 0.1h /tmp/tmp1op1__uf.json
+2784184 0.4h /tmp/tmpwszteaxk.json
+2750592 1.0h /tmp/tmpc3vmodj0.json
+2720699 1.5h /tmp/tmpgzpix7ju.json
+2718884 1.5h /tmp/tmpfpikdhpk.json
+2700283 1.9h /tmp/tmpkmgp55rh.json
+2689533 2.1h /tmp/tmpueurd_79.json
+2615244 3.4h /tmp/tmpx5873udi.json
+2583194 3.9h /tmp/tmppntzxs5d.json
+2108181 12.1h /tmp/tmpr0d8zxyr.json
+> build · glm-5.3
+All healthy: 10 workers running (one long-running at ~12h, likely a slow GrabMyo cell; the launcher restarts workers automatically if they die, so no action is within my mandate). RAM is fine, no watchdog kills needed. Jobs 2–3 are done, so the only due step is monitoring. Appending my status line:
+[0m$ [0mprintf '%s | JOB 0 | STATUS running | orchestrator check: supervisor 2108001, dispatcher 2108030, watchdog 2110737 alive; n4 21/125; 10 workers (oldest ~12.1h); RAM avail 39G > 15G, no watchdog kills; Jobs 2-3 done | NEXT monitor in 2-3h; Job 4 when count=125\n' "$(date '+%Y-%m-%d %H:%M:%S')" >> experiments/AGENT_STATUS.md; tail -n 2 experiments/AGENT_STATUS.md
+2026-11-28 12:26:04 | JOB 1 | running | n4 21/125 | RAM avail 48G
+2026-11-28 12:29:57 | JOB 0 | STATUS running | orchestrator check: supervisor 2108001, dispatcher 2108030, watchdog 2110737 alive; n4 21/125; 10 workers (oldest ~12.1h); RAM avail 39G > 15G, no watchdog kills; Jobs 2-3 done | NEXT monitor in 2-3h; Job 4 when count=125
+> build · glm-5.3
+Orchestrator check complete — everything is on track, no intervention needed.
+
+**Status (2026-11-28 12:29):**
+- **Job 1 (N4 sweep):** running — 21/125 runs finished; supervisor 2108001, dispatcher 2108030, watchdog 2110737 all alive (~12h uptime); 10 workers active; RAM available 39 GB (well above the 15 GB kill threshold), zero watchdog kills.
+- **Jobs 2 (ledger backfill) and 3 (selection diagnostics):** already done by earlier sessions, with both sanity checks PASS.
+- **Job 4 (N4 report):** not due — only dispatches at count = 125.
+
+**Action taken:** appended one orchestrator status line to `experiments/AGENT_STATUS.md` and exited, per the "one due step per session" rule. Next session should re-check in ~2–3 h; estimated completion of the sweep is still ~1.5–2 days out (GrabMyo cells dominate at ~3–4 h each).
+
+One observation noted (no action taken, outside my mandate): the oldest worker has been running ~12.1 h, longer than the typical 3–4 h GrabMyo cell. The launcher auto-restarts dead workers, so this doesn't trigger any RUNBOOK recovery step; a future check can flag it if it persists without producing a finished run.
+[0m
+> build · glm-5.3
+[0m→ [0mRead RUNBOOK_AGENT.md 
+[0m→ [0mRead experiments/AGENT_STATUS.md 
+[0m→ [0mRead AGENT_ROUTING.md 
+[0m$ [0mls experiments/pids/ 2>/dev/null
+anchor_agent.pid
+anchor_uwave.pid
+data.pid
+exec_loop.pid
+impl.pid
+job1_agent.pid
+job2_agent.pid
+job3_agent.pid
+_launch.py
+lit.pid
+n2_agent.pid
+n2dbg_agent.pid
+n2g_agent.pid
+n2_grabmyo.pid
+n2_har_o1_s1.pid
+n3w_agent.pid
+n3w.pid
+n4_agent.pid
+n4dbg_agent.pid
+n4fin_agent.pid
+n4_frozen.pid
+n4.pid
+n4_reg_grabmyo.pid
+n4_reg_wisdm.pid
+n4_supervisor.pid
+n4_watchdog.pid
+paper.pid
+review_r1.pid
+sweep_c2.pid
+sweep_c3.pid
+sweep_n1.pid
+tables_fix.pid
+wisdm_F1_H1_o0_s0.pid
+wisdm_F1_H2K4_o0_s0.pid
+wisdm_F1_H2K8_o0_s0.pid
+wisdm_F1_H3_o0_s0.pid
+wisdm_F2_H1_o0_s0.pid
+wisdm_F2_H2K4_o0_s0.pid
+wisdm_F2_H2K8_o0_s0.pid
+wisdm_F2_H2K8_o1_s0.pid
+wisdm_F2_H2K8_o2_s0.pid
+wisdm_F2_H2K8_o3_s0.pid
+wisdm_F2_H2K8_o4_s0.pid
+wisdm_F2_H3_o0_s1.pid
+wisdm_F2_H3_o0_s2.pid
+wisdm_F2_H3_o0_s3.pid
+wisdm_F2_H3_o0_s4.pid
+wisdm_F2_H3_o1_s0.pid
+wisdm_F2_H3_o1_s1.pid
+wisdm_F2_H3_o1_s2.pid
+wisdm_F2_H3_o1_s3.pid
+wisdm_F2_H3_o1_s4.pid
+wisdm_F2_H3_o2_s0.pid
+wisdm_F2_H3_o2_s1.pid
+wisdm_F2_H3_o2_s2.pid
+wisdm_F2_H3_o2_s3.pid
+wisdm_F2_H3_o2_s4.pid
+wisdm_F2_H3_o3_s0.pid
+wisdm_F2_H3_o3_s1.pid
+wisdm_F2_H3_o3_s2.pid
+wisdm_F2_H3_o3_s3.pid
+wisdm_F2_H3_o3_s4.pid
+wisdm_F2_H3_o4_s0.pid
+wisdm_F2_H3_o4_s1.pid
+wisdm_F2_H3_o4_s2.pid
+wisdm_F2_H3_o4_s3.pid
+wisdm_F2_H3_o4_s4.pid
+wisdm_F3_H1_o0_s0.pid
+wisdm_F3_H2K4_o0_s0.pid
+wisdm_F3_H2K8_o0_s0.pid
+wisdm_F3_H3_o0_s0.pid
+x10_agent.pid
+x10b_agent.pid
+x10b.pid
+x10.pid
+x11_agent.pid
+x11.pid
+x12_agent.pid
+x12_arccos.pid
+x12_featcache.pid
+x12_lift.pid
+x12_ridge.pid
+x13_agent.pid
+x13_audit.pid
+x13_build_all_grabmyo.pid
+x13_build_base_grabmyo.pid
+x13_build_base_wisdm.pid
+x13_build_desc_grabmyo.pid
+x13_build_desc_wisdm.pid
+x13_build_spat_grabmyo.pid
+x13_build_spec_grabmyo.pid
+x13fix.pid
+x13_n1_all4_lift.pid
+x13_n1_all4_ridge.pid
+x13_n1_ppv_lift.pid
+x13_n1_ppvmax_lift.pid
+x13_n1_ppvmax_ridge.pid
+x13_n1_ppvmpv_lift.pid
+x13_n1_ppvmpv_ridge.pid
+x13_n1_ppv_ridge.pid
+x13_n2_spec_lift.pid
+x13_n2_spec_lift_rerun.pid
+x13_n2_spec_ridge.pid
+x13_n3_spat_lift.pid
+x13_n3_spat_lift_rerun.pid
+x13_n3_spat_ridge.pid
+x13_n4_ens2.pid
+x13_n4_ens4.pid
+x13_n4_ens8.pid
+x13_n4_width160k.pid
+x13_n4_width40k.pid
+x13_n4_width80k.pid
+x13_n5_lda1024.pid
+x13_n5_lda256.pid
+x13_n5_lda512.pid
+x13_n5_qda1024.pid
+x13_n5_qda256.pid
+x13_n5_qda512.pid
+x13_n6_bestpool_w160k.pid
+x13_n6_fbbp_w160k.pid
+x13_n6_fb_lift20k.pid
+x13_n6_fb_w160k.pid
+x13_wisdm_base_ens8.pid
+x13_wisdm_base_ppvmpv_w160k.pid
+x13_wisdm_base_w160k.pid
+x13_wisdm_desc_fbbp_w160k.pid
+x13_wisdm_desc_fb_w160k.pid
+x13_wisdm_w160k.pid
+x14_agent.pid
+x14_audit.pid
+x14_build_wisdm_x13base.pid
+x14_build_wisdm_x4q3.pid
+x14_gmyo_inc_pca.pid
+x14_gmyo_inc_rnd.pid
+x14_gmyo_x13base_pca_h5.pid
+x14_gmyo_x13base_pca.pid
+x14_gmyo_x13base_rnd.pid
+x14_gmyo_x4q3_pca_h5.pid
+x14_gmyo_x4q3_pca.pid
+x14_gmyo_x4q3_rnd_h5.pid
+x14_gmyo_x4q3_rnd.pid
+x14_wisdm_inc_pca.pid
+x14_wisdm_inc_rnd.pid
+x14_wisdm_x13base_pca.pid
+x14_wisdm_x13base_rnd_h5.pid
+x14_wisdm_x13base_rnd.pid
+x14_wisdm_x4q3_pca_h5.pid
+x14_wisdm_x4q3_pca.pid
+x14_wisdm_x4q3_rnd_h5.pid
+x14_wisdm_x4q3_rnd.pid
+x15_agent.pid
+x15.pid
+x16_agent.pid
+x16_build_grabmyo_fm.pid
+x16_build_grabmyo_fr.pid
+x16_build_wisdm_fm.pid
+x16_build_wisdm_fr.pid
+x16_dry.pid
+x16_fb1_p256.pid
+x16_fb1.pid
+x16_fb2_p256.pid
+x16_fb2.pid
+x16_sweep_grabmyo.pid
+x16_sweep_grabmyo_refine.pid
+x16_sweep_wisdm.pid
+x17_agent.pid
+x18_agent.pid
+x18_clean.pid
+x19_agent.pid
+x1_agent.pid
+x1.pid
+x20_agent.pid
+x21_agent.pid
+x21_A.pid
+x21_B.pid
+x21_C.pid
+x21_D.pid
+x21_E.pid
+x21_F.pid
+x21_gmmrest.pid
+x21_ridge_AB.pid
+x21_ridge_CD.pid
+x21_ridge_E.pid
+x22_agent.pid
+x22_gate.pid
+x22_grabmyo_o0.pid
+x22_heads_gpu2.pid
+x22_heads_gpu.pid
+x22_hg_cpu2.pid
+x22_hg_cpu.pid
+x22_hr_gpu.pid
+x22_mech.pid
+x22_wisdm_blocks.pid
+x22_wisdm_heads.pid
+x23_agent.pid
+x23_gmm_o0.pid
+x23_h3_o0.pid
+x24_agent.pid
+x24_gate.pid
+x24_order0.pid
+x25_agent.pid
+x26_agent.pid
+x26_grabmyo_o1_s0.pid
+x26_grabmyo_o2_s0.pid
+x26_grabmyo_o3_s0.pid
+x26_grabmyo_o4_s0.pid
+x26_order0_gpu.pid
+x26_order0.pid
+x26_orders14.pid
+x2_agent.pid
+x2.pid
+x3_agent.pid
+x3.pid
+x4_agent.pid
+x4.pid
+x5_agent.pid
+x5.pid
+x6_agent.pid
+x6.pid
+x7_agent.pid
+x7.pid
+x8_agent.pid
+x8.pid
+x9_agent.pid
+x9.pid
+x9_rest.pid
+x9_wisdm_o1.pid
+x9_wisdm_o2.pid
+x9_wisdm_o3.pid
+x9_wisdm_o4.pid
+> build · glm-5.3
+The last status line shows Job 1 running at 108/125 — not done or stopped. Next due step: check current progress with cheap commands.
+[0m$ [0mdate "+%Y-%m-%d %H:%M:%S"; ls results/raw_n4/*/metrics.json 2>/dev/null | wc -l; free -g | head -n 2
+2026-11-28 15:30:11
+112
+               total        used        free      shared  buff/cache   available
+Mem:             251         126          85           2          38         119
+[0m$ [0mps -p $(cat experiments/pids/n4_supervisor.pid) -o pid,etime,stat,args 2>/dev/null; ps -p $(cat experiments/pids/n4_watchdog.pid) -o pid,etime,stat,args 2>/dev/null; ps -p $(cat experiments/pids/n4.pid) -o pid,etime,stat,args 2>/dev/null
+PID     ELAPSED STAT COMMAND
+2108001    15:05:27 S    bash scripts/n4_launch.sh
+    PID     ELAPSED STAT COMMAND
+2110737    15:04:19 S    bash -c  i=0 while true; do   c=$(ls results/raw_n4/*/metrics.json 2>/dev/null | wc -l)   if [ "$c" -ge 125 ] && ! pgrep -f "[s]rc.n4_run --job" >/dev/null; then exit 0; fi   avail=$(free -g | awk "/^Mem:/{print \$7}")   if [ "$avail" -lt 15 ]; then     pid=$(ps -eo pid,etimes,args --sort=etimes | grep "[s]rc.n4_run --job" | head -n 1 | awk "{print \$1}")     if [ -n "$pid" ]; then kill "$pid"; fi   fi   i=$((i+1))   if [ "$i" -ge 60 ]; then     i=0     echo "$(date "+%F %T") | JOB 1 | running | n4 ${c}/125 | RAM avail ${avail}G" >> experiments/AGENT_STATUS.md   fi   sleep 60 done 
+    PID     ELAPSED STAT COMMAND
+2108030    15:05:27 Sl   /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.n4_run --stage run --verbose
+> build · glm-5.3
+Supervisor (2108001), watchdog (2110737), and dispatcher (2108030) are all alive; count is 112/125 and RAM is healthy. No restart needed, and Job 4 is not due yet. I'll do a quick worker check and append the orchestrator status line.
+[0m$ [0mps -eo pid,etimes,args --sort=-etimes | grep "[s]rc.n4_run --job" | head -n 12
+2108181   54329 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpr0d8zxyr.json
+2689533   18243 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.n4_run --job-file /tmp/tmpueurd_79.json
+2750592   14363 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.n4_run --job-file /tmp/tmpc3vmodj0.json
+2784184   12288 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpwszteaxk.json
+3002511     146 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmp6dk1pcdv.json
+3003068     125 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmphdbhjugg.json
+3003873      82 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpnpl8yyy7.json
+> build · glm-5.3
+All infrastructure is healthy and progress continues (108 → 112 since the last watchdog line). One observation: the oldest worker has been running ~15 h, which prior checks also noted (6.1 h at 06:29, 12.1 h at 12:29) — well above the ~3–4 h GrabMyo estimate, but not a listed stop condition and overall progress is steady, so I record it as a fact for the next check.
+[0m$ [0mprintf '%s | JOB 0 | STATUS running | orchestrator check: supervisor 2108001, dispatcher 2108030, watchdog 2110737 alive; n4 112/125; 7 workers alive, oldest ~15.1h (grabmyo, well over 3-4h estimate, watch next check); RAM avail 119G > 15G, no watchdog kills; Jobs 2-3 done | NEXT monitor in 2-3h; Job 4 when count=125\n' "$(date '+%Y-%m-%d %H:%M:%S')" >> experiments/AGENT_STATUS.md; tail -n 2 experiments/AGENT_STATUS.md
+2026-11-28 15:26:14 | JOB 1 | running | n4 108/125 | RAM avail 122G
+2026-11-28 15:30:26 | JOB 0 | STATUS running | orchestrator check: supervisor 2108001, dispatcher 2108030, watchdog 2110737 alive; n4 112/125; 7 workers alive, oldest ~15.1h (grabmyo, well over 3-4h estimate, watch next check); RAM avail 119G > 15G, no watchdog kills; Jobs 2-3 done | NEXT monitor in 2-3h; Job 4 when count=125
+> build · glm-5.3
+Periodic check complete. Summary of what I did and found:
+
+**State at 15:30:**
+- **Job 1 (N4 finish)**: running normally — count **112/125** (up from 108 at 15:26), supervisor 2108001, dispatcher 2108030, and RAM watchdog 2110737 all alive (~15 h uptime each), 7 workers active, RAM avail 119 GB (well above the 15 GB kill threshold), no watchdog kills.
+- **Jobs 2–3**: already done (per status lines at 00:24/00:25 — ledger backfill checks PASS, diagnostic report written). Nothing to dispatch for them.
+- **Job 4**: not due — only fires at count = 125.
+
+**One flag for the next check session**: the oldest worker (PID 2108181) has been running ~15.1 h — a GrabMyo run, well over the RUNBOOK's ~3–4 h estimate, and prior orchestrator checks show it's the same worker (6.1 h at 06:29, 12.1 h at 12:29). It's not a listed stop condition and overall progress is steady, so I did not kill it; I noted it in the status line for the next check to watch.
+
+**Action taken**: appended the orchestrator status line to `experiments/AGENT_STATUS.md` (JOB 0, 15:30:26). No restarts, no dispatches needed. Next due step for a future session: monitor in 2–3 h; if supervisor dies with count < 125, one restart per RUNBOOK Job 1 step 4; at count = 125, dispatch the Job 4 report and independent review.
+[0m
+> build · glm-5.3
+[0m→ [0mRead AGENT_ROUTING.md 
+[0m→ [0mRead RUNBOOK_AGENT.md 
+[0m→ [0mRead experiments/AGENT_STATUS.md 
+> build · glm-5.3
+[0m$ [0mls results/raw_n4/*/metrics.json | wc -l; date '+%F %T'; ps -p $(cat experiments/pids/n4_supervisor.pid) -o pid,etime,stat; tail -n 5 experiments/AGENT_STATUS.md
+124
+2026-11-28 18:30:44
+    PID     ELAPSED STAT
+2108001    18:05:59 S
+2026-11-28 15:26:14 | JOB 1 | running | n4 108/125 | RAM avail 122G
+2026-11-28 15:30:26 | JOB 0 | STATUS running | orchestrator check: supervisor 2108001, dispatcher 2108030, watchdog 2110737 alive; n4 112/125; 7 workers alive, oldest ~15.1h (grabmyo, well over 3-4h estimate, watch next check); RAM avail 119G > 15G, no watchdog kills; Jobs 2-3 done | NEXT monitor in 2-3h; Job 4 when count=125
+2026-11-28 16:26:16 | JOB 1 | running | n4 124/125 | RAM avail 200G
+2026-11-28 17:26:18 | JOB 1 | running | n4 124/125 | RAM avail 200G
+2026-11-28 18:26:19 | JOB 1 | running | n4 124/125 | RAM avail 199G
+> build · glm-5.3
+Supervisor is alive, count is 124/125 — one run remains. Let me identify the missing run and check whether a worker is active on it.
+[0m$ [0mfor d in har uwave dailysports wisdm grabmyo; do for o in 0 1 2 3 4; do for s in 0 1 2 3 4; do [ -f "results/raw_n4/${d}_o${o}_s${s}/metrics.json" ] || echo "MISSING ${d}_o${o}_s${s}"; done; done; done
+MISSING grabmyo_o2_s0
+[0m$ [0mps -eo pid,etimes,args --sort=etimes | grep "[s]rc.n4_run --job" | head -n 10; echo "---workers---"; cat experiments/pids/n4.pid 2>/dev/null; ps -p $(cat experiments/pids/n4.pid) -o pid,etime,stat 2>/dev/null | tail -n 1
+2108181   65161 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpr0d8zxyr.json
+---workers---
+2108030
+2108030    18:06:02 Sl
+> build · glm-5.3
+The missing run is `grabmyo_o2_s0`, with a worker at PID 2108181 running ~18.1 h — far over the 3–4 h GrabMyo estimate, and the previous orchestrator flagged it to watch. Let me check whether it's actually making progress (CPU activity) before deciding.
+[0m$ [0mfor i in 1 2 3; do ps -p 2108181 -o pid,etime,stat,%cpu,rss --no-headers; sleep 5; done
+2108181    18:06:08 Rl    518 38414792
+2108181    18:06:13 Rl    518 38414792
+2108181    18:06:18 Rl    518 38414792
+> build · glm-5.3
+The worker is actively computing (~518% CPU, stat `R`, stable 38 GB RSS), not idle or deadlocked at the OS level. Let me confirm it's the missing run and peek at the launcher log tail for progress.
+[0m$ [0mcat /tmp/tmpr0d8zxyr.json; echo; ls -lt experiments/logs/ | head -n 8
+{"dataset": "grabmyo", "order": 2, "seed": 0, "dry": false, "rules": ["R0a", "R0b", "R1", "R2", "R3", "R4", "R5"], "branches": ["G", "R"]}
+total 2988
+-rw-rw-r-- 1 hadar hadar 15561 Nov 28 16:24 n4_launch.log
+-rw-rw-r-- 1 hadar hadar  7446 Nov 28 16:24 n4_grabmyo_o4_s0.log
+-rw-rw-r-- 1 hadar hadar  7468 Nov 28 16:18 n4_grabmyo_o3_s4.log
+-rw-rw-r-- 1 hadar hadar  4718 Nov 28 16:09 n4_grabmyo_o4_s4.log
+-rw-rw-r-- 1 hadar hadar  1129 Nov 28 15:35 n4_har_o4_s3.log
+-rw-rw-r-- 1 hadar hadar  1126 Nov 28 15:35 n4_har_o4_s4.log
+-rw-rw-r-- 1 hadar hadar  1129 Nov 28 15:34 n4_har_o4_s2.log
+> build · glm-5.3
+[0m$ [0mls -l experiments/logs/n4_grabmyo_o2_s0.log 2>/dev/null; tail -n 15 experiments/logs/n4_grabmyo_o2_s0.log 2>/dev/null
+-rw-rw-r-- 1 hadar hadar 2062 Nov 28 03:27 experiments/logs/n4_grabmyo_o2_s0.log
+[x26-bg] grabmyo o2 s0 t3/8 scores (12040, 6)
+[x26-bg] grabmyo o2 s0 t4/8 scores (12040, 8)
+[x26-bg] grabmyo o2 s0 t5/8 scores (12040, 10)
+[x26-bg] grabmyo o2 s0 t6/8 scores (12040, 12)
+[x26-bg] grabmyo o2 s0 t7/8 scores (12040, 14)
+[x26-bg] grabmyo o2 s0 t8/8 scores (12040, 16)
+[x26-bg] grabmyo o2 s0: feat=50s head=153s mib=8.44
+[x26-br] built F2 in memory (3363s)
+[x26-br] grabmyo o2 s0 t1/8: lambda=177.8 n=3610 (30s)
+[x26-br] grabmyo o2 s0 t2/8: lambda=1000 n=7221 (70s)
+[x26-br] grabmyo o2 s0 t3/8: lambda=3162 n=10832 (112s)
+[x26-br] grabmyo o2 s0 t4/8: lambda=3162 n=14444 (160s)
+[x26-br] grabmyo o2 s0 t5/8: lambda=3162 n=18055 (1275s)
+[x26-br] grabmyo o2 s0 t6/8: lambda=3162 n=21667 (2810s)
+[x26-br] grabmyo o2 s0 t7/8: lambda=5623 n=25278 (7321s)
+> build · glm-5.3
+The `grabmyo_o2_s0` log has been silent since 03:27 (t7/8 done, per-task times growing: 30→70→112→160→1275→2810→7321 s), and t8 has now taken ~15 h. Let me compare with a completed GrabMyo run's log to see if this is normal.
+[0m$ [0mgrep -E "t[0-9]/8|mib|feat|head" experiments/logs/n4_grabmyo_o4_s0.log | tail -n 20; echo "=== o3_s4 ==="; grep -E "t[0-9]/8|mib" experiments/logs/n4_grabmyo_o3_s4.log | tail -n 12
+[x26-bg] grabmyo o4 s0 t5/8 scores (12040, 10)
+[x26-bg] grabmyo o4 s0 t6/8 scores (12040, 12)
+[x26-bg] grabmyo o4 s0 t7/8 scores (12040, 14)
+[x26-bg] grabmyo o4 s0 t8/8 scores (12040, 16)
+[x26-bg] grabmyo o4 s0: feat=3624s head=629s mib=8.44
+[x26-br] grabmyo o4 s0 t1/8: lambda=562.3 n=3611 (93s)
+[x26-br] grabmyo o4 s0 t2/8: lambda=1778 n=7221 (208s)
+[x26-br] grabmyo o4 s0 t3/8: lambda=3162 n=10831 (388s)
+[x26-br] grabmyo o4 s0 t4/8: lambda=3162 n=14442 (711s)
+[x26-br] grabmyo o4 s0 t5/8: lambda=5623 n=18054 (1214s)
+[x26-br] grabmyo o4 s0 t6/8: lambda=5623 n=21664 (1926s)
+[x26-br] grabmyo o4 s0 t7/8: lambda=5623 n=25276 (2945s)
+[x26-br] grabmyo o4 s0 t8/8: lambda=5623 n=28888 (4217s)
+[x26] grabmyo o4 s0 R0a: A_T=90.86 inc=94.14 forget=3.45 mib=8.4
+[x26] grabmyo o4 s0 R0b: A_T=77.28 inc=86.42 forget=9.67 mib=6103.8
+[x26] grabmyo o4 s0 R1: A_T=90.86 inc=94.14 forget=3.45 mib=8.4
+[x26] grabmyo o4 s0 R2: A_T=87.36 inc=92.65 forget=5.66 mib=6112.3
+[x26] grabmyo o4 s0 R3: A_T=91.30 inc=94.78 forget=3.77 mib=6112.3
+[x26] grabmyo o4 s0 R4: A_T=83.13 inc=89.53 forget=7.25 mib=6112.3
+[x26] grabmyo o4 s0 R5: A_T=91.17 inc=94.44 forget=3.42 mib=6112.3
+=== o3_s4 ===
+[x26-br] grabmyo o3 s4 t4/8: lambda=3162 n=14443 (768s)
+[x26-br] grabmyo o3 s4 t5/8: lambda=3162 n=18054 (1242s)
+[x26-br] grabmyo o3 s4 t6/8: lambda=5623 n=21666 (2044s)
+[x26-br] grabmyo o3 s4 t7/8: lambda=5623 n=25278 (3081s)
+[x26-br] grabmyo o3 s4 t8/8: lambda=5623 n=28888 (4435s)
+[x26] grabmyo o3 s4 R0a: A_T=89.86 inc=93.06 forget=3.69 mib=8.4
+[x26] grabmyo o3 s4 R0b: A_T=75.54 inc=83.97 forget=9.36 mib=6103.8
+[x26] grabmyo o3 s4 R1: A_T=89.86 inc=93.06 forget=3.69 mib=8.4
+[x26] grabmyo o3 s4 R2: A_T=86.48 inc=91.39 forget=5.46 mib=6112.3
+[x26] grabmyo o3 s4 R3: A_T=90.65 inc=94.04 forget=3.65 mib=6112.3
+[x26] grabmyo o3 s4 R4: A_T=82.27 inc=87.95 forget=6.20 mib=6112.3
+[x26] grabmyo o3 s4 R5: A_T=90.22 inc=93.42 forget=3.67 mib=6112.3
+> build · glm-5.3
+Now I have clear evidence. Comparing the branch-R head task times for GrabMyo runs (identical shapes, same n per task):
+
+| run | t6 | t7 | t8 |
+|---|---|---|---|
+| o4_s0 (done) | 1926 s | 2945 s | 4217 s |
+| o3_s4 (done) | 2044 s | 3081 s | 4435 s |
+| **o2_s0 (running)** | 2810 s | 7321 s | **>54,000 s, no output since 03:27** |
+
+The o2_s0 worker is pathologically slow (12× its peers on t8, alone on the machine with 199 GB free), progressively degraded since t5, and silent for 15 h. Killing a `src.n4_run` worker is explicitly safe — the launcher reruns it automatically (same mechanism as the RAM watchdog). I'll kill it and let the launcher restart the run cleanly.
+[0m$ [0mkill 2108181 && echo killed; sleep 60; ps -p 2108181 -o pid,stat --no-headers; ps -eo pid,etimes,args --sort=etimes | grep "[s]rc.n4_run --job" | head -n 5; ls -lt experiments/logs/ | head -n 4
+killed
+3239676      48 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpoh8rawyh.json
+total 2988
+-rw-rw-r-- 1 hadar hadar  2456 Nov 28 18:33 n4_grabmyo_o2_s0.log
+-rw-rw-r-- 1 hadar hadar 15700 Nov 28 18:32 n4_launch.log
+-rw-rw-r-- 1 hadar hadar  7446 Nov 28 16:24 n4_grabmyo_o4_s0.log
+> build · glm-5.3
+The stuck worker is dead and the dispatcher automatically relaunched a fresh worker (PID 3239676). Let me confirm it's the same run and that it started cleanly.
+[0m$ [0mcat /tmp/tmpoh8rawyh.json; echo; tail -n 5 experiments/logs/n4_grabmyo_o2_s0.log; free -g | head -n 2
+{"dataset": "grabmyo", "order": 2, "seed": 0, "dry": false, "rules": ["R0a", "R0b", "R1", "R2", "R3", "R4", "R5"], "branches": ["G", "R"]}
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x26-bg] features grabmyo: d_raw=1260 n_dilations=15 26s
+[x26-bg] grabmyo o2 s0 t1/8 scores (12040, 2)
+[x26-bg] grabmyo o2 s0 t2/8 scores (12040, 4)
+               total        used        free      shared  buff/cache   available
+Mem:             251          10         200           2          40         236
+> build · glm-5.3
+The rerun is progressing cleanly (branch G under way, RAM avail 236 GB). Now I'll append the status line documenting this check and action.
+[0m$ [0mprintf '%s | JOB 0 | STATUS running | orchestrator check: n4 124/125, only grabmyo_o2_s0 left; its worker (2108181, 18.1h) was pathologically slow (branch-R t8 >15h silent vs 4.2-4.4k s in peer runs o3_s4/o4_s0, progressive slowdown since t5) though CPU-active; killed it (explicit src.n4_run PID, auto-rerun per RUNBOOK); dispatcher relaunched worker 3239676, log restarted cleanly at 18:33, RAM avail 236G; supervisor 2108001 alive | NEXT monitor rerun in 2-3h; if it stalls the same way STOP and report (failure class environment/numerical, not to be retried again)\n' "$(date '+%F %H:%M:%S')" >> experiments/AGENT_STATUS.md; tail -n 2 experiments/AGENT_STATUS.md
+2026-11-28 18:26:19 | JOB 1 | running | n4 124/125 | RAM avail 199G
+2026-11-28 18:33:19 | JOB 0 | STATUS running | orchestrator check: n4 124/125, only grabmyo_o2_s0 left; its worker (2108181, 18.1h) was pathologically slow (branch-R t8 >15h silent vs 4.2-4.4k s in peer runs o3_s4/o4_s0, progressive slowdown since t5) though CPU-active; killed it (explicit src.n4_run PID, auto-rerun per RUNBOOK); dispatcher relaunched worker 3239676, log restarted cleanly at 18:33, RAM avail 236G; supervisor 2108001 alive | NEXT monitor rerun in 2-3h; if it stalls the same way STOP and report (failure class environment/numerical, not to be retried again)
+> build · glm-5.3
+Done — next due step completed. Summary of this session's check and action:
+
+**Situation found:** N4 at 124/125, Jobs 2–3 already done, supervisor/watchdog/dispatcher all alive. The only missing run was `grabmyo_o2_s0`, whose worker had been running 18.1 h.
+
+**Diagnosis (cheap commands only, tail of run logs):**
+- Worker was CPU-active (518%, 38 GB RSS) but its log had been silent since 03:27 — stuck in branch-R task t8/8 for >15 h.
+- Peer GrabMyo runs with identical shapes (`o3_s4`, `o4_s0`) completed t8 in ~4,200–4,400 s, and `o2_s0` had shown progressive slowdown since t5 (t5 1.0×, t6 1.4×, t7 2.4×, t8 >12× peers) despite running solo with ample RAM.
+
+**Action taken:** Killed the worker (PID 2108181 — an explicit `src.n4_run` PID, the run is auto-rerun by the launcher per the RUNBOOK's own kill/rerun mechanism). The dispatcher relaunched it immediately: new worker PID 3239676, log restarted cleanly, RAM avail 236 GB. A clean rerun should take ~3–4 h based on peer timings.
+
+**Status line appended** to `experiments/AGENT_STATUS.md` (18:33:19, JOB 0), with next steps: monitor the rerun in 2–3 h; if it stalls the same way, STOP and report per the rules rather than retry again. Job 4 (report + independent review) will be dispatched when count = 125.

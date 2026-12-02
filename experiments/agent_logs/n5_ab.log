@@ -1,0 +1,1539 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by exploring the repository structure and reading the relevant files.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls src/ tests/ | head -60
+src/:
+featcache.py
+features.py
+gpu_probe.py
+gpu_ridge.py
+head.py
+n2_method.py
+n2_pca.py
+n2_run.py
+n4_gpu.py
+n4_run.py
+n5_primal.py
+n5_run.py
+__pycache__
+rosa.py
+run_n1.py
+tscil_data.py
+x10b_fast.py
+x10_mrh.py
+x11_rocket.py
+x13_heads.py
+x13_minirocket.py
+x13_probe.py
+x13_report.py
+x14_heads.py
+x15_trees.py
+x16_rosa.py
+x17_gmm_incr.py
+x18_clean.py
+x19_calibration.py
+x1_offline.py
+x20_kestrel.py
+x21_feats.py
+x21_heads.py
+x22_features.py
+x22_heads.py
+x22_mech.py
+x22_rocket.py
+x22_run.py
+x23_l2_incr.py
+x24_combo.py
+x25_feats.py
+x25_heads.py
+x25_run.py
+x26_bg.py
+x26_br.py
+x26_rocket.py
+x26_rules.py
+x26_run.py
+x2_probe.py
+x3_wide_lift.py
+x4_grabmyo.py
+x5_perchannel.py
+x6_incremental.py
+x7_kernel_ceiling.py
+x8_width_curve.py
+x9_gcv.py
+
+tests/:
+conftest.py
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l src/n5_run.py src/n5_*.py scripts/n7_run.py tests/test_n5.py
+657 src/n5_run.py
+   567 src/n5_primal.py
+   657 src/n5_run.py
+   219 scripts/n7_run.py
+   431 tests/test_n5.py
+  2531 total
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/n5_run.py 
+[0m→ [0mRead scripts/n7_run.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x26_bg.py 
+[0m→ [0mRead tests/test_n5.py 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def normalized_blocks\|def fit_whitening\|def whitened_channels\|K_FIXED\|ENV_WINDOW\|def project_blocks\|def task0_rows\|def dataset_tasks\|P_PCA\|N_KERNELS\|def variant_a_k" src/n2_method.py
+48:N_KERNELS = 10_000          # MiniRocket: 84 kernels x aeon dilations
+49:P_PCA = 64
+50:K_FIXED = 32
+54:ENV_WINDOW = 8
+71:def dataset_tasks(dataset: str, order_idx: int):
+81:def task0_rows(y_fit: np.ndarray, tasks0) -> np.ndarray:
+97:def normalized_blocks(blocks: dict, dataset: str) -> dict:
+108:def fit_whitening(X_fit: np.ndarray, y_fit: np.ndarray, rows0,
+118:def whitened_channels(blocks_norm: dict, W: np.ndarray, mu: np.ndarray) -> dict:
+221:def project_blocks(raw: dict, rows0, y_fit, tasks0,
+232:                   n_kernels: int = N_KERNELS, p: int = P_PCA,
+267:def variant_a_k(n_c: int) -> int:
+269:    return int(min(K_FIXED, class_cap(n_c)))
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/raw_n7/ results/raw_n7/AB | head -40 && ls results/raw_n7/AB | wc -l
+results/raw_n7/:
+A
+AB
+B
+
+results/raw_n7/AB:
+dailysports_o0_s0
+dailysports_o0_s1
+dailysports_o0_s2
+dailysports_o0_s3
+dailysports_o0_s4
+dailysports_o1_s0
+dailysports_o1_s1
+dailysports_o1_s2
+dailysports_o1_s3
+dailysports_o1_s4
+dailysports_o2_s0
+dailysports_o2_s1
+dailysports_o2_s2
+dailysports_o2_s3
+dailysports_o2_s4
+dailysports_o3_s0
+dailysports_o3_s1
+dailysports_o3_s2
+dailysports_o3_s3
+dailysports_o3_s4
+dailysports_o4_s0
+dailysports_o4_s1
+dailysports_o4_s2
+dailysports_o4_s3
+dailysports_o4_s4
+grabmyo_o0_s0
+grabmyo_o0_s1
+grabmyo_o0_s2
+grabmyo_o0_s3
+grabmyo_o0_s4
+grabmyo_o1_s0
+grabmyo_o1_s1
+grabmyo_o1_s2
+grabmyo_o1_s3
+125
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/n2_method.py [90m[limit=140][0m
+[0m→ [0mRead src/n2_method.py [90m[offset=215, limit=70][0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def mpv0\|def fit_params" -A 12 src/x26_rocket.py src/x13_minirocket.py | head -60
+src/x26_rocket.py:98:def mpv0(X: np.ndarray, params, device="cpu", batch: int = 64) -> np.ndarray:
+src/x26_rocket.py-99-    """Bias-free MPV0 block, ``(N, 84 * n_dilations)`` float32."""
+src/x26_rocket.py-100-    X = np.asarray(X, dtype=np.float32)
+src/x26_rocket.py-101-    assert X.ndim == 3 and X.shape[0] > 0 and np.isfinite(X).all()
+src/x26_rocket.py-102-    assert X.shape[1:] == (params.n_channels, params.n_timepoints)
+src/x26_rocket.py-103-    cols = int(params.n_dilations) * N_KERNELS_MINI
+src/x26_rocket.py-104-    out = np.empty((X.shape[0], cols), dtype=np.float32)
+src/x26_rocket.py-105-    dev = torch.device(device)
+src/x26_rocket.py-106-    for i0 in range(0, X.shape[0], int(batch)):
+src/x26_rocket.py-107-        i1 = min(i0 + int(batch), X.shape[0])
+src/x26_rocket.py-108-        xb = torch.from_numpy(np.ascontiguousarray(X[i0:i1])).to(dev)
+src/x26_rocket.py-109-        parts = []
+src/x26_rocket.py-110-        for C in conv_blocks(xb, params, dev):
+--
+src/x13_minirocket.py:112:def fit_params(X_fit, n_kernels: int = 10_000, max_dilations: int = MAX_DILATIONS,
+src/x13_minirocket.py-113-               seed: int = 0) -> Params:
+src/x13_minirocket.py-114-    """Fit MiniRocket parameters on the fit split (aeon's exact routine).
+src/x13_minirocket.py-115-
+src/x13_minirocket.py-116-    aeon ``MiniRocket.fit`` draws the channel combinations and the quantile
+src/x13_minirocket.py-117-    biases with ``np.random.seed(seed)``; the returned ``parameters`` tuple is
+src/x13_minirocket.py-118-    exactly (n_channels_per_comb, channel_indices, dilations,
+src/x13_minirocket.py-119-    n_features_per_dilation, biases).
+src/x13_minirocket.py-120-    """
+src/x13_minirocket.py-121-    from aeon.transformations.collection.convolution_based import MiniRocket
+src/x13_minirocket.py-122-
+src/x13_minirocket.py-123-    X = np.asarray(X_fit, dtype=np.float32)
+src/x13_minirocket.py-124-    assert X.ndim == 3 and X.shape[0] > 0 and X.shape[2] >= 9
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,80p src/x24_combo.py
+"""Spec x24_combo: x21 ZCA whitening + x22 bias-free pooling + GMM (GrabMyo).
+
+Two training-free gains are combined:
+
+    x21 probe A  ZCA spatial whitening of the raw 28-channel windows.  The
+                 channel covariance is estimated with Ledoit-Wolf shrinkage on
+                 the task-0 *fit* rows only and frozen (``x21_feats``).
+    x22 N1       bias-free pooling of MiniRocket fixed kernels (K1) or
+                 ROCKET-style random zero-sum kernels (K2), threshold 0,
+                 MPV0 = mean(C * 1[C > 0]) (+ MAX for V2), then a frozen
+                 standardiser + PCA fitted on the task-0 fit rows only
+                 (``x22_rocket`` / ``x22_features``).
+
+Head: per-class full-covariance GMM (K = 16, PCA-128) fitted when a class
+arrives, never updated (x14/x17/x18 code).  No gradient, no optimiser.
+
+Input modes
+    wall  [x_w, |x_w|, env(|x_w|)]   whitening applied before the transform
+    wx    [x_w, |x|, env(|x|)]       only x whitened; amplitude from raw x
+
+Variants (selected on task-0 VAL only, all reported)
+    V1  K1 + MPV0                       (GMM K=16, PCA-128)
+    V2  K1 + MPV0 + MAX                 (GMM K=16, PCA-128)
+    V3  K2 + MPV0                       (GMM K=16, PCA-128)
+    V4  V1 with GMM K in {8, 32} and PCA in {64, 256}
+
+Protocol: GrabMyo dev split (per-class 80/10/10, seed), class order
+``RandomState(1234 + order)``, 2 classes per task, A_T / avg-inc / forgetting /
+MiB.  Test rows are reporting only.
+
+CLI
+    uv run --project gpu python -m src.x24_combo --stage order0
+    uv run --project gpu python -m src.x24_combo --stage gate
+    uv run --project gpu python -m src.x24_combo --stage report
+"""
+
+from __future__ import annotations
+
+import argparse
+import fcntl
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+import numpy as np
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+EXP_ID = "x24_combo"
+DATASET = "grabmyo"
+SEED = 0
+N_KERNELS = 10_000
+P_PCA = 128
+GMM_K = 16
+MAX_ITER = 10
+ENV_WINDOW = 8
+TRACE = 82.46
+GATE_ORDERS = 80.0
+GATE_SEEDS = 81.0
+# x22 required < 500 MiB used and 0 % utilisation.  This shared node is
+# usually fully booked, so a combination job (<= 2 GiB with the batches below)
+# is placed on the GPU with the most free memory as long as it keeps >= 4 GiB
+# free for the jobs already there.  Only subprocesses started here are
+# tracked; nothing is ever killed.
+MIN_FREE_MIB = 4000
+K1_BATCH = 128
+K2_BATCH = 32
+RESULTS_DIR = REPO_ROOT / "results" / "raw_x24"
+JSONL = REPO_ROOT / "experiments" / "results.jsonl"
+REPORT = REPO_ROOT / "experiments" / "reports" / "x24_report.md"
+
+MODES = ("wall", "wx")
+DRY_KERNELS = 240
+DRY_P = 32
+DRY_FIT_ROWS = 4000
+DRY_OTHER_ROWS = 800
+DRY_K = 8
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && git status --short && ls results/raw_n7/AB/har_o0_s0 && python -c "import json;d=json.load(open('results/raw_n7/AB/har_o0_s0/metrics.json'));print({k:d[k] for k in ('arm','n_ch','d_raw','K','p_bg','n_kernels','A_T_R3','git_hash')})"
+M .gitignore
+ M CLAUDE.md
+ M experiments/results.jsonl
+ M paper/tab_drift.tex
+ M paper/tab_main.tex
+ M paper/tab_memory.tex
+ M research_log.md
+?? AGENT_ROUTING.md
+?? DECISIONS.md
+?? EXPERIMENT_MAP.md
+?? HANDOFF.md
+?? PAPER_EVIDENCE.md
+?? PREREG_N5.md
+?? PROMPTS/
+?? RESEARCH_BRIEF.md
+?? RESEARCH_STATE.md
+?? RUNBOOK_AGENT.md
+?? WORKFLOWS/
+?? cache/
+?? experiments/AGENT_STATUS.md
+?? experiments/SUMMARY.md
+?? experiments/agent_logs/
+?? experiments/locks/
+?? experiments/n4_det_results.jsonl
+?? experiments/reports/.x13_report.lock
+?? experiments/reports/.x14_report.lock
+?? experiments/reports/.x19_report.lock
+?? experiments/reports/g0_audit.md
+?? experiments/reports/n2_report.md
+?? experiments/reports/n2_report.md.lock
+?? experiments/reports/n4_grabmyo_r_diag.md
+?? experiments/reports/n4_posthoc.md
+?? experiments/reports/n4_report.md
+?? experiments/reports/n4_selection_diag.md
+?? experiments/reports/n6_report.md
+?? experiments/reports/n7_report.md
+?? experiments/reports/verify_tsacl_trace.md
+?? experiments/reports/x10b_report.md
+?? experiments/reports/x10b_report_dry.md
+?? experiments/reports/x11_report.md
+?? experiments/reports/x11_report_dry.md
+?? experiments/reports/x12_report.md
+?? experiments/reports/x13_report.md
+?? experiments/reports/x14_report.md
+?? experiments/reports/x15_report.md
+?? experiments/reports/x16_stage1.md
+?? experiments/reports/x16_stage1.md.lock
+?? experiments/reports/x16_stage1_dry.md
+?? experiments/reports/x16_stage1_dry.md.lock
+?? experiments/reports/x17_report.md
+?? experiments/reports/x18_report.md
+?? experiments/reports/x19_report.md
+?? experiments/reports/x21_report.md
+?? experiments/reports/x21_report.md.lock
+?? experiments/reports/x21_report_dry.md
+?? experiments/reports/x21_report_dry.md.lock
+?? experiments/reports/x22_report.md
+?? experiments/reports/x23_report.md
+?? experiments/reports/x23_report_dry.md
+?? experiments/reports/x24_report.md
+?? experiments/reports/x24_report.md.lock
+?? experiments/reports/x25_report.md
+?? experiments/reports/x25_report.md.lock
+?? experiments/reports/x26_report.md
+?? experiments/reports/x26_report.md.lock
+?? experiments/reports/x2_report.md
+?? experiments/reports/x3_report.md
+?? experiments/reports/x4_report.md
+?? experiments/reports/x5_report.md
+?? experiments/reports/x6_report.md
+?? experiments/reports/x7_report.md
+?? experiments/reports/x8_report.md
+?? experiments/reports/x9_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o0_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o1_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o2_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o3_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o0_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o1_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o2_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o3_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o4_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o0_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o1_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o2_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o3_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o4_report.md
+?? experiments/reports/x9_wisdm_o1_report.md
+?? experiments/reports/x9_wisdm_o2_report.md
+?? experiments/reports/x9_wisdm_o3_report.md
+?? experiments/reports/x9_wisdm_o4_report.md
+?? experiments/results.jsonl.lock
+?? experiments/reviews/n4_debug_fix_r1.md
+?? experiments/reviews/n4_debug_fix_r2.md
+?? experiments/reviews/n4_report_review.md
+?? experiments/reviews/x13_audit.md
+?? experiments/reviews/x14_fuse_gmm_audit.md
+?? experiments/reviews/x14_gmm_audit.md
+?? experiments/specs/EXPERIMENT_TEMPLATE.md
+?? experiments/specs/n4_debug_fix.md
+?? experiments/specs/n4_grabmyo_r_diag.md
+?? experiments/specs/next_tasks.md
+?? experiments/specs/t6_t7_prompt.txt
+?? gpu/
+?? paper/tab_n4.tex
+?? pitch/
+?? results/agg/
+?? results/n4_det/
+?? results/n4_posthoc/
+?? results/raw/
+?? results/raw_n2/
+?? results/raw_n2_dry/
+?? results/raw_n4/
+?? results/raw_n4_dry/
+?? results/raw_n5/
+?? results/raw_n5_dry/
+?? results/raw_n5_e1b/
+?? results/raw_n5_e2/
+?? results/raw_n6/
+?? results/raw_n6_sanity/
+?? results/raw_n7/
+?? results/raw_n7_sanity/
+?? results/raw_x1/
+?? results/raw_x10b/
+?? results/raw_x10b_dry/
+?? results/raw_x11/
+?? results/raw_x12/
+?? results/raw_x13/
+?? results/raw_x14/
+?? results/raw_x16/
+?? results/raw_x17/
+?? results/raw_x18/
+?? results/raw_x19/
+?? results/raw_x19_dry/
+?? results/raw_x2/
+?? results/raw_x21/
+?? results/raw_x21_dry/
+?? results/raw_x22/
+?? results/raw_x23/
+?? results/raw_x24/
+?? results/raw_x26/
+?? results/raw_x26_cpu_o0/
+?? results/raw_x3/
+?? results/raw_x4/
+?? results/raw_x5/
+?? results/raw_x6/
+?? results/raw_x7/
+?? results/raw_x8/
+?? results/raw_x9/
+?? results/registry.csv
+?? results/x21_feats/
+?? results/x21_feats_dry/
+?? scripts/make_tables_n4.py
+?? scripts/n4_det_driver.py
+?? scripts/n4_posthoc.py
+?? scripts/n5_launch.sh
+?? scripts/n6_run.py
+?? scripts/n7_run.py
+?? scripts/run_x4.sh
+?? scripts/sweep_c2.sh
+?? scripts/sweep_c3.sh
+?? scripts/x13_launch.sh
+?? scripts/x13_wave.sh
+?? scripts/x25_stage1.sh
+?? scripts/x9_rest.sh
+?? src/featcache.py
+?? src/gpu_probe.py
+?? src/gpu_ridge.py
+?? src/n5_primal.py
+?? src/n5_run.py
+?? src/rosa.py
+?? src/x10_mrh.py
+?? src/x10b_fast.py
+?? src/x11_rocket.py
+?? src/x13_heads.py
+?? src/x13_minirocket.py
+?? src/x13_probe.py
+?? src/x13_report.py
+?? src/x14_heads.py
+?? src/x15_trees.py
+?? src/x16_rosa.py
+?? src/x17_gmm_incr.py
+?? src/x18_clean.py
+?? src/x19_calibration.py
+?? src/x1_offline.py
+?? src/x20_kestrel.py
+?? src/x21_feats.py
+?? src/x21_heads.py
+?? src/x22_features.py
+?? src/x22_heads.py
+?? src/x22_mech.py
+?? src/x22_rocket.py
+?? src/x22_run.py
+?? src/x23_l2_incr.py
+?? src/x24_combo.py
+?? src/x2_probe.py
+?? src/x3_wide_lift.py
+?? src/x4_grabmyo.py
+?? src/x5_perchannel.py
+?? src/x6_incremental.py
+?? src/x7_kernel_ceiling.py
+?? src/x8_width_curve.py
+?? src/x9_gcv.py
+?? tests/test_n5.py
+?? tests/test_x1.py
+?? tests/test_x10.py
+?? tests/test_x11.py
+?? tests/test_x13.py
+?? tests/test_x14.py
+?? tests/test_x16.py
+?? tests/test_x17_gmm_incr.py
+?? tests/test_x18.py
+?? tests/test_x19.py
+?? tests/test_x2.py
+?? tests/test_x20.py
+?? tests/test_x21.py
+?? tests/test_x22.py
+?? tests/test_x23.py
+?? tests/test_x24.py
+?? tests/test_x3.py
+?? tests/test_x4.py
+?? tests/test_x5.py
+?? tests/test_x6.py
+?? tests/test_x7.py
+?? tests/test_x8.py
+?? tests/test_x9.py
+metrics.json
+scores_G.npz
+/bin/bash: line 1: python: command not found
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "AB" PREREG_N7.md | head -30 && sed -n 1,60p experiments/reports/n7_report.md
+13:- **AB — both removed:** `[x]` only.
+26:- **ADOPT** the simplest qualifying arm: AB if it qualifies; else whichever of A / B qualifies (both -> higher
+# N7 — branch-G input simplification arms A / B / AB on the N4 grid
+
+Pre-registration: `PREREG_N7.md` (commit d9aeca2). Branch G is the N4 recipe (`src/x26_bg` ->
+`src/n2_method`: task-0 channels, bias-free MiniRocket 10k MPV0, task-0 standardiser + PCA-64,
+per-class full-covariance GMM with K = 32 capped at `floor(n_c/10)`, fitted once per class). The
+only thing an arm changes is the channel block that feeds MiniRocket; the driver
+`scripts/n7_run.py` monkeypatches `x26_bg.build_features` (no `src/` file edited). Branch R is
+**not** recomputed: `R_t*` is read from `results/raw_n4/<run>/scores.npz`; R3 =
+`0.75 z(s_G) + 0.25 z(s_R)` with `w = 0.75` fixed (PREREG_N7), G-only = rule R0a, both through the
+unchanged `src/x26_rules.py`.
+
+## What MiniRocket receives per arm (measured `n_ch` per run)
+
+The per-sample TSCIL input normalisation is unchanged (GrabMyo identity); `x` is that normalised
+signal, `x_w = W (x - mu)` the task-0 ZCA version (fitted on task-0 fit rows only), and
+`|x|` / `MA(|x|, 8)` are exactly N4's blocks of the **unwhitened** `x` (`x2_probe.envelope_channels`,
+window 8, as `x24_combo.whitened_channels` "wx" builds them).
+
+| dataset | C (raw channels) | n4 (reference) | A | B | AB |
+|---|---|---|---|---|---|
+| har | 9 | 27 `[x_w, |x|, MA]` | 27 `[x, |x|, MA]` | 9 `[x_w]` | 9 `[x]` |
+| uwave | 3 | 9 | 9 | 3 | 3 |
+| dailysports | 45 | 135 | 135 | 45 | 45 |
+| wisdm | 3 | 9 | 9 | 3 | 3 |
+| grabmyo | 28 | 84 | 84 | 28 | 28 |
+
+Arm A = N4 minus whitening; B = N4 minus the two envelope blocks; AB = both removed, i.e. MiniRocket
+sees the raw normalised channels only. MiniRocket's fitted dilations/column count are unchanged
+(`d_raw` identical to N4 in every arm: har 1260, uwave 1764, dailysports 1176, wisdm 1512, grabmyo
+1260), because only the channel count, not the length, differs.
+
+Protocol: 5 datasets x class orders 0-4 (`RandomState(1234+o)`) x seeds 0-4 = 25 runs per dataset
+(125 per arm, 375 total, **all ok, 0 failed**), 2 classes/task, official test split for evaluation
+only, metric TSCIL final `A_T`. 95 % CI = t (df = 4, t = 2.7764) over the five order-level means;
+verdict vs TRACE: WIN if the CI lower bound > reference, TIE if the CI contains it, LOSS otherwise.
+
+## Per dataset and arm (25 runs each), next to N4
+
+| dataset | method | arm | mean A_T | SD | 95 % CI | TRACE | verdict |
+|---|---|---|---|---|---|---|---|
+| har | R3 | AB | 96.29 | 0.62 | [95.82, 96.77] | 90.06 | **WIN** |
+| har | R3 | A | 96.24 | 0.53 | [95.79, 96.70] | 90.06 | **WIN** |
+| har | R3 | B | 95.64 | 0.88 | [94.73, 96.55] | 90.06 | **WIN** |
+| har | R3 | N4 | 95.84 | 0.70 | [95.04, 96.64] | 90.06 | **WIN** |
+| har | G-only | AB | 83.50 | 2.48 | [81.57, 85.44] | 90.06 | **LOSS** |
+| har | G-only | A | 83.48 | 1.57 | [82.15, 84.81] | 90.06 | **LOSS** |
+| har | G-only | B | 81.70 | 3.14 | [78.11, 85.28] | 90.06 | **LOSS** |
+| har | G-only | N4 | 82.40 | 2.34 | [79.61, 85.19] | 90.06 | **LOSS** |
+| uwave | R3 | AB | 97.94 | 0.17 | [97.84, 98.03] | 93.22 | **WIN** |
+| uwave | R3 | A | 97.77 | 0.22 | [97.64, 97.90] | 93.22 | **WIN** |
+| uwave | R3 | B | 97.95 | 0.15 | [97.89, 98.02] | 93.22 | **WIN** |
+| uwave | R3 | N4 | 97.88 | 0.17 | [97.77, 97.98] | 93.22 | **WIN** |
+| uwave | G-only | AB | 95.32 | 0.52 | [95.18, 95.47] | 93.22 | **WIN** |
+| uwave | G-only | A | 94.06 | 0.53 | [93.78, 94.34] | 93.22 | **WIN** |
+| uwave | G-only | B | 95.54 | 0.48 | [95.17, 95.91] | 93.22 | **WIN** |
+| uwave | G-only | N4 | 94.09 | 0.57 | [93.71, 94.47] | 93.22 | **WIN** |
+| dailysports | R3 | AB | 99.54 | 0.09 | [99.48, 99.59] | 98.52 | **WIN** |
+| dailysports | R3 | A | 99.53 | 0.08 | [99.48, 99.58] | 98.52 | **WIN** |
+| dailysports | R3 | B | 99.53 | 0.09 | [99.48, 99.58] | 98.52 | **WIN** |
+| dailysports | R3 | N4 | 99.52 | 0.10 | [99.46, 99.58] | 98.52 | **WIN** |
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def dev_split" -A 20 src/featcache.py && grep -rn "class Params" -A 12 src/x13_minirocket.py | head -30
+88:def dev_split(dataset: str, seed: int, dry: bool):
+89-    """Fit/val/test blocks of the x1 dev split (test reporting only)."""
+90-    assert dataset in DATASETS, dataset
+91-    X_tr, y_tr, X_te, y_te = load_dataset(dataset)
+92-    n_classes = int(DATASETS[dataset]["n_classes"])
+93-    rng_split = np.random.default_rng(int(seed))
+94-    fit_idx, _early, val_idx = split_indices(y_tr, list(range(n_classes)),
+95-                                             rng_split)
+96-    if dry:
+97-        rng_sub = np.random.default_rng(int(seed))
+98-
+99-        def _sub(idx, n):
+100-            return np.sort(rng_sub.choice(idx, size=min(n, idx.size),
+101-                                          replace=False))
+102-
+103-        fit_idx, val_idx = _sub(fit_idx, 400), _sub(val_idx, 400)
+104-        test_idx = np.flatnonzero(np.isin(y_te, np.arange(n_classes)))
+105-        test_idx = np.sort(rng_sub.choice(test_idx,
+106-                                          size=min(1000, test_idx.size),
+107-                                          replace=False))
+108-    else:
+41:class Params:
+42-    """Fitted MiniRocket parameters + precomputed per-dilation gather tables."""
+43-
+44-    channels_per_comb: np.ndarray      # (n_comb,) int64
+45-    channel_indices: np.ndarray        # (sum(nc),) int64
+46-    dilations: np.ndarray              # (D,) int64
+47-    n_features_per_dilation: np.ndarray  # (D,) int64
+48-    biases: np.ndarray                 # (F,) float32
+49-    n_channels: int
+50-    n_timepoints: int
+51-    kernel_indices: np.ndarray | None = None
+52-
+53-    def __post_init__(self):
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import json
+d=json.load(open('results/raw_n7/AB/har_o0_s0/metrics.json'))
+print({k:d[k] for k in ('arm','n_ch','d_raw','K','p_bg','n_kernels','A_T_R3','git_hash','n_test')})
+import numpy as np
+z=np.load('results/raw_n7/AB/har_o0_s0/scores_G.npz')
+print(sorted(z.files), [z[k].shape for k in sorted(z.files)])
+"
+{'arm': 'AB', 'n_ch': 9, 'd_raw': 1260, 'K': 32, 'p_bg': 64, 'n_kernels': 10000, 'A_T_R3': 96.36567450777376, 'git_hash': 'd9aeca2d4d21304f05db2640fa9046e6db195485', 'n_test': 2947}
+['G_t0', 'G_t1', 'G_t2'] [(2947, 2), (2947, 4), (2947, 6)]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 41,112p src/x13_minirocket.py
+class Params:
+    """Fitted MiniRocket parameters + precomputed per-dilation gather tables."""
+
+    channels_per_comb: np.ndarray      # (n_comb,) int64
+    channel_indices: np.ndarray        # (sum(nc),) int64
+    dilations: np.ndarray              # (D,) int64
+    n_features_per_dilation: np.ndarray  # (D,) int64
+    biases: np.ndarray                 # (F,) float32
+    n_channels: int
+    n_timepoints: int
+    kernel_indices: np.ndarray | None = None
+
+    def __post_init__(self):
+        if self.kernel_indices is None:
+            self.kernel_indices = KERNEL_INDICES
+        D = int(self.dilations.size)
+        ncmax = int(self.channels_per_comb.max())
+        chan_pad = np.zeros((D, N_KERNELS_MINI, ncmax), dtype=np.int64)
+        mask = np.zeros((D, N_KERNELS_MINI, ncmax), dtype=bool)
+        pos = 0
+        for j in range(D):
+            for k in range(N_KERNELS_MINI):
+                nc = int(self.channels_per_comb[j * N_KERNELS_MINI + k])
+                chan_pad[j, k, :nc] = self.channel_indices[pos:pos + nc]
+                mask[j, k, :nc] = True
+                pos += nc
+        assert pos == self.channel_indices.size
+        self.chan_pad = chan_pad
+        self.chan_mask = mask
+        # bias block of one dilation: (84, n_features_per_dilation[j])
+        self.bias_blocks = []
+        off = 0
+        for j in range(D):
+            nf = int(self.n_features_per_dilation[j])
+            self.bias_blocks.append(
+                np.ascontiguousarray(
+                    self.biases[off:off + N_KERNELS_MINI * nf], dtype=np.float32
+                ).reshape(N_KERNELS_MINI, nf))
+            off += N_KERNELS_MINI * nf
+        assert off == self.biases.size
+
+    @property
+    def n_dilations(self) -> int:
+        return int(self.dilations.size)
+
+    @property
+    def n_features(self) -> int:
+        return int(N_KERNELS_MINI * self.n_features_per_dilation.sum())
+
+    def save(self, path: str | Path) -> None:
+        np.savez(path,
+                 channels_per_comb=self.channels_per_comb,
+                 channel_indices=self.channel_indices,
+                 dilations=self.dilations,
+                 n_features_per_dilation=self.n_features_per_dilation,
+                 biases=self.biases,
+                 n_channels=np.int64(self.n_channels),
+                 n_timepoints=np.int64(self.n_timepoints))
+
+    @classmethod
+    def load(cls, path: str | Path) -> "Params":
+        z = np.load(path)
+        return cls(channels_per_comb=z["channels_per_comb"],
+                   channel_indices=z["channel_indices"],
+                   dilations=z["dilations"],
+                   n_features_per_dilation=z["n_features_per_dilation"],
+                   biases=z["biases"],
+                   n_channels=int(z["n_channels"]),
+                   n_timepoints=int(z["n_timepoints"]))
+
+
+def fit_params(X_fit, n_kernels: int = 10_000, max_dilations: int = MAX_DILATIONS,
+> build · deepseek-v4.1-flash
+Now let me write the new AB module.
+[0m← [0mWrite src/n5_ginput.py
+Created file successfully: src/n5_ginput.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_ginput.py
+Index: src/n5_ginput.py
+===================================================================
+--- src/n5_ginput.py
++++ src/n5_ginput.py
+@@ -160,10 +160,8 @@
+                                  batch=batch, verbose=verbose))
+         rec["g_input"] = "n4"
+         return rec
+ 
+-    from src import x26_bg                       # only for the call signature
+-
+     assert dataset in n2.DATASETS, dataset
+     t_all = time.perf_counter()
+     blocks = featcache.dev_split(dataset, seed, dry=False)
+     y_fit = np.asarray(blocks["y_fit"], dtype=np.int64)
+
+> build · deepseek-v4.1-flash
+Now update `src/n5_run.py`.
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -62,8 +62,10 @@
+ RULES = ("R3",)
+ RULE = "R3"
+ W_R3 = 0.75                      # fixed, no VAL selection in N5 (PREREG_N5)
+ SOLVERS = ("primal", "dual")
++G_INPUTS = ("n4", "AB")          # PREREG_N7 adopted AB: MiniRocket sees [x]
++G_INPUT = "AB"                   # default branch-G input arm
+ DEFAULT_M = 10_000               # PREREG_N5 confirmatory arm
+ DRY_M = 400                      # as x26_run.DRY_M
+ DRY_KERNELS = 600                # as x26_run.DRY_KERNELS
+ DRY_P = 32                       # as x26_run.DRY_P
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -115,8 +115,31 @@
+     return float(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) / 1024.0
+ 
+ 
+ # --------------------------------------------------------------------------- #
++# branch G (input arm n4 | AB)
++# --------------------------------------------------------------------------- #
++def run_branch_g(dataset: str, order: int, seed: int,
++                 g_input: str = G_INPUT, device: str | None = None,
++                 n_kernels: int | None = None, p: int | None = None,
++                 verbose: bool = True) -> dict:
++    """Branch G of one run with ``g_input`` (``AB`` default, ``n4`` for N4).
++
++    ``AB`` is the arm adopted by ``PREREG_N7`` (``[x]`` only, no whitening);
++    ``n4`` is the untouched N4 front end.  ``src/n5_ginput`` holds both.
++    """
++    from src import n5_ginput
++
++    g_input = str(g_input)
++    assert g_input in G_INPUTS, g_input
++    return n5_ginput.run_bg(
++        dataset, order, seed, g_input=g_input,
++        device=str(device or os.environ.get("X26_DEVICE", "cpu")),
++        n_kernels=int(n_kernels if n_kernels is not None else 10_000),
++        p=int(p if p is not None else 64), verbose=verbose)
++
++
++# --------------------------------------------------------------------------- #
+ # one run
+ # --------------------------------------------------------------------------- #
+ def _save_scores(path: Path, bg: dict, br: dict) -> None:
+     arrs = {}
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -126,17 +126,18 @@
+ 
+     ``AB`` is the arm adopted by ``PREREG_N7`` (``[x]`` only, no whitening);
+     ``n4`` is the untouched N4 front end.  ``src/n5_ginput`` holds both.
+     """
++    from src import n2_method as n2
+     from src import n5_ginput
+ 
+     g_input = str(g_input)
+     assert g_input in G_INPUTS, g_input
+     return n5_ginput.run_bg(
+         dataset, order, seed, g_input=g_input,
+         device=str(device or os.environ.get("X26_DEVICE", "cpu")),
+-        n_kernels=int(n_kernels if n_kernels is not None else 10_000),
+-        p=int(p if p is not None else 64), verbose=verbose)
++        n_kernels=int(n_kernels if n_kernels is not None else n2.N_KERNELS),
++        p=int(p if p is not None else n2.P_PCA), verbose=verbose)
+ 
+ 
+ # --------------------------------------------------------------------------- #
+ # one run
+
+> build · deepseek-v4.1-flash
+Now wire it into `_run_job_impl`, the record, `is_done`, and the CLI.
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -180,11 +180,13 @@
+     dataset = str(job["dataset"])
+     order, seed = int(job["order"]), int(job["seed"])
+     m = int(job["m"])
+     solver = str(job.get("solver") or "primal")
++    g_input = str(job.get("g_input") or G_INPUT)
+     dry = bool(job.get("dry"))
+     assert dataset in DATASETS, dataset
+     assert solver in SOLVERS, solver
++    assert g_input in G_INPUTS, g_input
+     assert m > 0
+     want = tuple(job.get("rules") or RULES)
+     assert want == RULES, (
+         f"N5 fixes rule R3 with w = {W_R3} (got {want}); "
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -199,14 +199,15 @@
+     git_hash, git_dirty = _git_hash()
+     t_all = time.perf_counter()
+     if verbose:
+         print(f"[n5] start {run_id(dataset, order, seed, dry)} m={m} "
+-              f"solver={solver} device={device} -> {rdir}", flush=True)
++              f"solver={solver} g_input={g_input} device={device} -> {rdir}",
++              flush=True)
+ 
+-    # ---- branch G (unchanged N2 variant A) ------------------------------ #
++    # ---- branch G (N4 variant A, or the PREREG_N7 arm AB) --------------- #
+     t0 = time.perf_counter()
+-    bg = bgmod.run_bg(dataset, order, seed, device=device, n_kernels=n_kernels,
+-                      p=p_bg, verbose=verbose)
++    bg = run_branch_g(dataset, order, seed, g_input=g_input, device=device,
++                      n_kernels=n_kernels, p=p_bg, verbose=verbose)
+     t_bg = time.perf_counter() - t0
+ 
+     # ---- branch R ------------------------------------------------------- #
+     t0 = time.perf_counter()
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "bgmod" src/n5_run.py
+172:    from src import x26_bg as bgmod
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -168,9 +168,8 @@
+ 
+     from src import n2_method as n2
+     from src import n5_primal as n5p
+     from src import x25_feats as xf
+-    from src import x26_bg as bgmod
+     from src import x26_br as brmod
+     from src import x26_rules as rules
+ 
+     torch.backends.cuda.matmul.allow_tf32 = False
+
+> build · deepseek-v4.1-flash
+Now the metrics record and `is_done`.
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -264,8 +264,9 @@
+         "run_id": run_id(dataset, order, seed, dry), "exp_id": EXP_ID,
+         "dataset": dataset, "order": order, "seed": seed, "dry": dry,
+         "status": "ok", "device": str(device),
+         "m": int(m), "solver": solver, "rule": RULE, "w": float(W_R3),
++        "g_input": g_input,
+         "git_hash": git_hash, "git_dirty": bool(git_dirty),
+         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
+         "n_kernels": int(n_kernels), "p_bg": int(p_bg),
+         "feature": "F2", "d_raw": int(br["d_raw"]),
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -288,10 +288,12 @@
+             "note": f"w = {W_R3:g} fixed (no VAL selection)",
+         }},
+         "branches": {
+             "B-G": {
+-                "branch": "B-G", "retained_mib": float(bg["retained_mib"]),
++                "branch": "B-G", "g_input": g_input,
++                "retained_mib": float(bg["retained_mib"]),
+                 "d_raw": int(bg["d_raw"]), "n_kernels": int(bg["n_kernels"]),
++                "n_ch": (None if bg.get("n_ch") is None else int(bg["n_ch"])),
+                 "K_mean": bg["K_mean"], "n_fit": int(bg["n_fit"]),
+                 "n_tst": int(bg["n_tst"]),
+                 "time_feat_sec": float(bg["time_feat_sec"]),
+                 "time_head_sec": float(bg["time_head_sec"]),
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -388,8 +388,10 @@
+         return False
+     return (r.get("status") == "ok"
+             and int(r.get("m", -1)) == int(job["m"])
+             and str(r.get("solver")) == str(job["solver"])
++            and str(r.get("g_input") or "n4")
++            == str(job.get("g_input") or G_INPUT)
+             and np.isfinite(float(r.get("rules", {}).get(RULE, {}).get(
+                 "final_acc", float("nan")))))
+ 
+ 
+
+> build · deepseek-v4.1-flash
+Now the CLI plumbing (parser + all job modes + job-list parsing/validation).
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -589,8 +589,11 @@
+     p.add_argument("--m", type=int, default=None,
+                    help=f"lift width M (default {DEFAULT_M}; --dry-run caps it "
+                         f"at {DRY_M})")
+     p.add_argument("--solver", default="primal", choices=list(SOLVERS))
++    p.add_argument("--g-input", default=G_INPUT, choices=list(G_INPUTS),
++                   help="branch-G input channels: AB = [x] only (PREREG_N7 "
++                        f"default), n4 = N4's [x_w, |x|, MA(|x|,8)]")
+     p.add_argument("--out-dir", default=None,
+                    help="output tree (default results/raw_n5/m<M>)")
+     p.add_argument("--rules", default="R3",
+                    help="only R3 is pre-registered (w = 0.75 fixed)")
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -371,8 +371,10 @@
+         assert str(job["dataset"]) in DATASETS, job
+         job["order"], job["seed"] = int(job["order"]), int(job["seed"])
+         job.setdefault("rules", list(RULES))
+         assert tuple(job["rules"]) == RULES, job
++        if "g_input" in job:
++            assert str(job["g_input"]) in G_INPUTS, job
+         if "solver" in job:
+             assert job["solver"] in SOLVERS, job
+     return jobs
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -636,8 +636,9 @@
+         job = json.loads(Path(args.job_file).read_text())
+         job.setdefault("rules", list(RULES))
+         job.setdefault("m", args.m if args.m is not None else DEFAULT_M)
+         job.setdefault("solver", args.solver)
++        job.setdefault("g_input", args.g_input)
+         job.setdefault("out_dir", str(out_dir_for(
+             args.out_dir or RESULTS_DIR, job["m"])))
+         assert tuple(job["rules"]) == rules, job
+         run_job(job, verbose=True)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -651,9 +651,10 @@
+                   f"(requested {args.m})", flush=True)
+         out_dir = Path(args.out_dir) if args.out_dir else (
+             DRY_RESULTS_DIR / f"m{m}")
+         job = {"dataset": "har", "order": 0, "seed": 0, "m": int(m),
+-               "solver": args.solver, "rules": list(rules), "dry": True,
++               "solver": args.solver, "g_input": args.g_input,
++               "rules": list(rules), "dry": True,
+                "out_dir": str(out_dir)}
+         out = run_job(job, verbose=True)
+         print(f"[n5] dry-run ok -> "
+               f"{run_dir(out_dir, 'har', 0, 0, True) / 'metrics.json'}",
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -668,8 +668,9 @@
+         jobs = read_job_list(args.job_list)
+         for job in jobs:
+             job["m"] = int(job.get("m", m))
+             job.setdefault("solver", args.solver)
++            job.setdefault("g_input", args.g_input)
+             job.setdefault("rules", list(rules))
+             job.setdefault("out_dir", str(out_dir_for(base, job["m"])))
+             job.setdefault("dry", False)
+         PID_DIR.mkdir(parents=True, exist_ok=True)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -688,9 +688,10 @@
+                 pass
+ 
+     job = {"dataset": args.dataset, "order": int(args.order),
+            "seed": int(args.seed), "m": m, "solver": args.solver,
+-           "rules": list(rules), "dry": False, "out_dir": str(base)}
++           "g_input": args.g_input, "rules": list(rules), "dry": False,
++           "out_dir": str(base)}
+     run_job(job, verbose=True)
+     return 0
+ 
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -11,8 +11,15 @@
+   ``src/n5_primal.py``): no lifted rows of past tasks are kept in memory or on
+   disk.  ``--solver dual`` delegates to the untouched N4 code
+   (``src/x26_br.run_br``) for the equivalence check.
+ 
++Branch G uses the input arm adopted by ``PREREG_N7`` (``--g-input AB``, the
++default): MiniRocket sees the C input-normalised channels ``[x]`` only -- no
++task-0 ZCA whitening, no ``|x|``, no ``MA(|x|, 8)``.  ``--g-input n4`` keeps
++the untouched N4 channel block ``[x_w, |x|, MA(|x|, 8)]`` for the check.
++``src/n5_ginput.py`` holds both arms (no monkeypatching); ``g_input`` is
++recorded in every ``metrics.json``.
++
+ ``w`` is **fixed at 0.75** (``W_R3``) for every dataset and every ``M``: there
+ is no task-0 VAL selection step in N5.  The per-run branch score matrices are
+ still saved (``scores.npz``, float32 ``G_t*``/``R_t*``, as in N4) so every rule
+ can be re-fused offline.
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_ginput.py
+Index: src/n5_ginput.py
+===================================================================
+--- src/n5_ginput.py
++++ src/n5_ginput.py
+@@ -92,17 +92,17 @@
+         "mini_features": int(params.n_features),
+     }
+ 
+ 
+-def _head_scores(feats: dict, y_fit, y_val, y_tst, max_iter: int,
+-                 g_input: str, verbose: bool = True) -> dict:
++def _head_scores(feats: dict, y_fit, y_val, y_tst, max_iter: int, seed: int,
++                 verbose: bool = True) -> dict:
+     """The branch-G head loop of ``x26_bg.run_bg`` (per-class GMM, once)."""
+     n_classes = int(np.unique(y_fit).size)
+     tasks = feats["tasks"]
+     Z = feats["Z"]
+     assert Z["tst"].shape[0] == y_tst.size
+ 
+-    mix = n2.PerClassMix(n_classes, "A", int(feats["seed"]), max_iter=max_iter,
++    mix = n2.PerClassMix(n_classes, "A", int(seed), max_iter=max_iter,
+                          device="cpu")
+     seen: list[int] = []
+     scores: list[np.ndarray] = []
+     t0 = time.perf_counter()
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_ginput.py
+Index: src/n5_ginput.py
+===================================================================
+--- src/n5_ginput.py
++++ src/n5_ginput.py
+@@ -174,12 +174,11 @@
+ 
+     feats = build_features_ab(blocks, dataset, order, seed,
+                               n_kernels=n_kernels, p=p, device=device,
+                               batch=batch, verbose=verbose)
+-    feats["seed"] = seed
+     del blocks
+     head = _head_scores(feats, y_fit, y_val, y_tst, max_iter=max_iter,
+-                        g_input=g_input, verbose=verbose)
++                        seed=seed, verbose=verbose)
+     del feats["Z"]
+     sec = time.perf_counter() - t_all
+     if verbose:
+         print(f"[n5-ab] {dataset} o{order} s{seed}: "
+
+> build · deepseek-v4.1-flash
+[0m← [0mWrite src/n5_abcheck.py
+Created file successfully: src/n5_abcheck.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run python -m src.n5_run --dry-run 2>&1 | tail -20
+[n5] start har_o0_s0_dry m=400 solver=primal g_input=AB device=cpu -> /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_dry/m400/har_o0_s0_dry
+[n5-ab] features har: n_ch=9 d_raw=504 n_dilations=6 4s
+[n5-ab] t1/3 scores (2947, 2)
+[n5-ab] t2/3 scores (2947, 4)
+[n5-ab] t3/3 scores (2947, 6)
+[n5-ab] har o0 s0: feat=4s head=4s mib=0.84
+[x26-br] built F2 in memory (5s)
+[n5-br] har o0 s0 t1/3: lambda=100 n=1487 (1s)
+[n5-br] har o0 s0 t2/3: lambda=5.623 n=3387 (2s)
+[n5-br] har o0 s0 t3/3: lambda=10 n=5291 (3s)
+[n5] done har_o0_s0_dry m=400 primal: A_T=93.22 inc=92.74 forget=0.71 state=0.7+0.8 MiB peak_rss=948 MiB (17s)
+[n5] dry-run ok -> /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_dry/m400/har_o0_s0_dry/metrics.json
+> build · deepseek-v4.1-flash
+Now update `tests/test_n5.py`.
+[0m← [0mEdit tests/test_n5.py
+Index: tests/test_n5.py
+===================================================================
+--- tests/test_n5.py
++++ tests/test_n5.py
+@@ -175,12 +175,12 @@
+ 
+ 
+ def _patch_pipeline(monkeypatch, verbose_scores=True):
+     """Replace the F2 feature build and branch G with synthetic blocks."""
+-    from src import x26_bg, x26_br, x26_rules
++    from src import n5_ginput, x26_br, x26_rules
+ 
+     sp, Z_fit, Z_tst, y_tr, y_te = _fake_blocks()
+-    calls = {}
++    calls = {"bg": []}
+ 
+     def fake_features(dataset, order, seed, n_kernels, cache_root, device,
+                       batch=64, val_rows=None, verbose=True):
+         calls["features"] = {"dataset": dataset, "order": order, "seed": seed}
+@@ -192,10 +192,13 @@
+                 "std": np.ones(Z_fit.shape[1]), "y_tr": y_tr, "y_te": y_te,
+                 "n_train_rows": int(y_tr.size), "sec_feat": 0.0,
+                 "cache_hit": False, "cache_dir": ""}
+ 
+-    def fake_run_bg(dataset, order, seed, device="cpu", n_kernels=0, p=0,
+-                    max_iter=0, batch=64, verbose=True):
++    def fake_branch_g(dataset, order, seed, g_input="AB", device="cpu",
++                      n_kernels=0, p=0, max_iter=0, batch=64, verbose=True):
++        calls["bg"].append({"dataset": dataset, "order": order, "seed": seed,
++                            "g_input": str(g_input), "device": str(device),
++                            "n_kernels": int(n_kernels), "p": int(p)})
+         n_test = int(y_te.size)
+         scores, seen = [], []
+         for t in range(len(sp["n_seen"])):
+             n_seen = int(sp["n_seen"][t])
+@@ -206,16 +209,17 @@
+                 "val_seen": [0, 1], "val_labels": [], "tasks": sp["tasks"],
+                 "y_test": y_te, "seen_steps": [s.tolist() for s in seen],
+                 "n_classes": int(sp["n_classes"]), "retained_mib": 1.0,
+                 "d_raw": 3, "n_kernels": int(n_kernels), "n_dilations": 1,
++                "n_ch": 3, "g_input": str(g_input),
+                 "K_mean": 1.0, "n_fit": int(y_tr.size), "n_tst": n_test,
+                 "time_feat_sec": 0.0, "time_head_sec": 0.0, "time_sec": 0.0}
+ 
+     def _no_selection(*_a, **_k):
+         raise AssertionError("N5 must not select w on VAL (fixed at 0.75)")
+ 
+     monkeypatch.setattr(x26_br, "features", fake_features)
+-    monkeypatch.setattr(x26_bg, "run_bg", fake_run_bg)
++    monkeypatch.setattr(n5_ginput, "run_bg", fake_branch_g)
+     monkeypatch.setattr(x26_rules, "select_weight", _no_selection)
+     monkeypatch.setattr(x26_rules, "select_branch", _no_selection)
+     return calls
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_n5.py
+Index: tests/test_n5.py
+===================================================================
+--- tests/test_n5.py
++++ tests/test_n5.py
+@@ -235,8 +235,13 @@
+     rdir = tmp_path / "har_o0_s0_dry"
+     rec = json.loads((rdir / "metrics.json").read_text())
+     assert rec["m"] == 16 and rec["solver"] == "primal"
+     assert rec["w"] == 0.75 and rec["rule"] == "R3"
++    assert rec["g_input"] == "AB"          # PREREG_N7 default arm
++    assert rec["branches"]["B-G"]["g_input"] == "AB"
++    assert calls["bg"][-1]["g_input"] == "AB"
++    assert calls["bg"][-1]["n_kernels"] == n5_run.DRY_KERNELS
++    assert calls["bg"][-1]["p"] == n5_run.DRY_P
+     assert set(rec["rules"]) == {"R3"}
+     assert rec["rules"]["R3"]["note"].startswith("w = 0.75")
+     assert np.isfinite(rec["rules"]["R3"]["final_acc"])
+     # memory accounting (requirement 3)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_n5.py
+Index: tests/test_n5.py
+===================================================================
+--- tests/test_n5.py
++++ tests/test_n5.py
+@@ -275,8 +275,107 @@
+         n5_run.main(["--rules", "R3,R5"])
+ 
+ 
+ # --------------------------------------------------------------------------- #
++# N5-AB: branch-G input arm (AB default, n4 = untouched N4)
++# --------------------------------------------------------------------------- #
++def test_cli_g_input_n4_recorded(monkeypatch, tmp_path):
++    from src import n5_run
++
++    assert n5_run.G_INPUT == "AB"
++    assert set(n5_run.G_INPUTS) == {"n4", "AB"}
++    calls = _patch_pipeline(monkeypatch)
++    rc = n5_run.main(["--dry-run", "--g-input", "n4",
++                      "--out-dir", str(tmp_path)])
++    assert rc == 0
++    assert calls["bg"][-1]["g_input"] == "n4"
++    rec = json.loads((tmp_path / "har_o0_s0_dry" / "metrics.json").read_text())
++    assert rec["g_input"] == "n4"
++    assert rec["branches"]["B-G"]["g_input"] == "n4"
++    with pytest.raises(SystemExit):
++        n5_run.main(["--dry-run", "--g-input", "A"])
++
++
++def test_ab_branch_g_uses_c_channels_without_whitening(monkeypatch):
++    """Arm AB feeds MiniRocket exactly the C normalised channels ``[x]``.
++
++    HAR has 6 tasks x 2 classes = 12 synthetic classes here; the channel
++    front end runs for real (n2.normalized_blocks, PCA projection, GMM head)
++    while ``fit_whitening`` is forced to fail and MiniRocket is stubbed.
++    """
++    from src import featcache, n5_ginput
++    from src import n2_method as n2
++    from src import x13_minirocket as mr
++    from src import x26_rocket as xr
++
++    C, T, n_per_class = 3, 24, 20
++    rng = np.random.default_rng(3)
++    y_fit = np.repeat(np.arange(12), n_per_class)
++    y_val = np.concatenate([np.full(6, 0), np.full(6, 1)])
++    y_tst = np.repeat(np.arange(12), 5)
++    blocks = {
++        "X_fit": rng.standard_normal((y_fit.size, C, T)).astype(np.float32),
++        "X_val": rng.standard_normal((y_val.size, C, T)).astype(np.float32),
++        "X_tst": rng.standard_normal((y_tst.size, C, T)).astype(np.float32),
++        "y_fit": y_fit, "y_val": y_val, "y_tst": y_tst, "n_classes": 12,
++    }
++    calls = {"fit": [], "mpv0": []}
++
++    def _no_whitening(*_a, **_k):
++        raise AssertionError("arm AB must not fit the task-0 ZCA whitening")
++
++    def fake_fit_params(X_fit, n_kernels=10_000, seed=0):
++        calls["fit"].append(np.asarray(X_fit).shape)
++        return types.SimpleNamespace(n_channels=int(X_fit.shape[1]),
++                                     n_timepoints=int(X_fit.shape[2]),
++                                     n_dilations=2,
++                                     n_features=int(X_fit.shape[1]) * 2)
++
++    def fake_mpv0(X, params, device="cpu", batch=64):
++        X = np.asarray(X, dtype=np.float32)
++        calls["mpv0"].append(X.shape)
++        assert X.shape[1] == C, X.shape
++        return np.stack([X.mean(axis=2), np.abs(X).mean(axis=2)], axis=1) \
++            .reshape(X.shape[0], 2 * C).astype(np.float32)
++
++    monkeypatch.setattr(featcache, "dev_split", lambda *a, **k: blocks)
++    monkeypatch.setattr(n2, "fit_whitening", _no_whitening)
++    monkeypatch.setattr(mr, "fit_params", fake_fit_params)
++    monkeypatch.setattr(xr, "mpv0", fake_mpv0)
++
++    rec = n5_ginput.run_bg("har", 0, 0, g_input="AB", device="cpu",
++                           n_kernels=8, p=4, max_iter=2, verbose=False)
++    # MiniRocket saw the C channels only, fitted on the task-0 fit rows
++    assert calls["fit"] == [(2 * n_per_class, C, T)]
++    assert all(shape[1] == C for shape in calls["mpv0"])
++    assert len(calls["mpv0"]) == 3
++    assert rec["g_input"] == "AB" and rec["n_ch"] == C
++    assert rec["d_raw"] == 2 * C
++    assert len(rec["scores"]) == 6
++    assert rec["scores"][0].shape == (y_tst.size, 2)
++    assert np.isfinite(rec["val_scores"]).all()
++
++
++def test_g_input_n4_delegates_to_x26_bg(monkeypatch):
++    """``n4`` keeps the untouched N4 branch G (one call, no patching)."""
++    from src import n5_ginput, x26_bg
++
++    got = {}
++
++    def fake_run_bg(dataset, order, seed, **kw):
++        got.update(dataset=dataset, order=order, seed=seed, **kw)
++        return {"scores": [np.zeros((2, 2))], "n_ch": None, "retained_mib": 1.0}
++
++    monkeypatch.setattr(x26_bg, "run_bg", fake_run_bg)
++    rec = n5_ginput.run_bg("uwave", 1, 2, g_input="n4", device="cpu",
++                           n_kernels=7, p=8, max_iter=3, verbose=False)
++    assert got == {"dataset": "uwave", "order": 1, "seed": 2, "device": "cpu",
++                   "n_kernels": 7, "p": 8, "max_iter": 3, "batch": 64,
++                   "verbose": False}
++    assert rec["g_input"] == "n4"
++
++
++# --------------------------------------------------------------------------- #
+ # extra: ill-conditioned regime (more lift outputs than samples, fp32 state)
+ # --------------------------------------------------------------------------- #
+ def test_primal_fp32_state_handles_rank_above_n():
+     """Regression for the first rank-cut policy (har E1, M=10000).
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def assert_task0_rows" -A 20 src/x21_feats.py && grep -n "class PerClassMix" -A 30 src/n2_method.py | head -50
+42:def assert_task0_rows(y_fit: np.ndarray, rows0, tasks0) -> np.ndarray:
+43-    """Assert ``rows0`` are unique fit rows whose labels are all task-0 labels."""
+44-    y_fit = np.asarray(y_fit, dtype=np.int64).reshape(-1)
+45-    rows0 = np.asarray(rows0, dtype=np.int64).reshape(-1)
+46-    assert rows0.size > 1, "task-0 row set is empty"
+47-    assert rows0.min() >= 0 and rows0.max() < y_fit.size
+48-    assert np.unique(rows0).size == rows0.size, "duplicate task-0 rows"
+49-    t0 = np.sort(np.unique(np.asarray(tasks0, dtype=np.int64)))
+50-    seen = np.unique(y_fit[rows0])
+51-    assert np.isin(seen, t0).all(), (seen, t0)
+52-    assert seen.size == t0.size, (seen, t0)
+53-    return rows0
+54-
+55-
+56-def _splits(blocks: dict):
+57-    return tuple(np.asarray(blocks[f"X_{s}"], dtype=np.float32)
+58-                 for s in ("fit", "val", "tst"))
+59-
+60-
+61-def _pack(name: str, mats) -> dict:
+62-    Z = [np.asarray(z, dtype=np.float32) for z in mats]
+304:class PerClassMix:
+305-    """One full-covariance GMM per class, each with its own K.
+306-
+307-    ``fit_class`` is a pure function of that class's rows and (seed, class
+308-    index): fitting the classes in any order gives identical scores.
+309-    """
+310-
+311-    def __init__(self, n_classes: int, variant: str, seed: int,
+312-                 max_iter: int = MAX_ITER, grid=K_GRID_BIC, device="cpu"):
+313-        assert variant in VARIANTS, variant
+314-        self.n_classes = int(n_classes)
+315-        self.variant = variant
+316-        self.seed = int(seed)
+317-        self.max_iter = int(max_iter)
+318-        self.grid = tuple(int(k) for k in grid)
+319-        self.device = device
+320-        self.heads: dict[int, object] = {}
+321-        self.ks: dict[int, int] = {}
+322-        self.bic: dict[int, list] = {}
+323-        self.fitted: list[int] = []
+324-
+325-    def fit_class(self, c: int, X: np.ndarray) -> int:
+326-        from src import x14_heads as x14
+327-
+328-        c = int(c)
+329-        assert 0 <= c < self.n_classes
+330-        assert c not in self.heads, "a class is fitted once and never updated"
+331-        X = np.asarray(X, dtype=np.float32)
+332-        assert X.ndim == 2 and X.shape[0] > 1
+333-        if self.variant == "A":
+334-            k = variant_a_k(X.shape[0])
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_n5.py
+Index: tests/test_n5.py
+===================================================================
+--- tests/test_n5.py
++++ tests/test_n5.py
+@@ -309,9 +309,9 @@
+ 
+     C, T, n_per_class = 3, 24, 20
+     rng = np.random.default_rng(3)
+     y_fit = np.repeat(np.arange(12), n_per_class)
+-    y_val = np.concatenate([np.full(6, 0), np.full(6, 1)])
++    y_val = np.repeat(np.arange(12), 6)
+     y_tst = np.repeat(np.arange(12), 5)
+     blocks = {
+         "X_fit": rng.standard_normal((y_fit.size, C, T)).astype(np.float32),
+         "X_val": rng.standard_normal((y_val.size, C, T)).astype(np.float32),
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 1800 uv run pytest tests/test_n5.py -m 'not slow' -q 2>&1 | tail -25
+if g_input == "n4":                      # untouched N4 branch (x26_bg)
+            from src import x26_bg
+    
+            rec = dict(x26_bg.run_bg(dataset, order, seed, device=device,
+                                     n_kernels=n_kernels, p=p, max_iter=max_iter,
+                                     batch=batch, verbose=verbose))
+            rec["g_input"] = "n4"
+            return rec
+    
+        assert dataset in n2.DATASETS, dataset
+        t_all = time.perf_counter()
+        blocks = featcache.dev_split(dataset, seed, dry=False)
+        y_fit = np.asarray(blocks["y_fit"], dtype=np.int64)
+        y_val = np.asarray(blocks["y_val"], dtype=np.int64)
+        y_tst = np.asarray(blocks["y_tst"], dtype=np.int64)
+        n_classes = int(blocks["n_classes"])
+        _order, tasks = n2.dataset_tasks(dataset, order)
+>       assert len(tasks) * len(tasks[0]) == n_classes, (tasks, n_classes)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: ([[2, 1], [5, 0], [4, 3]], 12)
+
+src/n5_ginput.py:172: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_n5.py::test_ab_branch_g_uses_c_channels_without_whitening
+1 failed, 9 passed in 4.20s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -i 's/    y_fit = np.repeat(np.arange(12), n_per_class)\n/XX/' tests/test_n5.py && grep -n "np.arange(12)\|\"n_classes\": 12" tests/test_n5.py
+312:    y_fit = np.repeat(np.arange(12), n_per_class)
+313:    y_val = np.repeat(np.arange(12), 6)
+314:    y_tst = np.repeat(np.arange(12), 5)
+319:        "y_fit": y_fit, "y_val": y_val, "y_tst": y_tst, "n_classes": 12,
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -i '312,314s/np.arange(12)/np.arange(6)/; 319s/"n_classes": 12/"n_classes": 6/' tests/test_n5.py && sed -n 305,322p tests/test_n5.py
+from src import featcache, n5_ginput
+    from src import n2_method as n2
+    from src import x13_minirocket as mr
+    from src import x26_rocket as xr
+
+    C, T, n_per_class = 3, 24, 20
+    rng = np.random.default_rng(3)
+    y_fit = np.repeat(np.arange(6), n_per_class)
+    y_val = np.repeat(np.arange(6), 6)
+    y_tst = np.repeat(np.arange(6), 5)
+    blocks = {
+        "X_fit": rng.standard_normal((y_fit.size, C, T)).astype(np.float32),
+        "X_val": rng.standard_normal((y_val.size, C, T)).astype(np.float32),
+        "X_tst": rng.standard_normal((y_tst.size, C, T)).astype(np.float32),
+        "y_fit": y_fit, "y_val": y_val, "y_tst": y_tst, "n_classes": 6,
+    }
+    calls = {"fit": [], "mpv0": []}
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_n5.py
+Index: tests/test_n5.py
+===================================================================
+--- tests/test_n5.py
++++ tests/test_n5.py
+@@ -297,9 +297,9 @@
+ 
+ def test_ab_branch_g_uses_c_channels_without_whitening(monkeypatch):
+     """Arm AB feeds MiniRocket exactly the C normalised channels ``[x]``.
+ 
+-    HAR has 6 tasks x 2 classes = 12 synthetic classes here; the channel
++    HAR has 3 TSCIL tasks x 2 classes = 6 synthetic classes here; the channel
+     front end runs for real (n2.normalized_blocks, PCA projection, GMM head)
+     while ``fit_whitening`` is forced to fail and MiniRocket is stubbed.
+     """
+     from src import featcache, n5_ginput
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_n5.py
+Index: tests/test_n5.py
+===================================================================
+--- tests/test_n5.py
++++ tests/test_n5.py
+@@ -349,9 +349,9 @@
+     assert all(shape[1] == C for shape in calls["mpv0"])
+     assert len(calls["mpv0"]) == 3
+     assert rec["g_input"] == "AB" and rec["n_ch"] == C
+     assert rec["d_raw"] == 2 * C
+-    assert len(rec["scores"]) == 6
++    assert len(rec["scores"]) == 3
+     assert rec["scores"][0].shape == (y_tst.size, 2)
+     assert np.isfinite(rec["val_scores"]).all()
+ 
+ 
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 1800 uv run pytest tests/test_n5.py -m 'not slow' -q 2>&1 | tail -25
+..........                                                               [100%]
+10 passed in 2.63s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && mkdir -p experiments/logs results/raw_n5_abcheck && nohup env N5_THREADS=5 uv run python -m src.n5_abcheck > experiments/logs/n5_abcheck.log 2>&1 & echo "pid=$!"
+pid=4057824
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 3600 uv run pytest -m 'not slow' -q 2>&1 | tail -15
+tests/test_n4.py:164
+  /mnt5/home/hadar/projects/minirocket-incremental-learning/tests/test_n4.py:164: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+tests/test_x26.py:257
+  /mnt5/home/hadar/projects/minirocket-incremental-learning/tests/test_x26.py:257: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+tests/test_x26.py:275
+  /mnt5/home/hadar/projects/minirocket-incremental-learning/tests/test_x26.py:275: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+298 passed, 5 deselected, 5 warnings in 64.76s (0:01:04)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -5 experiments/logs/n5_abcheck.log && ps -p 4057824 -o pid,etime,stat
+[n5-abcheck] har_o0_s0: n_ch=9 d_raw=1260 max_rel=5.353e-08 PASS (25s)
+[n5-abcheck] uwave_o0_s0: n_ch=3 d_raw=1764 max_rel=4.582e-08 PASS (10s)
+[n5-abcheck] PASS 2/2 runs (failed: [])
+    PID     ELAPSED STAT
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/raw_n5_abcheck results/raw_n5_abcheck/*/ && uv run python -c "
+import json
+for n in ('har_o0_s0','uwave_o0_s0'):
+    d=json.load(open(f'results/raw_n5_abcheck/{n}/metrics.json'))
+    print(n, d['pass'], d['n_ch'], d['d_raw'], d['max_rel'], [ (s['t'], round(s['rel'],12)) for s in d['steps']])
+print(json.load(open('results/raw_n5_abcheck/summary.json'))['pass'])
+"
+results/raw_n5_abcheck:
+har_o0_s0
+summary.json
+uwave_o0_s0
+
+results/raw_n5_abcheck/har_o0_s0/:
+metrics.json
+scores_G.npz
+
+results/raw_n5_abcheck/uwave_o0_s0/:
+metrics.json
+scores_G.npz
+har_o0_s0 True 9 1260 5.352730313261188e-08 [(0, 5.3527e-08), (1, 4.9328e-08), (2, 4.2684e-08)]
+uwave_o0_s0 True 3 1764 4.582313153540196e-08 [(0, 4.5823e-08), (1, 4.5823e-08), (2, 3.8605e-08), (3, 3.8605e-08)]
+True
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run python -m src.n5_run --dry-run 2>&1 | tail -4
+[n5-br] har o0 s0 t2/3: lambda=5.623 n=3387 (1s)
+[n5-br] har o0 s0 t3/3: lambda=10 n=5291 (2s)
+[n5] done har_o0_s0_dry m=400 primal: A_T=93.22 inc=92.74 forget=0.71 state=0.7+0.8 MiB peak_rss=936 MiB (16s)
+[n5] dry-run ok -> /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_dry/m400/har_o0_s0_dry/metrics.json
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import json;d=json.load(open('results/raw_n5_dry/m400/har_o0_s0_dry/metrics.json'))
+print(d['g_input'], d['branches']['B-G']['g_input'], d['branches']['B-G']['n_ch'], d['branches']['B-G']['d_raw'], d['rules']['R3']['final_acc'])" && tail -4 experiments/AGENT_STATUS.md && date '+%Y-%m-%d %H:%M' && git status --short src/n5_run.py src/n5_ginput.py src/n5_abcheck.py src/n5_primal.py tests/test_n5.py results/raw_n4 results/raw_n7 2>&1 | head
+AB AB 9 504 93.2175432409639
+2026-12-01 00:30 | N5-IMPL | STATUS ok | src/n5_primal.py (state-only primal solver: G,C,counts only, fp64 evr eigh, same GCV grid/formula), src/n5_run.py (--m/--solver/--out-dir/--job-file/--job-list, R3 w=0.75 fixed, metrics+scores.npz, 9-field memory block incl. state_mib), tests/test_n5.py (6 fast tests: primal==dual 1e-6, no row buffers, --m/--out-dir, w fixed), scripts/n5_launch.sh; 294 fast tests pass, N4 untouched (8 pass); E1 M=10000 o0 s0 primal vs dual: A_T har 95.22/95.22, uwave 97.98/98.01, dailysports 99.49/99.49, wisdm 78.63/78.70, grabmyo 88.30/88.30 (mean |diff| 0.02, max 0.07); grabmyo primal 2522s/15.8GiB vs dual 6525s/28.8GiB; lambda flips 17/33 tasks, all in n<d regime, one wisdm t6 grid-edge pick (avg-inc -4.4 at that step, final A_T unaffected) due to ill-conditioned primal rss0 = n - sum B^2/s in fp32; see experiments/logs/n5_e1_gcv_curves.txt | NEXT review
+2026-12-01 04:15 | N6 | STATUS ok | K=1 (QDA in PCA-64) branch G, 125/125 runs, R reused from raw_n4; sanity K=32 5/5 pass (A_T d=0, rel<=7e-6); R3 K=1 88.28 [87.89,88.67] vs N4 93.40; per-ds R3 K=1 har 96.68, uwave 98.14, dailysports 99.50, wisdm 79.71, grabmyo 67.38; G-only K=1 73.43; PREREG_N6 -> KEEP K=32; 0.56 MiB, 72 s/run CPU; scripts/n6_run.py (199 lines), results/raw_n6*/ , experiments/reports/n6_report.md | NEXT review
+2026-12-01 08:07 | N7 | STATUS ok | arms A/B/AB (branch-G input only, 125/125 each, R from raw_n4); sanity N4 5/5 pass (rel<=7.1e-6, dA_T=0); R3 mean AB 92.93 [92.70,93.16], A 93.13 [92.80,93.47], B 93.02 [92.76,93.28] vs N4 93.40, all five datasets WIN vs TRACE -> AB, A, B all qualify; PREREG_N7 -> ADOPT AB (raw [x] only, C channels); G-only mean AB 83.59 / A 84.48 / B 83.46; grabmyo G-only 86.76/88.03/88.14, wisdm G-only 56.13/60.50/56.28; 6.21 MiB, 109/134/80 s per run CPU; 2h27m sweep, 0 failed; scripts/n7_run.py (219 lines), results/raw_n7*/ , experiments/reports/n7_report.md | NEXT review
+2026-12-01 15:12 | N5-FIX | STATUS ok | root cause confirmed bitwise (ill-conditioned rss0=n-sum B^2/s on fp32 Gram, wisdm o0s0 t6 95x spurious GCV edge dip, cond~1e14); fix = exact identity rss0:=0 whenever n<=d (full-row-rank regime, clipped dirs kept via n-rank gap term), x9-stable form unchanged for n>d (grabmyo bit-identical); evidence: threshold policies rejected (thr4 6/25, thr16 dangerous 1.07x edge margin at t6), identity regime rule 16/25 on bitwise-reproduced E1 states vs cur 12/25; tests: 295 fast pass incl. new synthetic n<d near-rank-deficient regression (old policy flips vs production dual, fixed matches), N4 8/8; E1b (M=10000 o0s0): A_T diff vs dual +0.00/-0.03/+0.00/-0.07/+0.00, wisdm avg-inc recovered 78.69->83.01 (dual 83.13), lambda agreement 24/33 vs pre-fix 20/33, remaining 9 flips flat-curve (wisdm t6 adjacent, gcv reldiff 0.96%; others gcv reldiff 1.7e-3..0.22, A_T unaffected), wisdm A_T -0.07 pre-existing fp32-state-vs-K route noise (same pre-fix); E2 (M=40000): har A_T 95.64 == N4 95.64 (target met), wisdm 83.81 vs N4 83.13 (+0.68 > 0.10 target, favorable direction: final-task lambda 562.3 vs dual 1000 one grid step, wisdm head lambda-sensitive there) -- not a technical failure, clean deterministic runs | NEXT review
+2026-12-01 15:18
+?? results/raw_n4/
+?? results/raw_n7/
+?? src/n5_abcheck.py
+?? src/n5_ginput.py
+?? src/n5_primal.py
+?? src/n5_run.py
+?? tests/test_n5.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && printf '%s\n' '2026-12-01 15:18 | N5-AB | STATUS ok | src/n5_run.py --g-input {n4,AB} default AB (propagated to job dicts/job-lists, g_input + B-G n_ch recorded in metrics.json, is_done gated on it), new src/n5_ginput.py (AB = C normalised [x] channels, no whitening fitted; n4 = single delegation to x26_bg.run_bg, no monkeypatching), new src/n5_abcheck.py; 298 fast tests pass (10 in test_n5, incl. AB gets exactly C channels with fit_whitening forced to fail and n4 delegation), --dry-run ok (AB n_ch=9 d_raw=504 A_T=93.22); AB branch-G scores vs results/raw_n7/AB o0s0: har max_rel 5.4e-8, uwave 4.6e-8 (tol 1e-4) -> results/raw_n5_abcheck/ | NEXT review' >> experiments/AGENT_STATUS.md && tail -1 experiments/AGENT_STATUS.md | cut -c1-120
+2026-12-01 15:18 | N5-AB | STATUS ok | src/n5_run.py --g-input {n4,AB} default AB (propagated to job dicts/job-lists, g_
+> build · deepseek-v4.1-flash
+N5-AB done.
+
+**Files changed**
+- `src/n5_run.py`: `--g-input {n4,AB}` (default `AB`), propagated through single/job-file/job-list/dry-run modes; `run_branch_g()` helper; `g_input` (and `B-G.n_ch`) in `metrics.json`; `is_done` gated on `g_input` (missing ⇒ legacy `n4`).
+- `src/n5_ginput.py` (new): arm `AB` = the C input-normalised channels `[x]` only, no whitening fitted, N7 channel/front-end + identical branch-G head; `n4` = one call to untracked `x26_bg.run_bg`. No monkeypatching inside `src/`.
+- `src/n5_abcheck.py` (new): branch-G-only equivalence check vs `results/raw_n7/AB`.
+- `tests/test_n5.py`: pipeline seam moved to `n5_ginput.run_bg`; new tests for AB channel count/no whitening, `n4` delegation, `--g-input` CLI propagation + metrics.
+
+**Tests** — `uv run pytest -m 'not slow' -q`: 298 passed, 5 deselected (test_n5: 10 passed, 2.6 s). `uv run python -m src.n5_run --dry-run`: ok (AB, `n_ch=9`, `d_raw=504`, `A_T=93.22`).
+
+**Equivalence** (`results/raw_n5_abcheck/`, log `experiments/logs/n5_abcheck.log`) — har_o0_s0 max rel 5.35e-8, uwave_o0_s0 4.58e-8 (tol 1e-4); `summary.json` pass true.
+
+Status line appended to `experiments/AGENT_STATUS.md`: `2026-12-01 15:18 | N5-AB | STATUS ok | ... | NEXT review`.

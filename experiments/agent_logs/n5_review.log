@@ -1,0 +1,249 @@
+[0m
+> build · mimo-v2.6-pro
+[0m✱ [0mGlob "experiments/reports/g0_audit.md" [90m1 match[0m
+[0m$ [0mls src/ scripts/ tests/ experiments/reviews/ 2>/dev/null; wc -l src/n5_primal.py src/n5_run.py src/n5_ginput.py scripts/n5_launch.sh tests/test_n5.py src/x25_heads.py src/x26_br.py src/x26_rules.py src/x9_gcv.py src/n2_method.py PREREG_N5.md PREREG_N7.md 2>/dev/null
+experiments/reviews/:
+n1_main_r1.md
+n4_debug_fix_r1.md
+n4_debug_fix_r2.md
+n4_report_review.md
+x13_audit.md
+x14_fuse_gmm_audit.md
+x14_gmm_audit.md
+
+scripts/:
+download_tscil_data.sh
+make_tables_n4.py
+make_tables.py
+n2_grabmyo.sh
+n3w_finish.sh
+n3w_launch.sh
+n4_det_driver.py
+n4_launch.sh
+n4_posthoc.py
+n5_launch.sh
+n6_run.py
+n7_run.py
+__pycache__
+reference_numbers.py
+run_x4.sh
+sweep_c2.sh
+sweep_c3.sh
+sweep_n1.sh
+x13_launch.sh
+x13_wave.sh
+x25_stage1.sh
+x9_rest.sh
+
+src/:
+featcache.py
+features.py
+gpu_probe.py
+gpu_ridge.py
+head.py
+n2_method.py
+n2_pca.py
+n2_run.py
+n4_gpu.py
+n4_run.py
+n5_abcheck.py
+n5_ginput.py
+n5_primal.py
+n5_run.py
+__pycache__
+rosa.py
+run_n1.py
+tscil_data.py
+x10b_fast.py
+x10_mrh.py
+x11_rocket.py
+x13_heads.py
+x13_minirocket.py
+x13_probe.py
+x13_report.py
+x14_heads.py
+x15_trees.py
+x16_rosa.py
+x17_gmm_incr.py
+x18_clean.py
+x19_calibration.py
+x1_offline.py
+x20_kestrel.py
+x21_feats.py
+x21_heads.py
+x22_features.py
+x22_heads.py
+x22_mech.py
+x22_rocket.py
+x22_run.py
+x23_l2_incr.py
+x24_combo.py
+x25_feats.py
+x25_heads.py
+x25_run.py
+x26_bg.py
+x26_br.py
+x26_rocket.py
+x26_rules.py
+x26_run.py
+x2_probe.py
+x3_wide_lift.py
+x4_grabmyo.py
+x5_perchannel.py
+x6_incremental.py
+x7_kernel_ceiling.py
+x8_width_curve.py
+x9_gcv.py
+
+tests/:
+conftest.py
+__pycache__
+test_data.py
+test_features.py
+test_head.py
+test_make_tables.py
+test_n1.py
+test_n2.py
+test_n4.py
+test_n5.py
+test_x10.py
+test_x11.py
+test_x13.py
+test_x14.py
+test_x16.py
+test_x17_gmm_incr.py
+test_x18.py
+test_x19.py
+test_x1.py
+test_x20.py
+test_x21.py
+test_x22.py
+test_x23.py
+test_x24.py
+test_x25.py
+test_x26.py
+test_x2.py
+test_x3.py
+test_x4.py
+test_x5.py
+test_x6.py
+test_x7.py
+test_x8.py
+test_x9.py
+   567 src/n5_primal.py
+   706 src/n5_run.py
+   205 src/n5_ginput.py
+   113 scripts/n5_launch.sh
+   539 tests/test_n5.py
+   438 src/x25_heads.py
+   307 src/x26_br.py
+   242 src/x26_rules.py
+   917 src/x9_gcv.py
+   440 src/n2_method.py
+    40 PREREG_N5.md
+    27 PREREG_N7.md
+  4541 total
+> build · mimo-v2.6-pro
+[0m→ [0mRead src/n5_primal.py 
+[0m→ [0mRead src/n5_run.py 
+> build · mimo-v2.6-pro
+[0m→ [0mRead src/n5_ginput.py 
+[0m→ [0mRead scripts/n5_launch.sh 
+> build · mimo-v2.6-pro
+[0m→ [0mRead PREREG_N5.md 
+[0m→ [0mRead tests/test_n5.py 
+> build · mimo-v2.6-pro
+[0m→ [0mRead src/x25_heads.py 
+[0m→ [0mRead src/x26_br.py 
+> build · mimo-v2.6-pro
+[0m→ [0mRead src/x26_rules.py 
+[0m✱ [0mGrep "def _curves_from_spectrum|GCV_GRID|^def |^class " [90min src/x9_gcv.py · 26 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead src/x9_gcv.py [90m[offset=96, limit=115][0m
+[0m✱ [0mGrep "^def |^class |K =|K_CAP|32|floor|n_c|P_PCA|N_KERNELS|MAX_ITER" [90min src/n2_method.py · 63 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead PREREG_N7.md 
+[0m→ [0mRead experiments/reports/g0_audit.md 
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "def |AB|ab_|whiten|K =|32|PCA|pca|identity|norm|channels" [90min scripts/n7_run.py · 39 matches[0m
+[0m✱ [0mGlob "PROMPTS/n5*" [90m4 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead PROMPTS/n5_fix_gcv.md 
+[0m→ [0mRead scripts/n7_run.py [90m[limit=110][0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead src/n2_method.py [90m[limit=150, offset=90][0m
+[0m✱ [0mGrep "def |mix|fit_class|scores|val|seen_steps|K_mean|state_bytes|retained" [90min src/x26_bg.py · 34 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead src/n2_method.py [90m[limit=80, offset=300][0m
+[0m✱ [0mGrep "def splits|"order"|pos_of_class|"n_seen"|fit_idx|test_idx|MINI_KERNELS|CACHE_ROOT|def cache_dir|def load_block|def load_meta|def load_split" [90min src/x25_feats.py · 33 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead src/x26_bg.py [90m[limit=65, offset=37][0m
+[0m✱ [0mGrep "def dev_split|def |80|10|early|val|split" [90min src/featcache.py · 57 matches[0m
+> build · mimo-v2.6-pro
+Now let me verify the lift is data-free, glance at `n5_abcheck`, and run the fast N5 tests (allowed by the review).
+[0m✱ [0mGrep "def random_projection|default_rng|standard_normal|seed|n\(0" [90min src/x2_probe.py · 39 matches[0m
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run pytest tests/test_n5.py -q -p no:cacheprovider 2>&1 | tail -15
+..........                                                               [100%]
+10 passed in 8.51s
+> build · mimo-v2.6-pro
+Tests pass. Now a dry-run into a scratch dir (explicitly allowed; keeps repo read-only), plus a few final greps:
+[0m✱ [0mGrep "raw_n4|results\.jsonl|pkill|os\.kill|\.kill\(|SIGKILL" [90min src · 1 match[0m
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 1200 uv run python -m src.n5_run --dry-run --out-dir /tmp/opencode/n5_review_dry --verbose 2>&1 | tail -25
+[n5] start har_o0_s0_dry m=400 solver=primal g_input=AB device=cpu -> /tmp/opencode/n5_review_dry/har_o0_s0_dry
+[n5-ab] features har: n_ch=9 d_raw=504 n_dilations=6 9s
+[n5-ab] t1/3 scores (2947, 2)
+[n5-ab] t2/3 scores (2947, 4)
+[n5-ab] t3/3 scores (2947, 6)
+[n5-ab] har o0 s0: feat=9s head=4s mib=0.84
+[x26-br] built F2 in memory (5s)
+[n5-br] har o0 s0 t1/3: lambda=100 n=1487 (1s)
+[n5-br] har o0 s0 t2/3: lambda=5.623 n=3387 (2s)
+[n5-br] har o0 s0 t3/3: lambda=10 n=5291 (4s)
+[n5] done har_o0_s0_dry m=400 primal: A_T=93.22 inc=92.74 forget=0.71 state=0.7+0.8 MiB peak_rss=937 MiB (22s)
+[n5] dry-run ok -> /tmp/opencode/n5_review_dry/har_o0_s0_dry/metrics.json
+> build · mimo-v2.6-pro
+Dry-run passes end-to-end. Final verification of the GPU-UUID probe and the recorded memory block:
+[0m✱ [0mGrep "def free_gpus_n4|uuid|UUID|CUDA_VISIBLE|nvidia-smi|-i " [90min src/n4_run.py · 25 matches[0m
+[0m$ [0mcd /tmp/opencode/n5_review_dry/har_o0_s0_dry && python3 -c "
+import json
+r = json.load(open('metrics.json'))
+print(json.dumps(r['memory'], indent=1))
+print('g_input:', r['g_input'], '| w:', r['w'], '| rule:', r['rule'], '| solver:', r['solver'])
+print('keys:', sorted(r.keys()))
+" 2>/dev/null || head -c 2000 /tmp/opencode/n5_review_dry/har_o0_s0_dry/metrics.json
+{
+ "solver": "primal",
+ "mib_G": 0.6134071350097656,
+ "mib_C": 0.0183563232421875,
+ "mib_standardizer": 0.0197296142578125,
+ "mib_minirocket": 0.06241607666015625,
+ "mib_labels_counts": 0.0003204345703125,
+ "mib_state_R": 0.7142295837402344,
+ "mib_state_R_complete": true,
+ "standardizer_source": "measured",
+ "minirocket_source": "measured (fitted Params)",
+ "mib_lift_weights": 1.97296142578125,
+ "mib_G_branch": 0.83953857421875,
+ "mib_total_state": 1.5537681579589844,
+ "mib_total_deployment": 3.5267295837402344,
+ "mib_rows_retained": 0.0,
+ "state_mib": 0.6134071350097656,
+ "d": 401,
+ "n_classes": 6,
+ "d_raw": 1293
+}
+g_input: AB | w: 0.75 | rule: R3 | solver: primal
+keys: ['branches', 'class_order', 'd_raw', 'dataset', 'device', 'dry', 'exp_id', 'feature', 'g_input', 'gcv_diags', 'git_dirty', 'git_hash', 'lambdas', 'm', 'memory', 'n_classes', 'n_fit', 'n_kernels', 'n_task0_fit', 'n_tasks', 'n_test', 'order', 'p_bg', 'peak_rss_mib', 'rule', 'rules', 'run_id', 'seed', 'solver', 'state_mib', 'status', 'tasks', 'tau', 'time_sec', 'timestamp', 'w']
+> build · mimo-v2.6-pro
+All evidence is in. Writing the review file now.
+[0m← [0mWrite experiments/reviews/n5_code_review.md
+Created file successfully: experiments/reviews/n5_code_review.md
+> build · mimo-v2.6-pro
+Review complete — `experiments/reviews/n5_code_review.md` written (30 lines). Chat report:
+
+**VERDICT: CHANGES REQUIRED** — 1 BLOCKER before the 200-run launch.
+
+- **BLOCKER** `src/n5_primal.py:177`: the `rss0 := 0` identity is keyed on `n <= d` (dimension), not on full row rank. If rank(Phi) < n with n ≤ d (duplicate lifted rows with conflicting labels, e.g. identical flat-line windows in two WISDM/GrabMyo classes), the true LS residual is silently dropped from the whole GCV curve → lambda biased to the grid edge, diverging from the dual/N4 reference; no assert fires and `rss0_mode` mislabels the regime. Fix is ~2 lines: use the zero-identity only when `Sp.size == n`, else fall back to `_curves_from_spectrum` (the N5-FIX prompt's own condition, which was dropped).
+- **MINOR** job-list mode doubles `m<M>` in the output tree (`n5_run.py:681`) → runs land in `<out-dir>/m<M>/<run_id>/`, contradicting the launcher/docs; log/pid names omit `g_input`; metrics.json committed before scores.npz (crash → "done" without scores); GPU-vs-CPU retry can flip near-tied GCV lambdas via fp32 accumulation order (device recorded, but mixed routes possible).
+
+Checks 1 (exemplar-free state), 2 (leakage), 4 (AB branch G vs N7) and 6 (launcher: skip-existing, GPU-by-UUID, RAM guard, no kills) are otherwise OK. Evidence: `tests/test_n5.py` 10/10 pass and `--dry-run` succeeds end-to-end (memory block verified in the written metrics.json).

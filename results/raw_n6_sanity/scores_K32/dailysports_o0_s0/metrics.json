@@ -1,0 +1,23 @@
+{
+  "run_id": "dailysports_o0_s0",
+  "exp_id": "n6",
+  "dataset": "dailysports",
+  "K": 32,
+  "w": 0.75,
+  "order": 0,
+  "seed": 0,
+  "status": "ok",
+  "p_bg": 64,
+  "device": "cpu",
+  "git_hash": "a0646b666e1e2d75b0b15108349ed950b67ae28c",
+  "K_mean": 28.0,
+  "timestamp": "2026-12-01T03:32:29",
+  "A_T_R3": 99.53703703703702,
+  "A_T_G_only": 95.83333333333333,
+  "avg_inc_R3": 99.29567166372722,
+  "forgetting_R3": 0.23148148148148254,
+  "n_kernels": 10000,
+  "n_test": 2160,
+  "retained_mib_G": 8.296051025390625,
+  "time_sec": 65.42897678166628
+}

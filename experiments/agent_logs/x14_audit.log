@@ -1,0 +1,105 @@
+[0m
+> build · mimo-v2.6-pro
+I'll follow the orchestrator rule (CLAUDE.md §1): code inspection goes to sub-agents, and I write only the prose review file. First, a quick layout check (allowed lightweight commands), then parallel delegated audits.
+[0m$ [0mls
+cache
+CLAUDE.md
+configs
+data
+DECISIONS.md
+experiments
+gpu
+paper
+PREREG.md
+pyproject.toml
+research_log.md
+results
+rolling_status.html
+rolling_status.md
+scripts
+src
+tests
+third_party
+uv.lock
+[0m$ [0mls src experiments 2>/dev/null | head -n 50
+experiments:
+agent_logs
+logs
+pids
+reports
+results.jsonl
+reviews
+specs
+
+src:
+featcache.py
+features.py
+gpu_probe.py
+gpu_ridge.py
+head.py
+__pycache__
+rosa.py
+run_n1.py
+tscil_data.py
+x10b_fast.py
+x10_mrh.py
+x11_rocket.py
+x13_heads.py
+x13_minirocket.py
+x13_probe.py
+x13_report.py
+x14_heads.py
+x15_trees.py
+x16_rosa.py
+x17_gmm_incr.py
+x1_offline.py
+x2_probe.py
+x3_wide_lift.py
+x4_grabmyo.py
+x5_perchannel.py
+x6_incremental.py
+x7_kernel_ceiling.py
+x8_width_curve.py
+x9_gcv.py
+> build · mimo-v2.6-pro
+Repo layout confirmed. Now dispatching two independent audit sub-agents in parallel (I don't read code directly per CLAUDE.md §1):
+[0m✓ [0mAudit H5 fusion head code [90mExplore Agent[0m
+[0m✓ [0mAudit H3 GMM head code [90mExplore Agent[0m
+> build · mimo-v2.6-pro
+Two audit sub-agents are now running in the background (read-only, per the reviewer constraints — no code changes, no jobs touched):
+
+1. **H5-fuse audit** (`ses_de64807b7ffe4JDdb9wkqbn3Ov`): ridge component (features, lift width, lambda selection), fusion formula + normalisation, w grid (incl. whether w=0 is present), the WISDM 65.28-vs-81 anomaly diagnosis, and GrabMyo 86.25/86.63 VAL-only selection / leakage check.
+2. **H3 GMM audit** (`ses_de64807b4ffe1SNdy2yS52vsTJ`): scaler/PCA fit data (task-0 vs all classes), per-class GMM fit data, and how K, covariance type, reg_covar, and p are chosen, for the GrabMyo pca128 rows 82.74/82.76 and orders0-4 82.94±0.40.
+
+When both report back with file:line evidence, I'll write `experiments/reviews/x14_fuse_gmm_audit.md` (≤ 25 lines) and reply with it.
+[90mwaiting for 2 background jobs[0m
+> build · mimo-v2.6-pro
+H3 GMM audit is in — key findings: scaler/PCA fit on task-0 fit rows only in-code (but upstream MiniRocket biases / block z-scores are all-class transductive), per-class GMMs clean (own fit rows only), K/cov/p VAL-selected, reg_covar hard-coded LW shrinkage, no test leakage in selection.
+
+Still waiting on the H5-fuse audit (`ses_de64807b7ffe4JDdb9wkqbn3Ov`) before writing `experiments/reviews/x14_fuse_gmm_audit.md` — the file needs both halves to answer the 65.28-vs-81 question and the GrabMyo w/lambda selection check. I'll assemble and reply with the ≤25-line report as soon as it lands.
+[90mwaiting for 1 background job[0m
+> build · mimo-v2.6-pro
+Both audits are in and consistent. Writing the review file now (prose artifact only — no code touched):
+[0m← [0mWrite experiments/reviews/x14_fuse_gmm_audit.md
+Created file successfully: experiments/reviews/x14_fuse_gmm_audit.md
+> build · mimo-v2.6-pro
+Written: `experiments/reviews/x14_fuse_gmm_audit.md` (12 lines, ≤ 25 ✓). No code modified, no jobs touched. Here it is:
+
+---
+
+# x14 H5-fuse & H3 GMM audit (read-only review; no code modified)
+1. WISDM H5-fuse 65.28 vs ~81 — NOT a bug. Ridge component: exact primal ridge on relu(Zp·R)+bias, where Zp = pca512 projection of standardised x4q3 fit on task-0 fit rows only (x14_heads.py:1452,1458-1469); lift width M=20,000 random features (x14_heads.py:80; x13_heads.py:182-209); lambda from LAMBDA_GRID=logspace(-6,7,27) (x14_heads.py:79), VAL-selected jointly with w.
+2. Fusion formula: each score matrix z-scored with a single scalar mean/std computed on VAL only (x14_heads.py:962-966), then f = w·z(base) + (1−w)·z(ridge) in score space (:979, :983-984); w multiplies the BASE head; no softmax/probabilities anywhere.
+3. w grid = linspace(0,1,11) → 0.0…1.0; w=0 (ridge-only) IS included (:972-973); 27×11=297 (lambda,w) pairs scored, winner picked on VAL only (:980-981); ties keep smallest w.
+4. Why 65.28: since w=0 was in the grid and selection maximises VAL, the run's best val 64.41 ≥ ridge-only val at every lambda on H5's input — ridge-alone there is worth ≤64.4 by construction. The "~81" figure is a different pipeline: ridge-lift-20k on the FULL unprojected x4q3 features (x2 P6 row, results.jsonl:65; x2_probe.py:199-207). H5's ridge instead lifts the lossy task-0 pca512 projection where every head lands 50-66 (results.jsonl:388-395; rnd512 reaches 75.8). 65.28 is the group's best row, base H1k-r64 alone = 64.02 test.
+5. GrabMyo 86.25 / 86.63: same run_fusion code path with identical ridge build (x14_heads.py:1441-1504, 1467-1471); w and lambda selected on VAL only (:980-981) and the base head is each sweep's VAL-best (:1138-1140). NO test leakage in code: y_tst enters only the post-hoc accuracy report (:985-987). Process caveat (not code): operator chose which (dataset,features,proj) combos got fusion runs after inspecting sweeps, but every base traces to a VAL-best.
+6. H3 GMM scaler/PCA fit scope: in-code, task-0 fit rows ONLY — offline rows preset-order task-0 (x14_heads.py:1167-1183), orders0-4 row per-order task-0 refit per order (:1349-1355; x17_gmm_incr.py:180-186).
+7. Caveat on all three GMM rows: the cached upstream features carry transductive ALL-class fit-split statistics — x4q3 block z-score over all fit rows (x4_grabmyo.py:218-222) and MiniRocket quantile biases fitted on all fit classes (x2_probe.py:168; x13_probe.py:326) — so 82.74/82.76/82.94 are not purely task-0; fit-split transduction only, no test data (cf. research_log.md:45).
+8. Per-class GMMs: fitted on that class's own fit rows only, with class-local k-means init and EM, no pooled/global statistic (x14_heads.py:1086-1089, 1363-1365) — clean.
+9. Hyperparameters: K∈{4,16} (x14_heads.py:85), p=projection dim∈{128,256,512} (:82), covariance full(h3f) vs diag(h3d) as separate swept families — all jointly VAL-selected (:1128-1151); the orders0-4 row CLI-fixes --K 16 --cov full --p 128 (x14.log:4401). reg_covar is not a knob: hard-coded Ledoit-Wolf shrinkage + eigenvalue floor max(1e-8·tr,1e-10) (x14_heads.py:526, 538-544).
+10. Test hygiene: model selection is VAL-only everywhere, but test accuracy is computed, printed and persisted for every grid candidate before selection (x14_heads.py:1091-1097; results/raw_x14/*/grid.jsonl) — protocol exposure only, no programmatic use. Test smell: the fusion unit test was weakened to `assert w >= 0.5` after failing (x14.log:2001-2005).
+VERDICT: fusion bug NO (formula, w side, w grid incl. 0, lambda grid all correct); test leakage NO (w/lambda/base selected on VAL only); per-class GMM fit clean YES; scaler/PCA task-0-only in-code YES but with all-class transductive feature statistics upstream (fit split, not test).
+
+---
+
+**Quick answers:** (1) no bug — 65.28 vs 81 is pipeline mismatch, not fusion error: H5's ridge lifts lossy task-0 pca512, the 81 bar uses full unprojected features; w=0 was available so 64.4 VAL bounds ridge-alone there. (2) GrabMyo ridge correct, w/lambda VAL-only, no leakage. (3) GMMs per-class clean, scaler/PCA task-0-only in-code — but upstream MiniRocket/z-score stats are all-class (fit split), so those rows aren't purely task-0.

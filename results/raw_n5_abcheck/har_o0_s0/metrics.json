@@ -1,0 +1,52 @@
+{
+  "run_id": "har_o0_s0",
+  "check": "branch_G_AB_vs_n7",
+  "exp_id": "n5_abcheck",
+  "dataset": "har",
+  "order": 0,
+  "seed": 0,
+  "status": "ok",
+  "g_input": "AB",
+  "n_ch": 9,
+  "d_raw": 1260,
+  "K_mean": 32.0,
+  "n_kernels": 10000,
+  "p": 64,
+  "device": "cpu",
+  "threads": 5,
+  "tolerance_rel": 0.0001,
+  "max_rel": 5.352730313261188e-08,
+  "steps": [
+    {
+      "t": 0,
+      "shape": [
+        2947,
+        2
+      ],
+      "max_abs": 5.761268698734057e-05,
+      "rel": 5.352730313261188e-08
+    },
+    {
+      "t": 1,
+      "shape": [
+        2947,
+        4
+      ],
+      "max_abs": 6.099726715547149e-05,
+      "rel": 4.93284120913907e-08
+    },
+    {
+      "t": 2,
+      "shape": [
+        2947,
+        6
+      ],
+      "max_abs": 9.804907631405513e-05,
+      "rel": 4.268446711216195e-08
+    }
+  ],
+  "pass": true,
+  "seconds": 24.744980704039335,
+  "timestamp": "2026-12-01T15:17:39",
+  "reference": "results/raw_n7/AB/har_o0_s0/scores_G.npz"
+}

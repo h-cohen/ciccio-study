@@ -1,0 +1,220 @@
+[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/reviews/n5_code_review.md 
+[0m✱ [0mGlob "src/n5_*.py" [90m4 matches[0m
+[0m✱ [0mGlob "**/n8*" [90m8 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead src/n5_ginput.py 
+[0m→ [0mRead src/n5_primal.py 
+> build · mimo-v2.6-pro
+[0m→ [0mRead src/n5_run.py 
+[0m→ [0mRead scripts/n5_launch.sh 
+> build · mimo-v2.6-pro
+[0m→ [0mRead tests/test_n5.py 
+> build · mimo-v2.6-pro
+[0m→ [0mRead PROMPTS/n8_impl.md 
+[0m→ [0mRead experiments/specs/n8_sketch.md 
+> build · mimo-v2.6-pro
+[0m→ [0mRead src/n8_sketch.py 
+> build · mimo-v2.6-pro
+[0m→ [0mRead scripts/n8_run.py 
+> build · mimo-v2.6-pro
+[0m→ [0mRead scripts/n8_launch.sh 
+> build · mimo-v2.6-pro
+[0m→ [0mRead tests/test_n8.py 
+[0m✱ [0mGrep "no-exact|no_exact" [90min . · 12 matches[0m
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "g-input n4|g_input n4|--g-input" [90min . · 28 matches[0m
+[0m✱ [0mGrep "15000|n5_jobs|jobs\.txt|job-list|joblist" [90min . · 21 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead HANDOFF.md 
+[0m✱ [0mGlob "**/*job*" [90m6 matches[0m
+> build · mimo-v2.6-pro
+Now let me check the remaining reference material (PREREG_N5, dup audit) and verify a few cross-cutting facts (pkill usage, tau consumers).
+[0m✱ [0mGrep "pkill|kill -9|killall" [90min scripts · 3 matches[0m
+[0m✱ [0mGrep "def rule_predictions|tau" [90min src · 40 matches[0m
+[0m✱ [0mGrep "pkill|kill" [90min src · 1 match[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead PREREG_N5.md 
+[0m✱ [0mGlob "experiments/reports/n5_dup_audit.md" [90m1 match[0m
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "GrabMyo|grabmyo" [90min RESEARCH_STATE.md · 3 matches[0m
+[0m✱ [0mGrep "GrabMyo|grabmyo|CPU|cpu" [90min DECISIONS.md · 23 matches[0m
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "D2[0-9]|D1[0-9]" [90min DECISIONS.md · 15 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead DECISIONS.md [90m[offset=126, limit=45][0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/reports/n5_dup_audit.md 
+> build · mimo-v2.6-pro
+Let me check the full status log to trace the N5-RANK / N5-PACK evidence trail.
+[0m→ [0mRead experiments/AGENT_STATUS.md 
+> build · mimo-v2.6-pro
+The implementer's own status log (lines 58–67) is important review evidence for N8. Now let me run the required checks: the fast test suite and both dry-runs.
+[0m$ [0muv run pytest -m 'not slow' -q 2>&1 | tail -15
+tests/test_n4.py:164
+  /mnt5/home/hadar/projects/minirocket-incremental-learning/tests/test_n4.py:164: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+tests/test_x26.py:257
+  /mnt5/home/hadar/projects/minirocket-incremental-learning/tests/test_x26.py:257: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+tests/test_x26.py:275
+  /mnt5/home/hadar/projects/minirocket-incremental-learning/tests/test_x26.py:275: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+319 passed, 5 deselected, 5 warnings in 166.45s (0:02:46)
+> build · mimo-v2.6-pro
+Fast suite: **319 passed, 5 deselected** (166 s). Now the N5 dry-run:
+[0m$ [0muv run python -m src.n5_run --dry-run 2>&1 | tail -20
+[n5] start har_o0_s0_dry m=400 solver=primal g_input=AB device=cpu -> /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_dry/m400/har_o0_s0_dry
+[n5-ab] features har: n_ch=9 d_raw=504 n_dilations=6 33s
+[n5-ab] t1/3 scores (2947, 2)
+[n5-ab] t2/3 scores (2947, 4)
+[n5-ab] t3/3 scores (2947, 6)
+[n5-ab] har o0 s0: feat=33s head=5s mib=0.84
+[x26-br] built F2 in memory (8s)
+[n5-br] har o0 s0 t1/3: lambda=100 n=1487 (5s)
+[n5-br] har o0 s0 t2/3: lambda=5.623 n=3387 (11s)
+[n5-br] har o0 s0 t3/3: lambda=10 n=5291 (16s)
+[n5] done har_o0_s0_dry m=400 primal: A_T=93.22 inc=92.74 forget=0.71 state=0.4+0.8 MiB peak_rss=938 MiB (63s)
+[n5] dry-run ok -> /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_dry/m400/har_o0_s0_dry/metrics.json
+> build · mimo-v2.6-pro
+N5 dry-run ok (A_T 93.22, 63 s). Now the N8 dry-run (known to take ~10–17 min) in the background:
+[0m$ [0muv run python scripts/n8_run.py --dry-run 2>&1 | tail -30
+Command moved to the background (shell ID: sh_234e4eee0001J1bpA4bW0FvQhd).
+PID: 985994
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_234e4eee0001J1bpA4bW0FvQhd.out
+> build · mimo-v2.6-pro
+While the N8 dry-run completes, let me verify the exact fix surface for the launcher findings one more time (N5 CLI supports `--g-input` with `--job-list`, the wrapper doesn't forward it):
+[0m$ [0mtail -5 /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_234e4eee0001J1bpA4bW0FvQhd.out
+(no output)
+[0m$ [0mgrep -n "g-input\|g_input" scripts/n5_launch.sh scripts/n8_launch.sh; echo "exit=$?"
+scripts/n5_launch.sh:19:#   * skip-existing - every (dataset, order, seed, M, solver, g_input) whose
+exit=0
+> build · mimo-v2.6-pro
+Both launcher gaps confirmed at the file level. The N8 dry-run is still in its feature-build phase. Let me draft the review file now (I'll fill in the N8 dry-run counts when it completes):
+[0m$ [0mdate '+%Y-%m-%d %H:%M'
+2026-12-02 05:58
+> build · mimo-v2.6-pro
+[0m← [0mWrite experiments/reviews/review_r2.md
+Created file successfully: experiments/reviews/review_r2.md
+> build · mimo-v2.6-pro
+The review draft is written at `experiments/reviews/review_r2.md`, with the N8 dry-run counts left as a pending placeholder. I'm waiting on the background N8 dry-run (`sh_234e4eee0001J1bpA4bW0FvQhd`) to fill in the counts and append the status line to `experiments/AGENT_STATUS.md`. Current findings:
+
+- **Tests**: 319 passed, 5 deselected.
+- **N5**: all 6 round-1 issues fixed; rss0 rule + packed Gram correct and tested — but `scripts/n5_launch.sh` cannot pass `--g-input n4` (driver default is `AB`, contradicting PREREG_N5/D21), so the documented launch path would run all 225 runs with the wrong branch-G arm → 1 blocker.
+- **N8**: FD/RFD math (shrink, Delta, RFD, solve incl. C-complement, certificate, memory) checks out, but the GCV/lambda rule on the compressed problem is degenerate at production scale (implementer's own smoke: FD lambda pinned at 1e7, R-only 35.3 vs 82.6 exact; "do not launch") and `scripts/n8_launch.sh` cannot pass `--no-exact` → 2 blockers.
+[90mwaiting for 1 background job[0m
+> build · mimo-v2.6-pro
+The N8 dry-run passed and — notably — reproduces the lambda degeneration even at toy scale (fd32 pinned at lambda 1e7, R-only 34.76; all rfd arms pinned at 1e-3). Let me finalize the review file and the status line:
+[0m$ [0mdate '+%Y-%m-%d %H:%M'
+2026-12-02 06:06
+> build · mimo-v2.6-pro
+[0m✗ [0mEdit experiments/reviews/review_r2.md failed
+[91m[1mError: [0mCould not find oldString in /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reviews/review_r2.md. It must match exactly, including whitespace and indentation.
+
+The closest lines in the file:
+7: (har o0 s0, m=400, A_T 93.22 / inc 92.74, state 0.4 + 0.8 MiB, 63 s); N8 `--dry-run` → ok (counts below).
+[0m← [0mEdit experiments/reviews/review_r2.md
+Index: experiments/reviews/review_r2.md
+===================================================================
+--- experiments/reviews/review_r2.md
++++ experiments/reviews/review_r2.md
+@@ -128,9 +128,12 @@
+   grid top (1e7 from task 5; `||w||_F` 0.01, R-only A_T 35.33 vs 82.6 exact), RFD lambda is erratic (1e-3..1e5,
+   A_T 62-73), and the certified rate is vacuous in both regimes — while the same state scores well at a moderate
+   lambda (rfd1024 task 1, lambda = 178 -> R-only 93.4), i.e. the sketch/C/solve path is sound and the lambda rule is
+   not. This fails check 3 ("GCV on the low-rank eigen system incl. the complement component of C") and the
+-  implementer's verdict "do not launch the pilot on the current rule" is confirmed. Fix per the N8-IMPL
++  implementer's verdict "do not launch the pilot on the current rule" is confirmed. The N8 `--dry-run` run of this
++  review reproduces the signature at toy scale (har o0 s0, m=400): fd32 lambda climbs 1e4 -> 1e6 -> 1e7 over the
++  three tasks with R-only 34.76 vs exact 92.47, every rfd arm pins lambda at the grid bottom 1e-3, while
++  rfd256/large-l arms track the exact arm — lambda pathology, not a sketch-math problem. Fix per the N8-IMPL
+   recommendation (Delta-honest dropped directions with `n = n_samples`, `d - r` df multiplicity and mass
+   `||C - V V^T C||`, or a fixed/transferred lambda) and re-smoke before the pilot.
+ * **BLOCKER-2 — `scripts/n8_launch.sh:141-142`: the pilot grid cannot be launched with `--no-exact`.** The launcher
+   builds fixed args (`--dataset --order --seed --m --ls --out-dir --verbose`) and never passes `--no-exact`, so every
+
+[0m← [0mEdit experiments/reviews/review_r2.md
+Index: experiments/reviews/review_r2.md
+===================================================================
+--- experiments/reviews/review_r2.md
++++ experiments/reviews/review_r2.md
+@@ -159,10 +159,13 @@
+ 
+ * `uv run pytest -m 'not slow' -q` → **319 passed, 5 deselected** (166 s).
+ * N5 `uv run python -m src.n5_run --dry-run` → **ok**: har o0 s0, m=400, 3 tasks, A_T 93.22 / inc 92.74 /
+   forget 0.71, state 0.4 + 0.8 MiB, peak RSS 938 MiB, 63 s (out `results/raw_n5_dry/m400/har_o0_s0_dry/`).
+-* N8 `uv run python scripts/n8_run.py --dry-run` → **ok**: (counts pending at draft time; see status line and the
+-  addendum below).
++* N8 `uv run python scripts/n8_run.py --dry-run` → **ok**: har o0 s0, m=400, l = [32, 64, 128, 256], 9 arms
++  (exact + fd/rfd x 4), one feature pass; A_T fused / R-only: exact 92.83 / 92.47, fd32 83.43 / 34.76,
++  rfd32 88.16 / 85.33, fd64 84.51 / 77.44, rfd64 90.73 / 89.23, fd128 86.75 / 83.12, rfd128 92.64 / 91.79,
++  fd256 87.52 / 84.31, rfd256 92.80 / 92.80; 632 s (out `results/raw_n8_dry/har_o0_s0_dry/`). FD lambdas ran to the
++  grid top (1e7 at fd32 task 3) and all rfd lambdas pinned at 1e-3 — dry-run corroboration of BLOCKER-1.
+ 
+ ## Bottom line
+ 
+ * **N5: CHANGES REQUIRED** — all six round-1 issues are fixed and the two newer changes (rss0 rule, packed Gram)
+
+> build · mimo-v2.6-pro
+One edit needs exact text; let me check the header lines:
+[0m→ [0mRead experiments/reviews/review_r2.md [90m[limit=10][0m
+> build · mimo-v2.6-pro
+[0m← [0mEdit experiments/reviews/review_r2.md
+Index: experiments/reviews/review_r2.md
+===================================================================
+--- experiments/reviews/review_r2.md
++++ experiments/reviews/review_r2.md
+@@ -3,9 +3,10 @@
+ Date 2026-12-02 05:58 (+0200). Read-only review executed by the orchestrator itself (no agents, no automations).
+ Scope per `PROMPTS/review_r2.md`. Evidence: line-by-line read of the listed files + round-1 issues list
+ (`experiments/reviews/n5_code_review.md`), specs (`experiments/specs/n8_sketch.md`, `PROMPTS/n8_impl.md`,
+ `PREREG_N5.md`); `uv run pytest -m 'not slow' -q` → **319 passed, 5 deselected** (166 s); N5 `--dry-run` → ok
+-(har o0 s0, m=400, A_T 93.22 / inc 92.74, state 0.4 + 0.8 MiB, 63 s); N8 `--dry-run` → ok (counts below).
++(har o0 s0, m=400, A_T 93.22 / inc 92.74, state 0.4 + 0.8 MiB, 63 s); N8 `--dry-run` → ok (har o0 s0, m=400,
++l = 32/64/128/256, 9 arms, 632 s) — and it reproduces N8 BLOCKER-1 at toy scale.
+ 
+ ## Verdict
+ 
+ | package | verdict | blockers |
+
+> build · mimo-v2.6-pro
+Now append the status line to `experiments/AGENT_STATUS.md`:
+[0m← [0mEdit experiments/AGENT_STATUS.md
+Index: experiments/AGENT_STATUS.md
+===================================================================
+--- experiments/AGENT_STATUS.md
++++ experiments/AGENT_STATUS.md
+@@ -64,4 +64,5 @@
+ 6. Cause: GCV on the compressed problem (n = rank, span spectrum only) has no interior minimum at production scale; the exact arm uses n = n_samples and lambda 1e-3..562 on this cell.
+ 7. The smoke's exact arm is still running detached (pid 920527, log experiments/logs/n8_smoke_wisdm_o0_s0_cpu.log, ~11.5 h; N5-E2 measured 41542 s branch R at M=40k). The same untouched code path already gave 83.13 (N4) and 83.81 (N5-E2) fused here, i.e. within the 0.7 acceptance window.
+ 8. Recommendation, needs authorization before the pilot: keep n = n_samples and give the compressed spectrum Delta-honest dropped directions (d-r directions, mass ||C - V V^T C||, df multiplicity d-r), or transfer/fix lambda; then re-smoke. Do not launch the pilot on the current rule.
+ 2026-12-02 05:37 | N8-IMPL | STATUS failed | implementation complete, 319 fast tests + dry-run pass, but the WISDM o0s0 M=40k smoke shows the sketch GCV degenerates (FD lambda pinned at 1e7, R-only 35.3 vs exact 82.6; RFD A_T 62-73), so the pilot must not launch; exact arm of the smoke still running (pid 920527, ~11.5 h); 9x lift-matrix GPU OOM fixed by sharing R | NEXT review
++2026-12-02 06:06 | REVIEW-R2 | STATUS ok | N5 CHANGES REQUIRED; N8 CHANGES REQUIRED | NEXT orchestrator
+
+> build · mimo-v2.6-pro
+REVIEW-R2 complete — executed personally, no delegation or automations. Deliverables:
+
+- **`experiments/reviews/review_r2.md`** — full review with verdicts, blockers (file:line), minors
+- **`experiments/AGENT_STATUS.md`** — status line appended: `2026-12-02 06:06 | REVIEW-R2 | STATUS ok | N5 CHANGES REQUIRED; N8 CHANGES REQUIRED | NEXT orchestrator`
+
+## Counts
+- `uv run pytest -m 'not slow' -q` → **319 passed, 5 deselected** (166 s)
+- N5 `--dry-run` → ok: har o0 s0, m=400, A_T 93.22 / inc 92.74, 63 s
+- N8 `--dry-run` → ok: har o0 s0, m=400, 9 arms (exact + fd/rfd × l 32–256), exact fused 92.83 / R 92.47, 632 s
+
+## Verdicts
+
+**N5 — CHANGES REQUIRED (1 blocker, launch plumbing only; scientific code approved)**
+- All 6 round-1 issues fixed (rank-keyed rss0 → the D20-approved dimension-key + stateless duplicate guard; out-dir, log/pid names, write order, cpu_fallback flags, launcher comments). New changes (rss0 rule, packed upper-triangle Gram) are correct and pinned by bit-for-bit tests.
+- **BLOCKER-1** `scripts/n5_launch.sh:101-102` + `src/n5_run.py:74`: the launcher cannot pass `--g-input n4`, and the driver default is `AB` — the documented launch path would run all 225 pre-registered runs with the wrong branch-G arm (contradicting `PREREG_N5.md:11-12`/D21). One-line fix, or pin `src.n5_run --job-list ... --g-input n4` / JSON per-job keys.
+- Minors include the disclosed cross-task blind spot of the guard (4 WISDM cells per the dup audit keep the zero-identity).
+
+**N8 — CHANGES REQUIRED (2 blockers)**
+- Leakage/exemplar-free clean; FD shrink + Delta accounting, RFD = B^T B + Delta/2 I, the solve with the C complement component, certified margin and `mib_state_R` all check out and are tested.
+- **BLOCKER-1 (scientific)**: GCV is span-only with `n = rank` (`src/n8_sketch.py:405-407`); the complement mass of C and dropped directions never enter the criterion. Production smoke shows FD lambda pinned at the grid top (R-only 35.3 vs 82.6 exact), and the dry-run of this review reproduces it at toy scale (fd32 λ→1e7, R 34.76 vs 92.47). Pilot must not launch; fix per the N8-IMPL recommendation + re-smoke.
+- **BLOCKER-2** `scripts/n8_launch.sh:141-142`: the launcher never passes `--no-exact`, so the pilot grid (HANDOFF item 4) is not expressible.

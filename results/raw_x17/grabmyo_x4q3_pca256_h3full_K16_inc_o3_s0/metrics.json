@@ -1,0 +1,129 @@
+{
+  "final_acc": 80.38970427460535,
+  "pooled_acc": 80.39036544850498,
+  "avg_inc_acc": 86.62840102233491,
+  "forgetting": 6.12879621361636,
+  "per_task_final": [
+    82.72425249169434,
+    73.88704318936877,
+    77.82204515272244,
+    84.45182724252491,
+    82.65780730897009,
+    77.59308510638297,
+    78.125,
+    85.85657370517929
+  ],
+  "per_task_best": [
+    99.06976744186046,
+    87.10963455149502,
+    89.04382470119522,
+    88.63787375415284,
+    84.78405315614617,
+    79.12234042553192,
+    78.52393617021278,
+    85.85657370517929
+  ],
+  "run_id": "grabmyo_x4q3_pca256_h3full_K16_inc_o3_s0",
+  "exp_id": "x17_gmm_incr",
+  "mode": "incremental",
+  "dataset": "grabmyo",
+  "features": "x4q3",
+  "proj": "pca",
+  "p": 256,
+  "family": "inc",
+  "head_tag": "H3-full-K16",
+  "spec": {
+    "kind": "h3",
+    "cov": "full",
+    "K": 16,
+    "seed": 0,
+    "max_iter": 10
+  },
+  "order": 3,
+  "seed": 0,
+  "class_order": [
+    8,
+    5,
+    3,
+    6,
+    12,
+    15,
+    10,
+    1,
+    0,
+    13,
+    14,
+    2,
+    4,
+    9,
+    7,
+    11
+  ],
+  "task_classes": [
+    [
+      8,
+      5
+    ],
+    [
+      3,
+      6
+    ],
+    [
+      12,
+      15
+    ],
+    [
+      10,
+      1
+    ],
+    [
+      0,
+      13
+    ],
+    [
+      14,
+      2
+    ],
+    [
+      4,
+      9
+    ],
+    [
+      7,
+      11
+    ]
+  ],
+  "n_classes": 16,
+  "n_tasks": 8,
+  "d": 10626,
+  "n_fit": 28888,
+  "retained_mib": 74.7495346069336,
+  "time_sec": 35.26052924245596,
+  "timestamp": "2026-11-26T23:08:51",
+  "gpu": {
+    "device": "cuda:0",
+    "uuid": "GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248",
+    "gpu_name": "NVIDIA GeForce RTX 2080 Ti",
+    "vram_free_mib": 10667,
+    "torch_version": "2.5.1+cu121",
+    "torch_cuda": "12.1"
+  },
+  "feature_meta": {
+    "features": "x4q3",
+    "dataset": "grabmyo",
+    "base_probe": "Q3",
+    "block_dims": {
+      "mini": 9996,
+      "n_kernels": 10000,
+      "n_input_channels": 84,
+      "classic": 224,
+      "cov": 406
+    },
+    "source": "x4 Q3",
+    "d": 10626,
+    "build_sec": 458.5363900773227,
+    "cache": "hit",
+    "cache_dir": "/mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0",
+    "git_hash_now": "fc95230873f3f2ad8c1cd407f25469c0fd287a40"
+  }
+}

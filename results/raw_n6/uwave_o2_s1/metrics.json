@@ -1,0 +1,23 @@
+{
+  "run_id": "uwave_o2_s1",
+  "exp_id": "n6",
+  "dataset": "uwave",
+  "K": 1,
+  "w": 0.75,
+  "order": 2,
+  "seed": 1,
+  "status": "ok",
+  "p_bg": 64,
+  "device": "cpu",
+  "git_hash": "a0646b666e1e2d75b0b15108349ed950b67ae28c",
+  "K_mean": 1.0,
+  "timestamp": "2026-12-01T03:41:24",
+  "A_T_R3": 98.26421137452448,
+  "A_T_G_only": 96.66046996143699,
+  "avg_inc_R3": 98.77376323080553,
+  "forgetting_R3": 0.843682589948962,
+  "n_kernels": 10000,
+  "n_test": 3582,
+  "retained_mib_G": 0.57110595703125,
+  "time_sec": 8.773663129657507
+}

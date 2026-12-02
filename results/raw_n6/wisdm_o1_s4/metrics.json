@@ -1,0 +1,23 @@
+{
+  "run_id": "wisdm_o1_s4",
+  "exp_id": "n6",
+  "dataset": "wisdm",
+  "K": 1,
+  "w": 0.75,
+  "order": 1,
+  "seed": 4,
+  "status": "ok",
+  "p_bg": 64,
+  "device": "cpu",
+  "git_hash": "a0646b666e1e2d75b0b15108349ed950b67ae28c",
+  "K_mean": 1.0,
+  "timestamp": "2026-12-01T03:47:57",
+  "A_T_R3": 81.62701084379795,
+  "A_T_G_only": 34.52099917350711,
+  "avg_inc_R3": 88.16061846684617,
+  "forgetting_R3": 5.670349864042887,
+  "n_kernels": 10000,
+  "n_test": 6062,
+  "retained_mib_G": 0.6663894653320312,
+  "time_sec": 29.646620605140924
+}

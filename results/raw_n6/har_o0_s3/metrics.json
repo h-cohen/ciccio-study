@@ -1,0 +1,23 @@
+{
+  "run_id": "har_o0_s3",
+  "exp_id": "n6",
+  "dataset": "har",
+  "K": 1,
+  "w": 0.75,
+  "order": 0,
+  "seed": 3,
+  "status": "ok",
+  "p_bg": 64,
+  "device": "cpu",
+  "git_hash": "a0646b666e1e2d75b0b15108349ed950b67ae28c",
+  "K_mean": 1.0,
+  "timestamp": "2026-12-01T03:39:19",
+  "A_T_R3": 97.00417345235132,
+  "A_T_G_only": 90.76672923977118,
+  "avg_inc_R3": 98.65106286985412,
+  "forgetting_R3": 0.0,
+  "n_kernels": 10000,
+  "n_test": 2947,
+  "retained_mib_G": 0.41246795654296875,
+  "time_sec": 15.603565607219934
+}

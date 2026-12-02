@@ -1,0 +1,63 @@
+{
+  "final_acc": 39.75,
+  "pooled_acc": 39.75,
+  "avg_inc_acc": 55.83839285714286,
+  "forgetting": 19.75,
+  "per_task_final": [
+    34.0,
+    30.0,
+    40.0,
+    62.0,
+    48.0,
+    48.0,
+    32.0,
+    24.0
+  ],
+  "per_task_best": [
+    90.0,
+    64.0,
+    66.0,
+    84.0,
+    62.0,
+    52.0,
+    34.0,
+    24.0
+  ],
+  "head": "H6",
+  "order": 0,
+  "seed": 0,
+  "family": "fusion",
+  "a": 1.0,
+  "a_per_task": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "task0_val_acc_per_task": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "retained_mib": 2.686542510986328,
+  "time_sec": 0.03400444611907005,
+  "n_fit": 960,
+  "fusion_task_wins": 1,
+  "a_selected_on": "task-0 VAL only",
+  "gpu": {
+    "device": "cpu"
+  },
+  "timestamp": "2026-11-27T04:22:14",
+  "features": "L2",
+  "dry_run": true,
+  "run_id": "H6_fuse-H1H3_o0_s0"
+}

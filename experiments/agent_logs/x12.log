@@ -1,0 +1,2692 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/specs/x12_gpu.md 
+[0m$ [0mls /mnt5/home/hadar/projects/minirocket-incremental-learning
+CLAUDE.md
+configs
+data
+DECISIONS.md
+experiments
+paper
+PREREG.md
+pyproject.toml
+research_log.md
+results
+scripts
+src
+tests
+third_party
+uv.lock
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls src experiments experiments/reports experiments/specs 2>/dev/null && echo "---" && ls cache 2>/dev/null | head && echo "--- git" && git status --short | head -20 && git log --oneline -5
+experiments:
+agent_logs
+logs
+pids
+reports
+results.jsonl
+reviews
+specs
+
+experiments/reports:
+anchor_report.md
+data_report.md
+impl_report.md
+lit_report.md
+paper_report.md
+tables_fix.md
+x10b_report_dry.md
+x10b_report.md
+x2_report.md
+x3_report.md
+x4_report.md
+x5_report.md
+x6_report.md
+x7_report.md
+x8_report.md
+x9_report.md
+x9_rest_grabmyo_lift_o0_report.md
+x9_rest_grabmyo_lift_o1_report.md
+x9_rest_grabmyo_lift_o2_report.md
+x9_rest_grabmyo_lift_o3_report.md
+x9_rest_wisdm_c1_o0_report.md
+x9_wisdm_o1_report.md
+x9_wisdm_o2_report.md
+x9_wisdm_o3_report.md
+x9_wisdm_o4_report.md
+
+experiments/specs:
+n1_main.md
+x10_multirocket_hydra.md
+x11_rocket_max.md
+x12_gpu.md
+x1_offline.md
+x2_probe.md
+x3_wide_lift.md
+x4_grabmyo.md
+x5_perchannel.md
+x6_incremental.md
+x7_kernel_ceiling.md
+x8_width_curve.md
+x9_gcv.md
+
+src:
+features.py
+head.py
+__pycache__
+run_n1.py
+tscil_data.py
+x10b_fast.py
+x10_mrh.py
+x1_offline.py
+x2_probe.py
+x3_wide_lift.py
+x4_grabmyo.py
+x5_perchannel.py
+x6_incremental.py
+x7_kernel_ceiling.py
+x8_width_curve.py
+x9_gcv.py
+---
+--- git
+ M paper/tab_drift.tex
+ M paper/tab_main.tex
+ M paper/tab_memory.tex
+ M research_log.md
+?? DECISIONS.md
+?? experiments/agent_logs/
+?? experiments/reports/x10b_report.md
+?? experiments/reports/x10b_report_dry.md
+?? experiments/reports/x2_report.md
+?? experiments/reports/x3_report.md
+?? experiments/reports/x4_report.md
+?? experiments/reports/x5_report.md
+?? experiments/reports/x6_report.md
+?? experiments/reports/x7_report.md
+?? experiments/reports/x8_report.md
+?? experiments/reports/x9_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o0_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o1_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o2_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o3_report.md
+fc95230 Paper skeleton (sections, refs, script-generated table inputs)
+57f105c Tables: pooled acc, labelled SDs, TRACE N=0 refs, decision.csv (review r1 minors)
+a0b6c3e N1: TSCIL loader, MiniRocket/ROCKET features, exact recursive ridge head, runner, tables (review r1 APPROVE)
+b71f530 Pre-registration for N1 fast-signal check (MiniRocket + recursive ridge TSCIL)
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nvidia-smi --query-gpu=index,memory.used,memory.total,utilization.gpu,name --format=csv
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat pyproject.toml && echo "=== x4 report" && cat experiments/reports/x4_report.md && echo "=== x7" && cat experiments/reports/x7_report.md
+[project]
+name = "minirocket-incremental-learning"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "aeon>=1.6",
+    "numpy>=2.4.6",
+    "pandas>=2.0,<3.1",
+    "pytest>=9.2.0",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+]
+
+[project.optional-dependencies]
+baseline = [
+    "ipython>=9.19.1",
+    "matplotlib>=3.11.2",
+    "numba>=0.68.1",
+    "psutil>=7.2.2",
+    "pytz>=2026.6",
+    "seaborn>=0.13.2",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "tsai>=0.2.17,<0.3",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv]
+# aeon 1.6 caps numba<0.64; the baseline extra pins numba>=0.68.1 for TSCIL soft-DTW.
+# numba is backward compatible, so override the cap instead of downgrading.
+override-dependencies = ["numba>=0.68.1"]
+=== x4 report
+# x4_grabmyo — EMG-aware random-kernel features (EXPLORATORY)
+Spec: experiments/specs/x4_grabmyo.md. Seed 0. Identity input norm; offline joint ridge, extended grid logspace(-3,7,21); lambda on val, test reporting only. `*` = lambda on a grid edge. Threads: 12.
+Q2/Q3 add per-channel classic EMG features / covariance tangent features to Q1; Q4 lifts the best Q1-Q3 set (by VAL acc) with a ReLU M=20000.
+
+| dataset | probe | d | val acc | test acc | lambda | time |
+|---|---|---|---|---|---|---|
+| grabmyo | Q1 | 9996 | 62.58 | 63.80 | 3162 | 533s |
+| grabmyo | Q2 | 10220 | 62.97 | 63.81 | 1e+04 | 321s |
+| grabmyo | Q3 | 10626 | 66.16 | 65.83 | 1e+04 | 320s |
+| grabmyo | Q4 lift M=20000 on Q3 | 20000 | 72.77 | 73.11 | 1e+04 | 1224s |
+| wisdm | Q1 | 9996 | 77.67 | 79.94 | 100 | 354s |
+| wisdm | Q2 | 10020 | 77.67 | 80.35 | 100 | 182s |
+| wisdm | Q3 | 10026 | 77.73 | 80.29 | 100 | 188s |
+| wisdm | Q4 lift M=20000 on Q3 | 20000 | 80.19 | 81.23 | 1000 | 1111s |
+
+WISDM repeats the best GrabMyo probe; Q4 there re-selects its base on WISDM val.
+=== x7
+# x7_kernel_ceiling — exact kernel ridge ceilings (EXPLORATORY); spec experiments/specs/x7_kernel_ceiling.md; seed 0; float64; dual ridge, lambda on val over logspace(-3,7,21); test reporting only; `*` = grid edge.
+| dataset | kernel | g | lambda | val acc | test acc | time |
+|---|---|---|---|---|---|---|
+| grabmyo | K1 arc-cosine | — | 0.001* | 83.51 | 82.86 | 1627s |
+| grabmyo | K2 RBF | 0.25 | 0.001* | 79.98 | 79.70 | 1680s |
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for i in 0 1 2 3 4 5 6 7; do echo -n "GPU$i: "; nvidia-smi -i $i --query-gpu=memory.used,memory.total,utilization.gpu --format=csv,noheader 2>&1 | head -1; done
+GPU0: 1 MiB, 11264 MiB, 0 %
+GPU1: 1 MiB, 11264 MiB, 0 %
+GPU2: 1 MiB, 11264 MiB, 0 %
+GPU3: Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+GPU4: 1 MiB, 11264 MiB, 0 %
+GPU5: Unable to determine the device handle for GPU0000:B2:00.0: Unknown Error
+GPU6: 1 MiB, 11264 MiB, 0 %
+GPU7: 1 MiB, 11264 MiB, 0 %
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/features.py 
+[0m→ [0mRead src/x4_grabmyo.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x7_kernel_ceiling.py 
+[0m→ [0mRead src/x2_probe.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/head.py 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results | head -30 && echo "---" && cat results/raw_x4/grabmyo_Q4_s0/metrics.json 2>/dev/null | head -60 && echo "--- x7" && cat results/raw_x7/grabmyo_k1_s0/metrics.json 2>/dev/null | head -50
+agg
+raw
+raw_x1
+raw_x10
+raw_x10b
+raw_x10b_dry
+raw_x2
+raw_x3
+raw_x4
+raw_x5
+raw_x6
+raw_x7
+raw_x8
+raw_x9
+registry.csv
+---
+{
+  "run_id": "grabmyo_Q4_s0",
+  "exp_id": "x4_grabmyo",
+  "dataset": "grabmyo",
+  "probe": "Q4",
+  "base_probe": "Q3",
+  "seed": 0,
+  "dry_run": false,
+  "d": 20000,
+  "d_prime": 20001,
+  "m": 20000,
+  "block_dims": {
+    "mini": 9996,
+    "n_kernels": 10000,
+    "n_input_channels": 84,
+    "classic": 224,
+    "cov": 406
+  },
+  "solver": "primal",
+  "primal_gram_mib_fp32": 1525.87890625,
+  "n_classes": 16,
+  "n_fit": 28888,
+  "n_early_stop": 3600,
+  "n_val": 3632,
+  "n_test": 12040,
+  "grid_std": [
+    0.001,
+    0.0031622776601683794,
+    0.01,
+    0.03162277660168379,
+    0.1,
+    0.31622776601683794,
+    1.0,
+    3.1622776601683795,
+    10.0,
+    31.622776601683793,
+    100.0,
+    316.2277660168379,
+    1000.0,
+    3162.2776601683795,
+    10000.0
+  ],
+  "grid_ext": [
+    0.001,
+    0.0031622776601683794,
+    0.01,
+    0.03162277660168379,
+    0.1,
+    0.31622776601683794,
+    1.0,
+    3.1622776601683795,
+    10.0,
+    31.622776601683793,
+    100.0,
+    316.2277660168379,
+    1000.0,
+    3162.2776601683795,
+    10000.0,
+    31622.776601683792,
+    100000.0,
+--- x7
+{
+  "run_id": "grabmyo_k1_s0",
+  "exp_id": "x7_kernel_ceiling",
+  "dataset": "grabmyo",
+  "kernel": "k1",
+  "g": null,
+  "gamma": null,
+  "seed": 0,
+  "dry_run": false,
+  "d": 10626,
+  "feature_source": "x4 Q3",
+  "n_classes": 16,
+  "n_fit": 28888,
+  "n_val": 3632,
+  "n_test": 12040,
+  "lambda": 0.001,
+  "lambda_idx": 0,
+  "edge": true,
+  "val_acc": 83.50770925110133,
+  "test_acc": 82.85714285714286,
+  "macro_test": 82.85567835042806,
+  "val_accs": [
+    83.50770925110133,
+    83.12224669603523,
+    82.48898678414098,
+    80.83700440528634,
+    77.42290748898678,
+    73.568281938326,
+    68.6123348017621,
+    63.27092511013216,
+    58.12224669603524,
+    53.30396475770925,
+    45.73237885462555,
+    36.34361233480176,
+    27.588105726872246,
+    20.346916299559474,
+    16.57488986784141,
+    15.170704845814978,
+    14.620044052863438,
+    14.454845814977974,
+    14.427312775330398,
+    14.344713656387665,
+    14.344713656387665
+  ],
+  "grid": [
+    0.001,
+    0.0031622776601683794,
+    0.01,
+    0.03162277660168379,
+    0.1,
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,120p src/x1_offline.py && echo ... && grep -n "class OfflineRidge" -A 60 src/x1_offline.py
+"""Spec x1_offline: offline upper bound for random-kernel features + joint ridge.
+
+Everything is fitted once, offline, on all classes at once: random-kernel
+features (MiniRocket / MultiRocket / Hydra, transform fitted on all fit data),
+then a joint ridge on one-hot targets.  This isolates the WISDM/GrabMyo gap
+between C1 (65.8 / 56.2) and the TSCIL offline CNN (85.83 / 87.73): is it the
+features or the incremental setup?
+
+Head (spec x1_offline, "Head"):
+    standardize features on all fit data (std < 1e-8 -> 1), append a 1 column,
+    W = (G + lambda I)^-1 C with G = sum phi phi^T, C = sum phi y^T over all
+    fit data (float64).  All lambdas come from one eigendecomposition of G
+    (primal when d' <= 25k; otherwise the dual n x n Gram form).
+
+CLI:
+    uv run python -m src.x1_offline --datasets wisdm,grabmyo --feats F1-F5 \
+        --seeds 0-4 --threads 8 [--dry-run]
+
+Thread caps must be set before numpy/LAPACK/numba are imported, so only stdlib
+is imported at module level and ``--threads`` is pre-parsed from sys.argv.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+THREAD_ENV_VARS = (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "NUMBA_NUM_THREADS",
+)
+
+
+def _preparse_threads(argv):
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--threads", type=int, default=None)
+    known, _ = parser.parse_known_args(argv)
+    return known.threads
+
+
+_THREADS_ARG = _preparse_threads(sys.argv[1:])
+if _THREADS_ARG is not None:
+    for _var in THREAD_ENV_VARS:
+        os.environ[_var] = str(_THREADS_ARG)
+
+import numpy as np  # noqa: E402
+
+from src import features  # noqa: E402
+from src.head import (  # noqa: E402
+    LAMBDA_GRID,
+    accuracy,
+    add_bias,
+    select_lambda,
+    standardize_apply,
+    standardize_fit,
+)
+from src.run_n1 import split_indices  # noqa: E402
+from src.tscil_data import DATASETS, load_dataset  # noqa: E402
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+GRID_STD = np.asarray(LAMBDA_GRID, dtype=np.float64)          # logspace(-3, 4, 15)
+GRID_EXT = np.logspace(-3, 7, 21)                             # logspace(-3, 7, 21)
+MAX_PRIMAL_D = 25_000
+
+FEATURE_SETS = ("F1", "F2", "F3", "F4", "F5")
+FEATURE_PARTS = {
+    "F1": ("mini",),
+    "F2": ("multi",),
+    "F3": ("hydra",),
+    "F4": ("multi", "hydra"),
+    "F5": ("mini", "hydra"),
+}
+MULTI_TARGET_FEATURES = 10_000
+MULTI_KERNEL_CANDIDATES = (1000, 1300, 1600, 2000)
+
+SCALE_FULL = {"mini": 10000, "multi": None, "hydra_k": 8, "hydra_g": 64}
+SCALE_DRY = {"mini": 500, "multi": 200, "hydra_k": 2, "hydra_g": 8}
+
+OFFLINE_CNN_REF = {"wisdm": 85.83, "grabmyo": 87.73}
+
+_MULTI_NK_CACHE: dict[tuple[int, int], int] = {}
+
+
+# --------------------------------------------------------------------------- #
+# ridge head
+# --------------------------------------------------------------------------- #
+def standardize_all(Phi: np.ndarray):
+    """Per-feature mean/std over ALL fit features (ddof=0, std < 1e-8 -> 1)."""
+    assert np.asarray(Phi).ndim == 2
+    return standardize_fit(Phi)
+
+
+def gram_with_bias(Z: np.ndarray, chunk: int = 2048) -> np.ndarray:
+    """G = Zb^T Zb with Zb = [Z, 1], accumulated over row chunks (float64)."""
+    Z = np.asarray(Z, dtype=np.float64)
+    assert Z.ndim == 2 and Z.shape[0] > 0
+    n, d = Z.shape
+    G = np.zeros((d + 1, d + 1), dtype=np.float64)
+    for i in range(0, n, chunk):
+        b = min(chunk, n - i)
+        P = np.empty((b, d + 1), dtype=np.float64)
+        P[:, :d] = Z[i:i + b]
+        P[:, d] = 1.0
+        G += P.T @ P
+    assert G.shape == (d + 1, d + 1) and np.isfinite(G).all()
+    return G
+
+
+class OfflineRidge:
+    """Joint ridge over all classes: W(lambda) from one eigendecomposition."""
+
+...
+118:class OfflineRidge:
+119-    """Joint ridge over all classes: W(lambda) from one eigendecomposition."""
+120-
+121-    def __init__(self, Z: np.ndarray, Y: np.ndarray, max_primal_d: int = MAX_PRIMAL_D):
+122-        Z = np.asarray(Z, dtype=np.float64)
+123-        Y = np.asarray(Y, dtype=np.float64)
+124-        assert Z.ndim == 2 and Y.ndim == 2 and Z.shape[0] == Y.shape[0]
+125-        assert Z.shape[0] > 1 and Y.shape[0] > 1
+126-        self.n, self.d = Z.shape
+127-        self.k = Y.shape[1]
+128-        self.max_primal_d = int(max_primal_d)
+129-        self.mode = "primal" if self.d + 1 <= self.max_primal_d else "dual"
+130-
+131-        if self.mode == "primal":
+132-            self.G = gram_with_bias(Z)
+133-            n_chunk = min(self.n, max(1, 2_000_000 // max(1, self.d + 1)))
+134-            C = np.zeros((self.d + 1, self.k), dtype=np.float64)
+135-            for i in range(0, self.n, n_chunk):
+136-                b = min(n_chunk, self.n - i)
+137-                P = np.empty((b, self.d + 1), dtype=np.float64)
+138-                P[:, :self.d] = Z[i:i + b]
+139-                P[:, self.d] = 1.0
+140-                C += P.T @ Y[i:i + b]
+141-            self.C = C
+142-            self.S, self.U = np.linalg.eigh(self.G)
+143-            assert self.S.shape == (self.d + 1,) and self.U.shape == (self.d + 1,) * 2
+144-            self.B = self.U.T @ self.C
+145-        else:
+146-            Zb = np.hstack([Z, np.ones((self.n, 1), dtype=np.float64)])
+147-            self.Zb = Zb
+148-            Gk = np.zeros((self.n, self.n), dtype=np.float64)
+149-            chunk = max(1, 4_000_000 // max(1, self.n))
+150-            for i in range(0, self.n, chunk):
+151-                Gk[i:i + chunk, :] = Zb[i:i + chunk] @ Zb.T
+152-            self.S, self.U = np.linalg.eigh(Gk)
+153-            self.B = self.U.T @ Y
+154-
+155-    def solve_all(self, lams) -> list[np.ndarray]:
+156-        """Weights for every lambda from the single eigendecomposition."""
+157-        lams = [float(x) for x in lams]
+158-        assert lams and all(x > 0 for x in lams)
+159-        out = []
+160-        for lam in lams:
+161-            V = self.U @ (self.B / (self.S + lam)[:, None])
+162-            W = V if self.mode == "primal" else self.Zb.T @ V
+163-            assert W.shape == (self.d + 1, self.k)
+164-            out.append(W)
+165-        return out
+166-
+167-
+168-def predict(Z: np.ndarray, W: np.ndarray) -> np.ndarray:
+169-    """Argmax over all classes of Zb @ W."""
+170-    Zb = add_bias(Z)
+171-    assert Zb.shape[1] == W.shape[0]
+172-    return np.argmax(Zb @ W, axis=1)
+173-
+174-
+175-def accuracy_pooled(pred: np.ndarray, target: np.ndarray) -> float:
+176-    """Plain test accuracy over all classes (percent)."""
+177-    return accuracy(pred, target)
+178-
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json
+for p in ['results/raw_x4/grabmyo_Q4_s0/metrics.json','results/raw_x7/grabmyo_k1_s0/metrics.json']:
+    m=json.load(open(p))
+    print(p)
+    print(' time_sec', m['time_sec'])
+    print(' total', m['time_sec']['total'])
+    print(' lam', m.get('lambda_ext', m.get('lambda')), 'val', m.get('val_acc_ext',m.get('val_acc')), 'test', m.get('acc_ext',m.get('test_acc')))
+"
+results/raw_x4/grabmyo_Q4_s0/metrics.json
+ time_sec {'transform': 156.7752294652164, 'standardize': 12.815334808081388, 'gram_eigh': 1017.5357230119407, 'solve': 26.531196229159832, 'evaluate': 7.250389724969864, 'total': 1223.521658360958}
+ total 1223.521658360958
+ lam 10000.0 val 72.76982378854625 test 73.11461794019934
+results/raw_x7/grabmyo_k1_s0/metrics.json
+ time_sec {'kernel_build': 51.20292478054762, 'eigh': 1472.0630133375525, 'grid': 13.426395740360022, 'test_eval': 0.19864343106746674, 'shared_inner_products': 89.557501565665, 'total': 1626.5007901117206}
+ total 1626.5007901117206
+ lam 0.001 val 83.50770925110133 test 82.85714285714286
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,80p src/x10b_fast.py && echo "=== grep blocks" && grep -n "def \|FEATURE\|PPV\|MAX\|rocket" src/x10b_fast.py | head -60
+"""x10b_fast: narrow fast MultiRocket / Hydra probe on GrabMyo (EXPLORATORY).
+
+Follow-up to the x10 spec (experiments/specs/x10_multirocket_hydra.md): one
+process, all 16 threads (aeon ``n_jobs`` for the extraction, BLAS/numba/torch
+threads set to 16), identity-norm input, GrabMyo offline, seed 0.
+
+Config B1
+    aeon MultiRocket at its DEFAULT configuration (n_kernels default; ~50k
+    features) on the raw identity-norm channels [x, |x|, env] (env = moving
+    average of |x|, window 8, x4 convention), concatenated with the x4 Q2+Q3
+    extras (per-channel classic EMG features + channel covariance tangent
+    features), standardized; head A = dual ridge on the features, head B =
+    ReLU lift M=20000 -> ridge.
+Config B2
+    same, with aeon HydraTransformer(n_kernels=8, n_groups=256) instead of MR.
+
+Lambda is chosen on val over logspace(-6, 7, 27) (x10 grid); the test split is
+used for reporting only.  Baseline to beat: 73.11 (x4 MiniRocket 10k recipe,
+lift 20k).
+
+Reuse: ``src/x4_grabmyo.py`` (emg_channels, extras), ``src/x10_mrh.py``
+(add_extras, standardize_blocks, lift_blocks, DualRidge, offline_solve, one-hot,
+grid), ``src/x1_offline.py`` / ``src/x8_width_curve.py`` by import.  Existing
+modules are not modified.
+
+Outputs (one row appended per finished config/head):
+    experiments/reports/x10b_report.md  | config | head | d | val | test |
+                                        lambda | time |
+    results/raw_x10b/<config>_<head>_s0/metrics.json
+    one line in experiments/results.jsonl (flock-protected)
+
+Thread caps must be set before numpy/LAPACK/numba are imported, so only stdlib
+is imported at module level and ``--threads`` is pre-parsed from sys.argv.
+
+CLI
+    uv run python -m src.x10b_fast --threads 16 [--configs B1,B2] [--dry-run]
+"""
+
+from __future__ import annotations
+
+import argparse
+import gc
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+THREAD_ENV_VARS = (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "NUMBA_NUM_THREADS",
+)
+
+
+def _preparse_threads(argv):
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--threads", type=int, default=None)
+    known, _ = parser.parse_known_args(argv)
+    return known.threads
+
+
+_THREADS_ARG = _preparse_threads(sys.argv[1:])
+if _THREADS_ARG is not None:
+    for _var in THREAD_ENV_VARS:
+        os.environ[_var] = str(_THREADS_ARG)
+
+import numpy as np  # noqa: E402
+
+from src import features  # noqa: E402
+from src import x4_grabmyo as x4  # noqa: E402
+from src import x10_mrh as x10  # noqa: E402
+from src.head import accuracy, select_lambda  # noqa: E402
+from src.run_n1 import split_indices  # noqa: E402
+from src.tscil_data import DATASETS, load_dataset  # noqa: E402
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+=== grep blocks
+3:Follow-up to the x10 spec (experiments/specs/x10_multirocket_hydra.md): one
+54:    "VECLIB_MAXIMUM_THREADS",
+59:def _preparse_threads(argv):
+93:MAX_THREADS = 16
+105:def setup_threads(threads: int) -> None:
+117:def make_extractor(config: str, seed: int, threads: int, dry: bool):
+139:def build_features(config: str, X_fit, X_val, X_tst, seed: int, threads: int,
+178:def solve_dual(Z_fit, Y_fit, Z_val, y_val, Z_tst, y_tst) -> dict:
+208:def solve_lift(Z, y_fit, y_val, y_tst, n_classes: int, seed: int, m: int) -> dict:
+225:def _open_locked(path: Path):
+233:def init_report(path: Path, threads: int, dry: bool) -> None:
+257:def append_report(path: Path, config: str, head: str, d: int, val: float,
+271:def _append_results_jsonl(row: dict) -> None:
+301:def _write_run(cfg: dict, row: dict, meta: dict) -> None:
+321:def parse_configs(spec: str) -> list[str]:
+329:def build_parser() -> argparse.ArgumentParser:
+342:def main(argv=None) -> list[dict]:
+344:    if not 1 <= args.threads <= MAX_THREADS:
+345:        raise SystemExit(f"--threads must be in 1..{MAX_THREADS}")
+381:        def _sub(idx, n):
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def \|PPV\|MAX\|num_features_per_kernel" src/x5_perchannel.py src/x11_rocket.py src/x10_mrh.py | head -60 && echo === && sed -n 1,60p src/x5_perchannel.py
+grep: src/x11_rocket.py: No such file or directory
+src/x5_perchannel.py:47:    "VECLIB_MAXIMUM_THREADS",
+src/x5_perchannel.py:52:def _preparse_threads(argv):
+src/x5_perchannel.py:98:def series_channels(X: np.ndarray, kind: str, window: int = ENV_WINDOW) -> np.ndarray:
+src/x5_perchannel.py:116:def perchannel_features(X_fit: np.ndarray, X_val: np.ndarray, X_tst: np.ndarray,
+src/x5_perchannel.py:153:def probe_features(probe: str, dataset: str, X_fit, X_val, X_tst, seed: int,
+src/x5_perchannel.py:180:def select_best_base(rows, dataset: str) -> str:
+src/x5_perchannel.py:199:def _append_results_jsonl(metrics: dict) -> None:
+src/x5_perchannel.py:235:def run_one(dataset: str, probe: str, seed: int, cfg: dict,
+src/x5_perchannel.py:267:        def _sub(idx, n):
+src/x5_perchannel.py:313:                     max_primal_d=x1.MAX_PRIMAL_D)
+src/x5_perchannel.py:392:def load_rows(results_dir: str | Path) -> list[dict]:
+src/x5_perchannel.py:405:def _row_label(m: dict) -> str:
+src/x5_perchannel.py:412:def write_report(results_dir: str | Path, path: str | Path) -> Path:
+src/x5_perchannel.py:450:def parse_probes(spec: str) -> list[str]:
+src/x5_perchannel.py:468:def build_parser() -> argparse.ArgumentParser:
+src/x5_perchannel.py:482:def main(argv=None) -> list[dict]:
+src/x10_mrh.py:75:    "VECLIB_MAXIMUM_THREADS",
+src/x10_mrh.py:80:def _preparse_threads(argv):
+src/x10_mrh.py:160:def make_extractors(name: str, seed: int, scale: dict, mrh_groups: str = "HY128"):
+src/x10_mrh.py:170:    def mr():
+src/x10_mrh.py:177:    def hy(group_name):
+src/x10_mrh.py:195:def _fit_extractors(trs, X_fit: np.ndarray) -> None:
+src/x10_mrh.py:200:def _extract_with(trs, X: np.ndarray) -> np.ndarray:
+src/x10_mrh.py:205:def hydra_group_of(extractor: str, mrh_groups: str) -> str:
+src/x10_mrh.py:213:def extract_blocks(name: str, X_fit, X_val, X_tst, dataset: str, norm: str,
+src/x10_mrh.py:252:def extras_stats(A_norm: np.ndarray) -> dict:
+src/x10_mrh.py:264:def extras_apply(A_norm: np.ndarray, stats: dict) -> np.ndarray:
+src/x10_mrh.py:276:def add_extras(Z: list[np.ndarray], A_norm) -> tuple[list[np.ndarray], dict]:
+src/x10_mrh.py:293:def standardize_blocks(P: list[np.ndarray]):
+src/x10_mrh.py:303:def lift_blocks(Z: list[np.ndarray], m: int, seed: int) -> list[np.ndarray]:
+src/x10_mrh.py:341:    def __init__(self, Z: np.ndarray, Y: np.ndarray):
+src/x10_mrh.py:363:    def weights(self, lam: float) -> np.ndarray:
+src/x10_mrh.py:375:def offline_solve(Z_fit, Y_fit, Z_val, y_val, Z_tst, y_tst, grid=GRID):
+src/x10_mrh.py:438:def _sub(idx: np.ndarray, n: int, rng) -> np.ndarray:
+src/x10_mrh.py:442:def _one_hot(y: np.ndarray, n_classes: int) -> np.ndarray:
+src/x10_mrh.py:446:def stage1_run_id(dataset, extractor, norm, env, extras, head) -> str:
+src/x10_mrh.py:451:def stage1_spec(cfg: dict, dataset: str, extractor: str, norm: str, env: bool,
+src/x10_mrh.py:467:def _scale_key(scale: dict) -> str:
+src/x10_mrh.py:474:def run_stage1(spec: dict, data=None) -> dict:
+src/x10_mrh.py:632:def stage2_run_id(dataset, extractor, norm, env, extras, head, order_idx,
+src/x10_mrh.py:638:def stage2_spec(cfg: dict, base: dict, order_idx: int) -> dict:
+src/x10_mrh.py:643:def _dual_gcv(Phi: np.ndarray, labels: np.ndarray, n_classes_seen: int,
+src/x10_mrh.py:709:def _phi_t_q(Phi: np.ndarray, Q: np.ndarray) -> np.ndarray:
+src/x10_mrh.py:721:def _dual_weights(decomp: dict, Phi: np.ndarray, lam: float) -> np.ndarray:
+src/x10_mrh.py:727:def _scores(Zb: np.ndarray, W: np.ndarray) -> np.ndarray:
+src/x10_mrh.py:740:def _add_bias32(Z: np.ndarray) -> np.ndarray:
+src/x10_mrh.py:750:def run_incremental(spec: dict, data=None) -> dict:
+src/x10_mrh.py:830:    def build(idx, X):
+src/x10_mrh.py:947:    def weights_at(lam: float) -> np.ndarray:
+src/x10_mrh.py:1063:def _append_results_jsonl(metrics: dict) -> None:
+src/x10_mrh.py:1114:def load_stage(results_dir, stage: int, dry: bool = False) -> list[dict]:
+src/x10_mrh.py:1125:def pick_variant(rows: list[dict], dataset: str, extractor: str) -> dict:
+src/x10_mrh.py:1137:def pick_best(rows: list[dict], dataset: str) -> dict:
+src/x10_mrh.py:1146:def _best_rows_by_extractor(rows: list[dict], dataset: str) -> list[dict]:
+src/x10_mrh.py:1156:def qualifying_configs(rows: list[dict], datasets) -> list[dict]:
+src/x10_mrh.py:1178:def _fmt_lam(m: dict) -> str:
+src/x10_mrh.py:1183:def write_report(results_dir, path, dry: bool = False) -> Path:
+src/x10_mrh.py:1274:def parse_int_list(spec: str) -> list[int]:
+src/x10_mrh.py:1290:def _git_hash() -> tuple[str, bool]:
+src/x10_mrh.py:1305:def _workers_for(dataset: str, extractor: str, cfg: dict) -> int:
+===
+"""Spec x5_perchannel: channel-identity-preserving MiniRocket (EXPLORATORY).
+
+Hypothesis (spec): multivariate MiniRocket sums random channel subsets inside
+each kernel, so a feature cannot say *which* of GrabMyo's 28 electrodes fired.
+Fix: univariate MiniRocket fitted per channel, features concatenated over
+channels, so every feature stays tied to one electrode.
+
+Probes:
+    R1  GrabMyo: per-channel univariate MiniRocket, 840 kernels per channel
+        (28 x 840 = 23,520 features) -> joint ridge.
+    R2  GrabMyo: R1 on [x, env] per channel (env = moving average of |x|,
+        window 8, edge-replicated), 420 kernels per series
+        (28 x 2 x 420 = 23,520 features) -> ridge.
+    R3  GrabMyo: best of R1/R2 by **val** accuracy -> standardize -> fixed
+        Gaussian R (d x M, N(0, 1/d), seeded) -> ReLU -> ridge, M = 20000.
+    R4  WISDM: R1/R2 analogues (3 channels; 3360 kernels per series, so
+        d ~ 10k / 20k), then the same lift on the better one.
+
+Protocol (same as x2 / x3 / x4): identity input norm, offline joint ridge on
+all fit data, one-hot targets, lambda chosen on val over the standard and
+extended grids, test used for reporting only, seed 0, threads <= 16.
+Reuses ``src/x1_offline.py`` / ``src/x2_probe.py`` / ``src/x4_grabmyo.py`` by
+import (ridge head, MiniRocket featurizer, envelope, lift, split).
+
+CLI:
+    uv run python -m src.x5_perchannel --datasets grabmyo,wisdm --probes R1-R4 \\
+        --threads 16 [--dry-run]
+
+Thread caps must be set before numpy/LAPACK/numba are imported, so only stdlib
+is imported at module level and ``--threads`` is pre-parsed from sys.argv.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+THREAD_ENV_VARS = (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "NUMBA_NUM_THREADS",
+)
+
+
+def _preparse_threads(argv):
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--threads", type=int, default=None)
+    known, _ = parser.parse_known_args(argv)
+    return known.threads
+
+
+_THREADS_ARG = _preparse_threads(sys.argv[1:])
+if _THREADS_ARG is not None:
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 120,320p src/x10_mrh.py
+GRID = np.logspace(-6, 7, 27)
+EXTRACTORS = ("MR", "HY128", "HY256", "MRH")
+NORMS = ("tscil", "identity")
+ENV_OPTS = (False, True)
+# variant tie-break order: tscil/env-off, tscil/env-on, identity/env-off, identity/env-on
+PICK_ORDER = tuple((n, e) for n in NORMS for e in ENV_OPTS)
+HEADS = ("A", "B20k", "B40k")
+AEON_MR_KERNELS_DEFAULT = 6250  # aeon 1.6.0 MultiRocket default n_kernels
+HYDRA_KERNELS = 8
+LIFT_M = 20_000
+LIFT_M_BEST = 40_000
+LIFT_BLOCK = 2048  # lift columns generated per block (memory bounded, seeded)
+N_CLASSES_PER_TASK = 2
+BASELINE_VAL = {"grabmyo": 72.76982378854625, "wisdm": 81.11353711790393}
+BASELINE_TEST = {"grabmyo": 73.11, "wisdm": 81.59}
+TRACE_REF = {"wisdm": 80.02, "grabmyo": 82.46}
+
+SCALE_FULL = {
+    "mr_kernels": AEON_MR_KERNELS_DEFAULT,
+    "hydra_kernels": HYDRA_KERNELS,
+    "hydra_groups": {"HY128": 128, "HY256": 256},
+    "lift_m": LIFT_M,
+    "lift_m_best": LIFT_M_BEST,
+}
+SCALE_DRY = {
+    "mr_kernels": 200,
+    "hydra_kernels": 2,
+    "hydra_groups": {"HY128": 8, "HY256": 16},
+    "lift_m": 400,
+    "lift_m_best": 600,
+}
+DRY_FIT, DRY_VAL, DRY_TEST = 500, 200, 400
+
+# dataset cache shared with forked workers (COW; looked up lazily by run_one)
+_DATA: dict[str, tuple] = {}
+
+
+# --------------------------------------------------------------------------- #
+# feature extractors (aeon MultiRocket / Hydra, reused x4 extras)
+# --------------------------------------------------------------------------- #
+def make_extractors(name: str, seed: int, scale: dict, mrh_groups: str = "HY128"):
+    """Unfitted aeon transformers for one extractor; MRH returns [MR, Hydra]."""
+    from aeon.transformations.collection.convolution_based import (
+        HydraTransformer,
+        MultiRocket,
+    )
+
+    assert name in EXTRACTORS, f"unknown extractor {name!r}"
+    assert mrh_groups in ("HY128", "HY256")
+
+    def mr():
+        # aeon defaults otherwise: max_dilations_per_kernel=32,
+        # n_features_per_kernel=4, normalise=False
+        return MultiRocket(
+            n_kernels=int(scale["mr_kernels"]), n_jobs=1, random_state=int(seed)
+        )
+
+    def hy(group_name):
+        return HydraTransformer(
+            n_kernels=int(scale["hydra_kernels"]),
+            n_groups=int(scale["hydra_groups"][group_name]),
+            n_jobs=1,
+            random_state=int(seed),
+            output_type="numpy",
+        )
+
+    if name == "MR":
+        return [mr()]
+    if name == "HY128":
+        return [hy("HY128")]
+    if name == "HY256":
+        return [hy("HY256")]
+    return [mr(), hy(mrh_groups)]
+
+
+def _fit_extractors(trs, X_fit: np.ndarray) -> None:
+    for tr in trs:
+        features.fit_transform(tr, X_fit)
+
+
+def _extract_with(trs, X: np.ndarray) -> np.ndarray:
+    """Concatenated float64 transform output for one (already prepared) block."""
+    return x1.featurize(trs, X)
+
+
+def hydra_group_of(extractor: str, mrh_groups: str) -> str:
+    if extractor == "HY256":
+        return "HY256"
+    if extractor == "MRH":
+        return mrh_groups
+    return "HY128"
+
+
+def extract_blocks(name: str, X_fit, X_val, X_tst, dataset: str, norm: str,
+                   env: bool, seed: int, scale: dict,
+                   mrh_groups: str = "HY128") -> tuple[list[np.ndarray], dict]:
+    """Fit one extractor on ``X_fit``; raw feature blocks for fit / val / test.
+
+    ``norm`` is the TSCIL per-sample normalisation or identity; ``env`` adds
+    ``[x, |x|, env]`` channels after the normalisation (x4 convention).
+    """
+    assert norm in NORMS and isinstance(env, (bool, np.bool_))
+    A = [x3._input_norm(norm, X, dataset) for X in (X_fit, X_val, X_tst)]
+    if env:
+        A = [x4.emg_channels(X) for X in A]
+    trs = make_extractors(name, seed, scale, mrh_groups)
+    _fit_extractors(trs, A[0])
+    per_tr = []
+    dims = []
+    for tr in trs:
+        Ztr = [features.transform(tr, X) for X in A]
+        dims.append(int(Ztr[0].shape[1]))
+        per_tr.append(Ztr)
+    n_d = int(sum(dims))
+    Z = [np.empty((A[i].shape[0], n_d), dtype=np.float64) for i in range(3)]
+    off = 0
+    for k, Ztr in enumerate(per_tr):
+        for i in range(3):
+            Z[i][:, off:off + dims[k]] = Ztr[i]
+        off += dims[k]
+    del per_tr
+    for i in range(3):
+        assert Z[i].shape == (A[i].shape[0], n_d) and np.isfinite(Z[i]).all()
+    meta = {
+        "d": n_d,
+        "d_per_extractor": dims,
+        "n_input_channels": int(A[0].shape[1]),
+        "n_transformers": len(trs),
+    }
+    return Z, meta
+
+
+def extras_stats(A_norm: np.ndarray) -> dict:
+    """Fit per-block standardisation statistics for the x4 Q2+Q3 extras."""
+    stats = {}
+    for label, fn in (("classic", x4.classic_emg_features),
+                      ("cov", x4.cov_tangent_features)):
+        P = fn(A_norm)
+        mean, std = x1.standardize_all(P)
+        stats[label] = (fn, mean, std)
+        del P
+    return stats
+
+
+def extras_apply(A_norm: np.ndarray, stats: dict) -> np.ndarray:
+    """Standardised classic + covariance block with frozen statistics."""
+    parts = []
+    for label in ("classic", "cov"):
+        fn, mean, std = stats[label]
+        parts.append(standardize_apply(fn(A_norm), mean, std))
+    out = np.hstack(parts)
+    assert out.shape[1] == sum(p.shape[1] for p in parts)
+    assert np.isfinite(out).all()
+    return out
+
+
+def add_extras(Z: list[np.ndarray], A_norm) -> tuple[list[np.ndarray], dict]:
+    """Append the standardised classic + covariance blocks to a feature set."""
+    assert len(Z) == 3 and len(A_norm) == 3
+    stats = extras_stats(A_norm[0])  # statistics from the fit block only
+    extra = [extras_apply(A_norm[i], stats) for i in range(3)]
+    n_d = int(Z[0].shape[1] + extra[0].shape[1])
+    out = [np.empty((Z[i].shape[0], n_d), dtype=np.float64) for i in range(3)]
+    for i in range(3):
+        out[i][:, :Z[i].shape[1]] = Z[i]
+        out[i][:, Z[i].shape[1]:] = extra[i]
+    del extra
+    for i in range(3):
+        assert out[i].shape[1] == n_d and np.isfinite(out[i]).all()
+    return out, {"extractor": int(Z[0].shape[1]),
+                 "extras": int(n_d - Z[0].shape[1])}
+
+
+def standardize_blocks(P: list[np.ndarray]):
+    """Standardise a block list in place with the fit-block statistics."""
+    mean, std = x1.standardize_all(P[0])
+    for i in range(len(P)):
+        P[i] -= mean
+        P[i] /= std
+    assert np.isfinite(P[0]).all() and np.isfinite(P[-1]).all()
+    return P, mean, std
+
+
+def lift_blocks(Z: list[np.ndarray], m: int, seed: int) -> list[np.ndarray]:
+    """Fixed Gaussian ReLU lift ``relu(Z R)``, columns generated in blocks.
+
+    ``R`` has iid N(0, 1/d) entries; each column block is drawn from a
+    deterministic seed derived from ``(seed, block offset)`` so that R never
+    has to exist as one d x m float64 array (MR has d ~ 50k: m=40k would be
+    ~16 GB).  This differs from ``x2.random_projection``'s single draw but is
+    still a valid seeded fixed projection (documented in the report).
+    """
+    d = int(Z[0].shape[1])
+    m = int(m)
+    assert d > 0 and m > 0 and 1 <= len(Z) <= 3
+    outs: list[list[np.ndarray]] = [[] for _ in Z]
+    for j0 in range(0, m, LIFT_BLOCK):
+        b = min(LIFT_BLOCK, m - j0)
+        rng = np.random.default_rng([int(seed), int(j0)])
+        R = rng.standard_normal((d, b)) / np.sqrt(float(d))
+        for i in range(len(Z)):
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,60p experiments/specs/x11_rocket_max.md && echo "=== x10b build_features" && sed -n 110,230p src/x10b_fast.py
+# Spec x11_rocket_max — original ROCKET (PPV + MAX) on GrabMyo (EXPLORATORY, offline)
+
+Hypothesis (user, 2026-11-26): MiniRocket's PPV-only pooling discards amplitude, which carries the GrabMyo
+gesture signal (evidence: raw input > per-time-step LayerNorm by ~4 pt; envelope and covariance/power
+features help; MultiRocket, also without MAX, does not help). Original ROCKET pools PPV and MAX, uses
+random normal weights and random biases (fully data-free transform).
+
+## Protocol
+Offline, GrabMyo, seed 0, identity input norm, 80/10/10 split as before, lambda on val over
+logspace(-6, 7, 27), test for reporting only. One process, 16 threads (aeon n_jobs=16; numba/BLAS 16).
+Reuse src/x10b_fast.py / src/x4_grabmyo.py / src/x8*.py by import; new code src/x11_rocket.py.
+aeon Rocket with normalise=False, n_kernels=10000 (-> 20,000 features: PPV + MAX per kernel).
+
+## Runs (in order; append one line per run to experiments/reports/x11_report.md)
+- K1 ROCKET on raw x, PPV+MAX, Head A (ridge, dual).
+- K2 ablation: same transform, PPV columns only / MAX columns only, Head A.
+- K3 ROCKET on [x, |x|, env] channels + x4 EMG/cov extras, Head A.
+- K4 K3 features -> ReLU lift M=20000 -> ridge (Head B).
+- K5 if K4 > 73.11 on VAL: K3 features -> lift M=40000, and MiniRocket 10k + ROCKET-MAX columns
+  concatenated + extras -> lift 20000.
+Baselines (same split): MiniRocket+extras Head A 65.83, lift20k 73.11; TRACE 82.46.
+
+Report columns: run | features | d | head | val | test | lambda (edge) | time.
+=== x10b build_features
+        from numba import set_num_threads
+
+        set_num_threads(int(threads))
+    except Exception:  # numba is imported by aeon before the first transform
+        pass
+
+
+def make_extractor(config: str, seed: int, threads: int, dry: bool):
+    """Unfitted aeon transformer for one config (n_jobs = all 16 threads)."""
+    assert config in CONFIGS
+    if config == "B1":
+        from aeon.transformations.collection.convolution_based import MultiRocket
+
+        kwargs = {"n_jobs": int(threads), "random_state": int(seed)}
+        if dry:
+            kwargs["n_kernels"] = DRY_MR_KERNELS
+        return MultiRocket(**kwargs)  # full run: aeon DEFAULT configuration
+
+    from aeon.transformations.collection.convolution_based import HydraTransformer
+
+    return HydraTransformer(
+        n_kernels=DRY_HYDRA_KERNELS if dry else HYDRA_KERNELS,
+        n_groups=DRY_HYDRA_GROUPS if dry else HYDRA_GROUPS,
+        n_jobs=int(threads),
+        random_state=int(seed),
+        output_type="numpy",
+    )
+
+
+def build_features(config: str, X_fit, X_val, X_tst, seed: int, threads: int,
+                   dry: bool):
+    """Standardised [extractor on x,|x|,env | classic EMG | cov] blocks."""
+    t0 = time.perf_counter()
+    A = [x4.emg_channels(X) for X in (X_fit, X_val, X_tst)]
+    assert A[0].shape[1] == 3 * X_fit.shape[1]
+    tr = make_extractor(config, seed, threads, dry)
+    features.fit_transform(tr, A[0])
+    Z = [features.transform(tr, X) for X in A]
+    d_extractor = int(Z[0].shape[1])
+    n_kernels = int(getattr(tr, "n_kernels", -1))
+    n_groups = int(getattr(tr, "n_groups", -1))
+    assert Z[1].shape[1] == Z[2].shape[1] == d_extractor
+    del A, tr
+    gc.collect()
+
+    # x4 Q3 extras from the raw identity-norm signal
+    A_norm = [np.asarray(X, dtype=np.float32) for X in (X_fit, X_val, X_tst)]
+    Z, ex_dims = x10.add_extras(Z, A_norm)
+    del A_norm
+    d_pre = int(Z[0].shape[1])
+    Z, _, _ = x10.standardize_blocks(Z)
+    d = int(Z[0].shape[1])
+    assert d == d_pre == d_extractor + ex_dims["extras"]
+    meta = {
+        "d_extractor": d_extractor,
+        "extras_dims": ex_dims,
+        "d_pre": d_pre,
+        "n_input_channels": int(3 * X_fit.shape[1]),
+        "n_kernels": n_kernels,
+        "n_groups": n_groups,
+        "transform_sec": float(time.perf_counter() - t0),
+    }
+    return Z, meta
+
+
+# --------------------------------------------------------------------------- #
+# heads
+# --------------------------------------------------------------------------- #
+def solve_dual(Z_fit, Y_fit, Z_val, y_val, Z_tst, y_tst) -> dict:
+    """Exact ridge from the n x n dual Gram; lambda chosen on val (x10 grid)."""
+    d = int(Z_fit.shape[1])
+    t0 = time.perf_counter()
+    ridge = x10.DualRidge(Z_fit, Y_fit)
+    accs = []
+    for lam in GRID:
+        W = ridge.weights(float(lam))
+        pred = np.argmax(Z_val @ W[:d] + W[d], axis=1)
+        accs.append(accuracy(pred, y_val))
+    idx = select_lambda(accs, GRID)          # ties -> larger lambda
+    lam = float(GRID[idx])
+    W = ridge.weights(lam)
+    pred_tst = np.argmax(Z_tst @ W[:d] + W[d], axis=1)
+    out = {
+        "solver": "dual",
+        "d": d,
+        "lambda": lam,
+        "lambda_idx": int(idx),
+        "edge": bool(idx == 0 or idx == len(GRID) - 1),
+        "val_acc": float(accs[idx]),
+        "val_accs": [float(a) for a in accs],
+        "test_acc": float(accuracy(pred_tst, y_tst)),
+        "head_sec": float(time.perf_counter() - t0),
+    }
+    del ridge, W
+    gc.collect()
+    return out
+
+
+def solve_lift(Z, y_fit, y_val, y_tst, n_classes: int, seed: int, m: int) -> dict:
+    """ReLU lift M -> standardised -> common ridge (x4 Q4 / x10 head B recipe)."""
+    t0 = time.perf_counter()
+    L = x10.lift_blocks(Z, int(m), seed)
+    t_lift = float(time.perf_counter() - t0)
+    L, _, _ = x10.standardize_blocks(L)      # x4 Q4: head standardises the lift
+    Y = x10._one_hot(y_fit, n_classes)
+    res = x10.offline_solve(L[0], Y, L[1], y_val, L[2], y_tst, grid=GRID)
+    res["lift_sec"] = t_lift
+    del L, Y
+    gc.collect()
+    return res
+
+
+# --------------------------------------------------------------------------- #
+# report / records
+# --------------------------------------------------------------------------- #
+def _open_locked(path: Path):
+    import fcntl
+
+    fh = open(path, "a+")
+    fcntl.flock(fh, fcntl.LOCK_EX)
+    return fh
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json
+m=json.load(open('results/raw_x4/grabmyo_Q4_s0/metrics.json'))
+print('edge_ext',m['edge_ext'],'lam_ext',m['lambda_ext'],'val',m['val_acc_ext'],'test',m['acc_ext'])
+print('val_accs_ext',[round(a,2) for a in m['val_accs_ext']])
+print('grid_ext',[f'{g:.4g}' for g in m['grid_ext']])
+print('solver',m['solver'],'n_fit',m['n_fit'],'d',m['d'])
+" && free -g && df -h /mnt5/home/hadar/projects/minirocket-incremental-learning | tail -1 && du -sh cache 2>/dev/null; ls -la gpu 2>/dev/null
+edge_ext False lam_ext 10000.0 val 72.76982378854625 test 73.11461794019934
+val_accs_ext [51.38, 51.38, 51.38, 51.38, 51.4, 51.43, 51.54, 51.84, 52.56, 54.63, 58.4, 64.56, 69.41, 72.66, 72.77, 70.65, 66.38, 62.09, 56.83, 52.06, 45.13]
+grid_ext ['0.001', '0.003162', '0.01', '0.03162', '0.1', '0.3162', '1', '3.162', '10', '31.62', '100', '316.2', '1000', '3162', '1e+04', '3.162e+04', '1e+05', '3.162e+05', '1e+06', '3.162e+06', '1e+07']
+solver primal n_fit 28888 d 20000
+               total        used        free      shared  buff/cache   available
+Mem:             251          50         184           2          16         196
+Swap:              1           1           0
+/dev/nvme0n1     14T   14T  159G  99% /mnt5
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat .gitignore 2>/dev/null; echo "=== tests" && ls tests && echo "=== uv python" && uv python list 2>&1 | head -8 && echo "=== torch idx" && (curl -s --max-time 20 https://download.pytorch.org/whl/cu121/torch/ | grep -o 'torch-2\.[0-9]*\.[0-9]*%2Bcu121-cp311-cp311-linux_x86_64.whl' | sort -u | tail -8)
+# downloaded / processed TSCIL data (never commit)
+data/
+result/
+experiments/logs/
+experiments/pids/
+
+# third-party code, keep only the provenance note
+third_party/*
+!third_party/README.md
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+=== tests
+conftest.py
+__pycache__
+test_data.py
+test_features.py
+test_head.py
+test_make_tables.py
+test_n1.py
+test_x10.py
+test_x1.py
+test_x2.py
+test_x3.py
+test_x4.py
+test_x5.py
+test_x6.py
+test_x7.py
+test_x8.py
+test_x9.py
+=== uv python
+cpython-3.15.0rc2-linux-x86_64-gnu                 <download available>
+cpython-3.15.0rc2+freethreaded-linux-x86_64-gnu    <download available>
+cpython-3.14.8-linux-x86_64-gnu                    /home/hadar/.local/share/uv/python/cpython-3.14-linux-x86_64-gnu/bin/python3.14
+cpython-3.14.8+freethreaded-linux-x86_64-gnu       <download available>
+cpython-3.13.16-linux-x86_64-gnu                   <download available>
+cpython-3.13.16+freethreaded-linux-x86_64-gnu      <download available>
+cpython-3.12.15-linux-x86_64-gnu                   /home/hadar/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python3.12
+cpython-3.11.17-linux-x86_64-gnu                   /home/hadar/.local/share/uv/python/cpython-3.11-linux-x86_64-gnu/bin/python3.11
+=== torch idx
+torch-2.2.1%2Bcu121-cp311-cp311-linux_x86_64.whl
+torch-2.2.2%2Bcu121-cp311-cp311-linux_x86_64.whl
+torch-2.3.0%2Bcu121-cp311-cp311-linux_x86_64.whl
+torch-2.3.1%2Bcu121-cp311-cp311-linux_x86_64.whl
+torch-2.4.0%2Bcu121-cp311-cp311-linux_x86_64.whl
+torch-2.4.1%2Bcu121-cp311-cp311-linux_x86_64.whl
+torch-2.5.0%2Bcu121-cp311-cp311-linux_x86_64.whl
+torch-2.5.1%2Bcu121-cp311-cp311-linux_x86_64.whl
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nvidia-smi 2>&1 | head -20; echo "=== running"; ps -eo pid,etime,pcpu,cmd | grep -E "src\.(x10b_fast|x11_rocket)" | grep -v grep | head; echo "=== lock"; ls -la uv.lock .venv 2>/dev/null | head -3
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+=== running
+3781090    01:59:56  0.0 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run python -m src.x10b_fast --threads 16 > experiments/logs/x10b.log 2>&1 & echo $! > experiments/pids/x10b.pid && sleep 45 && cat experiments/pids/x10b.pid && tail -n 8 experiments/logs/x10b.log && ps -p $(cat experiments/pids/x10b.pid) -o pid,etime,pcpu,rss,stat --no-headers
+3781092    01:59:56  0.0 uv run python -m src.x10b_fast --threads 16
+3781098    01:59:56 1305 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.x10b_fast --threads 16
+=== lock
+-rw-rw-r-- 1 hadar hadar 229241 Nov 25 19:40 uv.lock
+
+.venv:
+> build · deepseek-v4.1-flash
+[0m$ [0mnvidia-smi -i 0 --query-gpu=driver_version,name,memory.total --format=csv,noheader; echo "---"; nvidia-smi -i 0 --query-compute-apps=pid,used_memory --format=csv,noheader
+560.35.03, NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+---
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && .venv/bin/python -c "
+import numpy, scipy, sklearn, aeon, numba, sys
+print(sys.version.split()[0], 'numpy', numpy.__version__, 'scipy', scipy.__version__, 'sklearn', sklearn.__version__, 'aeon', aeon.__version__, 'numba', numba.__version__)
+"
+3.11.17 numpy 2.4.6 scipy 1.17.1 sklearn 1.9.1 aeon 1.6.0 numba 0.68.1
+> build · deepseek-v4.1-flash
+[0m← [0mWrite gpu/pyproject.toml
+Created file successfully: gpu/pyproject.toml
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu && uv sync 2>&1 | tail -15
+Command moved to the background (shell ID: sh_218a4a8e7001pdGnrbbPqG0cv9).
+PID: 3900346
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_218a4a8e7001pdGnrbbPqG0cv9.out
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def featurize" -A 20 src/x1_offline.py && grep -n "def _input_norm" -A 12 src/x3_wide_lift.py && grep -n "def load_dataset" -A 25 src/tscil_data.py && grep -n "^DATASETS" -A 30 src/tscil_data.py | head -40
+252:def featurize(trs, X: np.ndarray) -> np.ndarray:
+253-    """Concatenate the float64 feature blocks of every fitted transform."""
+254-    X = np.asarray(X, dtype=np.float32)
+255-    assert X.ndim == 3 and np.isfinite(X).all()
+256-    blocks = [np.asarray(tr.transform(X), dtype=np.float64) for tr in trs]
+257-    Z = blocks[0] if len(blocks) == 1 else np.hstack(blocks)
+258-    assert Z.ndim == 2 and Z.shape[0] == X.shape[0] and np.isfinite(Z).all()
+259-    return Z
+260-
+261-
+262-# --------------------------------------------------------------------------- #
+263-# one run
+264-# --------------------------------------------------------------------------- #
+265-def _append_results_jsonl(metrics: dict) -> None:
+266-    """One JSON line per run in experiments/results.jsonl (flock-protected)."""
+267-    import fcntl
+268-
+269-    path = REPO_ROOT / "experiments" / "results.jsonl"
+270-    path.parent.mkdir(parents=True, exist_ok=True)
+271-    line = json.dumps({
+272-        "run_id": metrics["run_id"],
+118:def _input_norm(norm: str, X: np.ndarray, dataset: str) -> np.ndarray:
+119-    """TSCIL-normalised (``features.normalize_input``) or identity input."""
+120-    assert norm in NORMS, f"unknown input norm {norm!r}"
+121-    if norm == "identity":
+122-        X = np.asarray(X, dtype=np.float32)
+123-        assert X.ndim == 3 and np.isfinite(X).all()
+124-        return X
+125-    return features.normalize_input(X, dataset)
+126-
+127-
+128-def lift_block(dataset: str, X_fit, X_val, X_tst, m: int, seed: int,
+129-               norm: str, n_kernels: int = MINI_KERNELS):
+130-    """MiniRocket -> standardise -> relu(Phi R): blocks (fit, val, test).
+127:def load_dataset(name: str):
+128-    """Return ``(X_train, y_train, X_test, y_test)`` for one benchmark dataset.
+129-
+130-    ``X`` arrays are float32 ``(N, C, L)``; labels are int64 in the canonical
+131-    dataset label space ``0..C-1`` (not yet permuted into a task order).
+132-    ``X_test`` is the official TSCIL test split, used for evaluation only.
+133-    """
+134-    info = _info(name)
+135-    root = _DATA_ROOT / info["dir"]
+136-    expected = (info["length"], info["channels"])
+137-
+138-    X_train = _as_float32_NCL(_load_pkl(root / "x_train.pkl"), f"{name}/train", expected)
+139-    y_train = _as_int_labels(_load_pkl(root / "state_train.pkl"), f"{name}/train", info["n_classes"])
+140-    X_test = _as_float32_NCL(_load_pkl(root / "x_test.pkl"), f"{name}/test", expected)
+141-    y_test = _as_int_labels(_load_pkl(root / "state_test.pkl"), f"{name}/test", info["n_classes"])
+142-
+143-    if len(X_train) != len(y_train) or len(X_test) != len(y_test):
+144-        raise AssertionError(f"{name}: sample/label count mismatch")
+145-    return X_train, y_train, X_test, y_test
+146-
+147-
+148-def load_val_set(name: str):
+149-    """Return ``(X_val, y_val)`` when the benchmark ships a separate val split.
+150-
+151-    Only HAR and UWave have ``x_val.pkl`` (10% of the official TRAIN split,
+152-    ``train_test_split(..., test_size=0.1, random_state=0)``); they are used as
+50:DATASETS = {
+51-    "har": dict(
+52-        dir="HAR_inertial", n_classes=6, n_tasks=3, n_tasks_val=3,
+53-        length=128, channels=9, preset_order=list(range(6)),
+54-        official_test="UCI HAR fixed train/test split (test set untouched)",
+55-    ),
+56-    "uwave": dict(
+57-        dir="UWave", n_classes=8, n_tasks=4, n_tasks_val=4,
+58-        length=315, channels=3, preset_order=[0, 2, 1, 3, 4, 6, 5, 7],
+59-        official_test="UEA UWaveGestureLibraryAll fixed TRAIN/TEST split",
+60-    ),
+61-    "dailysports": dict(
+62-        dir="DailySports", n_classes=18, n_tasks=9, n_tasks_val=3,
+63-        length=125, channels=45, preset_order=list(range(18)),
+64-        official_test="no official split: 75/25 stratified (random_state=0)",
+65-    ),
+66-    "wisdm": dict(
+67-        dir="WISDM", n_classes=18, n_tasks=9, n_tasks_val=3,
+68-        length=200, channels=3, preset_order=list(range(18)),
+69-        official_test="no official split: 75/25 stratified (random_state=0)",
+70-    ),
+71-    "grabmyo": dict(
+72-        dir="GRABMyo", n_classes=16, n_tasks=8, n_tasks_val=3,
+73-        length=128, channels=28, preset_order=list(range(16)),
+74-        official_test="no official split: 75/25 stratified (random_state=0)",
+75-    ),
+76-}
+77-
+78-for _info in DATASETS.values():
+79-    _info["classes_per_task"] = _info["n_classes"] // _info["n_tasks"]
+80-    _info["n_tasks_exp"] = (
+> build · deepseek-v4.1-flash
+[0m← [0mWrite src/featcache.py
+Created file successfully: src/featcache.py
+> build · deepseek-v4.1-flash
+[0m← [0mWrite src/gpu_ridge.py
+Created file successfully: src/gpu_ridge.py
+> build · deepseek-v4.1-flash
+[0m← [0mWrite src/gpu_ridge.py
+Wrote file successfully: src/gpu_ridge.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/gpu_ridge.py
+Index: src/gpu_ridge.py
+===================================================================
+--- src/gpu_ridge.py
++++ src/gpu_ridge.py
+@@ -302,26 +302,25 @@
+     checks = eig_checks(src, U, w)
+     del src
+ 
+     t0 = time.perf_counter()
+-    Zv = _to_gpu(Z_val, device).to(U.dtype)
+-    Zt = _to_gpu(Z_tst, device).to(U.dtype)
+     if mode == "primal":
++        Zv = _to_gpu(Z_val, device).to(U.dtype)
++        Zt = _to_gpu(Z_tst, device).to(U.dtype)
+         Vval = _gemm(_with_bias(Zv), U)
+         Vtst = _gemm(_with_bias(Zt), U)
++        del Zv, Zt
+     else:
+-        Vval = _gemm(_gemm(_with_bias(Zv), _with_bias(Zt).new_empty(0, 0))
+-                     if False else _linear_kernel(Zv, Z_fit_t := None, device),
+-                     U) if False else None
+-    if mode == "dual":
+-        Zfit = _to_gpu(Z_fit, device).to(U.dtype)
+-        Kval = _gemm(_with_bias(Zv), _with_bias(Zfit).T)
+-        Ktst = _gemm(_with_bias(Zt), _with_bias(Zfit).T)
+-        del Zfit
+-        Vval = _gemm(Kval, U)
+-        Vtst = _gemm(Ktst, U)
++        # dual linear kernel: K_val = Zb_val Zb_fit^T, built in float32
++        Zfit32 = _to_gpu(Z_fit, device)
++        Zv32 = _to_gpu(Z_val, device)
++        Zt32 = _to_gpu(Z_tst, device)
++        Kval = _gemm(_with_bias(Zv32), _with_bias(Zfit32).T)
++        Ktst = _gemm(_with_bias(Zt32), _with_bias(Zfit32).T)
++        del Zfit32, Zv32, Zt32
++        Vval = _gemm(Kval.to(U.dtype), U)
++        Vtst = _gemm(Ktst.to(U.dtype), U)
+         del Kval, Ktst
+-    del Zv, Zt
+     res = _grid_from_eig(U, w, C, Vval, Vtst, y_val, y_tst, lambdas)
+     t_grid = time.perf_counter() - t0
+     res.update({
+         "solver": f"{mode}_eigh", "mode": mode, "d": int(d), "n_fit": int(n),
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/gpu_ridge.py
+Index: src/gpu_ridge.py
+===================================================================
+--- src/gpu_ridge.py
++++ src/gpu_ridge.py
+@@ -442,27 +442,27 @@
+ # arc-cosine kernel ridge
+ # --------------------------------------------------------------------------- #
+ def _arc_cosine_block(S: torch.Tensor, n2_a: torch.Tensor, n2_b: torch.Tensor,
+                       d: int) -> torch.Tensor:
+-    """K1 on an fp64 inner-product block S = A B^T (in place-ish, fp64)."""
++    """K1 on an fp64 inner-product block S = A B^T.
++
++    k(a, b) = (|a| |b| / (2 pi d)) (sin t + (pi - t) cos t), t = angle(a, b).
++    """
+     na = torch.sqrt(n2_a)
+     nb = torch.sqrt(n2_b)
+     S /= na[:, None]
+     S /= nb[None, :]
+     S.clamp_(-1.0, 1.0)
+-    T = torch.arccos(S)
+-    sin_t = torch.sqrt(torch.clamp(1.0 - S * S, min=0.0))
+-    del S
++    C = S
++    T = torch.arccos(C)
++    sin_t = torch.sqrt(torch.clamp(1.0 - C * C, min=0.0))
+     T -= np.pi
+-    T *= -torch.arccos(torch.zeros(1, device=T.device)).new_tensor(0.0) + 1.0 \
+-        if False else -T.new_tensor(1.0)
+-    # T currently = arccos(C) - pi ; C is gone, recompute cos from T
+-    C = torch.cos(T + np.pi)
+     T *= -C
+     T += sin_t
+-    del sin_t, C
++    del sin_t
+     T *= (na / (2.0 * np.pi * float(d)))[:, None]
+     T *= nb[None, :]
++    assert bool(torch.isfinite(T).all())
+     return T
+ 
+ 
+ def arccos_kernel_blocks(Z_fit, Z_val, Z_tst, device, row_block: int = 2048,
+
+> build · deepseek-v4.1-flash
+[0m← [0mWrite src/gpu_probe.py
+Created file successfully: src/gpu_probe.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/gpu_probe.py
+Index: src/gpu_probe.py
+===================================================================
+--- src/gpu_probe.py
++++ src/gpu_probe.py
+@@ -145,9 +145,9 @@
+         "scale": dict(featcache.SCALE_DRY if dry else featcache.SCALE_FULL),
+         "aeon_version": getattr(aeon, "__version__", "unknown"),
+     }
+     if dry:
+-        cfg["scale"]["lift_m"] = 800
++        cfg["scale"]["lift_m"] = 300
+ 
+     t_start = time.perf_counter()
+     blocks = featcache.dev_split(args.dataset, args.seed, dry)
+     t_split = time.perf_counter() - t_start
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run --project gpu python -c "
+import torch, numpy as np, aeon, sys
+print('py', sys.version.split()[0], 'torch', torch.__version__, 'cuda', torch.version.cuda, 'avail', torch.cuda.is_available(), torch.cuda.device_count())
+print('numpy', np.__version__, 'aeon', aeon.__version__)
+print(torch.cuda.get_device_name(0), torch.cuda.mem_get_info(0))
+a = torch.randn(64,64, device='cuda', dtype=torch.float64); w,v = torch.linalg.eigh(a.double()@a.double().T); print('eigh ok', w.dtype, float(w.sum()))
+print('fp64 tflops test', torch.backends.cuda.matmul.allow_tf32)
+" 2>&1 | tail -10
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+py 3.11.17 torch 2.5.1+cu121 cuda 12.1 avail True 6
+numpy 2.4.6 aeon 1.6.0
+NVIDIA GeForce RTX 2080 Ti (11023745024, 11350769664)
+eigh ok torch.float64 3974.3671777686855
+fp64 tflops test False
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/gpu_ridge.py
+Index: src/gpu_ridge.py
+===================================================================
+--- src/gpu_ridge.py
++++ src/gpu_ridge.py
+@@ -56,17 +56,26 @@
+     return int(out.splitlines()[0])
+ 
+ 
+ def select_device(gpu_id: int, max_used_mib: int = MAX_USED_MIB):
+-    """Check the GPU is free, bind torch to it; return (device, info)."""
++    """Check the GPU is free, bind torch to it; return (device, info).
++
++    The physical id (nvidia-smi numbering) is mapped through
++    ``CUDA_VISIBLE_DEVICES``; torch then sees it as ``cuda:0``.
++    """
+     used = gpu_memory_used_mib(gpu_id)
+     if used > int(max_used_mib):
+         raise RuntimeError(
+             f"GPU {gpu_id} already uses {used} MiB > {max_used_mib} MiB "
+             f"(spec x12_gpu); pick another GPU")
++    vis = os.environ.get("CUDA_VISIBLE_DEVICES")
++    if vis is not None and vis.strip() not in (str(int(gpu_id)),):
++        raise RuntimeError(
++            f"CUDA_VISIBLE_DEVICES={vis!r} conflicts with --gpu {gpu_id}")
++    os.environ["CUDA_VISIBLE_DEVICES"] = str(int(gpu_id))
+     if not torch.cuda.is_available():
+         raise RuntimeError("torch reports no CUDA device (use the gpu/ project)")
+-    device = torch.device(f"cuda:{int(gpu_id)}")
++    device = torch.device("cuda:0")
+     torch.cuda.set_device(device)
+     torch.set_grad_enabled(False)
+     torch.backends.cuda.matmul.allow_tf32 = False
+     torch.backends.cudnn.allow_tf32 = False
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/gpu_ridge.py
+Index: src/gpu_ridge.py
+===================================================================
+--- src/gpu_ridge.py
++++ src/gpu_ridge.py
+@@ -29,8 +29,9 @@
+ """
+ 
+ from __future__ import annotations
+ 
++import os
+ import subprocess
+ import time
+ 
+ import numpy as np
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run --project gpu python - <<'EOF' 2>&1 | tail -20
+import os, numpy as np, torch
+os.environ["CUDA_VISIBLE_DEVICES"]="0"
+from src import gpu_ridge as gr
+from src import x7_kernel_ceiling as x7
+
+rng = np.random.default_rng(0)
+A = rng.standard_normal((37, 11))
+B = rng.standard_normal((23, 11))
+S = torch.from_numpy(A @ B.T).cuda().double()
+n2a = torch.from_numpy((A*A).sum(1)).cuda().double()
+n2b = torch.from_numpy((B*B).sum(1)).cuda().double()
+K_gpu = gr._arc_cosine_block(S, n2a, n2b, 11).cpu().numpy()
+K_cpu = x7.arc_cosine_kernel(A, B)
+print("arccos kernel max abs diff:", np.abs(K_gpu-K_cpu).max())
+
+# rbf check via x7 formula not implemented; check cholesky out= pattern
+K = torch.from_numpy(x7.arc_cosine_kernel(rng.standard_normal((300,11)), rng.standard_normal((300,11)))[:300,:300]).cuda().float()
+A2 = K.clone(); A2.diagonal().add_(1e-3)
+try:
+    torch.linalg.cholesky(A2, out=A2)
+    print("in-place cholesky OK")
+except Exception as e:
+    print("in-place cholesky FAILED:", type(e).__name__, str(e)[:120])
+print("cholesky residual", float(torch.linalg.norm(A2@A2.T - K.diagonal().add(0)*0 - torch.eye(300,device='cuda')*0 - K)/torch.linalg.norm(K)))
+EOF
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+arccos kernel max abs diff: 3.3306690738754696e-16
+in-place cholesky FAILED: _LinAlgError linalg.cholesky: The factorization could not be completed because the input is not positive-definite (the leading minor 
+cholesky residual nan
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run --project gpu python - <<'EOF' 2>&1 | tail -8
+import os, numpy as np, torch
+os.environ["CUDA_VISIBLE_DEVICES"]="0"
+torch.cuda.init()
+n=2000
+X = torch.randn(n, 50, device='cuda', dtype=torch.float64)
+K = (X@X.T).float()   # PSD, low rank
+A = K.clone(); A.diagonal().add_(1.0)
+try:
+    torch.linalg.cholesky(A, out=A)
+    print("in-place cholesky OK; residual", float(torch.linalg.norm(A@A.T - (K+torch.eye(n,device='cuda')))/torch.linalg.norm(K)))
+except Exception as e:
+    print("failed:", type(e).__name__, str(e)[:150])
+# jitter tolerance: min eig of arccos K
+EOF
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+in-place cholesky OK; residual 4.904168235952966e-07
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run --project gpu python -m src.gpu_probe --dataset grabmyo --features x4q3 --head lift --gpu 2 --dry-run 2>&1 | tail -8
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/gpu_ridge.py", line 425, in solve_lift_ridge
+    Vval.append(_gemm(L.to(U.dtype), U))
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/gpu_ridge.py", line 173, in _gemm
+    out = A @ B
+          ~~^~~
+RuntimeError: mat1 and mat2 shapes cannot be multiplied (400x300 and 301x301)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+import re
+p='src/gpu_ridge.py'
+s=open(p).read()
+s=s.replace("        Vval.append(_gemm(L.to(U.dtype), U))","        Vval.append(_gemm(_with_bias(L.to(U.dtype)), U))")
+s=s.replace("        Vtst.append(_gemm(L.to(U.dtype), U))","        Vtst.append(_gemm(_with_bias(L.to(U.dtype)), U))")
+open(p,'w').write(s)
+EOF
+grep -n "_with_bias(L.to" src/gpu_ridge.py
+425:        Vval.append(_gemm(_with_bias(L.to(U.dtype)), U))
+433:        Vtst.append(_gemm(_with_bias(L.to(U.dtype)), U))
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run --project gpu python -m src.gpu_probe --dataset grabmyo --features x4q3 --head lift --gpu 2 --dry-run 2>&1 | tail -6 && echo "=== arccos" && timeout 900 uv run --project gpu python -m src.gpu_probe --dataset grabmyo --features x4q3 --head arccos --gpu 2 --dry-run 2>&1 | tail -6 && echo "=== ridge" && timeout 900 uv run --project gpu python -m src.gpu_probe --dataset grabmyo --features x4q3 --head ridge --gpu 2 --dry-run 2>&1 | tail -6
+B = _gemm(U.T, C)
+        ^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/gpu_ridge.py", line 173, in _gemm
+    out = A @ B
+          ~~^~~
+RuntimeError: expected mat1 and mat2 to have the same dtype, but got: double != float
+=== arccos
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0_dry d=1218
+[x12] features=x4q3 d=1218 n=400/400/1000 cache=hit feat_time=0.1s
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x12] gpu=2 NVIDIA GeForce RTX 2080 Ti free=10667MiB torch=2.5.1+cu121/cu12.1
+[x12] grabmyo_x4q3_arccos_s0_dry: d=1218 solver=arccos_dual_eigh eigh=torch.float64 val=40.75 test=43.10 macro=42.05 lam=0.3162 head=0.9s total=5.1s peak=36MiB ACCEPT=FAIL (ref 82.86 +-0.3, diff -39.76)
+=== ridge
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0_dry d=1218
+[x12] features=x4q3 d=1218 n=400/400/1000 cache=hit feat_time=0.1s
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x12] gpu=2 NVIDIA GeForce RTX 2080 Ti free=10667MiB torch=2.5.1+cu121/cu12.1
+[x12] grabmyo_x4q3_ridge_s0_dry: d=1218 solver=primal_eigh eigh=torch.float64 val=40.75 test=42.30 macro=41.08 lam=3162 head=0.7s total=4.9s peak=82MiB
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/gpu_ridge.py
+Index: src/gpu_ridge.py
+===================================================================
+--- src/gpu_ridge.py
++++ src/gpu_ridge.py
+@@ -249,9 +249,9 @@
+ 
+ def _grid_from_eig(U, w, C, Vval_e, Vtst_e, y_val, y_tst, lambdas):
+     """Val accuracy for every lambda from one decomposition; test at the best."""
+     lambdas = np.asarray(lambdas, dtype=np.float64)
+-    B = _gemm(U.T, C)
++    B = _gemm(U.T, C.to(U.dtype))
+     val_accs = []
+     for lam in lambdas:
+         S = _gemm(Vval_e * (1.0 / (w + float(lam)))[None, :], B)
+         val_accs.append(accuracy(np.argmax(S.detach().cpu().numpy(), axis=1),
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run --project gpu python -m src.gpu_probe --dataset grabmyo --features x4q3 --head lift --gpu 2 --dry-run 2>&1 | tail -3
+warnings.warn("Can't initialize NVML")
+[x12] gpu=2 NVIDIA GeForce RTX 2080 Ti free=10667MiB torch=2.5.1+cu121/cu12.1
+[x12] grabmyo_x4q3_lift_M20000_s0_dry: d=1218 solver=primal_lift_eigh eigh=torch.float64 val=31.50 test=32.70 macro=31.61 lam=1000 head=1.0s total=4.2s peak=26MiB ACCEPT=FAIL (ref 73.11 +-0.3, diff -40.41)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nproc && uptime && cat experiments/pids/*.pid 2>/dev/null | head
+40
+ 18:25:41 up 227 days,  6:16, 25 users,  load average: 49.48, 46.28, 39.79
+2104491
+2111932
+2077828
+2104490
+2077826
+2277952
+2172844
+2642693
+2820334
+2189968
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+p='src/gpu_probe.py'
+s=open(p).read()
+s=s.replace("""    t0 = time.perf_counter()
+    if args.head == "ridge":""","""    m_used = None
+    t0 = time.perf_counter()
+    if args.head == "ridge":""")
+s=s.replace("""    elif args.head == "lift":
+        m = int(cfg["scale"]["lift_m"]) if dry else int(args.M)""","""    elif args.head == "lift":
+        m = int(cfg["scale"]["lift_m"]) if dry else int(args.M)
+        m_used = m""")
+s=s.replace("""    m_used = int(args.M) if args.head == "lift" else None
+    key = _acceptance_key(args.features, args.head, m_used)""","""    key = None if dry else _acceptance_key(args.features, args.head, m_used)""")
+open(p,'w').write(s)
+EOF
+grep -n "m_used" src/gpu_probe.py
+179:    m_used = None
+186:        m_used = m
+204:    key = None if dry else _acceptance_key(args.features, args.head, m_used)
+220:              + (f"_M{m_used}" if m_used else "") + f"_s{args.seed}"
+226:        "features": args.features, "head": args.head, "M": m_used,
+265:                       "head": args.head, "M": m_used, "seed": int(args.seed),
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run --project gpu python -m src.featcache --dataset grabmyo --features x4q3 --seed 0 --threads 8 > experiments/logs/x12_featcache.log 2>&1 &
+echo $! > experiments/pids/x12_featcache.pid; sleep 20; tail -n 5 experiments/logs/x12_featcache.log; ps -p $(cat experiments/pids/x12_featcache.pid) -o pid,etime,stat --no-headers
+3915602       00:21 S
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+p='src/gpu_ridge.py'
+s=open(p).read()
+
+# 1) eig_checks: compare eigh in the used dtype vs fp64 on the submatrix
+old = """    S = src["sub"]
+    if S.shape[0] >= 8:
+        w32 = torch.linalg.eigvalsh(S)
+        w64 = torch.linalg.eigvalsh(S.to(torch.float64))"""
+new = """    S = src["sub"]
+    if S.shape[0] >= 8:
+        w32 = torch.linalg.eigvalsh(S.to(U.dtype))
+        w64 = torch.linalg.eigvalsh(S.to(torch.float64))"""
+assert old in s
+s = s.replace(old, new)
+
+# 2) rewrite the Cholesky branch of solve_kernel_ridge
+start = s.index("    else:\n        # documented fallback: same linear system, one Cholesky per lambda")
+end = s.index("    res = {\"lambda\": lam, \"lambda_idx\": int(idx),")
+new_branch = '''    else:
+        # documented fallback: same linear system, one Cholesky per lambda
+        t0 = time.perf_counter()
+
+        def _factor(mat, lam):
+            A = mat.clone()
+            A.diagonal().add_(float(lam))
+            try:
+                torch.linalg.cholesky(A, out=A)      # in place: halves memory
+                return A
+            except RuntimeError:
+                del A
+                A = mat.clone()
+                A.diagonal().add_(float(lam))
+                return torch.linalg.cholesky(A)
+
+        val_accs = []
+        for lam in lambdas:
+            L = _factor(K, lam)
+            alpha = torch.cholesky_solve(Yg, L)
+            S = _gemm(Kval, alpha)
+            val_accs.append(accuracy(np.argmax(S.detach().cpu().numpy(),
+                                               axis=1), y_val))
+            del L, alpha, S
+        idx = select_lambda(val_accs, lambdas)
+        lam = float(lambdas[idx])
+        L = _factor(K, lam)
+        alpha = torch.cholesky_solve(Yg, L)
+        pred = np.argmax(_gemm(Ktst, alpha).detach().cpu().numpy(), axis=1)
+        resid = float((torch.linalg.norm(
+            _gemm(L, _gemm(L.T, alpha)) - Yg)
+            / torch.linalg.norm(Yg)).item())
+        del L, alpha, K
+        S = src["sub"]
+        w32 = torch.linalg.eigvalsh(S)
+        w64 = torch.linalg.eigvalsh(S.to(torch.float64))
+        dev = (w32.to(torch.float64) - w64).abs().max()
+        checks = {"min_eig_sub": float(w64.min().item()),
+                  "max_eig_sub": float(w64.max().item()),
+                  "sub_eig_max_abs_dev": float(dev.item()),
+                  "chol_residual_rel": resid}
+        solver = f"{tag}_dual_chol"
+        times = {"chol_grid": float(time.perf_counter() - t0)}
+        del src
+
+'''
+s = s[:start] + new_branch + s[end:]
+open(p,'w').write(s)
+print("ok")
+EOF
+sed -n '/documented fallback/,/_grid_from/p' src/gpu_ridge.py | head -60
+ok
+        # documented fallback: same linear system, one Cholesky per lambda
+        t0 = time.perf_counter()
+
+        def _factor(mat, lam):
+            A = mat.clone()
+            A.diagonal().add_(float(lam))
+            try:
+                torch.linalg.cholesky(A, out=A)      # in place: halves memory
+                return A
+            except RuntimeError:
+                del A
+                A = mat.clone()
+                A.diagonal().add_(float(lam))
+                return torch.linalg.cholesky(A)
+
+        val_accs = []
+        for lam in lambdas:
+            L = _factor(K, lam)
+            alpha = torch.cholesky_solve(Yg, L)
+            S = _gemm(Kval, alpha)
+            val_accs.append(accuracy(np.argmax(S.detach().cpu().numpy(),
+                                               axis=1), y_val))
+            del L, alpha, S
+        idx = select_lambda(val_accs, lambdas)
+        lam = float(lambdas[idx])
+        L = _factor(K, lam)
+        alpha = torch.cholesky_solve(Yg, L)
+        pred = np.argmax(_gemm(Ktst, alpha).detach().cpu().numpy(), axis=1)
+        resid = float((torch.linalg.norm(
+            _gemm(L, _gemm(L.T, alpha)) - Yg)
+            / torch.linalg.norm(Yg)).item())
+        del L, alpha, K
+        S = src["sub"]
+        w32 = torch.linalg.eigvalsh(S)
+        w64 = torch.linalg.eigvalsh(S.to(torch.float64))
+        dev = (w32.to(torch.float64) - w64).abs().max()
+        checks = {"min_eig_sub": float(w64.min().item()),
+                  "max_eig_sub": float(w64.max().item()),
+                  "sub_eig_max_abs_dev": float(dev.item()),
+                  "chol_residual_rel": resid}
+        solver = f"{tag}_dual_chol"
+        times = {"chol_grid": float(time.perf_counter() - t0)}
+        del src
+
+    res = {"lambda": lam, "lambda_idx": int(idx),
+           "edge": bool(idx == 0 or idx == len(lambdas) - 1),
+           "val_acc": float(val_accs[idx]),
+           "val_accs": [float(a) for a in val_accs],
+           "test_acc": accuracy(pred, y_tst),
+           "macro_test": macro_accuracy(pred, y_tst)}
+    res.update({"solver": solver, "n_fit": int(n),
+                "eigh_dtype": plan["dtype_name"],
+                "eigh_plan": {kk: vv for kk, vv in plan.items()
+                              if kk != "dtype"},
+                "checks": checks,
+                "time_sec": {**times,
+                             "total": float(time.perf_counter() - t_start)}})
+    return res
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def solve_kernel_ridge" -A 40 src/gpu_ridge.py | head -50 && tail -5 experiments/logs/x12_featcache.log
+507:def solve_kernel_ridge(K, K_val, K_tst, Y, y_val, y_tst, lambdas, device,
+508-                       tag="kernel") -> dict:
+509-    """Dual kernel ridge: eigh if it fits in VRAM, else per-lambda Cholesky."""
+510-    t_start = time.perf_counter()
+511-    lambdas = np.asarray(lambdas, dtype=np.float64)
+512-    n = int(K.shape[0])
+513-    Yg = _to_gpu(Y, device)
+514-    Kval = K_val.to(device) if not K_val.is_cuda else K_val
+515-    Ktst = K_tst.to(device) if (K_tst is not None and not K_tst.is_cuda) \
+516-        else K_tst
+517-    src = check_sources(K)
+518-    plan = eigh_plan(n, device)
+519-
+520-    if plan["fits"]:
+521-        w, U, t_eigh = _eigh(K, plan)
+522-        del K
+523-        checks = eig_checks(src, U, w)
+524-        del src
+525-        t0 = time.perf_counter()
+526-        B = _gemm(U.T, Yg.to(U.dtype))
+527-        Vval = _gemm(Kval.to(U.dtype), U)
+528-        Vtst = _gemm(Ktst.to(U.dtype), U)
+529-        val_accs = []
+530-        for lam in lambdas:
+531-            S = _gemm(Vval * (1.0 / (w + float(lam)))[None, :], B)
+532-            val_accs.append(accuracy(
+533-                np.argmax(S.detach().cpu().numpy(), axis=1), y_val))
+534-            del S
+535-        idx = select_lambda(val_accs, lambdas)
+536-        lam = float(lambdas[idx])
+537-        S = _gemm(Vtst * (1.0 / (w + lam))[None, :], B)
+538-        pred = np.argmax(S.detach().cpu().numpy(), axis=1)
+539-        solver = f"{tag}_dual_eigh"
+540-        times = {"eigh": float(t_eigh), "grid_eval": time.perf_counter() - t0}
+541-    else:
+542-        # documented fallback: same linear system, one Cholesky per lambda
+543-        t0 = time.perf_counter()
+544-
+545-        def _factor(mat, lam):
+546-            A = mat.clone()
+547-            A.diagonal().add_(float(lam))
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+p='src/gpu_ridge.py'
+s=open(p).read()
+old = """    src = check_sources(K)
+    plan = eigh_plan(n, device)
+
+    if plan["fits"]:
+        w, U, t_eigh = _eigh(K, plan)
+        del K
+"""
+new = """    src = check_sources(K)
+    plan = eigh_plan(n, device)
+    w = U = None
+    t_eigh = 0.0
+    if plan["fits"]:
+        try:
+            w, U, t_eigh = _eigh(K, plan)
+        except torch.cuda.OutOfMemoryError:      # plan under-estimated
+            torch.cuda.empty_cache()
+            plan = {**plan, "fits": False, "oom_fallback": True}
+            w = U = None
+
+    if plan["fits"]:
+        del K
+"""
+assert old in s
+s = s.replace(old, new)
+s = s.replace("def arccos_kernel_blocks(Z_fit, Z_val, Z_tst, device, row_block: int = 2048,",
+              "def arccos_kernel_blocks(Z_fit, Z_val, Z_tst, device, row_block: int = 1024,")
+open(p,'w').write(s)
+print('ok')
+EOF
+tail -4 experiments/logs/x12_featcache.log; ps -p $(cat experiments/pids/x12_featcache.pid) -o pid,etime,stat --no-headers
+ok
+3915602       00:55 S
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+p='src/gpu_probe.py'
+s=open(p).read()
+s=s.replace("""    import aeon
+
+    dry = bool(args.dry_run)""","""    import aeon
+    import torch
+
+    dry = bool(args.dry_run)""")
+s=s.replace("""    torch_peak = int(__import__("torch").cuda.max_memory_allocated(device))""","""    torch_peak = int(torch.cuda.max_memory_allocated(device))""")
+open(p,'w').write(s)
+EOF
+python3 -c "import ast;ast.parse(open('/mnt5/home/hadar/projects/minirocket-incremental-learning/src/gpu_probe.py').read()); ast.parse(open('/mnt5/home/hadar/projects/minirocket-incremental-learning/src/gpu_ridge.py').read()); print('syntax ok')"; tail -3 experiments/logs/x12_featcache.log
+syntax ok
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls -la results/raw_x7/_featcache/grabmyo_s0/ 2>/dev/null && cat results/raw_x7/_featcache/grabmyo_s0/meta.json 2>/dev/null | head -20; tail -3 experiments/logs/x12_featcache.log
+total 3699208
+drwxrwxr-x 2 hadar hadar       4096 Nov 26 08:14 .
+drwxrwxr-x 5 hadar hadar       4096 Nov 26 08:14 ..
+-rw-rw-r-- 1 hadar hadar 2455711232 Nov 26 08:14 fit.npy
+-rw-rw-r-- 1 hadar hadar        211 Nov 26 08:14 meta.json
+-rw-rw-r-- 1 hadar hadar 1023496448 Nov 26 08:14 test.npy
+-rw-rw-r-- 1 hadar hadar  308749184 Nov 26 08:14 val.npy
+{
+  "version": 1,
+  "dataset": "grabmyo",
+  "seed": 0,
+  "dry_run": false,
+  "source": "x4 Q3",
+  "n_mini": 10000,
+  "n_fit": 28888,
+  "n_val": 3632,
+  "n_test": 12040,
+  "aeon_version": "1.6.0",
+  "d": 10626
+}
+> build · deepseek-v4.1-flash
+[0m← [0mWrite cache/.gitignore
+Created file successfully: cache/.gitignore
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 60; tail -5 experiments/logs/x12_featcache.log; ps -p $(cat experiments/pids/x12_featcache.pid) -o pid,etime,stat --no-headers; ls -la cache/features/x4q3/grabmyo_s0 2>/dev/null
+3915602       02:11 S
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 150; ps -p $(cat experiments/pids/x12_featcache.pid) -o pid,etime,pcpu,rss,stat --no-headers; tail -5 experiments/logs/x12_featcache.log
+3915602       04:44  0.0  1860 S
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat experiments/pids/x12_featcache.pid; ps -eo pid,ppid,etime,pcpu,rss,cmd | grep -E "featcache|gpu_probe" | grep -v grep; echo "--- log"; wc -c experiments/logs/x12_featcache.log; cat experiments/logs/x12_featcache.log
+3915602
+3915602       1       04:48  0.0  1860 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run --project gpu python -m src.featcache --dataset grabmyo --features x4q3 --seed 0 --threads 8 > experiments/logs/x12_featcache.log 2>&1 & echo $! > experiments/pids/x12_featcache.pid; sleep 20; tail -n 5 experiments/logs/x12_featcache.log; ps -p $(cat experiments/pids/x12_featcache.pid) -o pid,etime,stat --no-headers
+3915606 3915602       04:48  0.0 33088 uv run --project gpu python -m src.featcache --dataset grabmyo --features x4q3 --seed 0 --threads 8
+3915612 3915606       04:47 98.1 6628396 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.featcache --dataset grabmyo --features x4q3 --seed 0 --threads 8
+--- log
+0 experiments/logs/x12_featcache.log
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 240; ps -p 3915612 -o pid,etime,pcpu,rss,stat --no-headers; cat experiments/logs/x12_featcache.log; ls -la cache/features/x4q3/grabmyo_s0 2>/dev/null
+[featcache] built /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+[featcache] x4q3/grabmyo s0 d=10626 n=28888/3632/12040 cache=built
+total 1849620
+drwxrwxr-x 2 hadar hadar       4096 Nov 26 18:33 .
+drwxrwxr-x 4 hadar hadar       4096 Nov 26 18:33 ..
+-rw-rw-r-- 1 hadar hadar 1227855680 Nov 26 18:33 fit.npy
+-rw-rw-r-- 1 hadar hadar       1050 Nov 26 18:33 manifest.json
+-rw-rw-r-- 1 hadar hadar  511748288 Nov 26 18:33 test.npy
+-rw-rw-r-- 1 hadar hadar  154374656 Nov 26 18:33 val.npy
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run --project gpu python - <<'EOF'
+import numpy as np
+from src import gpu_ridge as gr
+mine = [np.load(f"cache/features/x4q3/grabmyo_s0/{s}.npy") for s in ("fit","val","test")]
+ref  = [np.load(f"results/raw_x7/_featcache/grabmyo_s0/{s}.npy", mmap_mode="r") for s in ("fit","val","test")]
+Zf, Zv, Zt, info = gr.standardize_np(mine)
+for name, Z, R in (("fit",Zf,ref[0]),("val",Zv,ref[1]),("test",Zt,ref[2])):
+    R = np.asarray(R)
+    a = Z.astype(np.float64)
+    diff = np.abs(a - R)
+    print(name, Z.shape, "max|diff|", float(diff.max()), "rel", float(diff.max()/max(1e-9,np.abs(R).max())))
+EOF
+fit (28888, 10626) max|diff| 7.345317584395161e-06 rel 5.031514202175226e-08
+val (3632, 10626) max|diff| 1.8868340276867457e-06 rel 2.9545633448140758e-08
+test (12040, 10626) max|diff| 3.046255613980975e-06 rel 3.1043324370029056e-08
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run --project gpu python -m src.gpu_probe --dataset grabmyo --features x4q3 --head ridge --gpu 2 > experiments/logs/x12_ridge.log 2>&1 &
+echo $! > experiments/pids/x12_ridge.pid; sleep 90; cat experiments/logs/x12_ridge.log; ps -eo pid,etime,pcpu,rss,cmd | grep "gpu_probe" | grep -v grep | head -2
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+[x12] features=x4q3 d=10626 n=28888/3632/12040 cache=hit feat_time=3.5s
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x12] gpu=2 NVIDIA GeForce RTX 2080 Ti free=10667MiB torch=2.5.1+cu121/cu12.1
+[x12] grabmyo_x4q3_ridge_s0: d=10626 solver=primal_eigh eigh=torch.float64 val=66.19 test=65.83 macro=65.83 lam=1e+04 head=25.8s total=45.9s peak=5731MiB
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run --project gpu python -m src.gpu_probe --dataset grabmyo --features x4q3 --head lift --M 20000 --gpu 2 > experiments/logs/x12_lift.log 2>&1 &
+echo $! > experiments/pids/x12_lift.pid; sleep 120; cat experiments/logs/x12_lift.log; ps -eo pid,etime,pcpu,rss,cmd | grep "gpu_probe" | grep -v grep | head -2
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+[x12] features=x4q3 d=10626 n=28888/3632/12040 cache=hit feat_time=4.7s
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x12] gpu=2 NVIDIA GeForce RTX 2080 Ti free=10667MiB torch=2.5.1+cu121/cu12.1
+[x12] grabmyo_x4q3_lift_M20000_s0: d=10626 solver=primal_lift_eigh eigh=torch.float32 val=73.02 test=73.06 macro=73.05 lam=1e+04 head=34.5s total=62.2s peak=9659MiB ACCEPT=PASS (ref 73.11 +-0.3, diff -0.05)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run --project gpu python -m src.gpu_probe --dataset grabmyo --features x4q3 --head arccos --gpu 2 > experiments/logs/x12_arccos.log 2>&1 &
+echo $! > experiments/pids/x12_arccos.pid; sleep 150; cat experiments/logs/x12_arccos.log; nvidia-smi -i 2 --query-gpu=memory.used --format=csv,noheader; ps -eo pid,etime,pcpu,rss,cmd | grep "gpu_probe" | grep -v grep | head -2
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+[x12] features=x4q3 d=10626 n=28888/3632/12040 cache=hit feat_time=5.2s
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x12] gpu=2 NVIDIA GeForce RTX 2080 Ti free=10667MiB torch=2.5.1+cu121/cu12.1
+Traceback (most recent call last):
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/gpu_ridge.py", line 557, in _factor
+    torch.linalg.cholesky(A, out=A)      # in place: halves memory
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 3.11 GiB. GPU 0 has a total capacity of 10.57 GiB of which 301.06 MiB is free. Including non-PyTorch memory, this process has 10.27 GiB memory in use. Of the allocated memory 7.96 GiB is allocated by PyTorch, and 2.13 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/gpu_probe.py", line 294, in <module>
+    raise SystemExit(0 if main() is not None else 1)
+                          ^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/gpu_probe.py", line 197, in main
+    res = gr.solve_kernel_ridge(kb["K_fit"], kb["K_val"], kb["K_tst"], Y,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/gpu_ridge.py", line 567, in solve_kernel_ridge
+    L = _factor(K, lam)
+        ^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/gpu_ridge.py", line 563, in _factor
+    return torch.linalg.cholesky(A)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 3.11 GiB. GPU 0 has a total capacity of 10.57 GiB of which 301.06 MiB is free. Including non-PyTorch memory, this process has 10.27 GiB memory in use. Of the allocated memory 7.96 GiB is allocated by PyTorch, and 2.13 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+1 MiB
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+p='src/gpu_ridge.py'
+s=open(p).read()
+old = '''        def _factor(mat, lam):
+            A = mat.clone()
+            A.diagonal().add_(float(lam))
+            try:
+                torch.linalg.cholesky(A, out=A)      # in place: halves memory
+                return A
+            except RuntimeError:
+                del A
+                A = mat.clone()
+                A.diagonal().add_(float(lam))
+                return torch.linalg.cholesky(A)
+'''
+new = '''        def _factor(mat, lam):
+            """Cholesky of mat + lam I without a full copy (shift-and-restore).
+
+            ``out=`` aliasing is not honoured by torch (it allocates anyway), so
+            the diagonal is shifted on the stored matrix and restored after the
+            factorisation; only one extra n x n block exists at a time.
+            """
+            mat.diagonal().add_(float(lam))
+            try:
+                return torch.linalg.cholesky(mat)
+            finally:
+                mat.diagonal().sub_(float(lam))
+'''
+assert old in s
+s = s.replace(old, new)
+open(p,'w').write(s)
+print('ok')
+EOF
+python3 -c "import ast;ast.parse(open('/mnt5/home/hadar/projects/minirocket-incremental-learning/src/gpu_ridge.py').read());print('syntax ok')"
+ok
+syntax ok
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+p='src/gpu_probe.py'
+s=open(p).read()
+s=s.replace('''_THREADS_ARG = _preparse_threads(sys.argv[1:])
+if _THREADS_ARG is not None:
+    for _var in THREAD_ENV_VARS:
+        os.environ[_var] = str(_THREADS_ARG)
+''','''_THREADS_ARG = _preparse_threads(sys.argv[1:])
+if _THREADS_ARG is not None:
+    for _var in THREAD_ENV_VARS:
+        os.environ[_var] = str(_THREADS_ARG)
+# large single-block factorisations: avoid allocator fragmentation
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+''')
+open(p,'w').write(s)
+
+p='src/gpu_ridge.py'
+s=open(p).read()
+s=s.replace('''        # documented fallback: same linear system, one Cholesky per lambda
+        t0 = time.perf_counter()
+''','''        # documented fallback: same linear system, one Cholesky per lambda
+        t0 = time.perf_counter()
+        torch.cuda.empty_cache()
+''')
+open(p,'w').write(s)
+print('ok')
+EOF
+nohup uv run --project gpu python -m src.gpu_probe --dataset grabmyo --features x4q3 --head arccos --gpu 2 > experiments/logs/x12_arccos.log 2>&1 &
+echo $! > experiments/pids/x12_arccos.pid; sleep 240; cat experiments/logs/x12_arccos.log | tail -6; nvidia-smi -i 2 --query-gpu=memory.used --format=csv,noheader
+ok
+    res = gr.solve_kernel_ridge(kb["K_fit"], kb["K_val"], kb["K_tst"], Y,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/gpu_ridge.py", line 570, in solve_kernel_ridge
+    alpha = torch.cholesky_solve(Yg, L)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 3.11 GiB. GPU 0 has a total capacity of 10.57 GiB of which 2.30 GiB is free. Including non-PyTorch memory, this process has 8.26 GiB memory in use. Of the allocated memory 7.96 GiB is allocated by PyTorch, and 92.98 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+1 MiB
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run --project gpu python - <<'EOF' 2>&1 | tail -12
+import os
+os.environ["CUDA_VISIBLE_DEVICES"]="2"
+os.environ["PYTORCH_CUDA_ALLOC_CONF"]="expandable_segments:True"
+import torch
+torch.set_grad_enabled(False)
+n=12000
+X = torch.randn(n, 64, device='cuda'); K = X@X.T + torch.eye(n, device='cuda')
+L = torch.linalg.cholesky(K)
+Y = torch.randn(n,16, device='cuda')
+del K, X
+torch.cuda.reset_peak_memory_stats()
+base = torch.cuda.memory_allocated()/2**20
+def show(tag):
+    print(tag, 'base', round(base), 'peak', round(torch.cuda.max_memory_allocated()/2**20), 'MiB')
+    torch.cuda.reset_peak_memory_stats()
+show('start')
+try:
+    a = torch.cholesky_solve(Y, L); show('cholesky_solve')
+except Exception as e: print('cs fail', str(e)[:80])
+try:
+    t = torch.linalg.solve_triangular(L, Y, upper=False, left=True); show('tri1')
+    a2 = torch.linalg.solve_triangular(L, t.T, upper=False, left=False).T; show('tri2')
+    print('max diff', float((a-a2).abs().max()))
+except Exception as e: print('tri fail', type(e).__name__, str(e)[:120])
+EOF
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+start base 558 peak 558 MiB
+cholesky_solve base 558 peak 1108 MiB
+tri1 base 558 peak 560 MiB
+tri2 base 558 peak 560 MiB
+max diff 6.243586540222168e-05
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+p='src/gpu_ridge.py'
+s=open(p).read()
+# add a memory-lean triangular solve helper after _gemm
+anchor = '''def _gemm(A: torch.Tensor, B: torch.Tensor) -> torch.Tensor:
+    out = A @ B
+    assert bool(torch.isfinite(out).all())
+    return out
+'''
+helper = anchor + '''
+
+def chol_solve(L: torch.Tensor, B: torch.Tensor) -> torch.Tensor:
+    """Solve L L^T X = B without torch.cholesky_solve's hidden n^2 copy.
+
+    ``torch.cholesky_solve`` makes a contiguous copy of the transposed factor
+    (n^2 floats); at n = 28888 that copy does not fit next to L.  These two
+    triangular solves need O(n k) working memory instead.
+    """
+    t = torch.linalg.solve_triangular(L, B, upper=False, left=True)
+    x = torch.linalg.solve_triangular(L, t.T, upper=False, left=False)
+    out = x.T.contiguous()
+    assert out.shape == B.shape and bool(torch.isfinite(out).all())
+    return out
+'''
+assert anchor in s
+s = s.replace(anchor, helper, 1)
+s = s.replace("alpha = torch.cholesky_solve(Yg, L)", "alpha = chol_solve(L, Yg)")
+s = s.replace("alpha = torch.cholesky_solve(Yg, L)", "alpha = chol_solve(L, Yg)")
+open(p,'w').write(s)
+print(s.count("chol_solve("), "uses")
+EOF
+grep -n "cholesky_solve\|chol_solve(" src/gpu_ridge.py
+3 uses
+178:def chol_solve(L: torch.Tensor, B: torch.Tensor) -> torch.Tensor:
+179:    """Solve L L^T X = B without torch.cholesky_solve's hidden n^2 copy.
+181:    ``torch.cholesky_solve`` makes a contiguous copy of the transposed factor
+584:            alpha = chol_solve(L, Yg)
+592:        alpha = chol_solve(L, Yg)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run --project gpu python -m src.gpu_probe --dataset grabmyo --features x4q3 --head arccos --gpu 2 > experiments/logs/x12_arccos.log 2>&1 &
+echo $! > experiments/pids/x12_arccos.pid; sleep 300; tail -6 experiments/logs/x12_arccos.log; nvidia-smi -i 2 --query-gpu=memory.used --format=csv,noheader
+L = _factor(K, lam)
+        ^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/gpu_ridge.py", line 577, in _factor
+    return torch.linalg.cholesky(mat)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch._C._LinAlgError: linalg.cholesky: The factorization could not be completed because the input is not positive-definite (the leading minor of order 2 is not positive-definite).
+4 MiB
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run --project gpu python - <<'EOF' 2>&1 | tail -20
+import os
+os.environ["CUDA_VISIBLE_DEVICES"]="2"
+os.environ["PYTORCH_CUDA_ALLOC_CONF"]="expandable_segments:True"
+import numpy as np, torch
+from src import gpu_ridge as gr
+torch.set_grad_enabled(False)
+dev, info = gr.select_device(2)
+Z = [np.load(f"cache/features/x4q3/grabmyo_s0/{s}.npy") for s in ("fit","val","test")]
+Zf, Zv, Zt, _ = gr.standardize_np(Z)
+n=6000
+sub = Zf[:n]
+kb = gr.arccos_kernel_blocks(sub, Zv, Zt, dev, with_test=False)
+K = kb["K_fit"]
+print("K dtype", K.dtype, "diag", float(K.diagonal().min()), float(K.diagonal().max()))
+print("sym max diff", float((K-K.T).abs().max()))
+w = torch.linalg.eigvalsh(K.double()).cpu().numpy()
+print("eig min/max", w.min(), w.max(), "n neg", int((w<0).sum()), "sum neg", float(w[w<0].sum()))
+print("min eig of K+1e-3I", w.min()+1e-3)
+for lam in (1e-3, 3.162277660168379e-3, 1e-2):
+    A=K.clone(); A.diagonal().add_(lam)
+    try:
+        torch.linalg.cholesky(A); print("potrf ok", lam)
+    except Exception as e:
+        print("potrf FAIL", lam, str(e)[:100])
+        import torch.linalg as la
+        ww = torch.linalg.eigvalsh(A.double()).cpu().numpy()
+        print("  min eig", ww.min(), "n neg", int((ww<0).sum()))
+EOF
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+K dtype torch.float32 diag 0.14390698075294495 7.86322546005249
+sym max diff 0.0
+eig min/max 0.018430285305642134 1089.9378222867829 n neg 0 sum neg 0.0
+min eig of K+1e-3I 0.019430285305642135
+potrf ok 0.001
+potrf ok 0.003162277660168379
+potrf ok 0.01
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 1500 uv run --project gpu python - <<'EOF' 2>&1 | tail -25
+import os
+os.environ["CUDA_VISIBLE_DEVICES"]="2"
+os.environ["PYTORCH_CUDA_ALLOC_CONF"]="expandable_segments:True"
+import numpy as np, torch, time
+from src import gpu_ridge as gr
+torch.set_grad_enabled(False)
+dev, info = gr.select_device(2)
+Z = [np.load(f"cache/features/x4q3/grabmyo_s0/{s}.npy") for s in ("fit","val","test")]
+Zf, Zv, Zt, _ = gr.standardize_np(Z)
+t0=time.time()
+kb = gr.arccos_kernel_blocks(Zf, Zv, Zt, dev, with_test=False)
+print("kernel built", time.time()-t0, "s", "alloc MiB", torch.cuda.memory_allocated()/2**20)
+K = kb["K_fit"]
+d = K.diagonal()
+print("diag min/max", float(d.min()), float(d.max()), "n zero", int((d==0).sum()))
+bad = int(torch.isnan(K).sum())
+print("nan count", bad)
+for lam in (1e-3, 3.162277660168379e-3, 1e-2, 1e-1, 1.0):
+    A=K.clone(); A.diagonal().add_(lam)
+    try:
+        torch.linalg.cholesky(A); print("potrf ok", lam, flush=True)
+    except Exception as e:
+        print("potrf FAIL", lam, str(e)[:90], flush=True)
+        try:
+            w = torch.linalg.eigvalsh(A.double()).cpu().numpy()
+            print("  min eig", w.min(), "n neg", int((w<0).sum()), flush=True)
+        except Exception as e2:
+            print("  eigh also failed", str(e2)[:80], flush=True)
+    del A
+EOF
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+kernel built 51.256091356277466 s alloc MiB 3591.7958984375
+diag min/max 0.13442462682724 8.018824577331543 n zero 0
+Traceback (most recent call last):
+  File "<stdin>", line 16, in <module>
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 6.22 GiB. GPU 0 has a total capacity of 10.57 GiB of which 6.05 GiB is free. Including non-PyTorch memory, this process has 4.52 GiB memory in use. Of the allocated memory 4.28 GiB is allocated by PyTorch, and 54.35 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 1800 uv run --project gpu python - <<'EOF' 2>&1 | tail -20
+import os
+os.environ["CUDA_VISIBLE_DEVICES"]="2"
+os.environ["PYTORCH_CUDA_ALLOC_CONF"]="expandable_segments:True"
+import numpy as np, torch, time
+from src import gpu_ridge as gr
+torch.set_grad_enabled(False)
+dev, info = gr.select_device(2)
+Z = [np.load(f"cache/features/x4q3/grabmyo_s0/{s}.npy") for s in ("fit","val","test")]
+Zf, Zv, Zt, _ = gr.standardize_np(Z)
+kb = gr.arccos_kernel_blocks(Zf, Zv, Zt, dev, with_test=False)
+K = kb["K_fit"]
+print("diag min/max", float(K.diagonal().min()), float(K.diagonal().max()), flush=True)
+for lam in (1e-3, 3.162277660168379e-3, 1e-2, 1e-1, 1.0, 1e3):
+    A=K.clone(); A.diagonal().add_(lam)
+    try:
+        torch.linalg.cholesky(A); print("potrf ok", lam, flush=True)
+    except Exception as e:
+        print("potrf FAIL", lam, str(e)[:90], flush=True)
+    del A
+    torch.cuda.empty_cache()
+EOF
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+diag min/max 0.13442462682724 8.018824577331543
+potrf ok 0.001
+potrf ok 0.003162277660168379
+potrf ok 0.01
+potrf ok 0.1
+potrf ok 1.0
+potrf ok 1000.0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+p='src/gpu_ridge.py'
+s=open(p).read()
+old = '''            mat.diagonal().add_(float(lam))
+            try:
+                return torch.linalg.cholesky(mat)
+            finally:
+                mat.diagonal().sub_(float(lam))
+'''
+new = '''            d0 = mat.diagonal().clone()      # exact restore (fp32 add/sub loses it)
+            mat.diagonal().add_(float(lam))
+            try:
+                return torch.linalg.cholesky(mat)
+            finally:
+                mat.diagonal().copy_(d0)
+'''
+assert old in s
+s=s.replace(old,new)
+open(p,'w').write(s)
+print('ok')
+EOF
+nohup uv run --project gpu python -m src.gpu_probe --dataset grabmyo --features x4q3 --head arccos --gpu 2 > experiments/logs/x12_arccos.log 2>&1 &
+echo $! > experiments/pids/x12_arccos.pid; sleep 300; tail -4 experiments/logs/x12_arccos.log; nvidia-smi -i 2 --query-gpu=memory.used --format=csv,noheader
+ok
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x12] gpu=2 NVIDIA GeForce RTX 2080 Ti free=10667MiB torch=2.5.1+cu121/cu12.1
+[x12] grabmyo_x4q3_arccos_s0: d=10626 solver=arccos_dual_chol eigh=torch.float32 val=83.51 test=82.87 macro=82.86 lam=0.001* head=89.8s total=120.3s peak=9139MiB ACCEPT=PASS (ref 82.86 +-0.3, diff +0.01)
+4 MiB
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+import json
+for r in ("grabmyo_x4q3_lift_M20000_s0","grabmyo_x4q3_arccos_s0","grabmyo_x4q3_ridge_s0"):
+    m=json.load(open(f"results/raw_x12/{r}/metrics.json"))
+    print("==",r)
+    print(" solver",m["solver"],"eigh",m["eigh_dtype"],"lambda",m["lambda"],"edge",m["edge"])
+    print(" val",round(m["val_acc"],2),"test",round(m["test_acc"],2),"macro",round(m["macro_test"],2))
+    print(" times",{k:round(v,1) for k,v in m["time_sec"].items()})
+    print(" peak MiB",m["gpu_peak_alloc_mib"],"plan",m["eigh_plan"].get("bytes_est"),m["eigh_plan"].get("vram_free_bytes"))
+    print(" checks",{k:(round(v,8) if isinstance(v,float) else v) for k,v in m["checks"].items()})
+    print(" acc",m["acceptance"] and {k:(round(v,3) if isinstance(v,float) else v) for k,v in m["acceptance"].items() if k!="cpu_time_steps"})
+EOF
+== grabmyo_x4q3_lift_M20000_s0
+ solver primal_lift_eigh eigh torch.float32 lambda 10000.0 edge False
+ val 73.02 test 73.06 macro 73.05
+ times {'split': 3.7, 'features': 4.7, 'standardize': 18.1, 'head_lift_stats': 2.6, 'head_lift_gram': 3.3, 'head_eigh': 15.6, 'head_grid_eval': 2.7, 'head_total': 34.5, 'total': 62.2}
+ peak MiB 9659 plan 6400640016 909180928
+ checks {'min_eig': -4225543936.0, 'max_eig': 4272338688.0, 'factor_residual_rel': 3.5e-07, 'factor_check_rows': 256, 'eigh_dtype_used': 'torch.float32', 'sub_eig_n': 2000, 'sub_eig_max_abs_dev': 14.22575527, 'sub_eig_rel_dev': 1.1e-06, 'sub_min_eig': 685.90383454, 'sub_max_eig': 12901396.93072509}
+ acc {'expected_test_acc': 73.11, 'tol': 0.3, 'diff': -0.054, 'pass': True, 'cpu_total_sec': 1223.52}
+== grabmyo_x4q3_arccos_s0
+ solver arccos_dual_chol eigh torch.float32 lambda 0.001 edge True
+ val 83.51 test 82.87 macro 82.86
+ times {'split': 3.6, 'features': 4.1, 'standardize': 21.8, 'head_chol_grid': 18.8, 'head_total': 89.8, 'total': 120.3}
+ peak MiB 9139 plan 13352264704 1479606272
+ checks {'min_eig_sub': 0.03171977, 'max_eig_sub': 370.68872759, 'sub_eig_max_abs_dev': 0.00025236, 'chol_residual_rel': 0.00035793}
+ acc {'expected_test_acc': 82.86, 'tol': 0.3, 'diff': 0.005, 'pass': True, 'cpu_total_sec': 1626.5}
+== grabmyo_x4q3_ridge_s0
+ solver primal_eigh eigh torch.float64 lambda 10000.0 edge False
+ val 66.19 test 65.83 macro 65.83
+ times {'split': 2.8, 'features': 3.5, 'standardize': 12.9, 'head_gram': 1.3, 'head_eigh': 14.5, 'head_grid_eval': 9.3, 'head_total': 25.8, 'total': 45.9}
+ peak MiB 5731 plan 3613860128 5957025792
+ checks {'min_eig': 6.22444526, 'max_eig': 138226432.771627, 'factor_residual_rel': 0.0, 'factor_check_rows': 256, 'eigh_dtype_used': 'torch.float64', 'sub_eig_n': 2000, 'sub_eig_max_abs_dev': 0.0, 'sub_eig_rel_dev': 0.0, 'sub_min_eig': 70.8935569, 'sub_max_eig': 25266175.90290304}
+ acc None
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run --project gpu python - <<'EOF' 2>&1 | tail -25
+import os
+os.environ["CUDA_VISIBLE_DEVICES"]="2"
+os.environ["PYTORCH_CUDA_ALLOC_CONF"]="expandable_segments:True"
+import numpy as np, torch
+from src import gpu_ridge as gr, x2_probe as x2
+torch.set_grad_enabled(False)
+dev, _ = gr.select_device(2)
+Z = [np.load(f"cache/features/x4q3/grabmyo_s0/{s}.npy") for s in ("fit","val","test")]
+Zf, Zv, Zt, _ = gr.standardize_np(Z)
+n = 8192
+Zs = torch.from_numpy(Zf[:n]).cuda()
+R = torch.from_numpy(np.asarray(x2.random_projection(Zf.shape[1], 20000, 0), dtype=np.float32)).cuda()
+mean, std = gr.lift_stats(Zs, R)
+print("std min/max", float(std.min()), float(std.max()), "mean max", float(mean.abs().max()))
+L = torch.relu(Zs @ R)
+L = (L - mean.float())/std.float()
+print("L abs max", float(L.abs().max()), "col std min/max", float(L.std(0).min()), float(L.std(0).max()))
+G = L.T @ L
+print("G diag min/max", float(G.diagonal().min()), float(G.diagonal().max()), "trace", float(G.diagonal().sum()))
+w = torch.linalg.eigvalsh(G.double())
+print("min eig", float(w.min()), "max eig", float(w.max()), "n neg", int((w<0).sum()))
+EOF
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+std min/max 0.3407336635607218 1.8178463044931545 mean max 1.1987862586975098
+L abs max 23.682254791259766 col std min/max 1.000060796737671 1.0000611543655396
+G diag min/max 8191.40966796875 8192.61328125 trace 163839968.0
+Traceback (most recent call last):
+  File "<stdin>", line 20, in <module>
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 8.94 GiB. GPU 0 has a total capacity of 10.57 GiB of which 1.09 GiB is free. Including non-PyTorch memory, this process has 9.47 GiB memory in use. Of the allocated memory 9.19 GiB is allocated by PyTorch, and 76.26 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 1200 uv run --project gpu python - <<'EOF' 2>&1 | tail -25
+import os
+os.environ["CUDA_VISIBLE_DEVICES"]="2"
+os.environ["PYTORCH_CUDA_ALLOC_CONF"]="expandable_segments:True"
+import numpy as np, torch
+from src import gpu_ridge as gr, x2_probe as x2
+torch.set_grad_enabled(False)
+dev, _ = gr.select_device(2)
+Z = [np.load(f"cache/features/x4q3/grabmyo_s0/{s}.npy") for s in ("fit","val","test")]
+Zf, Zv, Zt, _ = gr.standardize_np(Z)
+R = np.asarray(x2.random_projection(Zf.shape[1], 20000, 0), dtype=np.float32)
+Rg = torch.from_numpy(R).cuda()
+Zg = torch.from_numpy(Zf).cuda()
+mean, std = gr.lift_stats(Zg, Rg)
+print("std min/max", float(std.min()), float(std.max()))
+G = torch.zeros((20001,20001), dtype=torch.float32, device='cuda')
+rn = []
+for i in range(0, Zg.shape[0], 4096):
+    j=min(i+4096, Zg.shape[0])
+    L = torch.relu(Zg[i:j]@Rg); L = (L-mean.float())/std.float()
+    rn.append((L*L).sum(1).cpu().numpy())
+    G[:20000,:20000] += (L.T@L)
+    del L
+rn = np.concatenate(rn)
+print("row sq-norm: mean %.1f max %.1f p99.9 %.1f argmax %d" % (rn.mean(), rn.max(), np.percentile(rn,99.9), int(rn.argmax())))
+print("G diag min/max", float(G.diagonal()[:20000].min()), float(G.diagonal()[:20000].max()), "trace", float(G.diagonal().sum()))
+w = torch.linalg.eigvalsh(G)
+print("eig min/max", float(w.min()), float(w.max()), "top5", [float(x) for x in w[-5:].cpu()])
+EOF
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+std min/max 0.34130394614350573 1.772912850810504
+row sq-norm: mean 20000.0 max 429378.1 p99.9 123303.3 argmax 18147
+G diag min/max 28886.97265625 28889.0390625 trace 577760000.0
+eig min/max 0.0 133636032.0 top5 [9601569.0, 12082001.0, 29246598.0, 45030744.0, 133636032.0]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n '/^def solve_lift_ridge/,/^# ----/p' src/gpu_ridge.py
+def solve_lift_ridge(Z_fit, Y, Z_val, y_val, Z_tst, y_tst, R, lambdas,
+                     device) -> dict:
+    """relu(Z R) -> standardise -> ridge (primal).  Two lift passes for stats."""
+    t_start = time.perf_counter()
+    lambdas = np.asarray(lambdas, dtype=np.float64)
+    n, d = Z_fit.shape
+    m = int(R.shape[1])
+    k = Y.shape[1]
+    assert R.shape == (d, m) and m + 1 <= n
+
+    t0 = time.perf_counter()
+    Zf = _to_gpu(Z_fit, device)
+    Rg = _to_gpu(R, device)
+    mean, std = lift_stats(Zf, Rg)
+    t_stats = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
+    G = torch.zeros((m + 1, m + 1), dtype=torch.float32, device=device)
+    C = torch.zeros((m + 1, k), dtype=torch.float32, device=device)
+    for i in range(0, n, LIFT_CHUNK):
+        j = min(i + LIFT_CHUNK, n)
+        L = torch.relu(_gemm(Zf[i:j], Rg))
+        L = (L - mean.to(torch.float32)) / std.to(torch.float32)
+        G[:m, :m] += _gemm(L.T, L)
+        C[:m] += _gemm(L.T, _to_gpu(Y[i:j], device))
+        del L
+    G[:m, m] = G[:m, :m].sum(dim=1)
+    G[m, :m] = G[:m, m]
+    G[m, m] = float(n)
+    C[m] = _to_gpu(Y.sum(axis=0), device)
+    t_lift = time.perf_counter() - t0
+
+    src = check_sources(G)
+    plan = eigh_plan(int(G.shape[0]), device)
+    w, U, t_eigh = _eigh(G, plan)
+    del G
+    checks = eig_checks(src, U, w)
+    del src
+
+    t0 = time.perf_counter()
+    Vval = []
+    for i in range(0, Z_val.shape[0], LIFT_CHUNK):
+        j = min(i + LIFT_CHUNK, Z_val.shape[0])
+        L = torch.relu(_gemm(_to_gpu(Z_val[i:j], device), Rg))
+        L = (L - mean.to(torch.float32)) / std.to(torch.float32)
+        Vval.append(_gemm(_with_bias(L.to(U.dtype)), U))
+        del L
+    Vval = torch.cat(Vval) if len(Vval) > 1 else Vval[0]
+    Vtst = []
+    for i in range(0, Z_tst.shape[0], LIFT_CHUNK):
+        j = min(i + LIFT_CHUNK, Z_tst.shape[0])
+        L = torch.relu(_gemm(_to_gpu(Z_tst[i:j], device), Rg))
+        L = (L - mean.to(torch.float32)) / std.to(torch.float32)
+        Vtst.append(_gemm(_with_bias(L.to(U.dtype)), U))
+        del L
+    Vtst = torch.cat(Vtst) if len(Vtst) > 1 else Vtst[0]
+    del Zf, Rg
+    res = _grid_from_eig(U, w, C, Vval, Vtst, y_val, y_tst, lambdas)
+    t_grid = time.perf_counter() - t0
+    res.update({
+        "solver": "primal_lift_eigh", "mode": "primal", "d": int(m),
+        "n_fit": int(n), "eigh_dtype": plan["dtype_name"],
+        "eigh_plan": {kk: vv for kk, vv in plan.items() if kk != "dtype"},
+        "checks": checks,
+        "time_sec": {"lift_stats": float(t_stats), "lift_gram": float(t_lift),
+                     "eigh": float(t_eigh), "grid_eval": float(t_grid),
+                     "total": float(time.perf_counter() - t_start)},
+    })
+    return res
+
+
+# --------------------------------------------------------------------------- #
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+p='src/gpu_ridge.py'
+s=open(p).read()
+old = '''    G = torch.zeros((m + 1, m + 1), dtype=torch.float32, device=device)
+    C = torch.zeros((m + 1, k), dtype=torch.float32, device=device)
+    for i in range(0, n, LIFT_CHUNK):
+        j = min(i + LIFT_CHUNK, n)
+        L = torch.relu(_gemm(Zf[i:j], Rg))
+        L = (L - mean.to(torch.float32)) / std.to(torch.float32)
+        G[:m, :m] += _gemm(L.T, L)
+        C[:m] += _gemm(L.T, _to_gpu(Y[i:j], device))
+        del L
+    G[:m, m] = G[:m, :m].sum(dim=1)
+    G[m, :m] = G[:m, m]
+    G[m, m] = float(n)
+'''
+new = '''    G = torch.zeros((m + 1, m + 1), dtype=torch.float32, device=device)
+    C = torch.zeros((m + 1, k), dtype=torch.float32, device=device)
+    bias = torch.zeros(m, dtype=torch.float32, device=device)
+    for i in range(0, n, LIFT_CHUNK):
+        j = min(i + LIFT_CHUNK, n)
+        L = torch.relu(_gemm(Zf[i:j], Rg))
+        L = (L - mean.to(torch.float32)) / std.to(torch.float32)
+        G[:m, :m] += _gemm(L.T, L)
+        C[:m] += _gemm(L.T, _to_gpu(Y[i:j], device))
+        bias += L.sum(dim=0)             # Gram row/col of the bias feature 1
+        del L
+    G[:m, m] = bias
+    G[m, :m] = bias
+    G[m, m] = float(n)
+'''
+assert old in s
+s=s.replace(old,new)
+open(p,'w').write(s)
+print('ok')
+EOF
+nohup uv run --project gpu python -m src.gpu_probe --dataset grabmyo --features x4q3 --head lift --M 20000 --gpu 2 > experiments/logs/x12_lift.log 2>&1 &
+echo $! > experiments/pids/x12_lift.pid; sleep 150; tail -3 experiments/logs/x12_lift.log
+ok
+  warnings.warn("Can't initialize NVML")
+[x12] gpu=2 NVIDIA GeForce RTX 2080 Ti free=10667MiB torch=2.5.1+cu121/cu12.1
+[x12] grabmyo_x4q3_lift_M20000_s0: d=10626 solver=primal_lift_eigh eigh=torch.float32 val=72.77 test=73.15 macro=73.15 lam=1e+04 head=33.9s total=61.9s peak=9657MiB ACCEPT=PASS (ref 73.11 +-0.3, diff +0.04)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json; m=json.load(open('results/raw_x12/grabmyo_x4q3_lift_M20000_s0/metrics.json'))
+print({k:(round(v,8) if isinstance(v,float) else v) for k,v in m['checks'].items()})
+print('val_accs', [round(a,2) for a in m['val_accs']])
+"
+{'min_eig': 56.23073578, 'max_eig': 133636032.0, 'factor_residual_rel': 4.7e-07, 'factor_check_rows': 256, 'eigh_dtype_used': 'torch.float32', 'sub_eig_n': 2000, 'sub_eig_max_abs_dev': 14.22575527, 'sub_eig_rel_dev': 1.1e-06, 'sub_min_eig': 685.90383454, 'sub_max_eig': 12901396.93072509}
+val_accs [51.1, 51.1, 51.1, 51.1, 51.13, 51.18, 51.24, 51.65, 52.51, 54.24, 58.56, 64.45, 69.3, 72.66, 72.77, 70.65, 66.38, 62.09, 56.83, 52.06, 45.13]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for f in x4q1 x2p4 rocket rocket_env x10b; do echo "== $f"; timeout 900 uv run --project gpu python -m src.gpu_probe --dataset grabmyo --features $f --head ridge --gpu 2 --dry-run 2>&1 | tail -1; done
+== x4q1
+[x12] grabmyo_x4q1_ridge_s0_dry: d=588 solver=primal_eigh eigh=torch.float64 val=39.25 test=38.30 macro=37.15 lam=1000 head=0.7s total=18.1s peak=34MiB
+== x2p4
+[x12] grabmyo_x2p4_ridge_s0_dry: d=588 solver=primal_eigh eigh=torch.float64 val=40.25 test=42.20 macro=41.16 lam=3162 head=0.4s total=13.6s peak=34MiB
+== rocket
+[x12] grabmyo_rocket_ridge_s0_dry: d=800 solver=primal_eigh eigh=torch.float64 val=41.00 test=42.20 macro=41.15 lam=316.2 head=0.7s total=44.9s peak=44MiB
+== rocket_env
+[x12] grabmyo_rocket_env_ridge_s0_dry: d=1430 solver=primal_eigh eigh=torch.float64 val=40.00 test=42.00 macro=40.84 lam=3162 head=0.6s total=129.4s peak=107MiB
+== x10b
+[x12] grabmyo_x10b_ridge_s0_dry: d=1974 solver=primal_eigh eigh=torch.float64 val=39.25 test=41.30 macro=40.24 lam=3162 head=1.1s total=239.3s peak=194MiB
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv lock --check 2>&1 | tail -3; git status --short uv.lock pyproject.toml; echo "== pytest"; timeout 1800 uv run pytest -q 2>&1 | tail -8
+Resolved 147 packages in 3ms
+== pytest
+FAILED tests/test_x13.py::test_transform_shapes_for_all_poolings - AssertionE...
+FAILED tests/test_x13.py::test_class_stats_equal_batch_stats - TypeError: 'nu...
+FAILED tests/test_x13.py::test_class_stats_order_invariant - TypeError: 'nump...
+FAILED tests/test_x13.py::test_gaussian_head_order_invariance[qda] - assert n...
+FAILED tests/test_x13.py::test_gaussian_head_order_invariance[lda] - assert n...
+FAILED tests/test_x13.py::test_pca_projector_matches_numpy_svd - AttributeErr...
+FAILED tests/test_x13.py::test_pca_projector_variance_matches - TypeError: _v...
+13 failed, 155 passed in 75.15s (0:01:15)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && git status --short | head -30; echo "== x13 in git?"; git ls-files tests/test_x13.py src/x13*; echo "== targeted"; timeout 900 uv run pytest -q tests/test_x4.py tests/test_x7.py tests/test_x2.py tests/test_x1.py tests/test_head.py 2>&1 | tail -3
+M paper/tab_drift.tex
+ M paper/tab_main.tex
+ M paper/tab_memory.tex
+ M research_log.md
+?? DECISIONS.md
+?? cache/
+?? experiments/agent_logs/
+?? experiments/reports/verify_tsacl_trace.md
+?? experiments/reports/x10b_report.md
+?? experiments/reports/x10b_report_dry.md
+?? experiments/reports/x11_report.md
+?? experiments/reports/x11_report_dry.md
+?? experiments/reports/x2_report.md
+?? experiments/reports/x3_report.md
+?? experiments/reports/x4_report.md
+?? experiments/reports/x5_report.md
+?? experiments/reports/x6_report.md
+?? experiments/reports/x7_report.md
+?? experiments/reports/x8_report.md
+?? experiments/reports/x9_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o0_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o1_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o2_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o3_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o4_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o0_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o1_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o2_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o3_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o4_report.md
+== x13 in git?
+== targeted
+......................................................                   [100%]
+54 passed in 11.26s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+p='src/gpu_probe.py'
+s=open(p).read()
+old = '''    else:
+        kb = gr.arccos_kernel_blocks(Zf, Zv, Zt, device)
+        res = gr.solve_kernel_ridge(kb["K_fit"], kb["K_val"], kb["K_tst"], Y,
+                                    blocks["y_val"], blocks["y_tst"],
+                                    lambdas, device, tag="arccos")
+        res["kernel_d"] = kb["d"]
+        del kb'''
+new = '''    else:
+        t_kb = time.perf_counter()
+        kb = gr.arccos_kernel_blocks(Zf, Zv, Zt, device)
+        t_kb = time.perf_counter() - t_kb
+        res = gr.solve_kernel_ridge(kb["K_fit"], kb["K_val"], kb["K_tst"], Y,
+                                    blocks["y_val"], blocks["y_tst"],
+                                    lambdas, device, tag="arccos")
+        res["time_sec"]["kernel_build"] = float(t_kb)
+        res["kernel_d"] = kb["d"]
+        del kb'''
+assert old in s
+s=s.replace(old,new)
+open(p,'w').write(s)
+print('ok')
+EOF
+nohup uv run --project gpu python -m src.gpu_probe --dataset grabmyo --features x4q3 --head arccos --gpu 2 > experiments/logs/x12_arccos.log 2>&1 &
+echo $! > experiments/pids/x12_arccos.pid; sleep 200; tail -2 experiments/logs/x12_arccos.log
+ok
+[x12] gpu=2 NVIDIA GeForce RTX 2080 Ti free=10667MiB torch=2.5.1+cu121/cu12.1
+[x12] grabmyo_x4q3_arccos_s0: d=10626 solver=arccos_dual_chol eigh=torch.float32 val=83.51 test=82.87 macro=82.86 lam=0.001* head=89.5s total=119.9s peak=9139MiB ACCEPT=PASS (ref 82.86 +-0.3, diff +0.01)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+import json
+for r in ("grabmyo_x4q3_lift_M20000_s0","grabmyo_x4q3_arccos_s0"):
+    m=json.load(open(f"results/raw_x12/{r}/metrics.json"))
+    print(r, {k:round(v,1) for k,v in m["time_sec"].items()})
+EOF
+echo "== suite without x13"; timeout 1200 uv run pytest -q --ignore=tests/test_x13.py 2>&1 | tail -2; git status --short uv.lock src/gpu_ridge.py src/gpu_probe.py src/featcache.py
+grabmyo_x4q3_lift_M20000_s0 {'split': 4.2, 'features': 3.9, 'standardize': 19.3, 'head_lift_stats': 2.4, 'head_lift_gram': 3.2, 'head_eigh': 15.6, 'head_grid_eval': 2.9, 'head_total': 33.9, 'total': 61.9}
+grabmyo_x4q3_arccos_s0 {'split': 4.3, 'features': 5.4, 'standardize': 19.7, 'head_chol_grid': 18.9, 'head_total': 89.5, 'head_kernel_build': 70.4, 'total': 119.9}
+== suite without x13
+........                                                                 [100%]
+152 passed in 71.09s (0:01:11)
+?? src/featcache.py
+?? src/gpu_probe.py
+?? src/gpu_ridge.py
+> build · deepseek-v4.1-flash
+[0m← [0mWrite experiments/reports/x12_report.md
+Created file successfully: experiments/reports/x12_report.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l experiments/reports/x12_report.md && grep -c "" experiments/reports/x12_report.md && ls results/raw_x12/ && python3 -c "
+import json
+rows=[json.loads(l) for l in open('experiments/results.jsonl')]
+print(len(rows),'rows total; x12:',[r['run_id'] for r in rows if r['exp_id']=='x12_gpu'])
+"; nvidia-smi -i 2 --query-gpu=memory.used --format=csv,noheader; ps -eo pid,cmd | grep -E "src\.gpu_probe|src\.featcache" | grep -v grep | head
+16 experiments/reports/x12_report.md
+16
+grabmyo_rocket_env_ridge_s0_dry
+grabmyo_rocket_ridge_s0_dry
+grabmyo_x10b_ridge_s0_dry
+grabmyo_x2p4_ridge_s0_dry
+grabmyo_x4q1_ridge_s0_dry
+grabmyo_x4q3_arccos_s0
+grabmyo_x4q3_arccos_s0_dry
+grabmyo_x4q3_lift_M20000_s0
+grabmyo_x4q3_lift_M20000_s0_dry
+grabmyo_x4q3_ridge_s0
+grabmyo_x4q3_ridge_s0_dry
+229 rows total; x12: ['grabmyo_x4q3_ridge_s0', 'grabmyo_x4q3_lift_M20000_s0', 'grabmyo_x4q3_arccos_s0', 'grabmyo_x4q3_lift_M20000_s0', 'grabmyo_x4q3_arccos_s0']
+1 MiB
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "if False\|TODO\|FIXME\|_WS_FACTOR\|_linear_kernel" src/gpu_ridge.py src/gpu_probe.py src/featcache.py; echo "---"; uv run --project gpu python -c "
+import src.gpu_ridge as g, src.featcache as f, src.gpu_probe as p
+print('imports ok', g.LAMBDA_GRID_EXT[[0,-1]], f.FEATURE_SETS)
+"
+src/gpu_ridge.py:45:_WS_FACTOR = 2.0          # cuSOLVER syevd work space ~ 2 n^2 elements
+---
+imports ok [1.e-03 1.e+07] ('x4q3', 'x4q1', 'x2p4', 'x10b', 'rocket', 'rocket_env')
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+p='src/gpu_ridge.py'
+s=open(p).read()
+s=s.replace("        need = int(4 * n * n * torch.tensor([], dtype=dt).element_size())",
+            "        need = int((2 + _WS_FACTOR) * n * n\n                   * torch.tensor([], dtype=dt).element_size())")
+open(p,'w').write(s)
+EOF
+git check-ignore -v gpu/.venv/pyvenv.cfg cache/features/x4q3/grabmyo_s0/fit.npy; python3 -c "import ast;ast.parse(open('/mnt5/home/hadar/projects/minirocket-incremental-learning/src/gpu_ridge.py').read());print('syntax ok')"; git status --short | grep -E "gpu/|cache/x12|cache/\.git|src/(gpu|featcache)|experiments/reports/x12"
+.gitignore:12:.venv/	gpu/.venv/pyvenv.cfg
+cache/.gitignore:1:*	cache/features/x4q3/grabmyo_s0/fit.npy
+syntax ok
+?? experiments/reports/x12_report.md
+?? gpu/
+?? src/featcache.py
+?? src/gpu_probe.py
+?? src/gpu_ridge.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && git status --short cache gpu | head; du -sh cache gpu/.venv 2>/dev/null
+?? cache/
+?? gpu/
+1.9G	cache
+5.3G	gpu/.venv
+> build · deepseek-v4.1-flash
+Done. `experiments/reports/x12_report.md` (16 lines):
+
+```markdown
+# x12_gpu — GPU fast path for offline probes (EXPLORATORY infrastructure); spec experiments/specs/x12_gpu.md
+Env: isolated uv project `gpu/` (own pyproject + uv.lock + .venv): torch 2.5.1+cu121 (sm_75), numpy 2.4.6, scipy 1.17.1, scikit-learn 1.9.1, aeon 1.6.0, numba 0.68.1; repo `src` imported from the repo root. Root env untouched: `uv lock --check` OK, `uv run pytest -q` = 152 passed (the only failures, 13, are in the untracked tests/test_x13.py of a parallel workstream; no tracked test fails). No existing src file modified.
+New files: `src/featcache.py` (named sets x4q3, x4q1, x2p4, x10b, rocket, rocket_env -> float32 .npy under `cache/` + manifest with config/seed/shapes/git hash), `src/gpu_ridge.py`, `src/gpu_probe.py`, `gpu/pyproject.toml`+`uv.lock`, `cache/.gitignore`. CLI: `uv run --project gpu python -m src.gpu_probe --dataset grabmyo --features x4q3 --head {ridge,lift,arccos} --M 20000 --gpu <id> --seed 0`.
+GPUs: physical GPU 2 only (RTX 2080 Ti, 11 GB), one process at a time, nvidia-smi gate (refuses > 500 MiB used); GPUs 0/1/4/6/7 idle, 3/5 driver-broken.
+Acceptance (GrabMyo, seed 0, same per-class 80/10/10 split; test reporting only):
+
+| run | head | d | val | test | CPU ref | Δ | lambda |
+|---|---|---|---|---|---|---|---|
+| x4 Q4 | lift M=20000 | 20000 | 72.77 | 73.15 | 73.11 | +0.04 | 1e4 |
+| x7 K1 | arc-cos | 10626 | 83.51 | 82.87 | 82.86 | +0.01 | 1e-3* |
+| x4 Q3 | ridge | 10626 | 66.19 | 65.83 | 65.83 | 0.00 | 1e4 |
+
+Both acceptance checks PASS (tolerance ±0.3); `*` = lambda on the grid edge (as on CPU).
+Wall time per step, CPU -> GPU (s): lift: features+standardize 156.8+12.8 -> 3.9+19.3 (cached features), lift 0 -> 5.6 (stats+gram), gram+eigh 1017.5 -> 3.2+15.6, solve/eval 33.8 -> 2.9; head 1223.5 -> 33.9 (36x).
+arc-cos: shared inner products + kernel build 89.6+51.2 -> 70.4 (fp64 inner products, fp32 storage), eigh 1472.1 -> 21 Cholesky 18.9, grid/test 13.6 -> 0.4; head 1626.5 -> 89.5 (18x). Total incl. cache load + standardization: 119.9 s.
+Precision: fp64 eigh needs 12.8 GiB (d'=20001) and fp32 eigh 13.3 GiB (n=28888), both > 11 GiB, so fp32 eigh with recorded checks (lift: min/max eig 56/1.3e8, factorisation residual 4.7e-7, submatrix fp32-vs-fp64 rel 1.1e-6); arc-cos uses the documented per-lambda fp32 Cholesky fallback (system residual 3.6e-4). Cached Q3 features match the x7 float64 cache to 5e-8 relative.
+```
+
+Runs are recorded in `results/raw_x12/` and appended to `experiments/results.jsonl`; no job was killed and no existing `src` file changed.

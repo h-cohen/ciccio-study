@@ -1,0 +1,174 @@
+{
+  "run_id": "uwave_o0_s0",
+  "exp_id": "n5",
+  "dataset": "uwave",
+  "order": 0,
+  "seed": 0,
+  "dry": false,
+  "status": "ok",
+  "device": "cuda:0",
+  "m": 10000,
+  "solver": "dual",
+  "rule": "R3",
+  "w": 0.75,
+  "git_hash": "f3a060c4da800801f6d13a8c323b6cb69157b32d",
+  "git_dirty": true,
+  "timestamp": "2026-11-30T22:23:35",
+  "n_kernels": 10000,
+  "p_bg": 64,
+  "feature": "F2",
+  "d_raw": 20022,
+  "n_classes": 8,
+  "n_tasks": 4,
+  "class_order": [
+    2,
+    1,
+    6,
+    0,
+    4,
+    5,
+    3,
+    7
+  ],
+  "tasks": [
+    [
+      2,
+      1
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      3,
+      7
+    ]
+  ],
+  "n_test": 3582,
+  "n_fit": 641,
+  "n_task0_fit": 152,
+  "tau": 0.5000008423054046,
+  "lambdas": [
+    0.001,
+    0.001,
+    0.001,
+    17.78279410038923
+  ],
+  "gcv_diags": null,
+  "rules": {
+    "R3": {
+      "final_acc": 98.01198540207389,
+      "avg_inc_acc": 98.93461599283766,
+      "forgetting": 0.3906903226564822,
+      "per_task_final": [
+        99.00662251655629,
+        99.5475113122172,
+        95.69160997732426,
+        97.8021978021978
+      ],
+      "acc_matrix": [
+        [
+          99.8896247240618,
+          NaN,
+          NaN,
+          NaN
+        ],
+        [
+          99.77924944812362,
+          99.5475113122172,
+          NaN,
+          NaN
+        ],
+        [
+          98.56512141280353,
+          99.77375565610859,
+          96.14512471655328,
+          NaN
+        ],
+        [
+          99.00662251655629,
+          99.5475113122172,
+          95.69160997732426,
+          97.8021978021978
+        ]
+      ],
+      "pooled_steps": [
+        99.8896247240618,
+        99.66480446927373,
+        98.16616766467065,
+        98.01786711334451
+      ],
+      "retained_mib": 383.8589973449707,
+      "note": "w = 0.75 fixed (no VAL selection)"
+    }
+  },
+  "branches": {
+    "B-G": {
+      "branch": "B-G",
+      "retained_mib": 1.3964996337890625,
+      "d_raw": 1764,
+      "n_kernels": 10000,
+      "K_mean": 7.5,
+      "n_fit": 641,
+      "n_tst": 3582,
+      "time_feat_sec": 8.37071255594492,
+      "time_head_sec": 2.569440457969904,
+      "time_sec": 11.044165045022964
+    },
+    "B-R": {
+      "branch": "B-R",
+      "solver": "dual",
+      "m": 10000,
+      "retained_mib": 381.54602432250977,
+      "state_bytes": 400080004,
+      "d_raw": 20022,
+      "tau": 0.5000008423054046,
+      "lambdas": [
+        0.001,
+        0.001,
+        0.001,
+        17.78279410038923
+      ],
+      "n_fit": 641,
+      "n_tst": 3582,
+      "cache_hit": false,
+      "g_accumulated": true,
+      "time_feat_sec": 6.859036382287741,
+      "time_head_sec": 3.806810662150383,
+      "time_sec": 16.145980406552553
+    }
+  },
+  "memory": {
+    "solver": "dual",
+    "mib_G": 381.54602432250977,
+    "mib_C": 0.61041259765625,
+    "mib_standardizer": 0.305511474609375,
+    "mib_minirocket": null,
+    "mib_labels_counts": 0.00054931640625,
+    "mib_state_R": 382.46249771118164,
+    "mib_state_R_complete": false,
+    "standardizer_source": "formula (2 x d_raw float64)",
+    "minirocket_source": "not measured on the dual route",
+    "mib_lift_weights": 763.7786865234375,
+    "mib_G_branch": 1.3964996337890625,
+    "mib_total_state": 383.8589973449707,
+    "mib_total_deployment": 1147.6376838684082,
+    "mib_rows_retained": 24.454654693603516,
+    "state_mib": 381.54602432250977,
+    "d": 10001,
+    "n_classes": 8,
+    "d_raw": 20022
+  },
+  "state_mib": 381.54602432250977,
+  "peak_rss_mib": 3749.89453125,
+  "time_sec": {
+    "branch_G": 11.044806722551584,
+    "branch_R": 16.19015881419182,
+    "fuse": 0.021432138979434967,
+    "total": 27.26050565764308
+  }
+}

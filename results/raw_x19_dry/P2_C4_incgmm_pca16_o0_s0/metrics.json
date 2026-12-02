@@ -1,0 +1,59 @@
+{
+  "run_id": "P2_C4_incgmm_pca16_o0_s0",
+  "part": "P2",
+  "dataset": "grabmyo",
+  "variant": "C4",
+  "features": "C4",
+  "calibration": "C4",
+  "head": "gmm-full-K16-pca16",
+  "order": 0,
+  "seed": 0,
+  "val_acc": 13.5,
+  "test_acc": 14.70067295263129,
+  "final_acc": 14.70067295263129,
+  "pooled_acc": 14.333333333333334,
+  "avg_inc_acc": 24.091801732242935,
+  "forgetting": 1.7995356037151713,
+  "retained_mib": 0.3213958740234375,
+  "time_sec": 0.9570385590195656,
+  "n_kernels": 168,
+  "d": 16,
+  "gpu": {
+    "device": "cpu"
+  },
+  "task_classes": [
+    [
+      13,
+      11
+    ],
+    [
+      0,
+      12
+    ],
+    [
+      14,
+      2
+    ],
+    [
+      10,
+      7
+    ],
+    [
+      1,
+      9
+    ],
+    [
+      8,
+      4
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      3,
+      15
+    ]
+  ],
+  "timestamp": "2026-11-27T00:53:48"
+}

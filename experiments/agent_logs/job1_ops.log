@@ -1,0 +1,319 @@
+[0m
+> build · glm-5.3-flash
+[0m$ [0mcat experiments/pids/n4_supervisor.pid experiments/pids/n4_watchdog.pid 2>/dev/null; ls experiments/pids/ 2>/dev/null; free -g | awk '/^Mem:/{print $7}'
+anchor_agent.pid
+anchor_uwave.pid
+data.pid
+exec_loop.pid
+impl.pid
+job1_agent.pid
+job2_agent.pid
+job3_agent.pid
+_launch.py
+lit.pid
+n2_agent.pid
+n2dbg_agent.pid
+n2g_agent.pid
+n2_grabmyo.pid
+n2_har_o1_s1.pid
+n3w_agent.pid
+n3w.pid
+n4_agent.pid
+n4dbg_agent.pid
+n4fin_agent.pid
+n4.pid
+n4_reg_grabmyo.pid
+n4_reg_wisdm.pid
+paper.pid
+review_r1.pid
+sweep_c2.pid
+sweep_c3.pid
+sweep_n1.pid
+tables_fix.pid
+wisdm_F1_H1_o0_s0.pid
+wisdm_F1_H2K4_o0_s0.pid
+wisdm_F1_H2K8_o0_s0.pid
+wisdm_F1_H3_o0_s0.pid
+wisdm_F2_H1_o0_s0.pid
+wisdm_F2_H2K4_o0_s0.pid
+wisdm_F2_H2K8_o0_s0.pid
+wisdm_F2_H2K8_o1_s0.pid
+wisdm_F2_H2K8_o2_s0.pid
+wisdm_F2_H2K8_o3_s0.pid
+wisdm_F2_H2K8_o4_s0.pid
+wisdm_F2_H3_o0_s1.pid
+wisdm_F2_H3_o0_s2.pid
+wisdm_F2_H3_o0_s3.pid
+wisdm_F2_H3_o0_s4.pid
+wisdm_F2_H3_o1_s0.pid
+wisdm_F2_H3_o1_s1.pid
+wisdm_F2_H3_o1_s2.pid
+wisdm_F2_H3_o1_s3.pid
+wisdm_F2_H3_o1_s4.pid
+wisdm_F2_H3_o2_s0.pid
+wisdm_F2_H3_o2_s1.pid
+wisdm_F2_H3_o2_s2.pid
+wisdm_F2_H3_o2_s3.pid
+wisdm_F2_H3_o2_s4.pid
+wisdm_F2_H3_o3_s0.pid
+wisdm_F2_H3_o3_s1.pid
+wisdm_F2_H3_o3_s2.pid
+wisdm_F2_H3_o3_s3.pid
+wisdm_F2_H3_o3_s4.pid
+wisdm_F2_H3_o4_s0.pid
+wisdm_F2_H3_o4_s1.pid
+wisdm_F2_H3_o4_s2.pid
+wisdm_F2_H3_o4_s3.pid
+wisdm_F2_H3_o4_s4.pid
+wisdm_F3_H1_o0_s0.pid
+wisdm_F3_H2K4_o0_s0.pid
+wisdm_F3_H2K8_o0_s0.pid
+wisdm_F3_H3_o0_s0.pid
+x10_agent.pid
+x10b_agent.pid
+x10b.pid
+x10.pid
+x11_agent.pid
+x11.pid
+x12_agent.pid
+x12_arccos.pid
+x12_featcache.pid
+x12_lift.pid
+x12_ridge.pid
+x13_agent.pid
+x13_audit.pid
+x13_build_all_grabmyo.pid
+x13_build_base_grabmyo.pid
+x13_build_base_wisdm.pid
+x13_build_desc_grabmyo.pid
+x13_build_desc_wisdm.pid
+x13_build_spat_grabmyo.pid
+x13_build_spec_grabmyo.pid
+x13fix.pid
+x13_n1_all4_lift.pid
+x13_n1_all4_ridge.pid
+x13_n1_ppv_lift.pid
+x13_n1_ppvmax_lift.pid
+x13_n1_ppvmax_ridge.pid
+x13_n1_ppvmpv_lift.pid
+x13_n1_ppvmpv_ridge.pid
+x13_n1_ppv_ridge.pid
+x13_n2_spec_lift.pid
+x13_n2_spec_lift_rerun.pid
+x13_n2_spec_ridge.pid
+x13_n3_spat_lift.pid
+x13_n3_spat_lift_rerun.pid
+x13_n3_spat_ridge.pid
+x13_n4_ens2.pid
+x13_n4_ens4.pid
+x13_n4_ens8.pid
+x13_n4_width160k.pid
+x13_n4_width40k.pid
+x13_n4_width80k.pid
+x13_n5_lda1024.pid
+x13_n5_lda256.pid
+x13_n5_lda512.pid
+x13_n5_qda1024.pid
+x13_n5_qda256.pid
+x13_n5_qda512.pid
+x13_n6_bestpool_w160k.pid
+x13_n6_fbbp_w160k.pid
+x13_n6_fb_lift20k.pid
+x13_n6_fb_w160k.pid
+x13_wisdm_base_ens8.pid
+x13_wisdm_base_ppvmpv_w160k.pid
+x13_wisdm_base_w160k.pid
+x13_wisdm_desc_fbbp_w160k.pid
+x13_wisdm_desc_fb_w160k.pid
+x13_wisdm_w160k.pid
+x14_agent.pid
+x14_audit.pid
+x14_build_wisdm_x13base.pid
+x14_build_wisdm_x4q3.pid
+x14_gmyo_inc_pca.pid
+x14_gmyo_inc_rnd.pid
+x14_gmyo_x13base_pca_h5.pid
+x14_gmyo_x13base_pca.pid
+x14_gmyo_x13base_rnd.pid
+x14_gmyo_x4q3_pca_h5.pid
+x14_gmyo_x4q3_pca.pid
+x14_gmyo_x4q3_rnd_h5.pid
+x14_gmyo_x4q3_rnd.pid
+x14_wisdm_inc_pca.pid
+x14_wisdm_inc_rnd.pid
+x14_wisdm_x13base_pca.pid
+x14_wisdm_x13base_rnd_h5.pid
+x14_wisdm_x13base_rnd.pid
+x14_wisdm_x4q3_pca_h5.pid
+x14_wisdm_x4q3_pca.pid
+x14_wisdm_x4q3_rnd_h5.pid
+x14_wisdm_x4q3_rnd.pid
+x15_agent.pid
+x15.pid
+x16_agent.pid
+x16_build_grabmyo_fm.pid
+x16_build_grabmyo_fr.pid
+x16_build_wisdm_fm.pid
+x16_build_wisdm_fr.pid
+x16_dry.pid
+x16_fb1_p256.pid
+x16_fb1.pid
+x16_fb2_p256.pid
+x16_fb2.pid
+x16_sweep_grabmyo.pid
+x16_sweep_grabmyo_refine.pid
+x16_sweep_wisdm.pid
+x17_agent.pid
+x18_agent.pid
+x18_clean.pid
+x19_agent.pid
+x1_agent.pid
+x1.pid
+x20_agent.pid
+x21_agent.pid
+x21_A.pid
+x21_B.pid
+x21_C.pid
+x21_D.pid
+x21_E.pid
+x21_F.pid
+x21_gmmrest.pid
+x21_ridge_AB.pid
+x21_ridge_CD.pid
+x21_ridge_E.pid
+x22_agent.pid
+x22_gate.pid
+x22_grabmyo_o0.pid
+x22_heads_gpu2.pid
+x22_heads_gpu.pid
+x22_hg_cpu2.pid
+x22_hg_cpu.pid
+x22_hr_gpu.pid
+x22_mech.pid
+x22_wisdm_blocks.pid
+x22_wisdm_heads.pid
+x23_agent.pid
+x23_gmm_o0.pid
+x23_h3_o0.pid
+x24_agent.pid
+x24_gate.pid
+x24_order0.pid
+x25_agent.pid
+x26_agent.pid
+x26_grabmyo_o1_s0.pid
+x26_grabmyo_o2_s0.pid
+x26_grabmyo_o3_s0.pid
+x26_grabmyo_o4_s0.pid
+x26_order0_gpu.pid
+x26_order0.pid
+x26_orders14.pid
+x2_agent.pid
+x2.pid
+x3_agent.pid
+x3.pid
+x4_agent.pid
+x4.pid
+x5_agent.pid
+x5.pid
+x6_agent.pid
+x6.pid
+x7_agent.pid
+x7.pid
+x8_agent.pid
+x8.pid
+x9_agent.pid
+x9.pid
+x9_rest.pid
+x9_wisdm_o1.pid
+x9_wisdm_o2.pid
+x9_wisdm_o3.pid
+x9_wisdm_o4.pid
+223
+> build · glm-5.3-flash
+No supervisor/watchdog pid files exist. But `n4.pid` exists — let me check for any live N4 launcher/dispatcher processes before starting anything.
+[0m$ [0mcat experiments/pids/n4.pid; echo "---"; ps -p $(cat experiments/pids/n4.pid) -o pid,etime,args 2>/dev/null; echo "---"; ps -eo pid,etime,args | grep -E "n4_launch|src\.n4_run|pytest tests/test_n4" | grep -v grep
+1770496
+---
+    PID     ELAPSED COMMAND
+---
+1770458    05:42:21 uv run pytest tests/test_n4.py -m slow -k grabmyo
+1770487    05:42:21 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/pytest tests/test_n4.py -m slow -k grabmyo
+> build · glm-5.3-flash
+No live launcher/dispatcher exists (old dispatcher PID 1770496 is dead), and the leftover pytest PID 1770458 is untouched. Proceeding with STEP 1:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning
+nohup bash scripts/n4_launch.sh > experiments/logs/n4_launch_resume.log 2>&1 &
+echo $! > experiments/pids/n4_supervisor.pid
+cat experiments/pids/n4_supervisor.pid
+2107994
+> build · glm-5.3-flash
+STEP 2 — waiting 60 s, then checking supervisor:
+[0m$ [0msleep 60; ps -p $(cat experiments/pids/n4_supervisor.pid) -o pid,etime; echo "n4.pid: $(cat experiments/pids/n4.pid 2>/dev/null || echo MISSING)"; tail -n 10 experiments/logs/n4_launch_resume.log
+PID     ELAPSED
+n4.pid: 2108030
+launcher pid 2108001
+> build · glm-5.3-flash
+The supervisor PID 2107994 doesn't appear alive. Checking more closely:
+[0m$ [0mps -p 2107994 -o pid,etime,args 2>/dev/null; echo "exit=$?"; ps -eo pid,etime,args | grep -E "n4_launch|src\.n4_run" | grep -v grep; echo "---"; cat experiments/logs/n4_launch_resume.log; echo "---"; cat experiments/pids/n4.pid
+PID     ELAPSED COMMAND
+exit=1
+2108001       01:03 bash scripts/n4_launch.sh
+2108003       01:03 uv run python -m src.n4_run --stage run --verbose
+2108030       01:03 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.n4_run --stage run --verbose
+2108176       01:02 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmprtgkl42l.json
+2108177       01:02 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpbvnbniag.json
+2108178       01:02 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmprj7z9atx.json
+2108179       01:02 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmprzc_meg2.json
+2108180       01:02 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpqdfa1vap.json
+2108181       01:02 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n4_run --job-file /tmp/tmpr0d8zxyr.json
+---
+launcher pid 2108001
+---
+2108030
+> build · glm-5.3-flash
+The launcher is actually alive: PID 2108001 (`bash scripts/n4_launch.sh`) is running, its dispatcher (PID 2108030 in `n4.pid`) is up, and 6 `src.n4_run` workers launched. The original nohup wrapper PID (2107994) exited after spawning the script — normal behavior. I'll update the pid file to the live launcher PID, then start the watchdog (STEP 3):
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning
+echo 2108001 > experiments/pids/n4_supervisor.pid
+nohup bash -c '
+i=0
+while true; do
+  c=$(ls results/raw_n4/*/metrics.json 2>/dev/null | wc -l)
+  if [ "$c" -ge 125 ] && ! pgrep -f "[s]rc.n4_run --job" >/dev/null; then exit 0; fi
+  avail=$(free -g | awk "/^Mem:/{print \$7}")
+  if [ "$avail" -lt 15 ]; then
+    pid=$(ps -eo pid,etimes,args --sort=etimes | grep "[s]rc.n4_run --job" | head -n 1 | awk "{print \$1}")
+    if [ -n "$pid" ]; then kill "$pid"; fi
+  fi
+  i=$((i+1))
+  if [ "$i" -ge 60 ]; then
+    i=0
+    echo "$(date "+%F %T") | JOB 1 | running | n4 ${c}/125 | RAM avail ${avail}G" >> experiments/AGENT_STATUS.md
+  fi
+  sleep 60
+done
+' > experiments/logs/n4_watchdog.log 2>&1 &
+echo $! > experiments/pids/n4_watchdog.pid
+cat experiments/pids/n4_watchdog.pid
+2110737
+> build · glm-5.3-flash
+STEP 4 — verifying both after 60 s:
+[0m$ [0msleep 60; ps -p $(cat experiments/pids/n4_supervisor.pid) -o pid,etime; ps -p $(cat experiments/pids/n4_watchdog.pid) -o pid,etime; echo "count: $(ls results/raw_n4/*/metrics.json 2>/dev/null | wc -l)/125"; free -g | awk '/^Mem:/{print "RAM avail:", $7, "G"}'
+PID     ELAPSED
+2108001       02:10
+    PID     ELAPSED
+2110737       01:02
+count: 10/125
+RAM avail: 217 G
+> build · glm-5.3-flash
+Both alive. STEP 5 — appending the status line:
+[0m$ [0mecho "$(date '+%Y-%m-%d %H:%M') | JOB 1 | STATUS ok | n4 launcher + watchdog started (supervisor 2108001, watchdog 2110737) | count 10/125 | NEXT monitor via orchestrator every 2-3 h" >> experiments/AGENT_STATUS.md; tail -n 1 experiments/AGENT_STATUS.md
+2026-11-28 00:26 | JOB 1 | STATUS ok | n4 launcher + watchdog started (supervisor 2108001, watchdog 2110737) | count 10/125 | NEXT monitor via orchestrator every 2-3 h
+> build · glm-5.3-flash
+## REPORT — JOB 1
+
+- **Supervisor (launcher):** PID 2108001, alive (`bash scripts/n4_launch.sh`, etime 02:10). Note: the initial nohup wrapper PID 2107994 exited after spawning the script (normal); pid file updated to the live launcher PID.
+- **Dispatcher:** PID 2108030 (`experiments/pids/n4.pid`), alive, running `python -m src.n4_run --stage run --verbose` with 6 active `src.n4_run --job-file` workers.
+- **Watchdog:** PID 2110737, alive (etime 01:02).
+- **Count:** 10/125 runs finished (launcher correctly resumed, not re-running finished runs).
+- **RAM available:** 217 GB.
+- **Errors:** none. Leftover pytest PID 1770458 untouched.
+- Status line appended to `experiments/AGENT_STATUS.md`.

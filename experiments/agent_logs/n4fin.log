@@ -1,0 +1,1479 @@
+[0m
+> build · glm-5.3
+[0m→ [0mRead experiments/specs/n4_debug_fix.md 
+[0m$ [0mgit status --short && git log --oneline -n 10
+M .gitignore
+ M experiments/results.jsonl
+ M paper/tab_drift.tex
+ M paper/tab_main.tex
+ M paper/tab_memory.tex
+ M pyproject.toml
+ M research_log.md
+ M src/x25_run.py
+ M src/x26_run.py
+ M tests/test_x25.py
+ M uv.lock
+?? DECISIONS.md
+?? cache/
+?? experiments/agent_logs/
+?? experiments/reports/.x13_report.lock
+?? experiments/reports/.x14_report.lock
+?? experiments/reports/.x19_report.lock
+?? experiments/reports/n2_report.md
+?? experiments/reports/n2_report.md.lock
+?? experiments/reports/verify_tsacl_trace.md
+?? experiments/reports/x10b_report.md
+?? experiments/reports/x10b_report_dry.md
+?? experiments/reports/x11_report.md
+?? experiments/reports/x11_report_dry.md
+?? experiments/reports/x12_report.md
+?? experiments/reports/x13_report.md
+?? experiments/reports/x14_report.md
+?? experiments/reports/x15_report.md
+?? experiments/reports/x16_stage1.md
+?? experiments/reports/x16_stage1.md.lock
+?? experiments/reports/x16_stage1_dry.md
+?? experiments/reports/x16_stage1_dry.md.lock
+?? experiments/reports/x17_report.md
+?? experiments/reports/x18_report.md
+?? experiments/reports/x19_report.md
+?? experiments/reports/x21_report.md
+?? experiments/reports/x21_report.md.lock
+?? experiments/reports/x21_report_dry.md
+?? experiments/reports/x21_report_dry.md.lock
+?? experiments/reports/x22_report.md
+?? experiments/reports/x23_report.md
+?? experiments/reports/x23_report_dry.md
+?? experiments/reports/x24_report.md
+?? experiments/reports/x24_report.md.lock
+?? experiments/reports/x25_report.md
+?? experiments/reports/x25_report.md.lock
+?? experiments/reports/x26_report.md
+?? experiments/reports/x26_report.md.lock
+?? experiments/reports/x2_report.md
+?? experiments/reports/x3_report.md
+?? experiments/reports/x4_report.md
+?? experiments/reports/x5_report.md
+?? experiments/reports/x6_report.md
+?? experiments/reports/x7_report.md
+?? experiments/reports/x8_report.md
+?? experiments/reports/x9_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o0_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o1_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o2_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o3_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o0_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o1_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o2_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o3_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o4_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o0_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o1_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o2_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o3_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o4_report.md
+?? experiments/reports/x9_wisdm_o1_report.md
+?? experiments/reports/x9_wisdm_o2_report.md
+?? experiments/reports/x9_wisdm_o3_report.md
+?? experiments/reports/x9_wisdm_o4_report.md
+?? experiments/reviews/x13_audit.md
+?? experiments/reviews/x14_fuse_gmm_audit.md
+?? experiments/reviews/x14_gmm_audit.md
+?? experiments/specs/n4_debug_fix.md
+?? gpu/
+?? results/agg/
+?? results/raw/
+?? results/raw_n2/
+?? results/raw_n2_dry/
+?? results/raw_n4/
+?? results/raw_n4_dry/
+?? results/raw_x1/
+?? results/raw_x10b/
+?? results/raw_x10b_dry/
+?? results/raw_x11/
+?? results/raw_x12/
+?? results/raw_x13/
+?? results/raw_x14/
+?? results/raw_x16/
+?? results/raw_x17/
+?? results/raw_x18/
+?? results/raw_x19/
+?? results/raw_x19_dry/
+?? results/raw_x2/
+?? results/raw_x21/
+?? results/raw_x21_dry/
+?? results/raw_x22/
+?? results/raw_x23/
+?? results/raw_x24/
+?? results/raw_x26/
+?? results/raw_x26_cpu_o0/
+?? results/raw_x3/
+?? results/raw_x4/
+?? results/raw_x5/
+?? results/raw_x6/
+?? results/raw_x7/
+?? results/raw_x8/
+?? results/raw_x9/
+?? results/registry.csv
+?? results/x21_feats/
+?? results/x21_feats_dry/
+?? scripts/n4_launch.sh
+?? scripts/run_x4.sh
+?? scripts/sweep_c2.sh
+?? scripts/sweep_c3.sh
+?? scripts/x13_launch.sh
+?? scripts/x13_wave.sh
+?? scripts/x25_stage1.sh
+?? scripts/x9_rest.sh
+?? src/featcache.py
+?? src/gpu_probe.py
+?? src/gpu_ridge.py
+?? src/n4_gpu.py
+?? src/n4_run.py
+?? src/rosa.py
+?? src/x10_mrh.py
+?? src/x10b_fast.py
+?? src/x11_rocket.py
+?? src/x13_heads.py
+?? src/x13_minirocket.py
+?? src/x13_probe.py
+?? src/x13_report.py
+?? src/x14_heads.py
+?? src/x15_trees.py
+?? src/x16_rosa.py
+?? src/x17_gmm_incr.py
+?? src/x18_clean.py
+?? src/x19_calibration.py
+?? src/x1_offline.py
+?? src/x20_kestrel.py
+?? src/x21_feats.py
+?? src/x21_heads.py
+?? src/x22_features.py
+?? src/x22_heads.py
+?? src/x22_mech.py
+?? src/x22_rocket.py
+?? src/x22_run.py
+?? src/x23_l2_incr.py
+?? src/x24_combo.py
+?? src/x2_probe.py
+?? src/x3_wide_lift.py
+?? src/x4_grabmyo.py
+?? src/x5_perchannel.py
+?? src/x6_incremental.py
+?? src/x7_kernel_ceiling.py
+?? src/x8_width_curve.py
+?? src/x9_gcv.py
+?? tests/test_x1.py
+?? tests/test_x10.py
+?? tests/test_x11.py
+?? tests/test_x13.py
+?? tests/test_x14.py
+?? tests/test_x16.py
+?? tests/test_x17_gmm_incr.py
+?? tests/test_x18.py
+?? tests/test_x19.py
+?? tests/test_x2.py
+?? tests/test_x20.py
+?? tests/test_x21.py
+?? tests/test_x22.py
+?? tests/test_x23.py
+?? tests/test_x24.py
+?? tests/test_x3.py
+?? tests/test_x4.py
+?? tests/test_x5.py
+?? tests/test_x6.py
+?? tests/test_x7.py
+?? tests/test_x8.py
+?? tests/test_x9.py
+d6bd50c Pre-register N4: dual-head fusion (R3) for all five datasets
+c35dca8 N3-WISDM confirmatory: F2+H3 wins, 83.48 mean, CI [81.72, 85.24] > TRACE 80.02 (25 runs, orders 0-4 x seeds 0-4)
+c4a0c62 N3-WISDM confirmatory: WISDM win (83.48, CI [81.72, 85.24])
+2fc6425 Pre-register N3-WISDM: MiniRocket PPV+MPV (task-0) + 40k lift + recursive ridge GCV
+451c0fe N2 confirmatory: GrabMyo win (90.17, CI [88.95, 91.38]) for whitened bias-free MiniRocket + per-class GMM
+b4c2d50 PREREG_N2 amendment: include GrabMyo o0s0 in primary means; report 24-run robustness
+f9e07b7 Pre-register N2: whitened bias-free MiniRocket MPV + per-class GMM (K=32, PCA64), confirmatory protocol
+fc95230 Paper skeleton (sections, refs, script-generated table inputs)
+57f105c Tables: pooled acc, labelled SDs, TRACE N=0 refs, decision.csv (review r1 minors)
+a0b6c3e N1: TSCIL loader, MiniRocket/ROCKET features, exact recursive ridge head, runner, tables (review r1 APPROVE)
+> build · glm-5.3
+[0m→ [0mRead src/n4_gpu.py 
+[0m→ [0mRead src/n4_run.py 
+[0m$ [0mls results/raw_n4/ && ls tests/ | grep -i n4; ls scripts/n4_* 2>/dev/null; cat experiments/pids/n4.pid 2>/dev/null
+dailysports_o0_s0
+grabmyo_o0_s0
+har_o0_s0
+har_o1_s0
+uwave_o0_s0
+wisdm_o0_s0
+scripts/n4_launch.sh
+1658750
+> build · glm-5.3
+The spec is clear and the fix looks partially implemented. Let me inspect the remaining pieces: the launch script, the dispatcher's death cause, the GPU probe helpers, and PREREG_N4.md.
+[0m→ [0mRead scripts/n4_launch.sh 
+[0m→ [0mRead src/gpu_probe.py 
+[0m$ [0mps -p 1658750 -o pid,etime,stat 2>/dev/null; ls experiments/logs/ | grep -i n4; grep -n "free_gpus" src/n2_run.py | head -5
+PID     ELAPSED STAT
+n4_grabmyo_o0_s1.log
+n4_grabmyo_o0_s2.log
+n4_grabmyo_o0_s3.log
+n4_grabmyo_o0_s4.log
+n4_grabmyo_o1_s0.log
+n4_grabmyo_o1_s1.log
+n4_launch.log
+x13_n4_ens2.log
+x13_n4_ens4.log
+x13_n4_ens8.log
+x13_n4_width160k.log
+x13_n4_width40k.log
+x13_n4_width80k.log
+99:def free_gpus(max_used_mib: int = GPU_MAX_USED_MIB) -> list[tuple[int, str]]:
+276:        gpus = free_gpus(gpu_max_used_mib)
+> build · glm-5.3
+The dispatcher PID 1658750 is dead. Let me find out why it exited early and check how `free_gpus` works.
+[0m$ [0mtail -n 40 experiments/logs/n4_launch.log
+[n4] reuse har_o0_s0 from /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_x26/har_o0_s0
+[n4] reuse uwave_o0_s0 from /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_x26/uwave_o0_s0
+[n4] reuse dailysports_o0_s0 from /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_x26/dailysports_o0_s0
+[n4] reuse wisdm_o0_s0 from /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_x26/wisdm_o0_s0
+[n4] reuse grabmyo_o0_s0 from /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_x26/grabmyo_o0_s0
+[n4] 125 jobs, 6 done, 119 queued
+[n4] launch grabmyo_o0_s1 on GPU-69e42c2d-27a4- pid=1658804 (log n4_grabmyo_o0_s1.log)
+[n4] launch grabmyo_o0_s2 on GPU-d54a30ae-7b4d- pid=1658805 (log n4_grabmyo_o0_s2.log)
+[n4] launch grabmyo_o0_s3 on GPU-a867db5d-e391- pid=1658806 (log n4_grabmyo_o0_s3.log)
+[n4] launch grabmyo_o0_s4 on GPU-acdb7bbc-75c8- pid=1658807 (log n4_grabmyo_o0_s4.log)
+[n4] launch grabmyo_o1_s0 on GPU-7d513fa3-4201- pid=1658808 (log n4_grabmyo_o1_s0.log)
+[n4] launch grabmyo_o1_s1 on GPU-3e8744fb-7aff- pid=1658816 (log n4_grabmyo_o1_s1.log)
+[0m$ [0msed -n '80,140p' src/n2_run.py
+if r.get("status", "ok") == "ok" and bool(r.get("dry")) == bool(dry):
+            rows.append(r)
+    return rows
+
+
+# --------------------------------------------------------------------------- #
+# GPUs (by UUID; broken devices are skipped)
+# --------------------------------------------------------------------------- #
+def list_gpus() -> list[tuple[int, str]]:
+    out = subprocess.run(["nvidia-smi", "-L"], check=False,
+                         capture_output=True, text=True).stdout
+    gpus = []
+    for line in out.splitlines():
+        m = re.match(r"GPU (\d+): .*\(UUID: (GPU-[0-9a-fA-F-]+)\)", line)
+        if m:
+            gpus.append((int(m.group(1)), m.group(2)))
+    return gpus
+
+
+def free_gpus(max_used_mib: int = GPU_MAX_USED_MIB) -> list[tuple[int, str]]:
+    """GPUs below ``max_used_mib`` used and 0 % utilisation, as (idx, uuid)."""
+    out = []
+    for idx, uuid in list_gpus():
+        try:
+            txt = subprocess.run(
+                ["nvidia-smi", "-i", str(idx),
+                 "--query-gpu=memory.used,utilization.gpu",
+                 "--format=csv,noheader,nounits"], check=True,
+                capture_output=True, text=True).stdout.strip()
+            used, util = [int(v.strip())
+                          for v in txt.splitlines()[0].split(",")]
+        except (OSError, subprocess.CalledProcessError, ValueError, IndexError):
+            continue
+        if used < int(max_used_mib) and util == 0:
+            out.append((int(idx), uuid))
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# one job (worker process)
+# --------------------------------------------------------------------------- #
+def _subsample(blocks: dict, seed: int) -> dict:
+    rng = np.random.default_rng(int(seed))
+
+    def pick(n, k):
+        return np.sort(rng.choice(n, size=min(int(k), int(n)),
+                                  replace=False))
+
+    for split, k in (("fit", DRY_FIT_ROWS), ("val", DRY_OTHER_ROWS),
+                     ("tst", DRY_OTHER_ROWS)):
+        idx = pick(blocks[f"X_{split}"].shape[0], k)
+        blocks[f"X_{split}"] = blocks[f"X_{split}"][idx]
+        blocks[f"y_{split}"] = blocks[f"y_{split}"][idx]
+    return blocks
+
+
+def write_metrics(row: dict, dry: bool) -> Path:
+    path = metrics_path(row["dataset"], row["variant"], row["order"],
+                        row["seed"], dry=dry)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fresh = not path.is_file()
+> build · glm-5.3
+The dispatcher log ends abruptly with no traceback and no `done`/`WARNING` lines — it was killed externally (silently), not by a Python exception, after launching 6 workers. Let me check OOM/kernel evidence, machine resources, and probe the GPUs via torch (nvidia-smi is suspect).
+[0m$ [0mfree -g; nproc; uptime
+total        used        free      shared  buff/cache   available
+Mem:             251           7         174           2          70         239
+Swap:              1           1           0
+40
+ 18:20:03 up 228 days,  6:10, 25 users,  load average: 4.12, 3.95, 17.23
+[0m$ [0mdmesg -T 2>/dev/null | grep -iE "oom|killed process" | tail -20; journalctl -k --since "2026-11-27 16:50" --until "2026-11-27 18:00" 2>/dev/null | grep -iE "oom|killed" | tail -20; echo "kernel-log-done"
+kernel-log-done
+[0m$ [0mnvidia-smi -L 2>&1 | head -10; echo "---"; gpu/.venv/bin/python -c "
+import torch
+print('torch', torch.__version__, 'cuda_avail', torch.cuda.is_available(), 'n', torch.cuda.device_count())
+for i in range(torch.cuda.device_count()):
+    p = torch.cuda.get_device_properties(i)
+    free, total = torch.cuda.mem_get_info(i)
+    print(i, p.name, 'uuid', getattr(p, 'uuid', None), f'mem {total//2**20}MiB free {free//2**20}MiB')
+" 2>&1
+GPU 0: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1)
+GPU 1: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798)
+GPU 2: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-a867db5d-e391-4ccc-825a-8443e68b59a3)
+Unable to determine the device handle for gpu 0000:61:00.0: Unknown Error
+GPU 4: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248)
+Unable to determine the device handle for gpu 0000:B2:00.0: Unknown Error
+GPU 6: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57)
+GPU 7: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4)
+---
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+torch 2.5.1+cu121 cuda_avail True n 6
+0 NVIDIA GeForce RTX 2080 Ti uuid 69e42c2d-27a4-ff64-073e-f3f6941027b1 mem 10824MiB free 10667MiB
+1 NVIDIA GeForce RTX 2080 Ti uuid d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798 mem 10824MiB free 10667MiB
+2 NVIDIA GeForce RTX 2080 Ti uuid a867db5d-e391-4ccc-825a-8443e68b59a3 mem 10824MiB free 10667MiB
+3 NVIDIA GeForce RTX 2080 Ti uuid acdb7bbc-75c8-fe29-0597-7db4eaefb248 mem 10824MiB free 10667MiB
+4 NVIDIA GeForce RTX 2080 Ti uuid 7d513fa3-4201-a1b3-7d45-cdd984b56c57 mem 10824MiB free 10667MiB
+5 NVIDIA GeForce RTX 2080 Ti uuid 3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4 mem 10824MiB free 10667MiB
+> build · glm-5.3
+Key findings:
+- Host has 251 GiB RAM (174 free) — OOM unlikely; no kernel logs available. The dispatcher died silently right after the 6 launches → consistent with the documented background-shell reaper killing the process group (the CLAUDE.md compute note warns exactly about this). Fix: full `setsid` detach in the launcher + dispatcher-side hardening.
+- **Torch probe works**: 6 usable RTX 2080 Ti cards (UUIDs match the original launch), 2 cards broken even for nvidia-smi. NVML is dead system-wide, so the probe must use `torch.cuda.mem_get_info`, not NVML.
+
+Now let me check the test/pytest setup, scipy availability in both venvs, and the x26 run interface + timings for calibration.
+[0m$ [0mgrep -n "def run_job\|def main\|n_seen\|N_FIT\|max_samples\|n_samples" src/x26_run.py | head; wc -l src/x26_run.py src/x26_br.py src/x25_heads.py PREREG_N4.md
+132:def run_job(job: dict, verbose: bool = True) -> dict:
+899:def main(argv=None) -> int:
+  962 src/x26_run.py
+  307 src/x26_br.py
+  438 src/x25_heads.py
+   28 PREREG_N4.md
+ 1735 total
+[0m$ [0mfor f in results/raw_n4/har_o1_s0/metrics.json results/raw_x26/grabmyo_o0_s0/metrics.json results/raw_x26/wisdm_o0_s0/metrics.json; do python3 -c "
+import json,sys
+r=json.load(open('$f'))
+n4=r.get('n4',{})
+print('$f'.split('/')[2], 'time', round(r.get('time_sec',0)), 'dev', r.get('device'), 'A_T', n4.get('final_A_T') or r['rules']['R3']['final_acc'])
+"; done 2>&1
+har_o1_s0 time 221 dev cuda:0 A_T 95.39845273155252
+grabmyo_o0_s0 time 5134 dev cpu A_T 89.63466904894031
+wisdm_o0_s0 time 240 dev cuda:0 A_T 83.1316468199531
+[0m$ [0mgrep -n -A15 "pytest" pyproject.toml | head -40; ls conftest.py tests/conftest.py 2>/dev/null; uv run python -c "import scipy, torch, numpy; print('main venv scipy', scipy.__version__, 'torch', torch.__version__)" 2>&1 | tail -2; gpu/.venv/bin/python -c "import scipy; print('gpu venv scipy', scipy.__version__)" 2>&1 | tail -1
+10:    "pytest>=9.2.0",
+11-    "scikit-learn>=1.9.1",
+12-    "scipy>=1.17.1",
+13-    "xgboost>=3.2.0",
+14-]
+15-
+16-[project.optional-dependencies]
+17-baseline = [
+18-    "ipython>=9.19.1",
+19-    "matplotlib>=3.11.2",
+20-    "numba>=0.68.1",
+21-    "psutil>=7.2.2",
+22-    "pytz>=2026.6",
+23-    "seaborn>=0.13.2",
+24-    "torch>=2.15.0",
+25-    "torchvision>=0.29.2",
+tests/conftest.py
+main venv scipy 1.17.1 torch 2.15.0+cpu
+gpu venv scipy 1.17.1
+> build · glm-5.3
+[0m→ [0mRead PREREG_N4.md 
+[0m→ [0mRead tests/conftest.py 
+[0m$ [0mgrep -rn "pytest.mark.slow" tests/*.py | head -5; grep -n "markers" pyproject.toml pytest.ini setup.cfg 2>/dev/null
+tests/test_n2.py:414:@pytest.mark.slow
+tests/test_n4.py:131:@pytest.mark.slow
+tests/test_n4.py:155:@pytest.mark.slow
+tests/test_x26.py:257:@pytest.mark.slow
+tests/test_x26.py:275:@pytest.mark.slow
+> build · glm-5.3
+`tests/test_n4.py` appears in the grep results now but didn't show in my earlier listing — let me check it directly.
+[0m$ [0mls -la tests/test_n4.py 2>&1; wc -l tests/test_n4.py 2>&1
+-rw-rw-r-- 1 hadar hadar 6589 Nov 27 18:19 tests/test_n4.py
+172 tests/test_n4.py
+> build · glm-5.3
+The previous agent did leave a test file (my earlier grep must have raced its creation). Let me read it.
+[0m→ [0mRead tests/test_n4.py 
+> build · glm-5.3
+The previous agent left `src/n4_gpu.py` (scipy fix, routing, docstrings) and `tests/test_n4.py` done, but `tests/test_n4.py` references `n4_run.free_gpus_n4(...)` which doesn't exist yet in `src/n4_run.py` — that's the missing piece along with the torch GPU probe, dispatcher hardening and the launcher fix. Let me verify the remaining integration points.
+[0m$ [0mgrep -n "def gcv_curves_gv\|def one_hot\|device" src/x25_heads.py | head -20; grep -n "def solve" src/x25_heads.py
+64:def one_hot(labels: np.ndarray, n_seen: int) -> np.ndarray:
+68:def gcv_curves_gv(S, Gv, n: int, grid, device="cpu") -> dict:
+94:    dev = _t.device(device) if str(device) != "cpu" else _t.device("cpu")
+100:    lams = _t.as_tensor(grid, dtype=_t.float64, device=dev)
+124:                 n_fit_max: int, grid=GCV_GRID, device="cpu",
+134:        self.device = torch.device(device)
+138:        self.R = torch.from_numpy(R.astype(np.float32)).to(self.device)
+141:                              device=self.device)
+152:        """``[relu(z R), 1]`` float32 on the device."""
+156:                          device=self.device)
+159:            Zb = torch.from_numpy(np.ascontiguousarray(Z[i0:i1])).to(self.device)
+178:        self.R = torch.zeros((0, 0), dtype=torch.float32, device=self.device)
+179:        if self.device.type == "cuda":
+222:            self.device)
+225:        curves = gcv_curves_gv(Sd, Gv, n, grid, device=self.device)
+230:                        device=self.device)
+256:            self.device)
+258:                        device=self.device)
+297:                 n_fit_max: int, grid=GCV_GRID, device="cpu",
+307:        self.device = torch.device(device)
+205:    def solve(self, grid=None) -> tuple[float, np.ndarray, dict]:
+[0m$ [0mgrep -n "uuid\|UUID" src/x26_run.py src/n2_run.py | head; grep -rn "CUDA_VISIBLE_DEVICES" src/n4_run.py src/x26_run.py | head
+src/x26_run.py:19:Job placement: any GPU below 500 MiB used and 0 % utilisation, mapped by UUID
+src/x26_run.py:97:# GPUs (by UUID; broken / busy devices are skipped)
+src/x26_run.py:379:def _spawn(job: dict, gpu_uuid: str | None, verbose: bool) -> dict:
+src/x26_run.py:390:    if gpu_uuid:
+src/x26_run.py:391:        env["CUDA_VISIBLE_DEVICES"] = gpu_uuid
+src/x26_run.py:409:    tag = gpu_uuid[:18] if gpu_uuid else "cpu"
+src/x26_run.py:413:    return {"proc": proc, "uuid": gpu_uuid, "job": str(job), "payload": job,
+src/x26_run.py:447:        busy = {r["uuid"] for r in running if r.get("uuid")}
+src/x26_run.py:449:        cpu_running = sum(1 for r in running if not r.get("uuid"))
+src/x26_run.py:457:            gpu_uuid = free.pop(0)[1]
+src/n4_run.py:315:            env["CUDA_VISIBLE_DEVICES"] = gpu_uuid
+src/n4_run.py:321:            env["CUDA_VISIBLE_DEVICES"] = ""
+src/x26_run.py:391:        env["CUDA_VISIBLE_DEVICES"] = gpu_uuid
+src/x26_run.py:398:        env["CUDA_VISIBLE_DEVICES"] = ""
+[0m$ [0mls results/raw_n4_dry/ 2>/dev/null; python3 -c "
+import json
+r=json.load(open('results/raw_n4_dry/har_o0_s0_dry/metrics.json'))
+print('dry status', r.get('status'), 'time', round(r.get('time_sec',0)), 'dev', r.get('device'))
+" 2>&1; tail -3 experiments/results.jsonl | cut -c1-200
+har_o0_s0_dry
+dry status ok time 26 dev cpu
+{"run_id": "dailysports_o3_s0", "exp_id": "x26", "timestamp": "2026-11-27T15:21:14", "gpu": "cpu", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "da
+{"run_id": "grabmyo_o0_s0", "exp_id": "x26", "timestamp": "2026-11-27T15:50:03", "gpu": "cpu", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmy
+{"run_id": "har_o1_s0", "exp_id": "n4", "timestamp": "2026-11-27T16:01:27", "gpu": "cuda:0", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "har", "o
+> build · glm-5.3
+All context gathered. Now let me verify the last environment details before implementing: `setsid` availability, pytest in the gpu venv (for the CUDA slow regression), and any pytest config.
+[0m$ [0mwhich setsid; gpu/.venv/bin/python -c "import pytest; print('gpu venv pytest', pytest.__version__)" 2>&1 | tail -1; grep -n -A8 "tool.pytest" pyproject.toml 2>/dev/null; echo cfg-done
+/usr/bin/setsid
+ModuleNotFoundError: No module named 'pytest'
+cfg-done
+> build · glm-5.3
+All pieces confirmed. Now I'll implement. `src/n4_gpu.py` (the scipy fp64 `evr` fix, corrected docstrings, named threshold constant, pure routing function) is already complete from the previous agent. Missing: the torch GPU probe + tolerant fallback + hardened dispatcher in `src/n4_run.py`, the `setsid` launcher fix, and a small test tweak.
+
+**Edit 1 — `src/n4_run.py`: add the GPU discovery section (torch-first probe, tolerant nvidia-smi fallback):**
+[0m✗ [0mEdit src/n4_run.py failed
+[91m[1mError: [0mCould not find oldString in /mnt5/home/hadar/projects/minirocket-incremental-learning/src/n4_run.py. It must match exactly, including whitespace and indentation.
+
+newString is already in the file, so this edit may already be applied.
+> build · glm-5.3
+[0m→ [0mRead src/n4_run.py [90m[limit=80, offset=35][0m
+> build · glm-5.3
+The file changed since my first read — the previous agent may still be actively working, or finished after my initial read. Let me check mtimes and any running agent processes before I edit anything (to avoid clobbering concurrent work).
+[0m$ [0mstat -c "%y %n" src/n4_run.py src/n4_gpu.py tests/test_n4.py scripts/n4_launch.sh experiments/specs/n4_debug_fix.md; date
+2026-11-27 18:21:31.986257668 +0200 src/n4_run.py
+2026-11-27 18:18:09.008442947 +0200 src/n4_gpu.py
+2026-11-27 18:19:50.769356406 +0200 tests/test_n4.py
+2026-11-27 18:19:16.549050127 +0200 scripts/n4_launch.sh
+2026-11-27 18:15:08.094795476 +0200 experiments/specs/n4_debug_fix.md
+Fri 27 Nov 2026 18:25:25 IST
+[0m$ [0mps aux | grep -E "opencode|n4_run|pytest" | grep -v grep | head -20
+hadar      32029  3.3  0.2 9355228 542256 ?      Ssl  Nov24 139:11 /mnt5/home/hadar/.opencode/bin/opencode serve --service
+hadar      43763  0.0  0.0 12923960 107312 ?     Ssl  Nov24   1:36 /home/hadar/.cache/opencode/bin/opencode-pty/0.6.0-3a781ac5ff8bc189/opencode-pty daemon --runtime-dir /home/hadar/.local/state/opencode/pty --name f8e1427e-750b-4c24-9f74-c856fbfa076f
+hadar    1735554  0.7  0.0 6940824 84620 ?       Sl   18:18   0:03 opencode run --auto -m opencode-go/glm-5.3#high -f /tmp/claude-1040/n4fin.txt Follow the attached instructions exactly.
+> build · glm-5.3
+My session started at ~18:18, but these files were modified at 18:18–18:21 — someone else wrote them concurrently. Let me identify any live writer before editing.
+[0m$ [0mps aux --sort=start_time | tail -30; echo ---; fuser -v src/n4_run.py 2>&1; lsof src/n4_run.py 2>/dev/null | head
+noy      1745849  0.0  0.0   8372  1024 ?        S    18:25   0:00 sleep 30
+noy      1746029  0.0  0.0   8372  1000 ?        S    18:25   0:00 sleep 45
+noy      1746033  0.0  0.0   8372  1080 ?        S    18:25   0:00 sleep 30
+hadar    1746053  0.0  0.0   8372  1000 ?        S    18:25   0:00 sleep 30
+hadar    1746188  0.0  0.0   8372  1000 ?        S    18:25   0:00 sleep 15
+noy      1746245  0.0  0.0   8372  1016 ?        S    18:25   0:00 sleep 12
+hadar    1746295  0.0  0.0   8372  1024 ?        S    18:25   0:00 sleep 15
+hadar    1746307  0.0  0.0   8372   996 ?        S    18:25   0:00 sleep 15
+hadar    1746311  0.0  0.0   8372  1084 ?        S    18:25   0:00 sleep 10
+hadar    1746315  0.0  0.0   8372  1000 ?        S    18:25   0:00 sleep 20
+hadar    1746317  0.0  0.0   8372  1080 ?        S    18:25   0:00 sleep 10
+noy      1746385  0.0  0.0   8372   996 ?        S    18:25   0:00 sleep 5
+noy      1746390  0.0  0.0   8372  1000 ?        S    18:25   0:00 sleep 5
+noy      1746394  0.0  0.0   8372  1032 ?        S    18:25   0:00 sleep 10
+noy      1746396  0.0  0.0   8372  1028 ?        S    18:25   0:00 sleep 8
+noy      1746398  0.0  0.0   8372  1076 ?        S    18:25   0:00 sleep 5
+noy      1746407  0.0  0.0   8372  1032 ?        S    18:25   0:00 sleep 5
+noy      1746409  0.0  0.0   8372  1028 ?        S    18:25   0:00 sleep 5
+noy      1746412  0.0  0.0   8372   996 ?        S    18:25   0:00 sleep 2
+hadar    1746421  0.0  0.0   8372  1036 ?        S    18:25   0:00 sleep 10
+noy      1746423  0.0  0.0   8372  1080 ?        S    18:25   0:00 sleep 5
+hadar    1746426  0.0  0.0   8372  1032 ?        S    18:25   0:00 sleep 10
+noy      1746428  0.0  0.0   8372  1032 ?        S    18:25   0:00 sleep 5
+noy      1746429  0.0  0.0 5476220 48388 ?       Sl   18:25   0:00 runai logs randopt-check -p raja
+noy      1746430  0.0  0.0   9080  2224 ?        S    18:25   0:00 grep -q PVC_CHECK\|Error\|Failed
+noy      1746452  0.0  0.0 5475196 38728 ?       Rl   18:25   0:00 runai logs vision-fgvc-n500 -p raja
+noy      1746453  0.0  0.0   9052  2240 ?        S    18:25   0:00 grep -qE Train:|Error|stack
+hadar    1746454  0.0  0.0   9976  3436 ?        S    18:25   0:00 /bin/bash -c ps aux --sort=start_time | tail -30; echo ---; fuser -v src/n4_run.py 2>&1; lsof src/n4_run.py 2>/dev/null | head
+hadar    1746462  0.0  0.0  15480  5188 ?        R    18:25   0:00 ps aux --sort=start_time
+hadar    1746463  0.0  0.0   8412  1028 ?        S    18:25   0:00 tail -30
+---
+> build · glm-5.3
+No live writer holds the file, but I must determine whether pid 1735554 is my own session or a still-running duplicate agent before touching anything. Let me trace my own process ancestry.
+[0m$ [0mP=$$; for i in 1 2 3 4 5 6; do ps -o pid,ppid,stat,etime,cmd -p $P --no-headers 2>/dev/null || break; P=$(ps -o ppid= -p $P 2>/dev/null | tr -d ' '); [ -z "$P" ] || [ "$P" = "1" ] && break; done; echo "session-id-check:"; env | grep -i "opencode\|session" | head -5
+1747074   43763 S          00:00 /bin/bash -c P=$$; for i in 1 2 3 4 5 6; do ps -o pid,ppid,stat,etime,cmd -p $P --no-headers 2>/dev/null || break; P=$(ps -o ppid= -p $P 2>/dev/null | tr -d ' '); [ -z "$P" ] || [ "$P" = "1" ] && break; done; echo "session-id-check:"; env | grep -i "opencode\|session" | head -5
+  43763   32029 Ssl   2-21:31:38 /home/hadar/.cache/opencode/bin/opencode-pty/0.6.0-3a781ac5ff8bc189/opencode-pty daemon --runtime-dir /home/hadar/.local/state/opencode/pty --name f8e1427e-750b-4c24-9f74-c856fbfa076f
+  32029       1 Ssl   2-21:44:22 /mnt5/home/hadar/.opencode/bin/opencode serve --service
+session-id-check:
+CLAUDE_CODE_CHILD_SESSION=1
+CLAUDE_CODE_SESSION_ID=5ea66d91-e816-4d90-8839-96579500be07
+XDG_SESSION_TYPE=tty
+CLAUDE_CODE_BRIDGE_SESSION_ID=session_01Fsownq4cbYkLEEZAkMR9be
+OPENCODE_SESSION_ID=ses_de2335253ffeKqpuv8CKPwc7Dz
+> build · glm-5.3
+Critical discovery: my session runs through `opencode serve` (pty → serve, session `ses_de23...`). **Pid 1735554 is NOT me — it is the previous agent, still alive, running the exact same task file** (`opencode run --auto -m opencode-go/glm-5.3#high -f /tmp/claude-1040/n4fin.txt`), and it made all the recent edits (18:18–18:21). I must not kill it (I didn't start it), and I must not race it into conflicting edits or a double GPU launch.
+
+Let me see its current work state, then monitor its progress before deciding what remains for me.
+[0m→ [0mRead scripts/n4_launch.sh 
+[0m→ [0mRead src/n4_run.py [90m[limit=130, offset=215][0m
+> build · glm-5.3
+The previous agent's implementation is now well ahead: per-run flocks passed to workers via `pass_fds`, a supervisor restart loop in the launcher, tolerant per-index probing. Let me read the rest of the current `dispatch`/`main` to complete my picture, then check whether it's still writing.
+[0m→ [0mRead src/n4_run.py [90m[limit=160, offset=345][0m
+> build · glm-5.3
+Excellent — the previous agent's design is thorough, including a **singleton dispatcher lock**, per-run flocks, and guarded loop. Let me read the remaining CLI section to see whether a torch-based probe stage exists yet.
+[0m→ [0mRead src/n4_run.py [90m[limit=160, offset=505][0m
+> build · glm-5.3
+[0m→ [0mRead src/n4_run.py [90m[offset=665][0m
+[0m$ [0mstat -c "%y %n" src/n4_run.py src/n4_gpu.py tests/test_n4.py scripts/n4_launch.sh; date +%H:%M:%S; ps -p 1735554 -o pid,etime,time,stat --no-headers
+2026-11-27 18:21:31.986257668 +0200 src/n4_run.py
+2026-11-27 18:18:09.008442947 +0200 src/n4_gpu.py
+2026-11-27 18:19:50.769356406 +0200 tests/test_n4.py
+2026-11-27 18:19:16.549050127 +0200 scripts/n4_launch.sh
+18:27:18
+1735554       09:16 00:00:03 Sl
+> build · glm-5.3
+The previous agent is still alive (9m elapsed) but hasn't written in ~6 minutes — it may be running tests. Let me check its child processes.
+[0m$ [0mps --forest -o pid,ppid,etime,stat,cmd --ppid 1735554 2>/dev/null; echo ---; ps aux | grep -E "pytest|uv run|n4_run|bash scripts" | grep -v grep | head
+PID    PPID     ELAPSED STAT CMD
+---
+> build · glm-5.3
+The previous agent is mid-turn (thinking, no children). Its code lacks the torch probe the task demands (it uses per-index nvidia-smi). Before deciding how to intervene, let me verify whether per-index nvidia-smi actually works on this host — that determines if its dispatcher can function at all.
+[0m$ [0mfor i in 0 3 4 5; do echo -n "idx $i: "; timeout 15 nvidia-smi -i $i --query-gpu=uuid,memory.used,utilization.gpu --format=csv,noheader,nounits 2>&1 | head -1; echo " (rc=$?)"; done
+idx 0: GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1, 1, 0
+ (rc=0)
+idx 3: Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+ (rc=0)
+idx 4: GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248, 1, 0
+ (rc=0)
+idx 5: Unable to determine the device handle for GPU0000:B2:00.0: Unknown Error
+ (rc=0)
+> build · glm-5.3
+Per-index nvidia-smi works (healthy cards answer; broken ones fail-parse and get skipped) — so the previous agent's dispatcher is functional. Its remaining task steps (tests, torch probe, relaunch) haven't started. Since it's alive and may continue at any moment, I'll watch for its next observable action (file write, child process, or exit) instead of racing it. Launching a background watcher:
+[0m$ [0mend=$((SECONDS+1140))
+while [ $SECONDS -lt $end ]; do
+  kill -0 1735554 2>/dev/null || { echo "AGENT_1735554_EXITED at $(date +%H:%M:%S)"; exit 0; }
+  kids=$(ps --ppid 1735554 --no-headers -o pid 2>/dev/null | wc -l)
+  if [ "$kids" -gt 0 ]; then echo "AGENT_SPAWNED_CHILDREN ($kids) at $(date +%H:%M:%S)"; ps --ppid 1735554 -o pid,etime,cmd --no-headers; exit 0; fi
+  procs=$(ps aux | grep -E "pytest|src\.n4_run|uv run" | grep -v grep | grep -v 1747074 | head -5)
+  [ -n "$procs" ] && { echo "TASK_PROCESS_DETECTED at $(date +%H:%M:%S)"; echo "$procs"; exit 0; }
+  new=$(find src/n4_run.py src/n4_gpu.py tests/test_n4.py scripts/n4_launch.sh -newermt "-25 seconds" 2>/dev/null | head -3)
+  [ -n "$new" ] && { echo "FILE_ACTIVITY at $(date +%H:%M:%S): $new"; exit 0; }
+  sleep 10
+done
+echo "19MIN_QUIET at $(date +%H:%M:%S): agent alive, no children, no writes"
+stat -c "%y %n" src/n4_run.py tests/test_n4.py scripts/n4_launch.sh src/n4_gpu.py
+Command moved to the background (shell ID: sh_21dd623f7001ovwwP5dSETqNX0).
+PID: 1749914
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21dd623f7001ovwwP5dSETqNX0.out
+> build · glm-5.3
+While the watcher runs, I'll do safe, read-only validation work: confirm the crash signature in the failed worker logs (validating the spec's root cause) and run the fast test suite against the current code (read-only on the repo; no GPU usage).
+[0m$ [0mgrep -l "oneMKL ERROR" experiments/logs/n4_grabmyo_o0_s1.log experiments/logs/n4_grabmyo_o0_s2.log experiments/logs/n4_grabmyo_o0_s3.log experiments/logs/n4_grabmyo_o0_s4.log experiments/logs/n4_grabmyo_o1_s0.log experiments/logs/n4_grabmyo_o1_s1.log 2>/dev/null; grep -h "oneMKL ERROR" experiments/logs/n4_grabmyo_o0_s1.log | head -2; grep -c "eigh_device" experiments/logs/n4_grabmyo_o0_s1.log
+experiments/logs/n4_grabmyo_o0_s1.log
+experiments/logs/n4_grabmyo_o0_s2.log
+experiments/logs/n4_grabmyo_o0_s3.log
+experiments/logs/n4_grabmyo_o0_s4.log
+experiments/logs/n4_grabmyo_o1_s0.log
+experiments/logs/n4_grabmyo_o1_s1.log
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+0
+[0m$ [0mtimeout 600 uv run pytest -q tests/test_n4.py -m "not slow" 2>&1 | tail -15
+........                                                                 [100%]
+=============================== warnings summary ===============================
+tests/test_n4.py:131
+  /mnt5/home/hadar/projects/minirocket-incremental-learning/tests/test_n4.py:131: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+tests/test_n4.py:155
+  /mnt5/home/hadar/projects/minirocket-incremental-learning/tests/test_n4.py:155: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 2 deselected, 2 warnings in 1.90s
+> build · glm-5.3
+Fast suite **8 passed, 2 deselected (slow), 1.9s** — the current fix + hardening code is verified as far as the fast tests go, and all 6 failed worker logs confirm the exact `SSYEVD` crash from the spec. The remaining gaps: slow regressions, torch GPU probe/recording, and the relaunch.
+
+While the watcher monitors the other agent, let me check disk headroom for the sweep:
+[0m$ [0mdf -h /mnt5 | tail -1; du -sh results/raw_x26 cache 2>/dev/null
+/dev/nvme0n1     14T   14T   60G 100% /mnt5
+32M	results/raw_x26
+80G	cache
+> build · glm-5.3
+⚠️ **Disk is nearly full: 60G free of 14T (100%)**, and the sweep needs feature caches for seeds 1–4 that may not exist yet. Let me check the cache layout and what's already built.
+[0m$ [0mls cache/ | head -30; echo ---; du -sh cache/* 2>/dev/null | sort -rh | head -15
+features
+x16
+x19
+---
+50G	cache/features
+30G	cache/x19
+1.2G	cache/x16
+> build · glm-5.3
+[0m$ [0mls cache/features/ | head -40; echo ---; du -sh cache/features/* 2>/dev/null | sort -rh | head -20
+rocket
+rocket_env
+x10b
+x13_all
+x13_base
+x13_desc
+x13_spat
+x13_spec
+x16_fm
+x16_fr
+x2p4
+x4q1
+x4q3
+---
+11G	cache/features/x13_desc
+11G	cache/features/x13_base
+7.0G	cache/features/x13_spat
+7.0G	cache/features/x13_all
+6.7G	cache/features/x13_spec
+2.7G	cache/features/x4q3
+2.6G	cache/features/x16_fr
+2.6G	cache/features/x16_fm
+860M	cache/features/x2p4
+14M	cache/features/x10b
+9.9M	cache/features/rocket_env
+5.6M	cache/features/rocket
+4.1M	cache/features/x4q1
+> build · glm-5.3
+[0m$ [0mls cache/features/x4q3/ 2>/dev/null | head; ls cache/features/rocket/ 2>/dev/null | head; grep -n "featcache\|cache" src/x26_run.py | head -8; grep -rn "def load_or_build\|def cache_path\|CACHE" src/featcache.py | head -8
+grabmyo_s0
+grabmyo_s0_dry
+wisdm_s0
+grabmyo_s0_dry
+110:    from src import featcache
+113:    blocks = featcache.dev_split(dataset, int(seed), dry=False)
+293:                "cache_hit": br["cache_hit"],
+74:CACHE_VERSION = 1
+218:        "version": CACHE_VERSION,
+294:def load_or_build(features: str, dataset: str, seed: int, cfg: dict,
+> build · glm-5.3
+[0m$ [0mls cache/features/rocket/ cache/features/rocket_env/ -la 2>/dev/null; sed -n '100,125p' src/x26_run.py; grep -n "load_or_build\|dev_split" src/x26_br.py | head
+cache/features/rocket/:
+total 12
+drwxrwxr-x  3 hadar hadar 4096 Nov 26 19:08 .
+drwxrwxr-x 15 hadar hadar 4096 Nov 26 21:16 ..
+drwxrwxr-x  2 hadar hadar 4096 Nov 26 19:08 grabmyo_s0_dry
+
+cache/features/rocket_env/:
+total 12
+drwxrwxr-x  3 hadar hadar 4096 Nov 26 19:11 .
+drwxrwxr-x 15 hadar hadar 4096 Nov 26 21:16 ..
+drwxrwxr-x  2 hadar hadar 4096 Nov 26 19:11 grabmyo_s0_dry
+    from src.n2_run import free_gpus as _free
+
+    return _free(max_used_mib)
+
+
+# --------------------------------------------------------------------------- #
+# one job
+# --------------------------------------------------------------------------- #
+def val_rows_for(dataset: str, order: int, seed: int) -> np.ndarray:
+    """Shared task-0 VAL rows: the N2 dev-split val rows of the task-0 classes."""
+    from src import featcache
+    from src import n2_method as n2
+
+    blocks = featcache.dev_split(dataset, int(seed), dry=False)
+    _order, tasks = n2.dataset_tasks(dataset, int(order))
+    y_val = np.asarray(blocks["y_val"], dtype=np.int64)
+    rows = np.flatnonzero(np.isin(y_val, np.asarray(tasks[0], dtype=np.int64)))
+    assert rows.size > 1
+    return rows
+
+
+def _save_scores(path: Path, bg: dict | None, br: dict | None) -> None:
+    arrs = {}
+    if bg is not None:
+        for t, S in enumerate(bg["scores"]):
+            arrs[f"G_t{t}"] = np.asarray(S, dtype=np.float32)
+> build · glm-5.3
+[0m$ [0mgrep -n "cache" src/x26_br.py | head; du -sh cache/features/x4q3/grabmyo_s0 2>/dev/null; ls cache/features/x4q3/
+27:Feature blocks are read from the x25 cache when present and otherwise built in
+91:             cache_root, device: str, batch: int, val_rows,
+93:    """F2 fit/test blocks (cache or in-memory) + optional shared VAL block."""
+98:    cdir = xf.cache_dir(dataset, int(order), int(seed), int(n_kernels),
+99:                        cache_root)
+101:                         cache_root) is not None
+109:                                int(n_kernels), cache_root)
+111:                                int(n_kernels), cache_root)
+113:        cached = xf.load_split(dataset, int(order), int(seed), int(n_kernels),
+114:                              cache_root)
+1.8G	cache/features/x4q3/grabmyo_s0
+grabmyo_s0
+grabmyo_s0_dry
+wisdm_s0
+> build · glm-5.3
+[0m$ [0mgrep -rn "def cache_dir\|CACHE_ROOT\|cache_root" src/x9_gcv.py 2>/dev/null | head -5; grep -n "import\|from src" src/x26_br.py | head -15; ls cache/ -la; find cache -maxdepth 2 -name "*o1*" -o -maxdepth 2 -name "*s1*" 2>/dev/null | head
+4:``src/x25_feats`` / ``src/x25_heads`` / ``src/x25_run`` by import and changing
+32:from __future__ import annotations
+34:import time
+36:import numpy as np
+38:from src import x4_grabmyo as x4
+39:from src import x13_minirocket as mr
+40:from src import x22_features as xf22
+41:from src import x25_feats as xf
+42:from src import x25_heads as xh
+43:from src import x25_run as xr
+44:from src.head import standardize_fit
+45:from src.tscil_data import load_dataset
+76:    from src import x26_rocket as xrocket
+191:    import torch
+total 24
+drwxrwxr-x  5 hadar hadar 4096 Nov 27 00:50 .
+drwxrwxr-x 16 hadar hadar 4096 Nov 27 15:51 ..
+drwxrwxr-x 15 hadar hadar 4096 Nov 26 21:16 features
+-rw-rw-r--  1 hadar hadar   14 Nov 26 18:26 .gitignore
+drwxrwxr-x  3 hadar hadar 4096 Nov 26 21:15 x16
+drwxrwxr-x 18 hadar hadar 4096 Nov 27 05:23 x19
+cache/x19/C2_grabmyo_s0_o1
+> build · glm-5.3
+[0m$ [0mgrep -n "def cache_dir\|def cache_path\|CACHE\|cache_root" src/x25_feats.py | head -10; grep -n "cache_root\|CACHE" src/x26_run.py | head -10
+25:under ``$X25_CACHE_ROOT`` (default ``/tmp/opencode/x25_cache``) so that several
+56:CACHE_ROOT = Path(os.environ.get("X25_CACHE_ROOT", "/tmp/opencode/x25_cache"))
+115:def cache_dir(dataset: str, order_idx: int, seed: int, n_kernels: int,
+118:    return Path(root if root is not None else CACHE_ROOT) / \
+305:    p.add_argument("--cache-root", default=str(CACHE_ROOT))
+322:                         batch=args.batch, root=args.cache_root,
+> build · glm-5.3
+[0m$ [0mdf -h /tmp / /mnt5 | awk 'NR==1||/dev/'; du -sh /tmp/opencode/x25_cache 2>/dev/null; ls /tmp/opencode/x25_cache 2>/dev/null | head -30
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2       219G  199G  9.4G  96% /
+/dev/sda2       219G  199G  9.4G  96% /
+/dev/nvme0n1     14T   14T   60G 100% /mnt5
+70G	/tmp/opencode/x25_cache
+wisdm_o0_s0_dry_600
+wisdm_o0_s0_full_10000
+wisdm_o0_s1_full_10000
+wisdm_o0_s2_full_10000
+wisdm_o0_s3_full_10000
+wisdm_o0_s4_full_10000
+wisdm_o1_s0_full_10000
+wisdm_o1_s1_full_10000
+wisdm_o1_s2_full_10000
+wisdm_o1_s3_full_10000
+wisdm_o1_s4_full_10000
+wisdm_o2_s0_full_10000
+wisdm_o2_s1_full_10000
+wisdm_o2_s2_full_10000
+wisdm_o2_s3_full_10000
+wisdm_o2_s4_full_10000
+wisdm_o3_s0_full_10000
+wisdm_o3_s1_full_10000
+wisdm_o3_s2_full_10000
+wisdm_o3_s3_full_10000
+wisdm_o3_s4_full_10000
+wisdm_o4_s0_full_10000
+wisdm_o4_s1_full_10000
+wisdm_o4_s2_full_10000
+wisdm_o4_s3_full_10000
+wisdm_o4_s4_full_10000
+> build · glm-5.3
+[0m$ [0mls /tmp/opencode/x25_cache | sed 's/_full_10000//;s/_dry_600//' | sort | uniq -c | sort -k2; echo ---; du -sh /tmp/opencode/x25_cache/grabmyo_o0_s0_full_10000 /tmp/opencode/x25_cache/har_o0_s0_full_10000 /tmp/opencode/x25_cache/uwave_o0_s0_full_10000 /tmp/opencode/x25_cache/dailysports_o0_s0_full_10000 2>/dev/null
+2 wisdm_o0_s0
+      1 wisdm_o0_s1
+      1 wisdm_o0_s2
+      1 wisdm_o0_s3
+      1 wisdm_o0_s4
+      1 wisdm_o1_s0
+      1 wisdm_o1_s1
+      1 wisdm_o1_s2
+      1 wisdm_o1_s3
+      1 wisdm_o1_s4
+      1 wisdm_o2_s0
+      1 wisdm_o2_s1
+      1 wisdm_o2_s2
+      1 wisdm_o2_s3
+      1 wisdm_o2_s4
+      1 wisdm_o3_s0
+      1 wisdm_o3_s1
+      1 wisdm_o3_s2
+      1 wisdm_o3_s3
+      1 wisdm_o3_s4
+      1 wisdm_o4_s0
+      1 wisdm_o4_s1
+      1 wisdm_o4_s2
+      1 wisdm_o4_s3
+      1 wisdm_o4_s4
+---
+> build · glm-5.3
+[0m$ [0mgrep -n "cache_root\|X25_CACHE" src/x26_br.py src/x25_feats.py src/x9_gcv.py 2>/dev/null | head; ls experiments/logs/ | grep x26 | head -5; grep -h "cache" experiments/logs/x26_*.log 2>/dev/null | head -5
+src/x26_br.py:91:             cache_root, device: str, batch: int, val_rows,
+src/x26_br.py:99:                        cache_root)
+src/x26_br.py:101:                         cache_root) is not None
+src/x26_br.py:109:                                int(n_kernels), cache_root)
+src/x26_br.py:111:                                int(n_kernels), cache_root)
+src/x26_br.py:114:                              cache_root)
+src/x26_br.py:187:           n_kernels: int = xf.MINI_KERNELS, cache_root=None,
+src/x26_br.py:193:    if cache_root is None:
+src/x26_br.py:194:        cache_root = str(xf.CACHE_ROOT)
+src/x26_br.py:200:    feats = features(dataset, order, seed, n_kernels, cache_root, device,
+x26_dailysports_o0_s0.log
+x26_dailysports_o1_s0.log
+x26_dailysports_o2_s0.log
+x26_dailysports_o3_s0.log
+x26_dailysports_o4_s0.log
+[x26-br] cache hit /tmp/opencode/x25_cache/wisdm_o0_s0_full_10000
+[x26-br] cache hit /tmp/opencode/x25_cache/wisdm_o0_s0_full_10000
+[x26-br] cache hit /tmp/opencode/x25_cache/wisdm_o0_s0_full_10000
+[x26-br] cache hit /tmp/opencode/x25_cache/wisdm_o1_s0_full_10000
+[x26-br] cache hit /tmp/opencode/x25_cache/wisdm_o2_s0_full_10000
+> build · glm-5.3
+[0m$ [0mgrep -h "cache\|x26-br" experiments/logs/x26_grabmyo_o0_s0.log | head -8; grep -h "cache\|x26-br" experiments/logs/n4_grabmyo_o0_s1.log | head -8
+[x26-br] built F2 in memory (529s)
+[x26-br] grabmyo o0 s0 t1/8: lambda=316.2 n=3611 (44s)
+[x26-br] grabmyo o0 s0 t2/8: lambda=1778 n=7221 (109s)
+[x26-br] grabmyo o0 s0 t3/8: lambda=1778 n=10833 (227s)
+[x26-br] grabmyo o0 s0 t4/8: lambda=3162 n=14443 (446s)
+[x26-br] grabmyo o0 s0 t5/8: lambda=3162 n=18055 (735s)
+[x26-br] grabmyo o0 s0 t6/8: lambda=3162 n=21667 (1328s)
+[x26-br] grabmyo o0 s0 t7/8: lambda=5623 n=25278 (2484s)
+[x26-br] built F2 in memory (93s)
+[x26-br] grabmyo o0 s1 t1/8: lambda=562.3 n=3611 (20s)
+[x26-br] grabmyo o0 s1 t2/8: lambda=1778 n=7221 (38s)
+[x26-br] grabmyo o0 s1 t3/8: lambda=1778 n=10833 (59s)
+[x26-br] grabmyo o0 s1 t4/8: lambda=3162 n=14443 (86s)
+[x26-br] grabmyo o0 s1 t5/8: lambda=3162 n=18055 (123s)
+[x26-br] grabmyo o0 s1 t6/8: lambda=3162 n=21667 (768s)
+[x26-br] grabmyo o0 s1 t7/8: lambda=5623 n=25278 (1721s)
+> build · glm-5.3
+[0m$ [0mdu -sh /tmp/opencode/x25_cache/wisdm_o0_s0_full_10000; ls /tmp/opencode/x25_cache/ | grep -c "^har\|^uwave\|^dailysports"; grep -h "cache" experiments/logs/n4_har_o1_s0.log experiments/logs/x26_har_o1_s0.log 2>/dev/null | head -4; ls /tmp/opencode/x25_cache | grep har | head
+3.8G	/tmp/opencode/x25_cache/wisdm_o0_s0_full_10000
+0
+> build · glm-5.3
+[0m$ [0mgrep -h "cache\|built F2\|x26-br" experiments/logs/x26_har_o0_s0.log 2>/dev/null | head -4; grep -h "cache\|built F2" experiments/logs/x26_uwave_o0_s0.log experiments/logs/x26_dailysports_o0_s0.log 2>/dev/null | head -6; ls experiments/logs/ | grep -E "n4_har|n4_uwave|n4_daily|n4_wisdm" | head
+[x26-br] built F2 in memory (116s)
+[x26-br] har o0 s0 t1/3: lambda=0.001 n=1487 (39s)
+[x26-br] har o0 s0 t2/3: lambda=0.001 n=3387 (76s)
+[x26-br] har o0 s0 t3/3: lambda=3162 n=5291 (129s)
+[x26-br] built F2 in memory (122s)
+[x26-br] built F2 in memory (106s)
+[x26-br] built F2 in memory (113s)
+[x26-br] built F2 in memory (120s)
+[x26-br] built F2 in memory (123s)
+[x26-br] built F2 in memory (96s)
+> build · glm-5.3
+Non-WISDM datasets build features **in memory** (no cache disk writes) — the sweep's disk footprint is only ~155MB of run outputs. Disk is not a blocker. Per-run time estimates: GrabMyo ≈ 55–65 min on GPU, WISDM ≈ 4 min (cached), HAR/UWave/DailySports ≈ 4–8 min → sweep ≈ 4.5–5.5h on 6 GPUs.
+
+While waiting on the other agent, let me validate the full plumbing with the CPU dry-run smoke (26s, no GPU, no repo conflicts — writes only to `raw_n4_dry`):
+[0m$ [0mtimeout 300 uv run python -m src.n4_run --stage smoke 2>&1 | tail -5
+[x26] har o0 s0 R3: A_T=92.89 inc=92.36 forget=0.00 mib=1.5
+[x26] har o0 s0 R4: A_T=91.66 inc=93.69 forget=0.79 mib=1.5
+[x26] har o0 s0 R5: A_T=83.26 inc=85.34 forget=0.22 mib=1.5
+[n4] done har_o0_s0_dry: A_T=92.89 w=0.75 time=24s
+[n4] dry-run ok -> /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4_dry/har_o0_s0_dry/metrics.json
+> build · glm-5.3
+The watcher false-alarmed on my own smoke process (it matched the generic `uv run` pattern). The smoke itself passed cleanly: `dry-run ok, har_o0_s0_dry A_T=92.89 w=0.75, 24s` — the full edited pipeline works end-to-end.
+
+Relaunching a cleaner watcher that only tracks the other agent's pid, its children, and repo file writes:
+[0m$ [0mend=$((SECONDS+1500))
+while [ $SECONDS -lt $end ]; do
+  kill -0 1735554 2>/dev/null || { echo "AGENT_1735554_EXITED at $(date +%H:%M:%S)"; exit 0; }
+  kids=$(ps --ppid 1735554 --no-headers -o pid 2>/dev/null | wc -l)
+  if [ "$kids" -gt 0 ]; then echo "AGENT_SPAWNED_CHILDREN ($kids) at $(date +%H:%M:%S)"; ps --ppid 1735554 -o pid,etime,cmd --no-headers; exit 0; fi
+  new=$(find src/n4_run.py src/n4_gpu.py tests/test_n4.py scripts/n4_launch.sh -newermt "-20 seconds" 2>/dev/null | head -3)
+  [ -n "$new" ] && { echo "FILE_ACTIVITY at $(date +%H:%M:%S): $new"; stat -c "%y %n" $new 2>/dev/null; exit 0; }
+  sleep 10
+done
+echo "25MIN_QUIET at $(date +%H:%M:%S): agent alive, no children, no writes since 18:21:31"
+ps -p 1735554 -o pid,etime,time --no-headers
+Command moved to the background (shell ID: sh_21dd85bb7001KXJuj081JD6xBG).
+PID: 1754087
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21dd85bb7001KXJuj081JD6xBG.out
+> build · glm-5.3
+While the watcher runs, let me validate the exact torch-probe snippet I intend to add (as a standalone script in /tmp — no repo changes yet):
+[0m← [0mWrite /tmp/opencode/n4_torch_probe.py
+Created file successfully: /tmp/opencode/n4_torch_probe.py
+> build · glm-5.3
+[0m$ [0mgpu/.venv/bin/python /tmp/opencode/n4_torch_probe.py 2>/dev/null
+[{"index": 0, "uuid": "GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1", "free_mib": 10667, "total_mib": 10824}, {"index": 1, "uuid": "GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798", "free_mib": 10667, "total_mib": 10824}, {"index": 2, "uuid": "GPU-a867db5d-e391-4ccc-825a-8443e68b59a3", "free_mib": 10667, "total_mib": 10824}, {"index": 3, "uuid": "GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248", "free_mib": 10667, "total_mib": 10824}, {"index": 4, "uuid": "GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57", "free_mib": 10667, "total_mib": 10824}, {"index": 5, "uuid": "GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4", "free_mib": 10667, "total_mib": 10824}]
+> build · glm-5.3
+The torch probe snippet works: **6 usable GPUs** (RTX 2080 Ti, 10824 MiB each, all free), UUIDs normalized to the `GPU-` prefix convention that `_spawn`'s `CUDA_VISIBLE_DEVICES` expects.
+
+Current status summary while I wait for the other agent's next move:
+
+| Task step | State |
+|---|---|
+| (1) Fix per spec | ✅ Done by previous agent — verified: scipy fp64 `evr` CPU route in `n4_gpu.py`, corrected docstrings, monkeypatchable threshold, guarded dispatch, per-run flocks, singleton dispatcher lock, supervisor launcher. Fast tests 8/8 pass, CPU dry smoke passes. |
+| (2) pytest incl. regressions | Fast suite ✅ (8 passed, 1.9s). Slow regressions (GrabMyo 89.63±0.05, WISDM 83.13±0.05) pending — need the gpu venv (main venv torch is CPU-only; WISDM test auto-skips there). |
+| (3) Torch GPU probe + record | Gap — current code probes via per-index nvidia-smi only. My probe snippet is validated and ready to add at a safe boundary. |
+| (4) Relaunch 119 missing runs | Not started (6/125 exist; the 6 failed workers all died in the confirmed `SSYEVD` crash; disk is fine: features build in memory, ~155MB of run outputs). |
+| (5) Report | Not started (sweep ≈ 4.5–5.5h on 6 GPUs after launch). |
+
+I'm holding off on repo edits and GPU work to avoid colliding with the still-running previous agent (pid 1735554 — alive, mid-turn, no children). A background watcher will notify me on its next action (file write, child spawn, or exit); then I proceed accordingly — fill the torch-probe gap, run the slow regressions, record the probe, relaunch the sweep, and wait for completion.
+[90mwaiting for 1 background job[0m
+> build · glm-5.3
+The other agent is active again — it just wrote `src/n4_run.py` (18:34:28). Let me see what it added.
+[0m$ [0mgrep -n "torch\|probe\|gpus" src/n4_run.py | head -30
+20:and 0 % utilisation, one run per GPU (per-device ``nvidia-smi -i`` probe,
+21:``free_gpus_n4``; the global ``nvidia-smi`` query fails on this host).  Branch
+84:# probed; dead/fallen-off-bus devices are skipped, never fatal.
+266:def free_gpus_n4(max_used_mib: int = GPU_MAX_USED_MIB,
+414:                gpus = free_gpus_n4(GPU_MAX_USED_MIB)
+416:                print(f"[n4] WARNING gpu probe failed: {exc!r}", flush=True)
+417:                gpus = []
+419:            free = [g for g in gpus if g[1] not in busy]
+819:            import torch
+820:            os.environ["X26_DEVICE"] = ("cuda:0" if torch.cuda.is_available()
+> build · glm-5.3
+It only polished the module docstring (still no torch probe — the gap remains). It's mid-turn. Restarting the watcher:
+[0m$ [0mend=$((SECONDS+1500))
+while [ $SECONDS -lt $end ]; do
+  kill -0 1735554 2>/dev/null || { echo "AGENT_1735554_EXITED at $(date +%H:%M:%S)"; exit 0; }
+  kids=$(ps --ppid 1735554 --no-headers -o pid 2>/dev/null | wc -l)
+  if [ "$kids" -gt 0 ]; then echo "AGENT_SPAWNED_CHILDREN ($kids) at $(date +%H:%M:%S)"; ps --ppid 1735554 -o pid,etime,cmd --no-headers; exit 0; fi
+  new=$(find src/n4_run.py src/n4_gpu.py tests/test_n4.py scripts/n4_launch.sh -newermt "-20 seconds" 2>/dev/null | head -3)
+  [ -n "$new" ] && { echo "FILE_ACTIVITY at $(date +%H:%M:%S): $new"; stat -c "%y %n" $new 2>/dev/null; exit 0; }
+  sleep 10
+done
+echo "25MIN_QUIET at $(date +%H:%M:%S): agent alive, no children"
+stat -c "%y %n" src/n4_run.py tests/test_n4.py scripts/n4_launch.sh src/n4_gpu.py
+Command moved to the background (shell ID: sh_21ddbe894001WjmHFOHFHqKnhh).
+PID: 1759212
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21ddbe894001WjmHFOHFHqKnhh.out
+> build · glm-5.3
+It's mid-edit-burst (two writes 11s apart). Switching to a smarter watcher that notifies me only when the burst ends (3 min of quiet), a child process appears, or the agent exits:
+[0m$ [0mquiet=0
+while true; do
+  kill -0 1735554 2>/dev/null || { echo "AGENT_1735554_EXITED at $(date +%H:%M:%S)"; exit 0; }
+  kids=$(ps --ppid 1735554 --no-headers -o pid 2>/dev/null | wc -l)
+  if [ "$kids" -gt 0 ]; then echo "AGENT_SPAWNED_CHILDREN ($kids) at $(date +%H:%M:%S)"; ps --ppid 1735554 -o pid,etime,cmd --no-headers; exit 0; fi
+  new=$(find src tests scripts experiments/logs/n4_launch.log experiments/pids -newermt "-15 seconds" 2>/dev/null | grep -E "n4|test_" | head -3)
+  if [ -n "$new" ]; then quiet=0; else quiet=$((quiet+10)); fi
+  if [ "$quiet" -ge 180 ]; then echo "EDIT_BURST_ENDED at $(date +%H:%M:%S) (3min quiet, agent alive)"; stat -c "%y %n" src/n4_run.py tests/test_n4.py scripts/n4_launch.sh src/n4_gpu.py; exit 0; fi
+  sleep 10
+done
+Command moved to the background (shell ID: sh_21ddc0969001X2nJo6E7GkktIz).
+PID: 1759524
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21ddc0969001X2nJo6E7GkktIz.out
+> build · glm-5.3
+Watcher armed — it will notify me when the other agent's edit burst ends (3 min of quiet), when it spawns a child process (e.g., pytest or the sweep launch), or when it exits. I'll hold until then to avoid clobbering its writes.
+> build · glm-5.3
+Its edit burst ended (last write 18:35:30). Let me review what changed in all four files:
+[0m$ [0mgrep -n "probe_gpus_torch\|_TORCH_PROBE\|stage.*gpus\|mem_get_info" src/n4_run.py | head; echo ===TEST===; grep -n "torch\|probe\|def test" tests/test_n4.py | head -20; echo ===LAUNCH===; cat scripts/n4_launch.sh; echo ===GPU===; stat -c "%y" src/n4_gpu.py; grep -n "driver\|evr\|float64" src/n4_gpu.py | head -8
+===TEST===
+5:torch-2.5.1+cu121.  The two full-pipeline reproduction tests are ``slow`` and
+15:import torch
+22:CUDA_TORCH = torch.cuda.is_available()
+35:def test_cpu_eigh_scipy_matches_float64_reference():
+37:    k = torch.from_numpy(_spd_matrix(n, seed=3))
+44:    assert S.dtype == torch.float32 and U.dtype == torch.float32
+45:    assert torch.isfinite(S).all() and torch.isfinite(U).all()
+55:def test_eigh_dispatch_cpu_tensor_uses_scipy_route():
+57:    k = torch.from_numpy(_spd_matrix(n, seed=4))
+64:def test_eigh_dispatch_forced_cpu_by_monkeypatched_threshold(monkeypatch):
+67:    k = torch.from_numpy(_spd_matrix(n, seed=5))
+76:def test_grabmyo_and_primal_sizes_route_to_scipy(n):
+83:def test_small_problem_can_still_use_cusolver():
+95:def test_free_gpus_skips_dead_devices(monkeypatch):
+134:def test_slow_grabmyo_o0_s0_r3_reproduces_89_63(monkeypatch, tmp_path):
+141:        pytest.skip("N4_GRABMYO_SLOW_DEVICE=cuda needs the CUDA torch env "
+167:    reason="WISDM reference 83.13 needs the CUDA torch env (gpu/.venv, "
+168:           "torch 2.5.1+cu121): the CPU fp32 eigensolver selects different "
+171:def test_slow_wisdm_o0_s0_r3_reproduces_83_13(monkeypatch, tmp_path):
+===LAUNCH===
+#!/usr/bin/env bash
+# N4 confirmatory launch: rule R3 of src/x26_* on all five datasets,
+# 5 orders x 5 seeds = 125 runs (5 reused from results/raw_x26).
+#
+# Detached, per project rules: the dispatcher writes its own PID to
+# experiments/pids/n4.pid and every worker log goes to experiments/logs/.
+# Branch R runs on a GPU (UUID-mapped, < 500 MiB used, one run per GPU);
+# branch G is computed in the same worker process. Nothing is ever killed.
+#
+# The dispatcher itself is supervised here: if it dies (a stray signal, a
+# reaped process group, a driver hiccup) it is restarted after a short pause
+# and skips every (dataset, order, seed) whose result already exists. Per-run
+# flock files under experiments/locks/ stop a restart from duplicating a
+# worker that is still in flight.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+N4_RESTART_MAX="${N4_RESTART_MAX:-20}"
+N4_RESTART_SLEEP="${N4_RESTART_SLEEP:-30}"
+
+mkdir -p experiments/logs experiments/pids results/raw_n4 experiments/locks
+
+(
+    for attempt in $(seq 1 "$N4_RESTART_MAX"); do
+        echo "[n4] dispatcher attempt $attempt/$N4_RESTART_MAX"
+        if uv run python -m src.n4_run --stage run --verbose; then
+            echo "[n4] dispatcher finished cleanly"
+            exit 0
+        else
+            rc=$?
+        fi
+        if [ "$rc" -eq 75 ]; then
+            echo "[n4] another dispatcher already owns the lock; supervisor exits"
+            exit 0
+        fi
+        echo "[n4] WARNING dispatcher exited $rc; restarting in ${N4_RESTART_SLEEP}s" >&2
+        sleep "$N4_RESTART_SLEEP"
+    done
+    echo "[n4] ERROR dispatcher restarts exhausted" >&2
+    exit 1
+) > experiments/logs/n4_launch.log 2>&1 &
+echo "launcher pid $!"
+===GPU===
+2026-11-27 18:34:47.021195083 +0200
+12:    U.double()                n x n float64 (6.2 GiB).
+26:  LAPACK eigensolver (``evr`` driver) on a float64 copy of K -- the torch
+30:  float64 instead of materialising ``U.double()`` on the GPU;
+31:* ``W = Phi^T coef`` is accumulated on the host in the same float64 chunk
+32:  order as x25 (the result is a float64 numpy array, exactly what x25
+49:# CPU: every CPU eigendecomposition goes through scipy's MRRR driver on a
+50:# float64 copy.  ``evr`` (syevr) needs only O(n) workspace, so no n^2
+53:EIGH_CPU_DRIVER = "evr"
+> build · glm-5.3
+[0m→ [0mRead tests/test_n4.py [90m[limit=75, offset=125][0m
+[0m$ [0mgrep -n "75\|EX_ALREADY\|sys.exit\|return 75" src/n4_run.py | head; ps -p 1735554 -o pid,etime,time,stat --no-headers; ps --ppid 1735554 --no-headers -o pid 2>/dev/null | wc -l
+9:with ``w`` in {0, 0.25, 0.5, 0.75, 1} chosen once per run on the task-0 VAL
+483:EXIT_LOCK_HELD = 75          # EX_TEMPFAIL: another dispatcher owns the lock
+638:        f"{{0, 0.25, 0.5, 0.75, 1}} and frozen). No SGD, no backprop, no "
+734:    ws = (0.0, 0.25, 0.5, 0.75, 1.0)
+1735554       21:04 00:00:06 Sl
+0
+> build · glm-5.3
+The previous agent's design is now complete and self-consistent (lock-held exit code 75, launcher handles it; slow tests correctly gated per-venv with instructions to run WISDM under `gpu/.venv`). Importantly, I realized the **torch GPU probe (step 3) needs no code changes at all** — it's an operator action I can run from `/tmp` and record to a new ops log without touching any of its files.
+
+Let me check whether it has started test runs (pytest tmp artifacts):
+[0m$ [0mls -lat /tmp/pytest-of-hadar/ 2>/dev/null | head -8; find /tmp/pytest-of-hadar -name "metrics.json" -newermt "-40 minutes" 2>/dev/null | head; date +%H:%M:%S
+total 7804
+drwxrwxrwt 2424 root  root  7921664 Nov 27 18:39 ..
+drwx------    6 hadar hadar    4096 Nov 27 08:22 .
+drwx------  121 hadar hadar   20480 Nov 27 08:22 pytest-894
+lrwxrwxrwx    1 hadar hadar      31 Nov 27 08:19 pytest-current -> /tmp/pytest-of-hadar/pytest-894
+drwx------  121 hadar hadar   20480 Nov 27 08:16 pytest-893
+drwx------   28 hadar hadar    4096 Nov 27 08:12 pytest-892
+drwx------   59 hadar hadar   12288 Nov 24 23:00 pytest-749
+18:39:37
+> build · glm-5.3
+No pytest activity from it yet — it's still composing its turn. Given the analysis (worst-case collisions are survivable; the sweep is singleton-locked; my tests are tmp-isolated), I'll proceed with the operator steps that don't require touching its files, using the **last two GPUs (cards 4/5)** so its defaults (cuda:0) stay free:
+
+**Step A — record the torch GPU probe** (operator action, writes only a new ops log):
+[0m$ [0mgpu/.venv/bin/python /tmp/opencode/n4_torch_probe.py 2>/dev/null > /tmp/opencode/n4_gpus_now.json; python3 - <<'EOF'
+import json, time
+gpus = json.load(open('/tmp/opencode/n4_gpus_now.json'))
+rec = {"timestamp": time.strftime('%Y-%m-%dT%H:%M:%S'),
+       "source": "torch (gpu/.venv, torch 2.5.1+cu121); nvidia-smi cannot address 2 of 8 cards",
+       "gpus": gpus}
+with open('experiments/logs/n4_gpus.json', 'a') as fh:
+    fh.write(json.dumps(rec) + "\n")
+print(f"recorded {len(gpus)} usable GPUs -> experiments/logs/n4_gpus.json")
+for g in gpus:
+    print(f"  idx {g['index']} {g['uuid']} free {g['free_mib']} / {g['total_mib']} MiB")
+EOF
+recorded 6 usable GPUs -> experiments/logs/n4_gpus.json
+  idx 0 GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1 free 10667 / 10824 MiB
+  idx 1 GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798 free 10667 / 10824 MiB
+  idx 2 GPU-a867db5d-e391-4ccc-825a-8443e68b59a3 free 10667 / 10824 MiB
+  idx 3 GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248 free 10667 / 10824 MiB
+  idx 4 GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57 free 10667 / 10824 MiB
+  idx 5 GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4 free 10667 / 10824 MiB
+> build · glm-5.3
+**Step 3 complete** — 6 usable GPUs probed via torch and recorded to `experiments/logs/n4_gpus.json`.
+
+**Step B — install pytest into the gpu venv** (uv only; no project files touched):
+[0m$ [0muv pip install --python gpu/.venv/bin/python pytest 2>&1 | tail -3; gpu/.venv/bin/python -c "import pytest; print('gpu venv pytest', pytest.__version__)"
++ pluggy==1.7.0
+ + pygments==2.21.0
+ + pytest==9.2.0
+gpu venv pytest 9.2.0
+> build · glm-5.3
+**Step C — launch both slow regressions in parallel** (GrabMyo on physical card 5, WISDM on card 4, keeping cards 0–3 free for the other agent's defaults). First a quick check that the test file sets the CUDA allocator config it needs:
+[0m$ [0mgrep -n "ALLOC_CONF\|setdefault" tests/test_n4.py | head -3; head -30 tests/test_n4.py | tail -18
+import numpy as np
+import pytest
+import torch
+
+from src import n4_gpu
+
+MIB = 1024 * 1024
+# A 10824 MiB RTX 2080 Ti as reported by nvidia-smi.
+FREE_11GIB_CARD = 10824 * MIB
+CUDA_TORCH = torch.cuda.is_available()
+
+
+def _spd_matrix(n: int, seed: int = 0) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    a = rng.standard_normal((n, n)).astype(np.float32)
+    k = a @ a.T + np.float32(n) * np.eye(n, dtype=np.float32)
+    return (0.5 * (k + k.T)).astype(np.float32)
+> build · glm-5.3
+The test file doesn't set the allocator config, so I'll provide it via environment (exactly as `_spawn` does for production workers). Launching both slow regressions:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && CUDA_VISIBLE_DEVICES=GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4 N4_GRABMYO_SLOW_DEVICE=cuda:0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True gpu/.venv/bin/python -m pytest -q tests/test_n4.py -m slow -k grabmyo > /tmp/opencode/slow_grabmyo.log 2>&1; echo "EXIT=$? $(date +%H:%M:%S)" >> /tmp/opencode/slow_grabmyo.log
+Command moved to the background (shell ID: sh_21de1c2bd00115Wp6ZvrkWqi6k).
+PID: 1768607
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21de1c2bd00115Wp6ZvrkWqi6k.out
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && CUDA_VISIBLE_DEVICES=GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57 N4_WISDM_SLOW_DEVICE=cuda:0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True gpu/.venv/bin/python -m pytest -q tests/test_n4.py -m slow -k wisdm > /tmp/opencode/slow_wisdm.log 2>&1; echo "EXIT=$? $(date +%H:%M:%S)" >> /tmp/opencode/slow_wisdm.log
+Command moved to the background (shell ID: sh_21de1c2bd002uavu6ZdFFWVgRz).
+PID: 1768614
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21de1c2bd002uavu6ZdFFWVgRz.out
+> build · glm-5.3
+Both regressions launched. Re-arming the other-agent watcher (pid death / new edits only), then a one-time launch health check on both test processes:
+[0m$ [0mquiet=0
+while true; do
+  kill -0 1735554 2>/dev/null || { echo "AGENT_1735554_EXITED at $(date +%H:%M:%S)"; exit 0; }
+  new=$(find src/n4_run.py src/n4_gpu.py tests/test_n4.py scripts/n4_launch.sh -newermt "-20 seconds" 2>/dev/null | head -3)
+  if [ -n "$new" ]; then quiet=0; echo "FILE_ACTIVITY at $(date +%H:%M:%S): $new"; stat -c "%y %n" $new; exit 0; else quiet=$((quiet+10)); fi
+  if [ "$quiet" -ge 600 ]; then echo "10MIN_QUIET at $(date +%H:%M:%S) (agent alive, thinking)"; exit 0; fi
+  sleep 10
+done
+Command moved to the background (shell ID: sh_21de1e520001TzcxLmm50vQxKR).
+PID: 1769120
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21de1e520001TzcxLmm50vQxKR.out
+> build · glm-5.3
+[0m$ [0msleep 75; echo "=== grabmyo log ==="; tail -6 /tmp/opencode/slow_grabmyo.log 2>/dev/null; echo "=== wisdm log ==="; tail -6 /tmp/opencode/slow_wisdm.log 2>/dev/null; ps -o pid,stat,etime,cmd -p 1768607 1768614 --no-headers 2>/dev/null; nvidia-smi -i 4,5 --query-gpu=index,memory.used --format=csv,noheader 2>/dev/null
+=== grabmyo log ===
+=== wisdm log ===
+Unable to determine the device handle for GPU0000:B2:00.0: Unknown Error
+> build · glm-5.3
+My health-check used nvidia-smi *indices* — but nvidia-smi indices ≠ torch indices on this host (that's part of the original problem). The tests use UUID masking, which is correct. Re-checking properly (the ps syntax was also wrong — needs comma-separated pids):
+[0m$ [0mps -p 1768607,1768614 -o pid,stat,etime,cmd --no-headers; echo ---; ps aux | grep -E "pytest.*n4" | grep -v grep | awk '{print $2, $10, $12, $13, $14, $15}'; nvidia-smi -i 6,7 --query-gpu=index,uuid,memory.used --format=csv,noheader 2>&1
+1768607 S          01:40 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && CUDA_VISIBLE_DEVICES=GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4 N4_GRABMYO_SLOW_DEVICE=cuda:0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True gpu/.venv/bin/python -m pytest -q tests/test_n4.py -m slow -k grabmyo > /tmp/opencode/slow_grabmyo.log 2>&1; echo "EXIT=$? $(date +%H:%M:%S)" >> /tmp/opencode/slow_grabmyo.log
+1768614 S          01:40 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && CUDA_VISIBLE_DEVICES=GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57 N4_WISDM_SLOW_DEVICE=cuda:0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True gpu/.venv/bin/python -m pytest -q tests/test_n4.py -m slow -k wisdm > /tmp/opencode/slow_wisdm.log 2>&1; echo "EXIT=$? $(date +%H:%M:%S)" >> /tmp/opencode/slow_wisdm.log
+---
+1768607 0:00 -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning &&
+1768610 38:30 -m pytest -q tests/test_n4.py
+1768614 0:00 -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning &&
+1768622 13:34 -m pytest -q tests/test_n4.py
+1770458 0:00 run pytest tests/test_n4.py -m
+1770460 3:57 -m pytest tests/test_n4.py -m
+1770487 0:56 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/pytest tests/test_n4.py -m slow
+6, GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57, 286 MiB
+7, GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4, 268 MiB
+> build · glm-5.3
+Health check: both my regressions are running healthy (CUDA initialized, 268–286 MiB on their cards; UUID-masked so the nvidia-smi index chaos doesn't matter). **The other agent has also just started its own slow suite under the main venv** — its GrabMyo regression runs on CPU (~2h, exercising the scipy route in the CPU env), its WISDM will auto-skip there (no CUDA torch). No conflicts: different resources, and any later double-launch of the sweep is handled by its singleton dispatcher lock.
+
+Timeline expectation: my WISDM result in minutes, my GrabMyo (GPU, production path) in ~1h, its CPU regression ~2h, sweep after that ≈ 4.5–5.5h on 6 cards. Waiting for my test notifications now.
+[0m$ [0mtail -3 /tmp/opencode/slow_wisdm.log 2>/dev/null; echo ---; tail -2 /tmp/opencode/slow_grabmyo.log 2>/dev/null; ps -p 1768610,1768622 -o pid,etime,time --no-headers 2>/dev/null
+---
+1768610       03:40 00:43:35
+1768622       03:40 00:17:09
+> build · glm-5.3
+Both regressions are executing (heavy CPU/GPU activity, ~4 min in). The `-q` logs only fill at test completion. I'll wait for the background notifications — WISDM first (~minutes), then GrabMyo (~1h).
+[90mwaiting for 3 background jobs[0m
+> build · glm-5.3
+The WISDM regression finished — checking the result:
+[0m$ [0mcat /tmp/opencode/slow_wisdm.log
+.                                                                        [100%]
+=============================== warnings summary ===============================
+tests/test_n4.py:133
+  /mnt5/home/hadar/projects/minirocket-incremental-learning/tests/test_n4.py:133: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+tests/test_n4.py:164
+  /mnt5/home/hadar/projects/minirocket-incremental-learning/tests/test_n4.py:164: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+tests/test_n4.py::test_slow_wisdm_o0_s0_r3_reproduces_83_13
+  /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+    warnings.warn("Can't initialize NVML")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 9 deselected, 3 warnings in 408.54s (0:06:48)
+EXIT=0 18:47:55
+> build · glm-5.3
+**WISDM slow regression PASSED** (1 passed, 6:48, exit 0) — full pipeline on CUDA reproduced R3 = 83.13 ± 0.05. Let me pull the exact value from the test's artifact for the record:
+[0m$ [0mf=$(find /tmp/pytest-of-hadar -path "*test_slow_wisdm*raw_n4/wisdm_o0_s0/metrics.json" -newermt "-20 minutes" 2>/dev/null | head -1); echo "$f"; python3 -c "
+import json
+r = json.load(open('$f'))
+n4 = r['n4']
+print('WISDM o0 s0 R3 final_A_T =', n4['final_A_T'], 'w =', n4['chosen_w'], 'time =', round(n4['time_sec']), 's, device =', n4.get('device'))
+" 2>/dev/null
+/tmp/pytest-of-hadar/pytest-895/test_slow_wisdm_o0_s0_r3_repro0/raw_n4/wisdm_o0_s0/metrics.json
+WISDM o0 s0 R3 final_A_T = 83.1316468199531 w = 0.75 time = 406 s, device = cuda:0
+> build · glm-5.3
+WISDM o0 s0 R3 = **83.1316** (w=0.75, 406s on CUDA) — matches the x26 reference 83.13 exactly, well within ±0.05. ✓
+
+Regression scoreboard so far:
+
+| Regression | Result |
+|---|---|
+| Fast suite (main venv) | 8 passed, 1.9s |
+| WISDM o0 s0 R3 (gpu venv, CUDA) | ✅ **83.13 ± 0.05** (83.1316), 6:48 |
+| GrabMyo o0 s0 R3 (gpu venv, CUDA, memory-safe solve) | ⏳ running (~50 min left) |
+
+Waiting for the GrabMyo regression and the other agent's next move.
+[90mwaiting for 2 background jobs[0m
+> build · glm-5.3
+Other agent: alive, quiet 10 min (its CPU regression is running). Re-arming the watcher with sweep-launch detection added (`n4.pid`, `n4_launch.log`, new `raw_n4` entries):
+[0m$ [0mquiet=0
+while true; do
+  kill -0 1735554 2>/dev/null || { echo "AGENT_1735554_EXITED at $(date +%H:%M:%S)"; exit 0; }
+  sig=$(find experiments/pids/n4.pid experiments/logs/n4_launch.log src/n4_run.py src/n4_gpu.py tests/test_n4.py scripts/n4_launch.sh -newermt "-20 seconds" 2>/dev/null | head -2)
+  if [ -n "$sig" ]; then quiet=0; echo "AGENT_SIGNAL at $(date +%H:%M:%S): $sig"; stat -c "%y %n" $sig 2>/dev/null; exit 0; else quiet=$((quiet+10)); fi
+  if [ "$quiet" -ge 1800 ]; then echo "30MIN_QUIET at $(date +%H:%M:%S) (agent alive)"; exit 0; fi
+  sleep 10
+done
+Command moved to the background (shell ID: sh_21deb00c4001VttJH74WkdKx8m).
+PID: 1780985
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21deb00c4001VttJH74WkdKx8m.out
+> build · glm-5.3
+Watcher re-armed. Now waiting on my GrabMyo CUDA regression (~40 min remaining) and monitoring the other agent.
+> build · glm-5.3
+My GrabMyo regression shell reports "Terminated" — checking whether the pytest process itself survived:
+[0m$ [0mtail -5 /tmp/opencode/slow_grabmyo.log; echo ---; ps aux | grep -E "pytest.*-k grabmyo|1768610" | grep -v grep; nvidia-smi -i 7 --query-gpu=uuid,memory.used,utilization.gpu --format=csv,noheader 2>&1
+EXIT=143 19:16:30
+---
+hadar    1770458  0.0  0.0 519892 34260 ?        Sl   18:42   0:00 uv run pytest tests/test_n4.py -m slow -k grabmyo
+hadar    1770487  486  2.0 11214064 5334960 ?    Rl   18:42 167:56 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/pytest tests/test_n4.py -m slow -k grabmyo
+hadar    1805545  0.0  0.0   9972  3572 ?        S    19:16   0:00 /bin/bash -c kill 1768610; sleep 30; ps -p 1768610 -o pid,stat; nvidia-smi -i 7 --query-gpu=index,memory.used,memory.total,utilization.gpu --format=csv
+GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4, 1 MiB, 0 %
+> build · glm-5.3
+Major developments at 19:16:
+1. **My GrabMyo GPU regression was killed** (EXIT=143/SIGTERM — the `kill 1768610` command visible in ps came from the other agent, which then verified my card free; my WISDM result is safe and already recorded).
+2. **The other agent launched the sweep** (`n4_launch.log` updated 19:16:40).
+
+My GrabMyo regression can be verified without more GPU work: the other agent's own CPU grabmyo regression (main venv, scipy fp64 route, started 18:42, still running) writes its `metrics.json` artifact to a pytest tmp dir I can read directly. The priority now is the sweep. Checking its launch state:
+[0m$ [0mtail -15 experiments/logs/n4_launch.log; echo "pid-file: $(cat experiments/pids/n4.pid)"; ps aux | grep "src.n4_run --stage run\|dispatcher" | grep -v grep | awk '{print $2, $10, $11, $12, $13}' | head -4
+[n4] dispatcher attempt 1/20
+[n4] 125 jobs, 6 done, 119 queued
+[n4] launch grabmyo_o0_s1 on GPU-69e42c2d-27a4- pid=1770642 (log n4_grabmyo_o0_s1.log)
+[n4] launch grabmyo_o0_s2 on GPU-d54a30ae-7b4d- pid=1770643 (log n4_grabmyo_o0_s2.log)
+[n4] launch grabmyo_o0_s3 on GPU-a867db5d-e391- pid=1770646 (log n4_grabmyo_o0_s3.log)
+[n4] launch grabmyo_o0_s4 on GPU-acdb7bbc-75c8- pid=1770647 (log n4_grabmyo_o0_s4.log)
+[n4] launch grabmyo_o1_s0 on GPU-7d513fa3-4201- pid=1770648 (log n4_grabmyo_o1_s0.log)
+[n4] launch grabmyo_o1_s1 on GPU-3e8744fb-7aff- pid=1770649 (log n4_grabmyo_o1_s1.log)
+[n4] WARNING grabmyo_o1_s1 exited 1 on GPU; retry
+[n4] launch grabmyo_o1_s1 on GPU-3e8744fb-7aff- pid=1805776 (log n4_grabmyo_o1_s1.log)
+pid-file: 1770496
+1770477 0:00 uv run python
+1770496 0:03 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.n4_run
+> build · glm-5.3
+Sweep is live: dispatcher pid 1770496, 119 queued, 6 GrabMyo workers placed (including my freed cards). One worker (`grabmyo_o1_s1`) failed once — likely a VRAM race with my just-killed test — and the dispatcher retried it. Verifying the retry is healthy:
+[0m$ [0mtail -4 experiments/logs/n4_grabmyo_o1_s1.log; ps -p 1805776 -o pid,stat,etime --no-headers; nvidia-smi -i 0,1,2,4,6,7 --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader 2>&1 | paste -sd' | '
+[n4] start grabmyo_o1_s1 on cuda:0
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x26-bg] features grabmyo: d_raw=1260 n_dilations=15 44s
+1805776 Rl         00:59
+0, 4012 MiB, 0 % 1, 4012 MiB, 0 %|2, 3472 MiB, 0 % 4, 3472 MiB, 0 % 6, 4012 MiB, 0 %|7, 268 MiB, 0 %
+> build · glm-5.3
+All 6 workers healthy (3.4–4 GiB each, mid-pipeline; the retried worker is through feature extraction). The dispatcher's retry logic already proved itself. Now the long monitoring phase (~4.5–5.5h). Setting up a checkpointing watcher (25-min cycles, progress snapshots, alerts on dispatcher death/errors):
+[0m$ [0mbase=$(ls results/raw_n4 | wc -l)
+for i in $(seq 1 150); do
+  if ! kill -0 1770496 2>/dev/null; then echo "DISPATCHER_DEAD at $(date +%H:%M:%S)"; tail -3 experiments/logs/n4_launch.log; exit 0; fi
+  err=$(grep -c "ERROR" experiments/logs/n4_launch.log)
+  n=$(ls results/raw_n4 | wc -l)
+  if [ "$n" -ge $((base+10)) ]; then echo "PROGRESS at $(date +%H:%M:%S): $n/125 dirs (+$((n-base)))"; exit 0; fi
+  if [ "$err" -gt 0 ]; then echo "ERROR_LINE at $(date +%H:%M:%S)"; grep ERROR experiments/logs/n4_launch.log | tail -3; exit 0; fi
+  sleep 10
+done
+echo "25MIN_CHECKPOINT at $(date +%H:%M:%S): $(ls results/raw_n4 | wc -l)/125 dirs, dispatcher alive"
+grep -cE "^\[n4\] (done|WARNING|ERROR)" experiments/logs/n4_launch.log
+Command moved to the background (shell ID: sh_21e0373cc001ye9TJG9C2E3SMB).
+PID: 1807117
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21e0373cc001ye9TJG9C2E3SMB.out
+> build · glm-5.3
+While the sweep runs, let me identify the other agent's CPU regression tmp dir (for the GrabMyo 89.63 verification) and check its progress:
+[0m$ [0mls -lat /tmp/pytest-of-hadar/ | head -5; ps -p 1770487 -o pid,etime,time,stat --no-headers
+total 7772
+drwxrwxrwt 2424 root  root  7921664 Nov 27 19:16 ..
+drwx------    6 hadar hadar    4096 Nov 27 18:49 .
+drwx------    3 hadar hadar    4096 Nov 27 18:49 pytest-898
+lrwxrwxrwx    1 hadar hadar      31 Nov 27 18:42 pytest-current -> /tmp/pytest-of-hadar/pytest-898
+1770487       35:36 02:55:03 Rl
+> build · glm-5.3
+The other agent's CPU GrabMyo regression (pid 1770487, tmp dir `pytest-898`) is 35 min in with ~10 CPU-threads busy — expected to complete ~20:15–20:45; its final `metrics.json` will give me the 89.63 verification without touching the sweep's GPUs.
+
+Current state — everything is now in motion:
+
+| Item | Status |
+|---|---|
+| Fast tests | ✅ 8 passed |
+| WISDM o0 s0 R3 regression | ✅ **83.1316** (±0.05 of 83.13) on CUDA, gpu venv |
+| GrabMyo o0 s0 R3 regression | ⏳ other agent's CPU run (~20:30) — my GPU run was killed by it at 19:16 to free the card for the sweep; artifact-readable |
+| Torch GPU probe + record | ✅ 6 usable GPUs → `experiments/logs/n4_gpus.json` |
+| Sweep relaunch | ✅ running: dispatcher pid 1770496 (n4.pid), 119 queued, 6 GrabMyo workers live, 1 transient failure auto-retried successfully |
+| Report | ⏳ auto-built by dispatcher at sweep end; I'll verify + fuse-audit |
+
+Waiting for the next checkpoint.
+[90mwaiting for 1 background job[0m
+> build · glm-5.3
+25-min checkpoint: dispatcher healthy, first GrabMyo round still running (expected ~20:15+). Let me verify the critical fix validation — a worker passing the previously-fatal eigh sizes — and check the CPU regression:
+[0m$ [0mgrep -h "t[0-9]/8" experiments/logs/n4_grabmyo_o0_s1.log | tail -3; grep -c "SSYEVD\|oneMKL" experiments/logs/n4_grabmyo_o0_s1.log; ls /tmp/pytest-of-hadar/pytest-898/test_slow_grabmyo_o0_s0_r3_repro0/raw_n4/grabmyo_o0_s0/ 2>/dev/null; ps -p 1770487 -o etime,time --no-headers
+[x26-br] grabmyo o0 s1 t3/8: lambda=1778 n=10833 (61s)
+[x26-br] grabmyo o0 s1 t4/8: lambda=3162 n=14443 (106s)
+[x26-br] grabmyo o0 s1 t5/8: lambda=3162 n=18055 (1510s)
+1
+   01:01:12 06:31:59
+> build · glm-5.3
+The appended worker logs mix the old crashed run with the new one — let me read the current run's section directly:
+[0m$ [0mgrep -n "start grabmyo_o0_s1" experiments/logs/n4_grabmyo_o0_s1.log | tail -2; awk '/start grabmyo_o0_s1/{n++} n>=2' experiments/logs/n4_grabmyo_o0_s1.log | tail -8
+2:[n4] start grabmyo_o0_s1 on cuda:0
+26:[n4] start grabmyo_o0_s1 on cuda:0
+[x26-bg] grabmyo o0 s1 t8/8 scores (12040, 16)
+[x26-bg] grabmyo o0 s1: feat=111s head=231s mib=8.44
+[x26-br] built F2 in memory (83s)
+[x26-br] grabmyo o0 s1 t1/8: lambda=562.3 n=3611 (20s)
+[x26-br] grabmyo o0 s1 t2/8: lambda=1778 n=7221 (38s)
+[x26-br] grabmyo o0 s1 t3/8: lambda=1778 n=10833 (61s)
+[x26-br] grabmyo o0 s1 t4/8: lambda=3162 n=14443 (106s)
+[x26-br] grabmyo o0 s1 t5/8: lambda=3162 n=18055 (1510s)
+> build · glm-5.3
+The new run's branch-R timings reveal the real cost: scipy fp64 eigh at n=18055 took ~1400s under 6-way CPU contention (48 worker threads + the CPU regression on 40 cores). Projected GrabMyo run ≈ 3.5h each → sweep ≈ 14–16h total. Let me verify RAM isn't the bottleneck (no swap thrash):
+[0m$ [0mfree -g; swapon --show 2>/dev/null | head -3; uptime
+total        used        free      shared  buff/cache   available
+Mem:             251         178          23           2          49          68
+Swap:              1           1           0
+NAME      TYPE SIZE USED PRIO
+/swapfile file   2G   2G   -2
+ 19:44:09 up 228 days,  7:34, 26 users,  load average: 73.95, 63.95, 57.53
+> build · glm-5.3
+Load 74 on 40 cores, swap full (2G), RAM 68G available — heavy but stable pressure; the dispatcher's retry design covers worker OOM if t8 peaks push it over. Nothing to intervene on (the workers/dispatcher belong to the other agent; killing them is forbidden for me). Re-arming the sweep watcher:
+[0m$ [0mbase=$(ls results/raw_n4 | wc -l)
+for i in $(seq 1 156); do
+  if ! kill -0 1770496 2>/dev/null; then echo "DISPATCHER_DEAD at $(date +%H:%M:%S)"; tail -4 experiments/logs/n4_launch.log; exit 0; fi
+  n=$(ls results/raw_n4 | wc -l)
+  if [ "$n" -gt "$base" ]; then echo "PROGRESS at $(date +%H:%M:%S): $n/125 dirs"; tail -2 experiments/logs/n4_launch.log; exit 0; fi
+  err=$(grep -c "ERROR" experiments/logs/n4_launch.log)
+  if [ "$err" -gt 0 ]; then echo "ERROR_LINE at $(date +%H:%M:%S)"; grep ERROR experiments/logs/n4_launch.log | tail -3; exit 0; fi
+  sleep 10
+done
+echo "26MIN_CHECKPOINT at $(date +%H:%M:%S): $(ls results/raw_n4 | wc -l)/125, load $(cut -d' ' -f1 /proc/loadavg), availMem $(free -g | awk '/Mem/{print $7}')G"
+ps -p 1770487 -o etime,time --no-headers 2>/dev/null || echo "cpu-regression finished"
+Command moved to the background (shell ID: sh_21e1bb9ef001Jy37h4TsbW1Yf2).
+PID: 1832855
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21e1bb9ef001Jy37h4TsbW1Yf2.out
+> build · glm-5.3
+Watcher armed for the next checkpoint (~20:10). Current status: sweep grinding through round 1 of 4 GrabMyo rounds under heavy CPU contention; dispatcher healthy; CPU regression for the 89.63 verification still running.
+> build · glm-5.3
+Stable (load down to 46, RAM fine). Re-arming the watcher for the next window:
+[0m$ [0mbase=6
+for i in $(seq 1 156); do
+  if ! kill -0 1770496 2>/dev/null; then echo "DISPATCHER_DEAD at $(date +%H:%M:%S)"; tail -4 experiments/logs/n4_launch.log; exit 0; fi
+  if [ -f /tmp/pytest-of-hadar/pytest-898/test_slow_grabmyo_o0_s0_r3_repro0/raw_n4/grabmyo_o0_s0/metrics.json ]; then echo "CPU_REGRESSION_DONE at $(date +%H:%M:%S)"; exit 0; fi
+  n=$(ls results/raw_n4 | wc -l)
+  if [ "$n" -gt "$base" ]; then echo "PROGRESS at $(date +%H:%M:%S): $n/125 dirs"; tail -2 experiments/logs/n4_launch.log; exit 0; fi
+  err=$(grep -c "ERROR" experiments/logs/n4_launch.log)
+  if [ "$err" -gt 0 ]; then echo "ERROR_LINE at $(date +%H:%M:%S)"; grep ERROR experiments/logs/n4_launch.log | tail -3; exit 0; fi
+  sleep 10
+done
+echo "26MIN_CHECKPOINT at $(date +%H:%M:%S): $(ls results/raw_n4 | wc -l)/125, load $(cut -d' ' -f1 /proc/loadavg)"; awk '/start grabmyo_o0_s1/{n++} n>=2' experiments/logs/n4_grabmyo_o0_s1.log | tail -1
+Command moved to the background (shell ID: sh_21e3409ce001jwwu35cYDvA0hD).
+PID: 1858294
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21e3409ce001jwwu35cYDvA0hD.out
+> build · glm-5.3
+Watching for: CPU regression artifact (89.63 verification), first sweep completions, dispatcher errors. Next update at whichever comes first.
+> build · glm-5.3
+Round-1 workers are in the big-eigh phase (t6 n=21667 took 61 min under contention). Sweep completion projects to tomorrow morning. Switching to longer 50-min checkpoints:
+[0m$ [0mbase=6
+for i in $(seq 1 300); do
+  if ! kill -0 1770496 2>/dev/null; then echo "DISPATCHER_DEAD at $(date +%H:%M:%S)"; tail -4 experiments/logs/n4_launch.log; exit 0; fi
+  if [ -f /tmp/pytest-of-hadar/pytest-898/test_slow_grabmyo_o0_s0_r3_repro0/raw_n4/grabmyo_o0_s0/metrics.json ]; then echo "CPU_REGRESSION_DONE at $(date +%H:%M:%S)"; exit 0; fi
+  n=$(ls results/raw_n4 | wc -l)
+  if [ "$n" -gt "$base" ]; then echo "PROGRESS at $(date +%H:%M:%S): $n/125 dirs"; tail -2 experiments/logs/n4_launch.log; exit 0; fi
+  err=$(grep -c "ERROR" experiments/logs/n4_launch.log)
+  if [ "$err" -gt 0 ]; then echo "ERROR_LINE at $(date +%H:%M:%S)"; grep ERROR experiments/logs/n4_launch.log | tail -3; exit 0; fi
+  sleep 10
+done
+echo "50MIN_CHECKPOINT at $(date +%H:%M:%S): $(ls results/raw_n4 | wc -l)/125, load $(cut -d' ' -f1 /proc/loadavg), avail $(free -g | awk '/Mem/{print $7}')G"; ps -p 1770487 -o etime,time --no-headers 2>/dev/null || echo cpu-regression-finished
+Command moved to the background (shell ID: sh_21e4c7ce4001M3CGhVtAA0mzCh).
+PID: 1883377
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21e4c7ce4001M3CGhVtAA0mzCh.out
+> build · glm-5.3
+Long-interval watcher armed. Sweep continues overnight (projected completion tomorrow morning); I'll verify each milestone as notifications arrive.
+> build · glm-5.3
+⚠️ RAM available dropped to 12G (workers entering their largest eigh buffers). The dispatcher's retry design covers OOM casualties; a post-sweep gap-check + targeted relaunch is my contingency if any run exhausts its attempts. Tightening the watch interval:
+[0m$ [0mfor i in $(seq 1 130); do
+  if ! kill -0 1770496 2>/dev/null; then echo "DISPATCHER_DEAD at $(date +%H:%M:%S)"; tail -4 experiments/logs/n4_launch.log; exit 0; fi
+  if [ -f /tmp/pytest-of-hadar/pytest-898/test_slow_grabmyo_o0_s0_r3_repro0/raw_n4/grabmyo_o0_s0/metrics.json ]; then echo "CPU_REGRESSION_DONE at $(date +%H:%M:%S)"; exit 0; fi
+  n=$(ls results/raw_n4 | wc -l)
+  if [ "$n" -gt 6 ]; then echo "PROGRESS at $(date +%H:%M:%S): $n/125 dirs"; tail -2 experiments/logs/n4_launch.log; exit 0; fi
+  err=$(grep -c "ERROR" experiments/logs/n4_launch.log)
+  if [ "$err" -gt 0 ]; then echo "ERROR_LINE at $(date +%H:%M:%S)"; grep ERROR experiments/logs/n4_launch.log | tail -3; exit 0; fi
+  av=$(free -g | awk '/Mem/{print $7}')
+  if [ "$av" -lt 5 ]; then echo "RAM_CRITICAL at $(date +%H:%M:%S): ${av}G available"; free -g | head -2; exit 0; fi
+  sleep 10
+done
+echo "21MIN_CHECKPOINT at $(date +%H:%M:%S): $(ls results/raw_n4 | wc -l)/125, avail $(free -g | awk '/Mem/{print $7}')G, load $(cut -d' ' -f1 /proc/loadavg)"
+Command moved to the background (shell ID: sh_21e7b2ee40011pn1t4JN1rMPrK).
+PID: 1932288
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21e7b2ee40011pn1t4JN1rMPrK.out
+> build · glm-5.3
+Watcher with RAM-critical alert (<5G) armed. Waiting.
+> build · glm-5.3
+RAM recovered to 67G (transient peak). Re-arming the watcher:
+[0m$ [0mfor i in $(seq 1 270); do
+  if ! kill -0 1770496 2>/dev/null; then echo "DISPATCHER_DEAD at $(date +%H:%M:%S)"; tail -4 experiments/logs/n4_launch.log; exit 0; fi
+  if [ -f /tmp/pytest-of-hadar/pytest-898/test_slow_grabmyo_o0_s0_r3_repro0/raw_n4/grabmyo_o0_s0/metrics.json ]; then echo "CPU_REGRESSION_DONE at $(date +%H:%M:%S)"; exit 0; fi
+  n=$(ls results/raw_n4 | wc -l)
+  if [ "$n" -gt 6 ]; then echo "PROGRESS at $(date +%H:%M:%S): $n/125 dirs"; tail -2 experiments/logs/n4_launch.log; exit 0; fi
+  err=$(grep -c "ERROR" experiments/logs/n4_launch.log)
+  if [ "$err" -gt 0 ]; then echo "ERROR_LINE at $(date +%H:%M:%S)"; grep ERROR experiments/logs/n4_launch.log | tail -3; exit 0; fi
+  av=$(free -g | awk '/Mem/{print $7}')
+  if [ "$av" -lt 5 ]; then echo "RAM_CRITICAL at $(date +%H:%M:%S): ${av}G available"; free -g | head -2; exit 0; fi
+  sleep 10
+done
+echo "45MIN_CHECKPOINT at $(date +%H:%M:%S): $(ls results/raw_n4 | wc -l)/125, avail $(free -g | awk '/Mem/{print $7}')G, load $(cut -d' ' -f1 /proc/loadavg)"; ps -p 1770487 -o etime,time --no-headers 2>/dev/null || echo cpu-regression-finished
+Command moved to the background (shell ID: sh_21e8f8a49001X67G7Wi0m4jco1).
+PID: 1954370
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21e8f8a49001X67G7Wi0m4jco1.out
+> build · glm-5.3
+Armed for the next 45 minutes.
+> build · glm-5.3
+**First production GrabMyo worker completed** (~2h40m — the scipy route survived the full run including the previously-fatal n=28888 eigh). Checking its result:
+[0m$ [0mpython3 -c "
+import json
+r = json.load(open('results/raw_n4/grabmyo_o0_s2/metrics.json'))
+n4 = r['n4']
+print('grabmyo_o0_s2: A_T =', round(n4['final_A_T'],2), 'w =', n4['chosen_w'], 'time =', round(n4['time_sec']), 's dev', n4.get('device'), 'status', r.get('status'))
+"; grep -E "t[78]/8|done|final" experiments/logs/n4_grabmyo_o0_s2.log | tail -3
+grabmyo_o0_s2: A_T = 90.04 w = 0.75 time = 11681 s dev cuda:0 status ok
+[x26-br] grabmyo o0 s2 t7/8: lambda=3162 n=25278 (6122s)
+[x26-br] grabmyo o0 s2 t8/8: lambda=5623 n=28888 (11205s)
+[n4] done grabmyo_o0_s2: A_T=90.04 w=0.75 time=11681s
+> build · glm-5.3
+A_T = 90.04, status ok, 3h15m — **the fix is now validated in production at the exact crash size** (t8 n=28888 eigh completed: 85 min under load). Sweep continues; projected completion tomorrow morning. Re-arming:
+[0m$ [0mbase=7
+for i in $(seq 1 300); do
+  if ! kill -0 1770496 2>/dev/null; then echo "DISPATCHER_DEAD at $(date +%H:%M:%S)"; tail -4 experiments/logs/n4_launch.log; exit 0; fi
+  if [ -f /tmp/pytest-of-hadar/pytest-898/test_slow_grabmyo_o0_s0_r3_repro0/raw_n4/grabmyo_o0_s0/metrics.json ]; then echo "CPU_REGRESSION_DONE at $(date +%H:%M:%S)"; exit 0; fi
+  n=$(ls results/raw_n4 | wc -l)
+  if [ "$n" -gt "$base" ]; then echo "PROGRESS at $(date +%H:%M:%S): $n/125 dirs"; tail -1 experiments/logs/n4_launch.log; exit 0; fi
+  err=$(grep -c "ERROR" experiments/logs/n4_launch.log)
+  if [ "$err" -gt 0 ]; then echo "ERROR_LINE at $(date +%H:%M:%S)"; grep ERROR experiments/logs/n4_launch.log | tail -3; exit 0; fi
+  av=$(free -g | awk '/Mem/{print $7}')
+  if [ "$av" -lt 5 ]; then echo "RAM_CRITICAL at $(date +%H:%M:%S): ${av}G"; exit 0; fi
+  sleep 10
+done
+echo "50MIN_CHECKPOINT at $(date +%H:%M:%S): $(ls results/raw_n4 | wc -l)/125, avail $(free -g | awk '/Mem/{print $7}')G, load $(cut -d' ' -f1 /proc/loadavg)"; ps -p 1770487 -o etime,time --no-headers 2>/dev/null || echo cpu-regression-finished
+Command moved to the background (shell ID: sh_21e95a9a7001IHLT6m6U2IcHhD).
+PID: 1960927
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21e95a9a7001IHLT6m6U2IcHhD.out
+> build · glm-5.3
+Watcher re-armed; next update on the next completion or alert.
+> build · glm-5.3
+[0m$ [0mfor i in $(seq 1 540); do
+  if ! kill -0 1770496 2>/dev/null; then echo "DISPATCHER_DEAD at $(date +%H:%M:%S)"; tail -4 experiments/logs/n4_launch.log; exit 0; fi
+  if [ -f /tmp/pytest-of-hadar/pytest-898/test_slow_grabmyo_o0_s0_r3_repro0/raw_n4/grabmyo_o0_s0/metrics.json ]; then echo "CPU_REGRESSION_DONE at $(date +%H:%M:%S)"; exit 0; fi
+  n=$(ls results/raw_n4 | wc -l)
+  if [ "$n" -ge 12 ]; then echo "PROGRESS at $(date +%H:%M:%S): $n/125 dirs"; exit 0; fi
+  err=$(grep -c "ERROR" experiments/logs/n4_launch.log)
+  if [ "$err" -gt 0 ]; then echo "ERROR_LINE at $(date +%H:%M:%S)"; grep ERROR experiments/logs/n4_launch.log | tail -3; exit 0; fi
+  av=$(free -g | awk '/Mem/{print $7}')
+  if [ "$av" -lt 5 ]; then echo "RAM_CRITICAL at $(date +%H:%M:%S): ${av}G"; exit 0; fi
+  sleep 10
+done
+echo "90MIN_CHECKPOINT at $(date +%H:%M:%S): $(ls results/raw_n4 | wc -l)/125, avail $(free -g | awk '/Mem/{print $7}')G, load $(cut -d' ' -f1 /proc/loadavg)"; ps -p 1770487 -o etime,time --no-headers 2>/dev/null || echo cpu-regression-finished
+Command moved to the background (shell ID: sh_21ebf7063001hs5DllHEroEUTy).
+PID: 2006311
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21ebf7063001hs5DllHEroEUTy.out
+> build · glm-5.3
+90-minute cycle armed (progress alert at 12+/125, plus dispatcher/RAM/error alerts and the CPU-regression artifact check).

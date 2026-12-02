@@ -1,0 +1,23 @@
+{
+  "run_id": "grabmyo_o2_s0",
+  "exp_id": "n6",
+  "dataset": "grabmyo",
+  "K": 1,
+  "w": 0.75,
+  "order": 2,
+  "seed": 0,
+  "status": "ok",
+  "p_bg": 64,
+  "device": "cpu",
+  "git_hash": "a0646b666e1e2d75b0b15108349ed950b67ae28c",
+  "K_mean": 1.0,
+  "timestamp": "2026-12-01T04:01:56",
+  "A_T_R3": 67.32514363184148,
+  "A_T_G_only": 47.31681089284153,
+  "avg_inc_R3": 79.44722328944482,
+  "forgetting_R3": 10.37340927224398,
+  "n_kernels": 10000,
+  "n_test": 12040,
+  "retained_mib_G": 0.571197509765625,
+  "time_sec": 269.4539306461811
+}

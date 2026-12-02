@@ -1,0 +1,25 @@
+{
+  "dataset": "grabmyo",
+  "kernel": "K1b",
+  "order": 0,
+  "seed": 0,
+  "n_kernels": 10000,
+  "p": 128,
+  "pools": [
+    "p0"
+  ],
+  "pool_cols": {
+    "p0": 1
+  },
+  "raw_features": 9996,
+  "n_channels": 84,
+  "n_timepoints": 128,
+  "n_fit": 28888,
+  "n_test": 12040,
+  "n_task0_fit": 3611,
+  "max_rows": null,
+  "sec_freeze": 9.492829911410809,
+  "sec_project": 145.58972918614745,
+  "sec_total": 174.81700628995895,
+  "dry": false
+}

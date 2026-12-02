@@ -1,0 +1,33 @@
+{
+  "n_rows": 14542,
+  "d_raw": 20022,
+  "exact_dup_rows": 4,
+  "exact_dup_groups": 1,
+  "exact_conflict_groups": 1,
+  "prop_dup_rows": 4,
+  "prop_dup_groups": 1,
+  "prop_conflict_groups": 1,
+  "zero_rows": 0,
+  "n_distinct_rows": 14538,
+  "dataset": "wisdm",
+  "order": 1,
+  "seed": 1,
+  "cache_hit": true,
+  "device": "cuda:0",
+  "n_tasks": 9,
+  "guard_dup_rows_per_task": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "guard_fires": true,
+  "guard_dup_rows_total": 1,
+  "sec_feat": 19.0,
+  "sec_scan": 20.6
+}

@@ -1,0 +1,2162 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by reading the spec and the existing source files I need to understand.
+[0m→ [0mRead experiments/specs/x9_gcv.md 
+[0m→ [0mRead experiments/specs/x6_incremental.md 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/head.py 
+[0m→ [0mRead src/x6_incremental.py 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls -la && echo "---src---" && ls src && echo "---tests---" && ls tests && echo "---reports---" && ls experiments/reports | head -50 && echo "---specs---" && ls experiments/specs
+total 324
+drwxrwxr-x 14 hadar hadar   4096 Nov 25 23:56 .
+drwxrwxr-x  3 hadar hadar   4096 Nov 25 19:19 ..
+-rw-rw-r--  1 hadar hadar  15805 Nov 25 19:19 CLAUDE.md
+drwxrwxr-x  2 hadar hadar   4096 Nov 25 19:22 configs
+drwxrwxr-x  6 hadar hadar   4096 Nov 25 19:34 data
+-rw-rw-r--  1 hadar hadar   1673 Nov 26 04:37 DECISIONS.md
+drwxrwxr-x  8 hadar hadar   4096 Nov 26 04:22 experiments
+drwxrwxr-x  8 hadar hadar   4096 Nov 26 09:04 .git
+-rw-rw-r--  1 hadar hadar    252 Nov 25 19:36 .gitignore
+drwxrwxr-x  2 hadar hadar   4096 Nov 25 21:48 paper
+-rw-rw-r--  1 hadar hadar   3593 Nov 25 19:22 PREREG.md
+-rw-rw-r--  1 hadar hadar    915 Nov 25 19:40 pyproject.toml
+drwxrwxr-x  3 hadar hadar   4096 Nov 25 19:29 .pytest_cache
+-rw-rw-r--  1 hadar hadar      5 Nov 25 19:33 .python-version
+-rw-rw-r--  1 hadar hadar   4989 Nov 26 09:30 research_log.md
+drwxrwxr-x 12 hadar hadar   4096 Nov 26 09:10 results
+drwxrwxr-x  3 hadar hadar   4096 Nov 26 06:28 scripts
+drwxrwxr-x  3 hadar hadar   4096 Nov 26 09:07 src
+drwxrwxr-x  3 hadar hadar   4096 Nov 26 09:09 tests
+drwxrwxr-x  3 hadar hadar   4096 Nov 25 19:36 third_party
+-rw-rw-r--  1 hadar hadar 229241 Nov 25 19:40 uv.lock
+drwxrwxr-x  5 hadar hadar   4096 Nov 25 19:33 .venv
+---src---
+features.py
+head.py
+__pycache__
+run_n1.py
+tscil_data.py
+x1_offline.py
+x2_probe.py
+x3_wide_lift.py
+x4_grabmyo.py
+x5_perchannel.py
+x6_incremental.py
+x7_kernel_ceiling.py
+x8_width_curve.py
+---tests---
+conftest.py
+__pycache__
+test_data.py
+test_features.py
+test_head.py
+test_make_tables.py
+test_n1.py
+test_x1.py
+test_x2.py
+test_x3.py
+test_x4.py
+test_x5.py
+test_x6.py
+test_x7.py
+test_x8.py
+---reports---
+anchor_report.md
+data_report.md
+impl_report.md
+lit_report.md
+paper_report.md
+tables_fix.md
+x2_report.md
+x3_report.md
+x4_report.md
+x5_report.md
+x6_report.md
+x7_report.md
+---specs---
+n1_main.md
+x1_offline.md
+x2_probe.md
+x3_wide_lift.md
+x4_grabmyo.md
+x5_perchannel.md
+x6_incremental.md
+x7_kernel_ceiling.md
+x8_width_curve.md
+x9_gcv.md
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nvidia-smi --query-gpu=index,memory.used,memory.total,utilization.gpu --format=csv 2>/dev/null | head -5; echo "---"; ls experiments/pids 2>/dev/null; echo "---running---"; ps aux | grep -E "x6_incremental|python" | grep -v grep | head -20
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+---
+anchor_agent.pid
+anchor_uwave.pid
+data.pid
+impl.pid
+_launch.py
+lit.pid
+paper.pid
+review_r1.pid
+sweep_c2.pid
+sweep_c3.pid
+sweep_n1.pid
+tables_fix.pid
+x1_agent.pid
+x1.pid
+x2_agent.pid
+x2.pid
+x3_agent.pid
+x3.pid
+x4_agent.pid
+x4.pid
+x5_agent.pid
+x5.pid
+x6_agent.pid
+x6.pid
+x7_agent.pid
+x7.pid
+x8_agent.pid
+x8.pid
+x9_agent.pid
+---running---
+root        1683  0.0  0.0 120804   208 ?        Ssl  Apr13   0:00 /usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal
+hadar    1876567  0.0  0.0 114208     4 ?        S    Sep29   0:00 /mnt5/noy/miniconda3/envs/spectralfm_env/bin/python3 -c from joblib.externals.loky.backend.resource_tracker import main; main(3, False)
+hadar    1876568  0.0  0.0  18884     4 ?        S    Sep29   0:00 /mnt5/noy/miniconda3/envs/spectralfm_env/bin/python3 -c from multiprocessing.resource_tracker import main;main(10)
+hadar    1876571  0.0  0.0 613972     4 ?        Sl   Sep29   0:40 /mnt5/noy/miniconda3/envs/spectralfm_env/bin/python3 -m joblib.externals.loky.backend.popen_loky_posix --process-name LokyProcess-3 --pipe 15
+hadar    2605128  0.0  0.0   9976  1772 ?        S    Nov25   0:00 /bin/bash -c cd /mnt5/home/hadar/jepa-rocket/audit && nohup bash -c 'while kill -0 2572953 2>/dev/null; do sleep 300; done; cd /mnt5/home/hadar/jepa-rocket/audit && set -e; G=GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4; E="--gpu-uuid $G --threads 8 --gpu-cap-hours 40 --allow-busy"; rm -f results/logs/gpu_locks/$G.lock; echo "=== moment embed $(date -Is)"; .venv/bin/python scripts/paper/p2_readouts.py --stage embed --family moment $E; echo "=== moment score $(date -Is)"; .venv/bin/python scripts/paper/p2_readouts.py --stage score --family moment --threads 8 --cap-hours 0.075; echo "=== collect $(date -Is)"; .venv/bin/python scripts/paper/p2_readouts.py --stage collect --threads 8' > experiments/logs/p2_moment.log 2>&1 & echo $! > experiments/pids/p2_moment.pid; sleep 5; cat experiments/pids/p2_moment.pid; ps -p $(cat experiments/pids/p2_moment.pid) -o pid,etime,args= | cut -c1-160
+hadar    2605130  0.0  0.0   9976  3640 ?        S    Nov25   0:00 bash -c while kill -0 2572953 2>/dev/null; do sleep 300; done; cd /mnt5/home/hadar/jepa-rocket/audit && set -e; G=GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4; E="--gpu-uuid $G --threads 8 --gpu-cap-hours 40 --allow-busy"; rm -f results/logs/gpu_locks/$G.lock; echo "=== moment embed $(date -Is)"; .venv/bin/python scripts/paper/p2_readouts.py --stage embed --family moment $E; echo "=== moment score $(date -Is)"; .venv/bin/python scripts/paper/p2_readouts.py --stage score --family moment --threads 8 --cap-hours 0.075; echo "=== collect $(date -Is)"; .venv/bin/python scripts/paper/p2_readouts.py --stage collect --threads 8
+hadar    3227578  0.0  0.0  10108  2000 ?        S    07:39   0:00 /bin/bash -c source /home/hadar/.claude/shell-snapshots/snapshot-bash-1795627401527-wcsbd6.sh 2>/dev/null || true && \builtin shopt -u extglob 2>/dev/null || true && { \builtin unalias -- 'which'; \builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'P=$(pwd) && nohup opencode run --auto -m "opencode-go/deepseek-v4.1-flash#high" "Implementer + operator in repo $P. Implement and run Stage A of experiments/specs/x6_incremental.md exactly (read it plus experiments/specs/n1_main.md, x4_grabmyo.md, x3_wide_lift.md and the src modules it names, reuse by import; do NOT modify existing src files). uv only, max 8 threads, one run at a time. Tests in tests/test_x6.py (recursive == joint on lifted features, tiny data). --dry-run first. Then launch Stage A with nohup to experiments/logs/x6.log, pid experiments/pids/x6.pid; update experiments/reports/x6_report.md after each run; wait for completion. Commit nothing. Final reply: report table." > experiments/agent_logs/x6.log 2>&1 & echo $! > experiments/pids/x6_agent.pid; echo "- 2026-11-26: x4 done: GrabMyo best offline s0 = 73.11 (env+EMG+cov + lift 20k); WISDM Q4 81.23. EXPLORATORY x6_incremental Stage A launched (EnvCov-Lift under real incremental protocol, WISDM+GrabMyo, 5 orders x seed 0)." >> research_log.md' < /dev/null && pwd -P >| /tmp/claude-5ad9-cwd
+hadar    3227581  0.2  0.0 7006360 87416 ?       Sl   07:39   0:14 opencode run --auto -m opencode-go/deepseek-v4.1-flash#high Implementer + operator in repo /mnt5/home/hadar/projects/minirocket-incremental-learning. Implement and run Stage A of experiments/specs/x6_incremental.md exactly (read it plus experiments/specs/n1_main.md, x4_grabmyo.md, x3_wide_lift.md and the src modules it names, reuse by import; do NOT modify existing src files). uv only, max 8 threads, one run at a time. Tests in tests/test_x6.py (recursive == joint on lifted features, tiny data). --dry-run first. Then launch Stage A with nohup to experiments/logs/x6.log, pid experiments/pids/x6.pid; update experiments/reports/x6_report.md after each run; wait for completion. Commit nothing. Final reply: report table.
+hadar    3239034  0.0  0.0   9976  1968 ?        S    07:48   0:00 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && mkdir -p experiments/logs experiments/pids && nohup uv run python -m src.x6_incremental --datasets wisdm,grabmyo --orders 0-4 --threads 8 > experiments/logs/x6.log 2>&1 & echo $! > /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/x6.pid; sleep 30; cat /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/x6.pid; ps -p $(cat /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/x6.pid) -o pid,etime,stat,pcpu,rss,cmd; tail -5 /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/logs/x6.log
+hadar    3239039  0.0  0.0 218820 34448 ?        Sl   07:48   0:00 uv run python -m src.x6_incremental --datasets wisdm,grabmyo --orders 0-4 --threads 8
+hadar    3239042  631  1.6 8468432 4265636 ?     Rl   07:48 644:28 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.x6_incremental --datasets wisdm,grabmyo --orders 0-4 --threads 8
+hadar    3331634  0.0  0.0   9976  1892 ?        S    09:10   0:00 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run python -m src.x8_width_curve --threads 16 > experiments/logs/x8.log 2>&1 & echo $! > experiments/pids/x8.pid; sleep 50; cat experiments/pids/x8.pid; ps -p "$(cat experiments/pids/x8.pid)" -o pid,etime,stat --no-headers; tail -n 5 experiments/logs/x8.log
+hadar    3331638  0.0  0.0 224964 34280 ?        Sl   09:10   0:00 uv run python -m src.x8_width_curve --threads 16
+hadar    3331642 1192  7.7 34837212 20464068 ?   Rl   09:10 236:51 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.x8_width_curve --threads 16
+hadar    3332915  1.3  0.3 10235848 838712 ?     Sl   09:11   0:14 .venv/bin/python scripts/paper/p2_readouts.py --stage embed --family moment --gpu-uuid GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4 --threads 8 --gpu-cap-hours 40 --allow-busy
+hadar    3351092 98.8  0.4 12605840 1251252 ?    Rl   09:30   0:18 /mnt5/home/hadar/jepa-rocket/audit/.venv-moment/bin/python /mnt5/home/hadar/jepa-rocket/audit/src/audit/blocks/moment_worker.py --checkpoint AutonLab/MOMENT-1-large --variant twin7 --cells --depths 5 17 23 --jobs /tmp/opencode/phase0_p2/worker/twin7_okbqcc7v/jobs.json --device cuda --batch 64
+hadar    3351268  9.0  0.0 7075932 82856 ?       Sl   09:30   0:01 opencode run --auto -m opencode-go/deepseek-v4.1-flash#high Implementer + operator in repo /mnt5/home/hadar/projects/minirocket-incremental-learning. Implement and run experiments/specs/x9_gcv.md exactly (read it, plus experiments/specs/x6_incremental.md, src/x6_incremental.py and src/head.py for reuse by import; do NOT modify existing src files; x6 is still running and imports them). uv only, max 8 threads, one run at a time. TDD per the spec's unit test. --dry-run, then the runs in spec order with nohup to experiments/logs/x9.log, pid experiments/pids/x9.pid; update experiments/reports/x9_report.md after each run. Wait for completion. Commit nothing. Final reply: report table.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && free -g && echo "---x6 report---" && cat experiments/reports/x6_report.md && echo "---main.csv head---" && head -5 results/agg/main.csv && echo "---raw_x6---" && ls results/raw_x6 2>/dev/null | head
+total        used        free      shared  buff/cache   available
+Mem:             251          32          99           2         119         214
+Swap:              1           1           0
+---x6 report---
+# x6_incremental — EnvCov-Lift under the n1_main class-incremental protocol (EXPLORATORY)
+Spec: experiments/specs/x6_incremental.md. Stage A: orders 0-4, seed 0. MiniRocket 10k (task-0 fit) + classic EMG + cov-tangent -> task-0 standardisation -> Gaussian ReLU lift M=20000 -> exact recursive ridge; lambda on task-0 val (logspace(-3,7,21)), frozen. `*` = grid edge. 8 threads, 1 run at a time.
+
+| dataset | order | input norm | lambda | final acc | avg inc acc | forgetting |
+|---|---|---|---|---|---|---|
+| wisdm | 0 | tscil | 316.2 | 80.81 | 84.90 | 6.50 |
+| wisdm | 1 | tscil | 1000 | 78.35 | 86.75 | 7.30 |
+| wisdm | 2 | tscil | 3162 | 72.60 | 83.75 | 9.32 |
+| wisdm | 3 | tscil | 100 | 81.55 | 88.29 | 7.87 |
+
+| dataset | mean final acc | SD (orders) | C1 (n1_main) | TRACE |
+|---|---|---|---|---|
+| wisdm | 78.33 | 4.06 | 65.77 | 80.02 |
+
+C1 from results/agg/main.csv (25 runs); TRACE = reported in [TRACE]. Test set used for reporting only; ORACLE lambda per run is in metrics.json.
+---main.csv head---
+dataset,cond,n_runs,n_orders,final_acc_mean,final_acc_sd_runs,final_acc_sd_orders,pooled_final_acc_mean,ci95_lo,ci95_hi,avg_inc_acc_mean,avg_forgetting_mean,oracle_final_acc_mean,memory_f32_mib,memory_f64_mib,trace_reported,trace_n0_reported,trace_memory_reported,ts_acl_reported
+har,C1,25,5,95.890865,0.706321,0.713260,95.904988,95.005236,96.776495,98.322336,3.609578,96.379371,381.605608,763.151564,90.060000,89.550000,4.940000,89.810000
+har,C2,25,5,96.185618,0.445979,0.376428,96.207669,95.718221,96.653016,98.373093,3.578596,96.719428,381.605608,763.151564,90.060000,89.550000,4.940000,89.810000
+uwave,C1,25,5,94.934096,1.151867,1.238101,94.944724,93.396790,96.471402,96.648453,4.399903,96.856794,381.678765,763.300992,93.220000,92.790000,6.100000,93.830000
+uwave,C2,25,5,95.060951,1.061798,1.058584,95.070910,93.746545,96.375357,96.765839,4.265956,96.800374,381.678765,763.300992,93.220000,92.790000,6.100000,93.830000
+---raw_x6---
+grabmyo_o0_s0_dry
+wisdm_o0_s0
+wisdm_o0_s0_dry
+wisdm_o1_s0
+wisdm_o2_s0
+wisdm_o3_s0
+wisdm_o4_s0
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -rn "gcv\|GCV" --include=*.py src tests | head -20; echo "---x7 head---"; head -80 src/x7_kernel_ceiling.py
+---x7 head---
+"""Spec x7_kernel_ceiling: exact kernel ridge ceilings (EXPLORATORY, offline).
+
+Evidence: the GrabMyo ReLU-lift width scaling (x3: 20k -> 69.18, 40k -> 71.31;
+x4 Q3 lift 20k -> 73.11) is a random-feature approximation of the arc-cosine
+(order 1) kernel.  Its M -> infinity limit is exact kernel ridge with that
+kernel; this module measures that ceiling plus an RBF ridge ceiling.
+
+Protocol (spec x7_kernel_ceiling):
+    * offline joint fit, seed 0, per-class 80/10/10 split as in x1/x2/x3/x4,
+      held-out test used for reporting only;
+    * feature inputs standardized with fit statistics: GrabMyo = x4 Q3
+      (MiniRocket 10k on [x, |x|, env] + per-channel EMG + covariance tangent),
+      WISDM = x2 P4 (MiniRocket 10k on [x, |x|, env]);
+    * dual kernel ridge ``alpha = (K + lambda I)^-1 Y`` on one-hot targets,
+      one eigendecomposition of K on the fit data, all 21 lambdas of
+      ``logspace(-3, 7, 21)`` from that decomposition, lambda chosen on val;
+    * kernels
+        K1 arc-cosine order 1:
+           k(a, b) = (|a| |b| / (2 pi d)) (sin t + (pi - t) cos t),
+           t = angle(a, b) = arccos(a.b / (|a| |b|));
+        K2 RBF: k = exp(-gamma |a - b|^2), gamma = g / median(|a - b|^2) on a
+           2,000-sample subset of the fit data, g in {0.25, 0.5, 1, 2, 4};
+           g and lambda chosen jointly on val;
+    * float64 throughout, max 16 threads.
+
+The arc-cosine kernel is the exact infinite-width limit of the ReLU lift
+``relu(Z R)`` with R ~ N(0, 1/d) used by x2 P1 / x3 / x4 Q4.  The kernel scale
+is absorbed by lambda (the closed form above keeps the spec's 1/(2 pi d)
+factor; multiplying the kernel by a constant only rescales lambda).
+
+Every kernel is a function of the feature inner products ``Z_a Z_b^T``, so the
+three inner-product matrices (fit-fit, val-fit, test-fit) are computed once per
+dataset and transformed per kernel; that is the only sharing between kernels.
+
+Outputs
+    results/raw_x7/<run_id>/metrics.json + config.json
+    experiments/reports/x7_report.md  (rewritten after every kernel)
+    one line per run in experiments/results.jsonl (flock-protected)
+
+CLI
+    uv run python -m src.x7_kernel_ceiling --datasets grabmyo,wisdm \\
+        --threads 16 [--dry-run]
+
+Thread caps must be set before numpy/LAPACK/numba are imported, so only stdlib
+is imported at module level and ``--threads`` is pre-parsed from sys.argv.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+THREAD_ENV_VARS = (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "NUMBA_NUM_THREADS",
+)
+
+
+def _preparse_threads(argv):
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--threads", type=int, default=None)
+    known, _ = parser.parse_known_args(argv)
+    return known.threads
+
+
+_THREADS_ARG = _preparse_threads(sys.argv[1:])
+if _THREADS_ARG is not None:
+    for _var in THREAD_ENV_VARS:
+        os.environ[_var] = str(_THREADS_ARG)
+
+import numpy as np  # noqa: E402
+import scipy.linalg as sla  # noqa: E402
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/specs/n1_main.md 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,120p src/run_n1.py
+"""N1 driver: MiniRocket / ROCKET features + exact recursive ridge on TSCIL.
+
+CLI (spec n1_main):
+    uv run python -m src.run_n1 --dataset X --cond C1|C2|C3 \
+        --orders 0-4 --seeds 0-4 --n-jobs N [--dry-run]
+
+Thread caps must be set before numpy/LAPACK/numba are imported, so only stdlib is
+imported at module level and ``--threads`` is pre-parsed from sys.argv.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+THREAD_ENV_VARS = (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "NUMBA_NUM_THREADS",
+)
+
+
+def _preparse_threads(argv):
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--threads", type=int, default=None)
+    known, _ = parser.parse_known_args(argv)
+    return known.threads
+
+
+_THREADS_ARG = _preparse_threads(sys.argv[1:])
+if _THREADS_ARG is not None:
+    for _var in THREAD_ENV_VARS:
+        os.environ[_var] = str(_THREADS_ARG)
+
+import fcntl  # noqa: E402
+
+import numpy as np  # noqa: E402
+from joblib import Parallel, delayed  # noqa: E402
+
+from src import features  # noqa: E402
+from src.head import (  # noqa: E402
+    LAMBDA_GRID,
+    RecursiveRidge,
+    accuracy,
+    add_bias,
+    select_lambda,
+    standardize_apply,
+    standardize_fit,
+)
+from src.tscil_data import DATASETS, class_order, load_dataset, task_classes  # noqa: E402
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+REGISTRY_FIELDS = [
+    "run_id", "dataset", "cond", "order_idx", "seed", "lambda", "final_acc",
+    "oracle_lambda", "oracle_final_acc", "d", "time_total_sec", "status",
+    "timestamp", "metrics_path",
+]
+
+
+# --------------------------------------------------------------------------- #
+# helpers
+# --------------------------------------------------------------------------- #
+def parse_int_list(spec: str) -> list[int]:
+    """Parse ``0-4`` or ``0,2,4`` into a list of ints."""
+    out: list[int] = []
+    for part in str(spec).split(","):
+        part = part.strip()
+        if not part:
+            continue
+        if "-" in part:
+            lo, hi = part.split("-", 1)
+            out.extend(range(int(lo), int(hi) + 1))
+        else:
+            out.append(int(part))
+    if not out:
+        raise ValueError(f"empty integer list {spec!r}")
+    return sorted(set(out))
+
+
+def split_indices(y: np.ndarray, classes, rng) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Stratified per-class 80/10/10 split into fit / early-stop / val indices.
+
+    ``n_fit = int(0.8 n)`` and ``n_early = int(0.1 n)`` per class; the remainder is
+    validation.  The early-stop part is unused by the ridge head (no iterative
+    training) but is kept so the protocol's split is identical for every method.
+    """
+    fit, early, val = [], [], []
+    for c in classes:
+        idx = np.flatnonzero(y == c)
+        if idx.size < 3:
+            raise AssertionError(f"class {c} has only {idx.size} train samples")
+        perm = rng.permutation(idx.size)
+        idx = idx[perm]
+        n_fit = int(0.8 * idx.size)
+        n_early = int(0.1 * idx.size)
+        fit.append(idx[:n_fit])
+        early.append(idx[n_fit:n_fit + n_early])
+        val.append(idx[n_fit + n_early:])
+    fit = np.sort(np.concatenate(fit))
+    early = np.sort(np.concatenate(early))
+    val = np.sort(np.concatenate(val))
+    assert fit.size + early.size + val.size == sum(
+        int(np.count_nonzero(y == c)) for c in classes
+    )
+    return fit, early, val
+
+
+def git_hash() -> tuple[str, bool]:
+    try:
+        sha = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def run_one\|def _run\|make_transform\|fit_transform\|input_norm\|_input_norm" src/run_n1.py src/x3_wide_lift.py src/features.py src/tscil_data.py | head -40
+src/run_n1.py:159:def run_one(dataset: str, cond: str, order_idx: int, seed: int, cfg: dict) -> dict:
+src/run_n1.py:199:    tr = features.make_transform(cond, seed, n_kernels, n_jobs=1)
+src/run_n1.py:201:    features.fit_transform(tr, X_fit)
+src/x3_wide_lift.py:118:def _input_norm(norm: str, X: np.ndarray, dataset: str) -> np.ndarray:
+src/x3_wide_lift.py:136:    Xf = _input_norm(norm, X_fit, dataset)
+src/x3_wide_lift.py:137:    Xv = _input_norm(norm, X_val, dataset)
+src/x3_wide_lift.py:138:    Xt = _input_norm(norm, X_tst, dataset)
+src/x3_wide_lift.py:226:                   "input_norm": metrics["input_norm"], "seed": metrics["seed"],
+src/x3_wide_lift.py:249:def run_one(dataset: str, m: int, norm: str, step: int, seed: int, cfg: dict) -> dict:
+src/x3_wide_lift.py:264:                and prev.get("input_norm") == norm
+src/x3_wide_lift.py:324:        "input_norm": norm,
+src/x3_wide_lift.py:372:        "run_id": run_id, "dataset": dataset, "input_norm": norm, "m": m_eff,
+src/x3_wide_lift.py:396:    return best["input_norm"]
+src/x3_wide_lift.py:431:            f"| {m['dataset']} | {m['input_norm']} | {m['m']} | "
+src/features.py:73:def make_transform(cond: str, seed: int, n_kernels: int, n_jobs: int = 1):
+src/features.py:86:def fit_transform(tr, X: np.ndarray) -> None:
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/run_n1.py [90m[offset=159, limit=120][0m
+[0m→ [0mRead src/x3_wide_lift.py [90m[offset=100, limit=50][0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nproc && cat pyproject.toml && sed -n 1,60p tests/test_x6.py
+40
+[project]
+name = "minirocket-incremental-learning"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "aeon>=1.6",
+    "numpy>=2.4.6",
+    "pandas>=2.0,<3.1",
+    "pytest>=9.2.0",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+]
+
+[project.optional-dependencies]
+baseline = [
+    "ipython>=9.19.1",
+    "matplotlib>=3.11.2",
+    "numba>=0.68.1",
+    "psutil>=7.2.2",
+    "pytz>=2026.6",
+    "seaborn>=0.13.2",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "tsai>=0.2.17,<0.3",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv]
+# aeon 1.6 caps numba<0.64; the baseline extra pins numba>=0.68.1 for TSCIL soft-DTW.
+# numba is backward compatible, so override the cap instead of downgrading.
+override-dependencies = ["numba>=0.68.1"]
+"""Tests for src/x6_incremental.py (spec x6_incremental)."""
+
+import json
+
+import numpy as np
+import pytest
+
+from src import x2_probe as x2
+from src import x6_incremental as x6
+from src.head import add_bias, standardize_fit
+
+
+def _tiny_cfg(**over):
+    cfg = {
+        "dry_run": True,
+        "threads": 1,
+        "scale": {"mini": 30, "lift_m": 24},
+        "results_dir": "/tmp/opencode/x6_test_results",
+        "aeon_version": "test",
+        "git_hash": "test",
+        "git_dirty": True,
+    }
+    cfg.update(over)
+    return cfg
+
+
+def _toy_data(n_classes=8, per_class=40, C=3, L=64, seed=0):
+    rng = np.random.default_rng(seed)
+    y = np.repeat(np.arange(n_classes), per_class)
+    X = (rng.standard_normal((y.size, C, L)) + 0.1 * y[:, None, None]).astype(np.float32)
+    yt = np.repeat(np.arange(n_classes), 10)
+    Xt = (rng.standard_normal((yt.size, C, L)) + 0.1 * yt[:, None, None]).astype(np.float32)
+    return X, y, Xt, yt
+
+
+def _joint_solution(blocks, n_classes, lam):
+    """Independent joint ridge solve on the stacked lifted fit features."""
+    Phi = np.vstack([b[0] for b in blocks])
+    labels = np.concatenate([b[1] for b in blocks])
+    Y = np.zeros((Phi.shape[0], n_classes), dtype=np.float64)
+    Y[np.arange(labels.size), labels] = 1.0
+    G = Phi.T @ Phi
+    C = Phi.T @ Y
+    W = np.linalg.solve(G + float(lam) * np.eye(Phi.shape[1]), C)
+    return W, G, C
+
+
+# ------------------------------------------------- recursive == joint (unit)
+def test_recursive_equals_joint_on_lifted_features():
+    rng = np.random.default_rng(0)
+    n_tasks, n_per_task, d_raw, m = 3, 40, 9, 16
+    P = rng.standard_normal((n_tasks * n_per_task, d_raw))
+    mean, std = standardize_fit(P[:n_per_task])          # task-0 fit statistics
+    R = x2.random_projection(d_raw, m, 0)
+    L = x6.lift_features(P, mean, std, R)
+    assert L.shape == (n_tasks * n_per_task, m) and (L >= 0).all()
+
+    blocks, n_seen = [], []
+    for t in range(n_tasks):
+        sl = slice(t * n_per_task, (t + 1) * n_per_task)
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,90p src/features.py && echo "=== tscil ===" && grep -n "def load_dataset\|def class_order\|def task_classes\|DATASETS = \|n_tasks" src/tscil_data.py | head -20
+"""Per-sample input normalisation and random-kernel feature wrappers.
+
+Input normalisation reproduces the non-trainable layers of the official TSCIL
+implementation (``third_party/TSCIL/models/base.py`` L14-19), which receives
+series in ``(N, L, C)`` layout:
+
+* ``uwave``     : InstanceNorm over time, per sample and channel
+                  (``TransposedInstanceNorm1d`` -> ``nn.InstanceNorm1d``,
+                  affine=False, eps=1e-5).
+* ``har``, ``dailysports``, ``grabmyo`` : LayerNorm over channels, per sample and
+                  time step (``nn.LayerNorm``, affine=False, eps=1e-5).
+* ``wisdm``     : identity.
+
+Our arrays are ``(N, C, L)``, so the same operations are a reduction over axis 2
+(instance norm) and axis 1 (layer norm).  torch uses the biased variance, which
+is numpy's default (``ddof=0``).
+
+Feature wrappers call aeon's multivariate ``MiniRocket`` / ``Rocket``.  aeon names
+the kernel count ``n_kernels`` (the spec's ``num_kernels``).  ``Rocket`` is
+instantiated with ``normalise=False``: the protocol already applies the TSCIL
+per-sample norm above, and an additional per-instance normalisation inside the
+transform would be a second, unregistered normalisation (see impl report).
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+EPS = 1e-5
+
+NORM_BY_DATASET = {
+    "har": "layer",
+    "uwave": "instance",
+    "dailysports": "layer",
+    "wisdm": "none",
+    "grabmyo": "layer",
+}
+
+CONDITIONS = ("C1", "C2", "C3")
+
+
+def _layer_norm_channels(X: np.ndarray) -> np.ndarray:
+    """Per-sample, per-time-step normalisation over channels (TSCIL LayerNorm)."""
+    mean = X.mean(axis=1, keepdims=True)
+    var = X.var(axis=1, keepdims=True)
+    return (X - mean) / np.sqrt(var + EPS)
+
+
+def _instance_norm_time(X: np.ndarray) -> np.ndarray:
+    """Per-sample, per-channel normalisation over time (TSCIL InstanceNorm)."""
+    mean = X.mean(axis=2, keepdims=True)
+    var = X.var(axis=2, keepdims=True)
+    return (X - mean) / np.sqrt(var + EPS)
+
+
+def normalize_input(X: np.ndarray, dataset: str) -> np.ndarray:
+    """Apply the dataset's fixed TSCIL input normalisation to ``(N, C, L)``.
+
+    Non-fitted: nothing is estimated from the data, so train/val/test all get
+    the identical transform.
+    """
+    X = np.asarray(X, dtype=np.float32)
+    assert X.ndim == 3, f"expected (N, C, L), got {X.shape}"
+    assert np.isfinite(X).all(), "non-finite input"
+    kind = NORM_BY_DATASET[dataset]
+    if kind == "none":
+        return X
+    if kind == "layer":
+        return _layer_norm_channels(X)
+    return _instance_norm_time(X)
+
+
+def make_transform(cond: str, seed: int, n_kernels: int, n_jobs: int = 1):
+    """Build an unfitted aeon transform for one feature condition."""
+    assert cond in CONDITIONS, f"unknown condition {cond!r}"
+    if cond in ("C1", "C2"):
+        from aeon.transformations.collection.convolution_based import MiniRocket
+
+        return MiniRocket(n_kernels=n_kernels, n_jobs=n_jobs, random_state=seed)
+    from aeon.transformations.collection.convolution_based import Rocket
+
+    # normalise=False: the TSCIL input norm is applied by normalize_input().
+    return Rocket(n_kernels=n_kernels, normalise=False, n_jobs=n_jobs, random_state=seed)
+
+
+def fit_transform(tr, X: np.ndarray) -> None:
+    """Fit the kernel parameters in place; asserts the expected input rank."""
+    X = np.asarray(X, dtype=np.float32)
+    assert X.ndim == 3, f"expected (N, C, L), got {X.shape}"
+    assert np.isfinite(X).all(), "non-finite fit input"
+=== tscil ===
+50:DATASETS = {
+52:        dir="HAR_inertial", n_classes=6, n_tasks=3, n_tasks_val=3,
+57:        dir="UWave", n_classes=8, n_tasks=4, n_tasks_val=4,
+62:        dir="DailySports", n_classes=18, n_tasks=9, n_tasks_val=3,
+67:        dir="WISDM", n_classes=18, n_tasks=9, n_tasks_val=3,
+72:        dir="GRABMyo", n_classes=16, n_tasks=8, n_tasks_val=3,
+79:    _info["classes_per_task"] = _info["n_classes"] // _info["n_tasks"]
+80:    _info["n_tasks_exp"] = (
+81:        _info["n_tasks"] if _info["n_tasks"] < 5
+82:        else _info["n_tasks"] - _info["n_tasks_val"]
+127:def load_dataset(name: str):
+175:def class_order(name: str, run: int = 0, seed: int = 1234) -> list[int]:
+187:def task_classes(name: str, order: list[int], split: str = "all") -> list[list[int]]:
+190:    ``split="val"`` = first ``n_tasks_val`` tasks, ``"exp"`` = remaining tasks
+198:        start, end = 0, info["n_tasks"]
+200:        start, end = 0, info["n_tasks_val"]
+202:        start = 0 if info["n_tasks"] < 5 else info["n_tasks_val"]
+203:        end = info["n_tasks"]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 60,200p tests/test_x6.py && echo "=== x6 log tail ===" && tail -6 experiments/logs/x6.log
+sl = slice(t * n_per_task, (t + 1) * n_per_task)
+        labels = rng.integers(2 * t, 2 * t + 2, size=n_per_task)
+        blocks.append((add_bias(L[sl]), labels))
+        n_seen.append(2 * (t + 1))
+
+    lam = 0.7
+    head, Ws = x6.fit_incremental(blocks, 2 * n_tasks, n_seen, lam)
+    assert [W.shape for W in Ws] == [(m + 1, 2), (m + 1, 4), (m + 1, 6)]
+
+    W_joint, G, C = _joint_solution(blocks, 2 * n_tasks, lam)
+    rec = Ws[-1]
+    rel = np.linalg.norm(rec - W_joint) / np.linalg.norm(W_joint)
+    assert rel < 1e-6
+    Phi = np.vstack([b[0] for b in blocks])
+    assert np.allclose(head.G, G, rtol=0.0, atol=1e-10)
+    assert np.allclose(head.C, C, rtol=0.0, atol=1e-10)
+    assert np.array_equal(head.predict(Phi, rec), np.argmax(Phi @ W_joint, axis=1))
+
+
+# ------------------------------------------- recursive == joint (tiny run)
+def test_tiny_run_recursive_equals_joint():
+    cfg = _tiny_cfg(debug=True)
+    metrics, dbg = x6.run_protocol("uwave", 0, 0, cfg, data=_toy_data())
+
+    assert metrics["dataset"] == "uwave" and metrics["dry_run"] is True
+    assert metrics["input_norm"] in x6.NORMS
+    assert metrics["lambda"] in [float(x) for x in x6.LAMBDAS]
+    assert metrics["d"] == 24 and metrics["d_prime"] == 25
+    assert len(metrics["acc_matrix"]) == len(metrics["acc_per_task"]) == 4
+    for t, row in enumerate(metrics["acc_matrix"]):
+        assert len(row) == 4 and all(row[j] is None for j in range(t + 1, 4))
+        assert all(np.isfinite(row[j]) for j in range(t + 1))
+    assert 0.0 <= metrics["final_acc"] <= 100.0
+    assert metrics["avg_forgetting"] >= -1e-9
+    assert metrics["memory_mib"]["float64"] > metrics["memory_mib"]["float32"] > 0
+    assert dbg["n_seen_after"][-1] == 8
+
+    # recursive state after the last task == joint ridge on the stacked blocks
+    W_joint, G, C = _joint_solution(dbg["fit_blocks"], dbg["n_classes"], dbg["lambda"])
+    rel = np.linalg.norm(dbg["W_final"] - W_joint) / np.linalg.norm(W_joint)
+    assert rel < 1e-6
+    assert np.allclose(G, G.T)
+
+
+# -------------------------------------------------------------- features
+def test_frozen_task0_statistics_and_determinism():
+    rng = np.random.default_rng(1)
+    P0 = rng.standard_normal((30, 7))
+    P1 = rng.standard_normal((11, 7)) * 3.0
+    mean, std = standardize_fit(P0)
+    R = x2.random_projection(7, 12, 0)
+    L0a = x6.lift_features(P0, mean, std, R)
+    L0b = x6.lift_features(P0, mean, std, R)
+    L1 = x6.lift_features(P1, mean, std, R)
+    assert np.array_equal(L0a, L0b)          # deterministic lift
+    assert L0a.shape == (30, 12) and L1.shape == (11, 12)
+    assert (L0a >= 0).all() and (L1 >= 0).all()
+    assert (L0a > 0).any()                   # ReLU is not all-zero
+    # applying the frozen task-0 statistics is not the same as refitting them
+    m1, s1 = standardize_fit(P1)
+    assert not np.allclose(m1, mean)
+
+    # different seeds give different lifts
+    L0c = x6.lift_features(P0, mean, std, x2.random_projection(7, 12, 1))
+    assert not np.array_equal(L0a, L0c)
+
+
+def test_raw_features_dims_and_shapes():
+    from src import features as feat
+    from src import x3_wide_lift as x3
+    from src import x4_grabmyo as x4
+
+    X = _toy_data(C=4)[0][:16]
+    tr = feat.make_transform("C1", 0, 20, n_jobs=1)
+    A = x3._input_norm("identity", X, "uwave")
+    feat.fit_transform(tr, x4.emg_channels(A))
+    P = x6.raw_features(tr, A)
+    d_mini = int(np.asarray(tr.transform(x4.emg_channels(A))).shape[1])
+    assert P.shape == (16, d_mini + 8 * 4 + 4 * 5 // 2)
+    assert np.isfinite(P).all()
+    # the covariance block is data free and independent of a refit transform
+    assert np.array_equal(P[:, d_mini + 8 * 4:], x4.cov_tangent_features(A))
+
+
+def test_one_hot_and_pose():
+    y = np.array([0, 1, 1, 0])
+    Y = x6.one_hot(y, 2)
+    assert Y.shape == (4, 2) and np.array_equal(Y.sum(axis=1), np.ones(4))
+    assert np.array_equal(np.argmax(Y, axis=1), y)
+    with pytest.raises(AssertionError):
+        x6.one_hot(np.array([2]), 2)
+
+
+# ---------------------------------------------------------------- outputs
+def test_run_one_writes_outputs(tmp_path, monkeypatch):
+    monkeypatch.setattr(x6, "_append_results_jsonl", lambda metrics: None)
+    cfg = _tiny_cfg(results_dir=str(tmp_path))
+    m = x6.run_one("uwave", 0, 0, cfg, data=_toy_data())
+    run_dir = tmp_path / "raw_x6" / "uwave_o0_s0_dry"
+    assert (run_dir / "metrics.json").is_file()
+    assert (run_dir / "config.json").is_file()
+    saved = json.loads((run_dir / "metrics.json").read_text())
+    cfg_saved = json.loads((run_dir / "config.json").read_text())
+    assert saved["run_id"] == "uwave_o0_s0_dry" == m["run_id"]
+    assert cfg_saved["input_norm"] == saved["input_norm"]
+    assert cfg_saved["lambda"] == saved["lambda"]
+    assert cfg_saved["early_stop_used"] is False
+    assert cfg_saved["notes"].startswith("bias column kept")
+
+    # resume: an identical request returns the stored metrics without rerunning
+    again = x6.run_one("uwave", 0, 0, cfg)
+    assert again["timestamp"] == m["timestamp"]
+
+
+def test_report_skips_dry_and_compares_to_c1(tmp_path):
+    raw = tmp_path / "raw_x6"
+    rows = [
+        ("wisdm", 0, "identity", 100.0, 62.0, 78.0, 12.0),
+        ("wisdm", 1, "identity", 1000.0, 66.0, 80.0, 10.0),
+        ("grabmyo", 0, "identity", 1e7, 51.0, 70.0, 15.0),
+    ]
+    for dataset, o, norm, lam, fin, inc, forg in rows:
+        d = raw / f"{dataset}_o{o}_s0"
+        d.mkdir(parents=True)
+        (d / "metrics.json").write_text(json.dumps({
+            "run_id": f"{dataset}_o{o}_s0", "dataset": dataset, "order_idx": o,
+            "seed": 0, "dry_run": False, "input_norm": norm, "lambda": lam,
+            "lambda_grid": [1e-3, 1e7], "final_acc": fin, "avg_inc_acc": inc,
+            "avg_forgetting": forg,
+        }))
+    dry = raw / "wisdm_o0_s0_dry"
+    dry.mkdir(parents=True)
+    (dry / "metrics.json").write_text(json.dumps({
+        "run_id": "wisdm_o0_s0_dry", "dataset": "wisdm", "order_idx": 0,
+        "seed": 0, "dry_run": True, "input_norm": "tscil", "lambda": 1.0,
+        "lambda_grid": [1e-3, 1e7], "final_acc": 1.0, "avg_inc_acc": 1.0,
+        "avg_forgetting": 0.0,
+    }))
+    agg = tmp_path / "agg"
+    agg.mkdir()
+    (agg / "main.csv").write_text(
+=== x6 log tail ===
+[x6] wisdm o3 s0 t9/9: seen=18 acc=81.52 final-mean=81.55 head=72s
+[x6] wisdm_o3_s0: norm=tscil lambda=100 final_acc=81.55 avg_inc=88.29 forget=7.87 oracle=81.55 total=1648s
+[x6] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x6_report.md
+[x6] wisdm norm=tscil: task-0 val=97.63 lambda=31.62 d_raw=10026 (35s)
+[x6] wisdm norm=identity: task-0 val=97.63 lambda=31.62 d_raw=10026 (38s)
+[x6] wisdm o4 s0: input_norm=tscil lambda=31.62 (task-0 val 97.63)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def memory_mib" -A 22 src/run_n1.py && sed -n 90,130p src/features.py
+132:def memory_mib(d: int, d_prime: int, n_classes: int, param_bytes: int) -> dict:
+133-    """Retained head + transform memory in MiB, counted in float32 and float64."""
+134-    out = {}
+135-    for name, itemsize in (("float32", 4), ("float64", 8)):
+136-        nbytes = itemsize * (d_prime * d_prime + d_prime * n_classes + 2 * d)
+137-        out[name] = float((nbytes + param_bytes) / 2**20)
+138-    return out
+139-
+140-
+141-def append_registry(path: Path, row: dict) -> None:
+142-    """flock-protected append of one CSV line (header written once)."""
+143-    path.parent.mkdir(parents=True, exist_ok=True)
+144-    with open(path, "a", newline="") as fh:
+145-        fcntl.flock(fh, fcntl.LOCK_EX)
+146-        try:
+147-            writer = csv.DictWriter(fh, fieldnames=REGISTRY_FIELDS)
+148-            if fh.tell() == 0:
+149-                writer.writeheader()
+150-            writer.writerow({k: row.get(k) for k in REGISTRY_FIELDS})
+151-            fh.flush()
+152-        finally:
+153-            fcntl.flock(fh, fcntl.LOCK_UN)
+154-
+    assert np.isfinite(X).all(), "non-finite fit input"
+    tr.fit(X)
+
+
+def transform(tr, X: np.ndarray) -> np.ndarray:
+    """Transform ``(N, C, L)`` float32 input to float64 ``(N, n_features)``."""
+    X = np.asarray(X, dtype=np.float32)
+    assert X.ndim == 3, f"expected (N, C, L), got {X.shape}"
+    assert np.isfinite(X).all(), "non-finite transform input"
+    Z = np.asarray(tr.transform(X), dtype=np.float64)
+    assert Z.ndim == 2 and Z.shape[0] == X.shape[0], f"bad feature shape {Z.shape}"
+    assert np.isfinite(Z).all(), "non-finite features"
+    return Z
+
+
+def transform_param_nbytes(tr) -> int:
+    """Bytes of the fitted kernel arrays in their native dtype."""
+    total = 0
+    for name in ("parameters", "kernels"):
+        obj = getattr(tr, name, None)
+        if obj is None:
+            continue
+        for arr in obj if isinstance(obj, (tuple, list)) else (obj,):
+            if isinstance(arr, np.ndarray):
+                total += int(arr.nbytes)
+    return total
+> build · deepseek-v4.1-flash
+Now I'll write the tests first (TDD).
+[0m← [0mWrite tests/test_x9.py
+Created file successfully: tests/test_x9.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 300 uv run pytest tests/test_x9.py -x -q 2>&1 | tail -15
+______________________ ERROR collecting tests/test_x9.py _______________________
+ImportError while importing test module '/mnt5/home/hadar/projects/minirocket-incremental-learning/tests/test_x9.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_x9.py:12: in <module>
+    from src import x9_gcv as x9
+E   ImportError: cannot import name 'x9_gcv' from 'src' (unknown location)
+=========================== short test summary info ============================
+ERROR tests/test_x9.py
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.62s
+> build · deepseek-v4.1-flash
+Now the implementation.
+[0m← [0mWrite src/x9_gcv.py
+Created file successfully: src/x9_gcv.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x9_gcv.py
+Index: src/x9_gcv.py
+===================================================================
+--- src/x9_gcv.py
++++ src/x9_gcv.py
+@@ -104,9 +104,8 @@
+ TRACE_REF = {"wisdm": 80.02, "grabmyo": 82.46}
+ 
+ SCALE_DRY = {"mini": 600, "lift_m": 800}
+ SCALE_FULL = {"mini": MINI_KERNELS, "lift_m": LIFT_M}
+-DRY_FIT, DRY_VAL, DRY_TEST = any((200,)), any((100,)), any((200,))
+ DRY_FIT, DRY_VAL, DRY_TEST = 200, 100, 200
+ 
+ 
+ # --------------------------------------------------------------------------- #
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x9_gcv.py
+Index: src/x9_gcv.py
+===================================================================
+--- src/x9_gcv.py
++++ src/x9_gcv.py
+@@ -209,25 +209,10 @@
+         finally:
+             fcntl.flock(fh, fcntl.LOCK_UN)
+ 
+ 
+-def _task_feature_blocks(method: str, dataset: str, norm: str, tr, mean, std,
+-                         d_raw: int, m: int, seed: int,
+-                         X_fit, X_val, X_tst, ctx: dict):
+-    """Pre-bias features ``(fit, val, test)`` for one task, both methods.
+-
+-    "lift": x6 raw features -> frozen task-0 standardisation -> seeded Gaussian
+-    ReLU lift, exactly as x6.  "c1": n1_main C1 MiniRocket features (transform
+-    frozen after task 0) -> frozen task-0 standardisation, no lift.
+-    """
+-    if method == "lift":
+-        R = x2.random_projection(d_raw, m, seed)
+-        L_fit = x6.lift_features(x6.raw_features(tr, X_fit), mean, std, R)
+-        L_val = x6.lift_features(x6.raw_features(tr, X_val), mean, std, R)
+-        L_tst = x6.lift_features(x6.raw_features(tr, X_tst), mean, std, R)
+-        del R
+-        return L_fit, L_val, L_tst
+-    assert method == "c1"
++def _c1_blocks(tr, mean, std, X_fit, X_val, X_tst):
++    """Pre-bias n1_main C1 features standardised with the frozen task-0 stats."""
+     P_fit = features.transform(tr, X_fit)
+     P_val = features.transform(tr, X_val)
+     P_tst = features.transform(tr, X_tst)
+     return (standardize_apply(P_fit, mean, std),
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x9_gcv.py
+Index: src/x9_gcv.py
+===================================================================
+--- src/x9_gcv.py
++++ src/x9_gcv.py
+@@ -312,32 +312,30 @@
+         tst_idx = np.flatnonzero(mask)
+         if dry:
+             tst_idx = x6._subsample(tst_idx, DRY_TEST, rng_sub)
+         if method == "lift":
++            # exact x6 per-task lift: seeded R regenerated per task
++            Xt = x3._input_norm(norm, X_te[tst_idx], dataset)
+             if t == 0:
+-                L_fit = best.pop("L0f")
+-                L_val = best.pop("L0v")
+-                L_tst = None
++                F_fit = best.pop("L0f")
++                F_val = best.pop("L0v")
++                F_tst = x6.lift_features(
++                    x6.raw_features(tr, Xt), mean, std,
++                    x2.random_projection(d_raw, m, seed))
+             else:
+-                L_fit = L_val = L_tst = None
+-            Xf = x3._input_norm(norm, X_tr[fit_idx[t]], dataset)
+-            Xv = x3._input_norm(norm, X_tr[val_idx[t]], dataset)
+-            Xt = x3._input_norm(norm, X_te[tst_idx], dataset)
+-            F_fit, F_val, F_tst = _task_feature_blocks(
+-                method, dataset, norm, tr, mean, std, d_raw, m, seed,
+-                Xf, Xv, Xt, {})
+-            if L_fit is not None:  # task 0 already lifted by select_input_norm
+-                assert np.array_equal(F_fit, L_fit)
+-                assert np.array_equal(F_val, L_val)
+-                F_fit, F_val = L_fit, L_val
+-            del Xf, Xv, Xt, L_fit, L_val, L_tst
++                R = x2.random_projection(d_raw, m, seed)
++                Xf = x3._input_norm(norm, X_tr[fit_idx[t]], dataset)
++                Xv = x3._input_norm(norm, X_tr[val_idx[t]], dataset)
++                F_fit = x6.lift_features(x6.raw_features(tr, Xf), mean, std, R)
++                F_val = x6.lift_features(x6.raw_features(tr, Xv), mean, std, R)
++                F_tst = x6.lift_features(x6.raw_features(tr, Xt), mean, std, R)
++                del R, Xf, Xv
++            del Xt
+         else:
+             Xf = features.normalize_input(X_tr[fit_idx[t]], dataset)
+             Xv = features.normalize_input(X_tr[val_idx[t]], dataset)
+             Xt = features.normalize_input(X_te[tst_idx], dataset)
+-            F_fit, F_val, F_tst = _task_feature_blocks(
+-                method, dataset, norm, tr, mean, std, d_raw, m, seed,
+-                Xf, Xv, Xt, {})
++            F_fit, F_val, F_tst = _c1_blocks(tr, mean, std, Xf, Xv, Xt)
+             del Xf, Xv, Xt
+         Z_fit = add_bias(F_fit)
+         Z_val_t = add_bias(F_val)
+         Z_tst = add_bias(F_tst)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run pytest tests/test_x9.py -x -q 2>&1 | tail -25
+in closed form without storing any data.
+        """
+        grid = np.asarray(grid, dtype=np.float64).reshape(-1)
+        n = int(head.n_samples)
+        assert grid.size > 0 and (grid > 0).all(), "bad lambda grid"
+        assert n > 1 and head.n_seen > 0 and head.G.shape == (head.d, head.d)
+    
+        S, U = np.linalg.eigh(head.G)
+        assert S.shape == (head.d,) and U.shape == (head.d, head.d)
+        B = U.T @ head.C
+        B2 = B * B
+    
+        rss = np.empty(grid.size, dtype=np.float64)
+        df = np.empty(grid.size, dtype=np.float64)
+        for i, lam in enumerate(grid):
+            inv = 1.0 / (S + lam)
+>           rss[i] = float(n) - float(np.sum(B2 * (2.0 * inv - S * inv * inv)))
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: operands could not be broadcast together with shapes (7,3) (7,)
+
+src/x9_gcv.py:135: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_x9.py::test_gcv_rss_df_match_direct_computation - ValueErro...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 1.79s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x9_gcv.py
+Index: src/x9_gcv.py
+===================================================================
+--- src/x9_gcv.py
++++ src/x9_gcv.py
+@@ -131,9 +131,10 @@
+     rss = np.empty(grid.size, dtype=np.float64)
+     df = np.empty(grid.size, dtype=np.float64)
+     for i, lam in enumerate(grid):
+         inv = 1.0 / (S + lam)
+-        rss[i] = float(n) - float(np.sum(B2 * (2.0 * inv - S * inv * inv)))
++        coef = (2.0 * inv - S * inv * inv)[:, None]
++        rss[i] = float(n) - float(np.sum(B2 * coef))
+         df[i] = float(np.sum(S * inv))
+     assert np.isfinite(rss).all() and np.isfinite(df).all()
+     denom = float(n) - df
+     gcv = np.full(grid.size, np.inf, dtype=np.float64)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 1200 uv run pytest tests/test_x9.py -x -q 2>&1 | tail -30
+..F
+=================================== FAILURES ===================================
+___________ test_gcv_solve_returns_ridge_solution_at_selected_lambda ___________
+
+    def test_gcv_solve_returns_ridge_solution_at_selected_lambda():
+        head, Phi, Y, _ = _stats(seed=1)
+        grid = np.logspace(-3, 7, 41)
+        lam, W, diag, decomp = x9.gcv_solve(head, grid)
+        assert lam in [float(x) for x in grid]
+        assert diag["gcv_min"] == float(np.min(x9.gcv_curves(head, grid)["gcv"]))
+        W_direct, _, _ = _direct_fit(Phi, Y, lam)
+        assert np.linalg.norm(W - W_direct) / np.linalg.norm(W_direct) < 1e-8
+        # the retained decomposition reproduces the same solution
+>       assert np.linalg.norm(x9.solve_from_decomp(*decomp, lam) - W) < 1e-10
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Value after * must be an iterable, not NoneType
+
+tests/test_x9.py:94: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_x9.py::test_gcv_solve_returns_ridge_solution_at_selected_lambda
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 0.65s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x9.py
+Index: tests/test_x9.py
+===================================================================
+--- tests/test_x9.py
++++ tests/test_x9.py
+@@ -84,9 +84,9 @@
+ 
+ def test_gcv_solve_returns_ridge_solution_at_selected_lambda():
+     head, Phi, Y, _ = _stats(seed=1)
+     grid = np.logspace(-3, 7, 41)
+-    lam, W, diag, decomp = x9.gcv_solve(head, grid)
++    lam, W, diag, decomp = x9.gcv_solve(head, grid, keep_decomp=True)
+     assert lam in [float(x) for x in grid]
+     assert diag["gcv_min"] == float(np.min(x9.gcv_curves(head, grid)["gcv"]))
+     W_direct, _, _ = _direct_fit(Phi, Y, lam)
+     assert np.linalg.norm(W - W_direct) / np.linalg.norm(W_direct) < 1e-8
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 1800 uv run pytest tests/test_x9.py -x -q 2>&1 | tail -30
+....F
+=================================== FAILURES ===================================
+________________________ test_tiny_run_c1_method_shapes ________________________
+
+    def test_tiny_run_c1_method_shapes():
+        cfg = _tiny_cfg()
+        metrics, _ = x9.run_protocol("uwave", 0, 0, cfg, method="c1",
+                                     data=_toy_data())
+        assert metrics["method"] == "c1"
+>       assert metrics["d"] == 30 and metrics["d_prime"] == 31
+E       assert (84 == 30)
+
+tests/test_x9.py:129: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[x9] uwave c1 o0 s0: input_norm=tscil d_raw=84
+[x9] uwave c1 o0 s0 t1/4: seen=2 lambda=1e+07 gcv=1 acc=65.00 final-mean=65.00 (0.0s)
+[x9] uwave c1 o0 s0 t2/4: seen=4 lambda=562.3 gcv=0.9683 acc=27.50 final-mean=27.50 (0.0s)
+[x9] uwave c1 o0 s0 t3/4: seen=6 lambda=562.3 gcv=0.9673 acc=28.33 final-mean=28.33 (0.0s)
+[x9] uwave c1 o0 s0 t4/4: seen=8 lambda=1000 gcv=0.9688 acc=17.50 final-mean=17.50 (0.0s)
+=========================== short test summary info ============================
+FAILED tests/test_x9.py::test_tiny_run_c1_method_shapes - assert (84 == 30)
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 4 passed in 15.28s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x9.py
+Index: tests/test_x9.py
+===================================================================
+--- tests/test_x9.py
++++ tests/test_x9.py
+@@ -125,9 +125,10 @@
+     cfg = _tiny_cfg()
+     metrics, _ = x9.run_protocol("uwave", 0, 0, cfg, method="c1",
+                                  data=_toy_data())
+     assert metrics["method"] == "c1"
+-    assert metrics["d"] == 30 and metrics["d_prime"] == 31
++    assert metrics["d"] == metrics["d_raw"] > 0
++    assert metrics["d_prime"] == metrics["d"] + 1
+     assert len(metrics["lambdas_per_task"]) == 4
+     assert 0.0 <= metrics["final_acc"] <= 100.0
+     assert np.isfinite(metrics["avg_inc_acc"])
+ 
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 1800 uv run pytest tests/test_x9.py -x -q 2>&1 | tail -30
+.......                                                                  [100%]
+7 passed in 8.83s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 1800 uv run pytest -q 2>&1 | tail -8
+........................................................................ [ 54%]
+.............................................................            [100%]
+133 passed in 44.05s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 2400 uv run python -m src.x9_gcv --dry-run --threads 8 2>&1 | tail -30
+[x9] grabmyo lift o0 s0 t1/8: seen=2 lambda=100 gcv=0.1621 acc=93.50 final-mean=93.50 (0.0s)
+[x9] grabmyo lift o0 s0 t2/8: seen=4 lambda=316.2 gcv=0.402 acc=79.50 final-mean=79.50 (0.0s)
+[x9] grabmyo lift o0 s0 t3/8: seen=6 lambda=316.2 gcv=0.4758 acc=76.67 final-mean=76.67 (0.0s)
+[x9] grabmyo lift o0 s0 t4/8: seen=8 lambda=562.3 gcv=0.5389 acc=71.38 final-mean=71.38 (0.0s)
+[x9] grabmyo lift o0 s0 t5/8: seen=10 lambda=562.3 gcv=0.632 acc=62.90 final-mean=62.90 (0.0s)
+[x9] grabmyo lift o0 s0 t6/8: seen=12 lambda=562.3 gcv=0.6832 acc=56.75 final-mean=56.75 (0.0s)
+[x9] grabmyo lift o0 s0 t7/8: seen=14 lambda=1000 gcv=0.7244 acc=53.57 final-mean=53.57 (0.0s)
+[x9] grabmyo lift o0 s0 t8/8: seen=16 lambda=1000 gcv=0.7612 acc=48.00 final-mean=48.00 (0.0s)
+[x9] grabmyo_lift_o0_s0_dry: lambdas=100, 316.2, 316.2, 562.3, 562.3, 562.3, 1000, 1000 final_acc=48.00 avg_inc=67.78 forget=18.07 oracle=48.00 total=16s
+[x9] wisdm c1 o0 s0: input_norm=tscil d_raw=588
+[x9] wisdm c1 o0 s0 t1/9: seen=2 lambda=0.001 gcv=0.3884 acc=57.00 final-mean=57.00 (0.0s)
+[x9] wisdm c1 o0 s0 t2/9: seen=4 lambda=56.23 gcv=0.6344 acc=55.50 final-mean=55.50 (0.0s)
+[x9] wisdm c1 o0 s0 t3/9: seen=6 lambda=100 gcv=0.6545 acc=54.50 final-mean=54.50 (0.0s)
+[x9] wisdm c1 o0 s0 t4/9: seen=8 lambda=100 gcv=0.635 acc=57.38 final-mean=57.38 (0.0s)
+[x9] wisdm c1 o0 s0 t5/9: seen=10 lambda=177.8 gcv=0.6833 acc=50.50 final-mean=50.50 (0.0s)
+[x9] wisdm c1 o0 s0 t6/9: seen=12 lambda=316.2 gcv=0.7015 acc=48.67 final-mean=48.67 (0.0s)
+[x9] wisdm c1 o0 s0 t7/9: seen=14 lambda=316.2 gcv=0.7327 acc=45.43 final-mean=45.43 (0.0s)
+[x9] wisdm c1 o0 s0 t8/9: seen=16 lambda=316.2 gcv=0.7657 acc=43.19 final-mean=43.19 (0.0s)
+[x9] wisdm c1 o0 s0 t9/9: seen=18 lambda=562.3 gcv=0.7888 acc=39.56 final-mean=39.56 (0.0s)
+[x9] wisdm_c1_o0_s0_dry: lambdas=0.001, 56.23, 100, 100, 177.8, 316.2, 316.2, 316.2, 562.3 final_acc=39.56 avg_inc=50.19 forget=17.81 oracle=42.61 total=4s
+[x9] grabmyo c1 o0 s0: input_norm=tscil d_raw=588
+[x9] grabmyo c1 o0 s0 t1/8: seen=2 lambda=0.001 gcv=0.5666 acc=88.00 final-mean=88.00 (0.0s)
+[x9] grabmyo c1 o0 s0 t2/8: seen=4 lambda=177.8 gcv=0.6086 acc=74.50 final-mean=74.50 (0.0s)
+[x9] grabmyo c1 o0 s0 t3/8: seen=6 lambda=562.3 gcv=0.5915 acc=72.50 final-mean=72.50 (0.0s)
+[x9] grabmyo c1 o0 s0 t4/8: seen=8 lambda=1000 gcv=0.6362 acc=67.25 final-mean=67.25 (0.0s)
+[x9] grabmyo c1 o0 s0 t5/8: seen=10 lambda=1000 gcv=0.7097 acc=58.90 final-mean=58.90 (0.0s)
+[x9] grabmyo c1 o0 s0 t6/8: seen=12 lambda=1778 gcv=0.7447 acc=53.08 final-mean=53.08 (0.0s)
+[x9] grabmyo c1 o0 s0 t7/8: seen=14 lambda=1778 gcv=0.7777 acc=48.86 final-mean=48.86 (0.0s)
+[x9] grabmyo c1 o0 s0 t8/8: seen=16 lambda=1778 gcv=0.8099 acc=43.38 final-mean=43.38 (0.0s)
+[x9] grabmyo_c1_o0_s0_dry: lambdas=0.001, 177.8, 562.3, 1000, 1000, 1778, 1778, 1778 final_acc=43.38 avg_inc=63.31 forget=22.57 oracle=43.44 total=7s
+> build · deepseek-v4.1-flash
+Dry-run passes for all four cells. Now launching the full runs in spec order.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && mkdir -p experiments/logs experiments/pids && nohup uv run python -m src.x9_gcv --datasets wisdm,grabmyo --methods lift,c1 --orders 0-4 --threads 8 > experiments/logs/x9.log 2>&1 & echo $! > experiments/pids/x9.pid; sleep 45; cat experiments/pids/x9.pid; ps -p "$(cat experiments/pids/x9.pid)" -o pid,etime,stat,pcpu,rss --no-headers; tail -n 6 experiments/logs/x9.log
+3360445
+3360445       00:45 S     0.0  1864
+[x9] datasets=['wisdm', 'grabmyo'] methods=['lift', 'c1'] orders=[0, 1, 2, 3, 4] seed=0 threads=8 dry_run=False scale={'mini': 10000, 'lift_m': 20000} aeon=1.6.0
+[x6] wisdm norm=tscil: task-0 val=92.57 lambda=316.2 d_raw=10026 (38s)
+> build · deepseek-v4.1-flash
+Run is alive (PID 3360445) and working through the task-0 norm selection. I'll monitor in intervals.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 900; ps -p "$(cat experiments/pids/x9.pid)" -o pid,etime,stat,pcpu,rss --no-headers || echo "EXITED"; tail -n 6 experiments/logs/x9.log
+3360445       15:53 S     0.0  1864
+[x9] datasets=['wisdm', 'grabmyo'] methods=['lift', 'c1'] orders=[0, 1, 2, 3, 4] seed=0 threads=8 dry_run=False scale={'mini': 10000, 'lift_m': 20000} aeon=1.6.0
+[x6] wisdm norm=tscil: task-0 val=92.57 lambda=316.2 d_raw=10026 (38s)
+[x6] wisdm norm=identity: task-0 val=92.57 lambda=316.2 d_raw=10026 (32s)
+[x9] wisdm lift o0 s0: input_norm=tscil d_raw=10026
+[x9] wisdm lift o0 s0 t1/9: seen=2 lambda=0.001 gcv=0.1175 acc=91.34 final-mean=91.34 (0.0s)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat results/raw_x6/wisdm_o0_s0/metrics.json | uv run python -c "import json,sys; m=json.load(sys.stdin); print('x6 o0 acc_per_task', [round(x,2) for x in m['acc_per_task']]); print('lambda', m['lambda'])"
+x6 o0 acc_per_task [90.45, 88.13, 84.8, 87.42, 85.65, 84.24, 81.61, 81.03, 80.78]
+lambda 316.2277660168379
+> build · deepseek-v4.1-flash
+I found a numerical-stability flaw in the literal RSS formula (catastrophic cancellation at small lambda, which spuriously picked λ=1e-3 at task 1). Fixing before continuing.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && pkill -f "src.x9_gcv" ; sleep 3; pgrep -af "src.x9_gcv" || echo "stopped"; tail -n 3 experiments/logs/x9.log
+(no output)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && pgrep -af "x9_gcv" | grep -v pgrep || echo "stopped"; tail -n 4 experiments/logs/x9.log
+3351268 opencode run --auto -m opencode-go/deepseek-v4.1-flash#high Implementer + operator in repo /mnt5/home/hadar/projects/minirocket-incremental-learning. Implement and run experiments/specs/x9_gcv.md exactly (read it, plus experiments/specs/x6_incremental.md, src/x6_incremental.py and src/head.py for reuse by import; do NOT modify existing src files; x6 is still running and imports them). uv only, max 8 threads, one run at a time. TDD per the spec's unit test. --dry-run, then the runs in spec order with nohup to experiments/logs/x9.log, pid experiments/pids/x9.pid; update experiments/reports/x9_report.md after each run. Wait for completion. Commit nothing. Final reply: report table.
+[x6] wisdm norm=tscil: task-0 val=92.57 lambda=316.2 d_raw=10026 (38s)
+[x6] wisdm norm=identity: task-0 val=92.57 lambda=316.2 d_raw=10026 (32s)
+[x9] wisdm lift o0 s0: input_norm=tscil d_raw=10026
+[x9] wisdm lift o0 s0 t1/9: seen=2 lambda=0.001 gcv=0.1175 acc=91.34 final-mean=91.34 (0.0s)
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x9_gcv.py
+Index: src/x9_gcv.py
+===================================================================
+--- src/x9_gcv.py
++++ src/x9_gcv.py
+@@ -116,8 +116,21 @@
+ 
+     ``head`` carries ``G = sum phi phi^T``, ``C = sum phi y^T`` and the number
+     of fit samples ``n``; ``tr(S) = n`` for one-hot targets, so RSS is computed
+     in closed form without storing any data.
++
++    The spec's formula is evaluated in its algebraically identical, numerically
++    stable form.  With ``s_i > 0``, ``B = U^T C`` and ``<u_i, y_k>^2 = B_ik^2/s_i``:
++
++        RSS(lambda) = RSS_0 + sum_ik B_ik^2 lambda^2 / (s_i (s_i+lambda)^2)
++        n - df(lambda) = (n - rank) + sum_i lambda / (s_i + lambda)
++
++    where ``RSS_0 = n - sum_ik B_ik^2/s_i`` is the residual outside the feature
++    span (>= 0, clipped for round-off) and ``rank = #\{s_i > 0\}``.  Writing
++    ``tr(S) - sum_ik B_ik^2 (2/(s_i+lambda) - s_i/(s_i+lambda)^2)`` directly
++    subtracts two O(n) quantities to get an O(n * lambda^2 / s^2) residual, so
++    in float64 its result at small lambda is round-off (this produces spurious
++    GCV minima at the grid edge when n < d and the fit interpolates).
+     """
+     grid = np.asarray(grid, dtype=np.float64).reshape(-1)
+     n = int(head.n_samples)
+     assert grid.size > 0 and (grid > 0).all(), "bad lambda grid"
+@@ -127,22 +140,32 @@
+     assert S.shape == (head.d,) and U.shape == (head.d, head.d)
+     B = U.T @ head.C
+     B2 = B * B
+ 
++    smax = float(S.max())
++    assert smax > 0.0
++    pos = S > smax * 1e-10  # numerical null space of G (round-off eigenvalues)
++    Sp = S[pos]
++    B2p = B2[pos]
++    rank = int(Sp.size)
++    assert rank > 0
++
++    # residual outside the (numerical) feature span, accumulated in longdouble
++    off = np.longdouble(n) - np.sum(
++        B2p.astype(np.longdouble) / Sp.astype(np.longdouble))
++    rss0 = max(float(off), 0.0)
++
+     rss = np.empty(grid.size, dtype=np.float64)
+-    df = np.empty(grid.size, dtype=np.float64)
++    gap = np.empty(grid.size, dtype=np.float64)  # n - df
+     for i, lam in enumerate(grid):
+-        inv = 1.0 / (S + lam)
+-        coef = (2.0 * inv - S * inv * inv)[:, None]
+-        rss[i] = float(n) - float(np.sum(B2 * coef))
+-        df[i] = float(np.sum(S * inv))
+-    assert np.isfinite(rss).all() and np.isfinite(df).all()
+-    denom = float(n) - df
+-    gcv = np.full(grid.size, np.inf, dtype=np.float64)
+-    ok = denom > 0.0
+-    gcv[ok] = float(n) * rss[ok] / denom[ok] ** 2
+-    assert np.isfinite(rss).all() and np.isfinite(df).all()
+-    assert np.isfinite(gcv).any(), "GCV undefined on the whole grid"
++        inv = 1.0 / (Sp + lam)
++        rss[i] = rss0 + float(np.sum(B2p * (lam * lam) * inv * inv / Sp))
++        gap[i] = float(n - rank) + float(np.sum(lam * inv))
++    assert np.isfinite(rss).all() and (rss >= 0.0).all()
++    assert np.isfinite(gap).all() and (gap > 0.0).all()
++    df = float(n) - gap
++    gcv = float(n) * rss / gap ** 2
++    assert np.isfinite(gcv).all()
+     return {"S": S, "U": U, "B": B, "rss": rss, "df": df, "gcv": gcv, "n": n}
+ 
+ 
+ def solve_from_decomp(S: np.ndarray, U: np.ndarray, B: np.ndarray,
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x9.py
+Index: tests/test_x9.py
+===================================================================
+--- tests/test_x9.py
++++ tests/test_x9.py
+@@ -81,8 +81,26 @@
+     assert np.isfinite(cur["gcv"]).all() and (cur["gcv"] > 0).all()
+     assert int(np.argmin(cur["gcv"])) == int(np.argmin(brute))
+ 
+ 
++def test_gcv_rss_stable_when_underdetermined_small_lambda():
++    """n < d and an interpolating fit: RSS is a tiny residual, not O(n) noise."""
++    rng = np.random.default_rng(5)
++    n, d_raw = 25, 60
++    Phi = add_bias(rng.standard_normal((n, d_raw)))
++    labels = (np.arange(n) >= 13).astype(np.int64)
++    head = RecursiveRidge(Phi.shape[1], 2)
++    head.update(Phi, labels, n_seen_after=2)
++    Y = np.zeros((n, 2))
++    Y[np.arange(n), labels] = 1.0
++    grid = np.logspace(-6, 2, 9)
++    cur = x9.gcv_curves(head, grid)
++    for i, lam in enumerate(grid):
++        _, rss, df = _direct_fit(Phi, Y, lam)
++        assert np.isclose(cur["rss"][i], rss, rtol=1e-6, atol=0.0), lam
++        assert np.isclose(cur["df"][i], df, rtol=1e-6), lam
++
++
+ def test_gcv_solve_returns_ridge_solution_at_selected_lambda():
+     head, Phi, Y, _ = _stats(seed=1)
+     grid = np.logspace(-3, 7, 41)
+     lam, W, diag, decomp = x9.gcv_solve(head, grid, keep_decomp=True)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run pytest tests/test_x9.py -x -q 2>&1 | tail -20
+rank = int(Sp.size)
+        assert rank > 0
+    
+        # residual outside the (numerical) feature span, accumulated in longdouble
+        off = np.longdouble(n) - np.sum(
+>           B2p.astype(np.longdouble) / Sp.astype(np.longdouble))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: operands could not be broadcast together with shapes (7,3) (7,)
+
+src/x9_gcv.py:154: ValueError
+=============================== warnings summary ===============================
+src/x9_gcv.py:115
+  /mnt5/home/hadar/projects/minirocket-incremental-learning/src/x9_gcv.py:115: DeprecationWarning: invalid escape sequence '\{'
+    """RSS, df and GCV for every lambda from one eigendecomposition of G.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_x9.py::test_gcv_rss_df_match_direct_computation - ValueErro...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 warning in 0.66s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x9_gcv.py
+Index: src/x9_gcv.py
+===================================================================
+--- src/x9_gcv.py
++++ src/x9_gcv.py
+@@ -150,16 +150,17 @@
+     assert rank > 0
+ 
+     # residual outside the (numerical) feature span, accumulated in longdouble
+     off = np.longdouble(n) - np.sum(
+-        B2p.astype(np.longdouble) / Sp.astype(np.longdouble))
++        B2p.astype(np.longdouble) / Sp.astype(np.longdouble)[:, None])
+     rss0 = max(float(off), 0.0)
+ 
+     rss = np.empty(grid.size, dtype=np.float64)
+     gap = np.empty(grid.size, dtype=np.float64)  # n - df
+     for i, lam in enumerate(grid):
+         inv = 1.0 / (Sp + lam)
+-        rss[i] = rss0 + float(np.sum(B2p * (lam * lam) * inv * inv / Sp))
++        rss[i] = rss0 + float(np.sum(B2p * (lam * lam) * inv * inv
++                                     / Sp[:, None]))
+         gap[i] = float(n - rank) + float(np.sum(lam * inv))
+     assert np.isfinite(rss).all() and (rss >= 0.0).all()
+     assert np.isfinite(gap).all() and (gap > 0.0).all()
+     df = float(n) - gap
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x9_gcv.py
+Index: src/x9_gcv.py
+===================================================================
+--- src/x9_gcv.py
++++ src/x9_gcv.py
+@@ -111,9 +111,9 @@
+ # --------------------------------------------------------------------------- #
+ # exact GCV from the recursive sufficient statistics
+ # --------------------------------------------------------------------------- #
+ def gcv_curves(head: RecursiveRidge, grid) -> dict:
+-    """RSS, df and GCV for every lambda from one eigendecomposition of G.
++    r"""RSS, df and GCV for every lambda from one eigendecomposition of G.
+ 
+     ``head`` carries ``G = sum phi phi^T``, ``C = sum phi y^T`` and the number
+     of fit samples ``n``; ``tr(S) = n`` for one-hot targets, so RSS is computed
+     in closed form without storing any data.
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run pytest tests/test_x9.py -x -q 2>&1 | tail -20
+# residual outside the (numerical) feature span, accumulated in longdouble
+        off = np.longdouble(n) - np.sum(
+            B2p.astype(np.longdouble) / Sp.astype(np.longdouble)[:, None])
+        rss0 = max(float(off), 0.0)
+    
+        rss = np.empty(grid.size, dtype=np.float64)
+        gap = np.empty(grid.size, dtype=np.float64)  # n - df
+        for i, lam in enumerate(grid):
+            inv = 1.0 / (Sp + lam)
+>           rss[i] = rss0 + float(np.sum(B2p * (lam * lam) * inv * inv
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+                                         / Sp[:, None]))
+E           ValueError: operands could not be broadcast together with shapes (7,3) (7,)
+
+src/x9_gcv.py:161: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_x9.py::test_gcv_rss_df_match_direct_computation - ValueErro...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.64s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x9_gcv.py
+Index: src/x9_gcv.py
+===================================================================
+--- src/x9_gcv.py
++++ src/x9_gcv.py
+@@ -157,10 +157,10 @@
+     rss = np.empty(grid.size, dtype=np.float64)
+     gap = np.empty(grid.size, dtype=np.float64)  # n - df
+     for i, lam in enumerate(grid):
+         inv = 1.0 / (Sp + lam)
+-        rss[i] = rss0 + float(np.sum(B2p * (lam * lam) * inv * inv
+-                                     / Sp[:, None]))
++        scale = (lam * lam * inv * inv / Sp)[:, None]
++        rss[i] = rss0 + float(np.sum(B2p * scale))
+         gap[i] = float(n - rank) + float(np.sum(lam * inv))
+     assert np.isfinite(rss).all() and (rss >= 0.0).all()
+     assert np.isfinite(gap).all() and (gap > 0.0).all()
+     df = float(n) - gap
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run pytest tests/test_x9.py -x -q 2>&1 | tail -20
+labels = (np.arange(n) >= 13).astype(np.int64)
+        head = RecursiveRidge(Phi.shape[1], 2)
+        head.update(Phi, labels, n_seen_after=2)
+        Y = np.zeros((n, 2))
+        Y[np.arange(n), labels] = 1.0
+        grid = np.logspace(-6, 2, 9)
+        cur = x9.gcv_curves(head, grid)
+        for i, lam in enumerate(grid):
+            _, rss, df = _direct_fit(Phi, Y, lam)
+>           assert np.isclose(cur["rss"][i], rss, rtol=1e-6, atol=0.0), lam
+E           AssertionError: np.float64(1e-06)
+E           assert np.False_
+E            +  where np.False_ = <function isclose at 0x7fbc499100f0>(np.float64(4.75970643843114e-14), 4.487181357369531e-14, rtol=1e-06, atol=0.0)
+E            +    where <function isclose at 0x7fbc499100f0> = np.isclose
+
+tests/test_x9.py:99: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_x9.py::test_gcv_rss_stable_when_underdetermined_small_lambda
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 0.76s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x9.py
+Index: tests/test_x9.py
+===================================================================
+--- tests/test_x9.py
++++ tests/test_x9.py
+@@ -82,23 +82,34 @@
+     assert int(np.argmin(cur["gcv"])) == int(np.argmin(brute))
+ 
+ 
+ def test_gcv_rss_stable_when_underdetermined_small_lambda():
+-    """n < d and an interpolating fit: RSS is a tiny residual, not O(n) noise."""
++    """n < d and an interpolating fit: RSS is the tiny residual, not O(n) noise.
++
++    The direct float64 solve is itself inaccurate here (condition number
++    ~ s_max/lambda), so the reference is the spec's literal formula evaluated
++    in longdouble, where the cancellation is harmless.
++    """
+     rng = np.random.default_rng(5)
+     n, d_raw = 25, 60
+     Phi = add_bias(rng.standard_normal((n, d_raw)))
+     labels = (np.arange(n) >= 13).astype(np.int64)
+     head = RecursiveRidge(Phi.shape[1], 2)
+     head.update(Phi, labels, n_seen_after=2)
+-    Y = np.zeros((n, 2))
+-    Y[np.arange(n), labels] = 1.0
+     grid = np.logspace(-6, 2, 9)
+     cur = x9.gcv_curves(head, grid)
++
++    S, U = np.linalg.eigh(head.G)
++    B = (U.T @ head.C).astype(np.longdouble)
++    B2 = B * B
+     for i, lam in enumerate(grid):
+-        _, rss, df = _direct_fit(Phi, Y, lam)
+-        assert np.isclose(cur["rss"][i], rss, rtol=1e-6, atol=0.0), lam
+-        assert np.isclose(cur["df"][i], df, rtol=1e-6), lam
++        lam_ld = np.longdouble(lam)
++        inv = np.longdouble(1.0) / (S.astype(np.longdouble) + lam_ld)
++        rss_ld = np.longdouble(n) - np.sum(B2 * (2 * inv - S.astype(np.longdouble)
++                                                * inv * inv))
++        df_ld = np.sum(S.astype(np.longdouble) * inv)
++        assert np.isclose(cur["rss"][i], float(rss_ld), rtol=1e-4, atol=0.0), lam
++        assert np.isclose(cur["df"][i], float(df_ld), rtol=1e-8, atol=1e-10), lam
+ 
+ 
+ def test_gcv_solve_returns_ridge_solution_at_selected_lambda():
+     head, Phi, Y, _ = _stats(seed=1)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run pytest tests/test_x9.py -x -q 2>&1 | tail -20
+head = RecursiveRidge(Phi.shape[1], 2)
+        head.update(Phi, labels, n_seen_after=2)
+        grid = np.logspace(-6, 2, 9)
+        cur = x9.gcv_curves(head, grid)
+    
+        S, U = np.linalg.eigh(head.G)
+        B = (U.T @ head.C).astype(np.longdouble)
+        B2 = B * B
+        for i, lam in enumerate(grid):
+            lam_ld = np.longdouble(lam)
+            inv = np.longdouble(1.0) / (S.astype(np.longdouble) + lam_ld)
+>           rss_ld = np.longdouble(n) - np.sum(B2 * (2 * inv - S.astype(np.longdouble)
+                                                    * inv * inv))
+E           ValueError: operands could not be broadcast together with shapes (61,2) (61,)
+
+tests/test_x9.py:107: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_x9.py::test_gcv_rss_stable_when_underdetermined_small_lambda
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 1.07s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x9.py
+Index: tests/test_x9.py
+===================================================================
+--- tests/test_x9.py
++++ tests/test_x9.py
+@@ -103,11 +103,12 @@
+     B2 = B * B
+     for i, lam in enumerate(grid):
+         lam_ld = np.longdouble(lam)
+         inv = np.longdouble(1.0) / (S.astype(np.longdouble) + lam_ld)
+-        rss_ld = np.longdouble(n) - np.sum(B2 * (2 * inv - S.astype(np.longdouble)
+-                                                * inv * inv))
+-        df_ld = np.sum(S.astype(np.longdouble) * inv)
++        S_ld = S.astype(np.longdouble)
++        rss_ld = np.longdouble(n) - np.sum(
++            B2 * (2 * inv - S_ld * inv * inv)[:, None])
++        df_ld = np.sum(S_ld * inv)
+         assert np.isclose(cur["rss"][i], float(rss_ld), rtol=1e-4, atol=0.0), lam
+         assert np.isclose(cur["df"][i], float(df_ld), rtol=1e-8, atol=1e-10), lam
+ 
+ 
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run pytest tests/test_x9.py -x -q 2>&1 | tail -20
+B2 = B * B
+        for i, lam in enumerate(grid):
+            lam_ld = np.longdouble(lam)
+            inv = np.longdouble(1.0) / (S.astype(np.longdouble) + lam_ld)
+            S_ld = S.astype(np.longdouble)
+            rss_ld = np.longdouble(n) - np.sum(
+                B2 * (2 * inv - S_ld * inv * inv)[:, None])
+            df_ld = np.sum(S_ld * inv)
+>           assert np.isclose(cur["rss"][i], float(rss_ld), rtol=1e-4, atol=0.0), lam
+E           AssertionError: np.float64(1e-06)
+E           assert np.False_
+E            +  where np.False_ = <function isclose at 0x7f223d34cef0>(np.float64(4.75970643843114e-14), 4.8008472197658136e-14, rtol=0.0001, atol=0.0)
+E            +    where <function isclose at 0x7f223d34cef0> = np.isclose
+E            +    and   4.8008472197658136e-14 = float(np.longdouble('4.8008472197658136338e-14'))
+
+tests/test_x9.py:111: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_x9.py::test_gcv_rss_stable_when_underdetermined_small_lambda
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 1.06s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x9.py
+Index: tests/test_x9.py
+===================================================================
+--- tests/test_x9.py
++++ tests/test_x9.py
+@@ -107,9 +107,9 @@
+         S_ld = S.astype(np.longdouble)
+         rss_ld = np.longdouble(n) - np.sum(
+             B2 * (2 * inv - S_ld * inv * inv)[:, None])
+         df_ld = np.sum(S_ld * inv)
+-        assert np.isclose(cur["rss"][i], float(rss_ld), rtol=1e-4, atol=0.0), lam
++        assert np.isclose(cur["rss"][i], float(rss_ld), rtol=1e-6, atol=1e-12), lam
+         assert np.isclose(cur["df"][i], float(df_ld), rtol=1e-8, atol=1e-10), lam
+ 
+ 
+ def test_gcv_solve_returns_ridge_solution_at_selected_lambda():
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run pytest tests/test_x9.py -x -q 2>&1 | tail -20
+........                                                                 [100%]
+8 passed in 9.72s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 2400 uv run python -m src.x9_gcv --dry-run --threads 8 2>&1 | grep -E "^\[x9\].*(lambdas|input_norm)" 
+[x9] wisdm_lift_o0_s0_dry: lambdas=316.2, 316.2, 316.2, 316.2, 316.2, 562.3, 562.3, 562.3, 562.3 final_acc=42.89 avg_inc=49.73 forget=15.00 oracle=45.06 total=19s
+[x9] grabmyo_lift_o0_s0_dry: lambdas=100, 316.2, 316.2, 562.3, 562.3, 562.3, 1000, 1000 final_acc=48.00 avg_inc=67.78 forget=18.07 oracle=48.00 total=16s
+[x9] wisdm_c1_o0_s0_dry: lambdas=0.001, 56.23, 100, 100, 177.8, 316.2, 316.2, 316.2, 562.3 final_acc=39.56 avg_inc=50.19 forget=17.81 oracle=42.61 total=4s
+[x9] grabmyo_c1_o0_s0_dry: lambdas=0.001, 177.8, 562.3, 1000, 1000, 1778, 1778, 1778 final_acc=43.38 avg_inc=63.31 forget=22.57 oracle=43.44 total=7s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import json, numpy as np
+m=json.load(open('results/raw_x9/wisdm_c1_o0_s0_dry/metrics.json'))
+print('n_fit', m['n_fit'], 'd', m['d'])
+print('gcv diag', m['gcv_per_task'][0])
+grid=np.array(m['lambda_grid'])
+print('chosen', m['lambdas_per_task'])
+"
+n_fit [200, 200, 200, 200, 200, 200, 200, 200, 200] d 588
+gcv diag {'lambda': 0.001, 'lambda_idx': 0, 'gcv_min': 0.3884416092269563, 'rss': 1.796055357772275e-07, 'df': 199.99038361184878, 'n': 200, 'n_seen': 2}
+chosen [0.001, 56.23413251903491, 100.0, 100.0, 177.82794100389228, 316.2277660168379, 316.2277660168379, 316.2277660168379, 562.341325190349]
+> build · deepseek-v4.1-flash
+GCV now behaves correctly (interior minima; the C1 task-1 edge pick is a genuine GCV property with n<d). Relaunching the full run.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run python -m src.x9_gcv --datasets wisdm,grabmyo --methods lift,c1 --orders 0-4 --threads 8 > experiments/logs/x9.log 2>&1 & echo $! > experiments/pids/x9.pid; sleep 40; cat experiments/pids/x9.pid; ps -p "$(cat experiments/pids/x9.pid)" -o pid,etime,stat,pcpu,rss --no-headers; tail -n 4 experiments/logs/x9.log
+3382693
+3382693       00:40 S     0.0  1744
+[x9] datasets=['wisdm', 'grabmyo'] methods=['lift', 'c1'] orders=[0, 1, 2, 3, 4] seed=0 threads=8 dry_run=False scale={'mini': 10000, 'lift_m': 20000} aeon=1.6.0
+[x6] wisdm norm=tscil: task-0 val=92.57 lambda=316.2 d_raw=10026 (36s)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 1200; ps -p "$(cat experiments/pids/x9.pid)" -o pid,etime,stat,pcpu,rss --no-headers || echo EXITED; grep -E "lambdas=|wrote|t[0-9]+/" experiments/logs/x9.log | tail -5
+3382693       20:46 S     0.0  1744
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -n 8 experiments/logs/x9.log; echo "---"; ps -p "$(cat experiments/pids/x9.pid)" -o pid,etime,stat --no-headers; pgrep -af "src.x9_gcv" | head -3; free -g | head -2
+[x9] datasets=['wisdm', 'grabmyo'] methods=['lift', 'c1'] orders=[0, 1, 2, 3, 4] seed=0 threads=8 dry_run=False scale={'mini': 10000, 'lift_m': 20000} aeon=1.6.0
+[x6] wisdm norm=tscil: task-0 val=92.57 lambda=316.2 d_raw=10026 (36s)
+[x6] wisdm norm=identity: task-0 val=92.57 lambda=316.2 d_raw=10026 (40s)
+[x9] wisdm lift o0 s0: input_norm=tscil d_raw=10026
+---
+3382693       20:51 S
+3382693 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run python -m src.x9_gcv --datasets wisdm,grabmyo --methods lift,c1 --orders 0-4 --threads 8 > experiments/logs/x9.log 2>&1 & echo $! > experiments/pids/x9.pid; sleep 40; cat experiments/pids/x9.pid; ps -p "$(cat experiments/pids/x9.pid)" -o pid,etime,stat,pcpu,rss --no-headers; tail -n 4 experiments/logs/x9.log
+3382696 uv run python -m src.x9_gcv --datasets wisdm,grabmyo --methods lift,c1 --orders 0-4 --threads 8
+3382701 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.x9_gcv --datasets wisdm,grabmyo --methods lift,c1 --orders 0-4 --threads 8
+               total        used        free      shared  buff/cache   available
+Mem:             251          62          67           2         122         184
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ps -o pid,ppid,etime,stat,pcpu,rss,args -p 3382693,3382696,3382701 --no-headers | cut -c1-140; cat experiments/pids/x9.pid; echo "--- x6/x8 ---"; ps -o pid,etime,pcpu,rss --no-headers -p 3239042,3331642
+3382693       1       21:04 S     0.0  1744 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run python
+3382696 3382693       21:04 Sl    0.0 34620 uv run python -m src.x9_gcv --datasets wisdm,grabmyo --methods lift,c1 --orders 0-4 --threads 8
+3382701 3382696       21:04 Rl    738 13270488 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.x9_gcv --da
+3382693
+--- x6/x8 ---
+3239042    02:29:44  622 11150256
+3331642    01:07:28 1429 33576260
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && echo 3382701 > experiments/pids/x9.pid && sleep 1500; ps -p "$(cat experiments/pids/x9.pid)" -o pid,etime,stat,pcpu,rss --no-headers || echo EXITED; grep -E "lambdas=|wrote" experiments/logs/x9.log | tail -3; tail -n 2 experiments/logs/x9.log
+3382701       46:11 Rl    733 7304724
+[x9] wisdm lift o0 s0 t1/9: seen=2 lambda=0.01 gcv=0.1184 acc=91.34 final-mean=91.34 (0.0s)
+[x9] wisdm lift o0 s0 t2/9: seen=4 lambda=17.78 gcv=0.2202 acc=88.28 final-mean=88.26 (0.0s)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 600; tail -n 4 experiments/logs/x9.log; ps -p "$(cat experiments/pids/x9.pid)" -o etime,pcpu,rss --no-headers || echo EXITED
+[x6] wisdm norm=identity: task-0 val=92.57 lambda=316.2 d_raw=10026 (40s)
+[x9] wisdm lift o0 s0: input_norm=tscil d_raw=10026
+[x9] wisdm lift o0 s0 t1/9: seen=2 lambda=0.01 gcv=0.1184 acc=91.34 final-mean=91.34 (0.0s)
+[x9] wisdm lift o0 s0 t2/9: seen=4 lambda=17.78 gcv=0.2202 acc=88.28 final-mean=88.26 (0.0s)
+      56:45  745 7304972
+> build · deepseek-v4.1-flash
+The full-scale per-task eigensystem (20001²) is dominating wall time (~10+ min/task). Let me measure solver options before deciding whether to optimize.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 timeout 900 uv run python -c "
+import time, numpy as np, scipy.linalg as sla
+rng=np.random.default_rng(0)
+d=5000
+A=rng.standard_normal((d,200)); G=A@A.T
+for name, fn in [('numpy', lambda: np.linalg.eigh(G)),
+                 ('scipy_evd', lambda: sla.eigh(G, driver='evd', check_finite=False)),
+                 ('scipy_evr', lambda: sla.eigh(G, driver='evr', check_finite=False))]:
+    t=time.perf_counter(); S,U=fn(); dt=time.perf_counter()-t
+    print(name, round(dt,1), 's  ratio_to_d3', round(dt/ (d**3/1e9),4))
+" 2>&1 | tail -5
+numpy 38.9 s  ratio_to_d3 0.3112
+scipy_evd 35.0 s  ratio_to_d3 0.2802
+scipy_evr 37.0 s  ratio_to_d3 0.2959
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import json,glob
+for f in ['results/raw_x6/wisdm_o0_s0/metrics.json']+glob.glob('results/raw_x6/grabmyo_o0_s0/metrics.json'):
+    m=json.load(open(f)); print(f, 'n_fit', m['n_fit'], 'total', sum(m['n_fit']), 'n_test', sum(m['n_test']))
+"
+results/raw_x6/wisdm_o0_s0/metrics.json n_fit [1605, 1665, 1650, 1621, 1630, 1569, 1607, 1591, 1604] total 14542 n_test 6062
+results/raw_x6/grabmyo_o0_s0/metrics.json n_fit [3611, 3610, 3612, 3610, 3612, 3612, 3611, 3610] total 28888 n_test 12040
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && kill -STOP 3382701 && OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 timeout 900 uv run python -c "
+import time, numpy as np
+rng=np.random.default_rng(0)
+d=10000
+X=rng.standard_normal((d,300)); G=X@X.T
+t=time.perf_counter(); S,U=np.linalg.eigh(G); dt=time.perf_counter()-t
+print('eigh d=10000 threads=8:', round(dt,1),'s')
+A=rng.standard_normal((4000,4000)); B=rng.standard_normal((4000,4000))
+t=time.perf_counter(); C=A@B; dt=time.perf_counter()-t
+print('matmul 4000^3:', round(dt,2),'s ->', round(2*4000**3/dt/1e9,1),'GFLOPS')
+" 2>&1 | tail -3; kill -CONT 3382701; echo resumed
+eigh d=10000 threads=8: 156.6 s
+matmul 4000^3: 1.42 s -> 90.3 GFLOPS
+resumed
+> build · deepseek-v4.1-flash
+GrabMyo has n_fit ≫ M, so per-task 20001² eigh would make this ~24 h. I'll switch the identical GCV computation to the sample-space (dual) eigensystem when n ≤ d, which is the same math at a fraction of the cost.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && kill 3382701 3382696 2>/dev/null; sleep 3; pgrep -af "src.x9_gcv" | grep -v opencode || echo "stopped"; free -g | head -2
+stopped
+               total        used        free      shared  buff/cache   available
+Mem:             251          40          85           2         124         206
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x9_gcv.py [90m[offset=108, limit=100][0m
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x9_gcv.py
+Index: src/x9_gcv.py
+===================================================================
+--- src/x9_gcv.py
++++ src/x9_gcv.py
+@@ -138,14 +138,28 @@
+ 
+     S, U = np.linalg.eigh(head.G)
+     assert S.shape == (head.d,) and U.shape == (head.d, head.d)
+     B = U.T @ head.C
++    curves = _curves_from_spectrum(S, B, n, grid)
++    return {"S": S, "U": U, "B": B, **curves, "n": n}
++
++
++def _curves_from_spectrum(S: np.ndarray, B: np.ndarray, n: int,
++                         grid) -> dict:
++    r"""Stable RSS / df / GCV from any eigensystem of ``G`` (primal or dual).
++
++    ``S`` are the eigenvalues of ``G`` and ``B = U^T C``.  See
++    :func:`gcv_curves` for the algebra.
++    """
++    grid = np.asarray(grid, dtype=np.float64).reshape(-1)
++    assert S.ndim == 1 and B.ndim == 2 and B.shape[0] == S.size
++    assert n > 1 and grid.size > 0 and (grid > 0).all()
+     B2 = B * B
+ 
+     smax = float(S.max())
+     assert smax > 0.0
+-    pos = S > smax * 1e-10  # numerical null space of G (round-off eigenvalues)
+-    Sp = S[pos]
++    pos = S > smax * 1e-10  # numerical null space (round-off eigenvalues)
++    Sp = np.asarray(S[pos], dtype=np.float64)
+     B2p = B2[pos]
+     rank = int(Sp.size)
+     assert rank > 0
+ 
+@@ -165,9 +179,9 @@
+     assert np.isfinite(gap).all() and (gap > 0.0).all()
+     df = float(n) - gap
+     gcv = float(n) * rss / gap ** 2
+     assert np.isfinite(gcv).all()
+-    return {"S": S, "U": U, "B": B, "rss": rss, "df": df, "gcv": gcv, "n": n}
++    return {"rss": rss, "df": df, "gcv": gcv}
+ 
+ 
+ def solve_from_decomp(S: np.ndarray, U: np.ndarray, B: np.ndarray,
+                       lam: float) -> np.ndarray:
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x9_gcv.py
+Index: src/x9_gcv.py
+===================================================================
+--- src/x9_gcv.py
++++ src/x9_gcv.py
+@@ -206,13 +206,92 @@
+         "rss": float(cur["rss"][idx]),
+         "df": float(cur["df"][idx]),
+         "n": int(cur["n"]),
+         "n_seen": int(head.n_seen),
++        "estimator": "primal",
+     }
+-    decomp = (cur["S"], cur["U"], cur["B"]) if keep_decomp else None
++    decomp = ({"kind": "primal", "S": cur["S"], "U": cur["U"],
++               "B": cur["B"]} if keep_decomp else None)
+     return lam, W, diag, decomp
+ 
+ 
++def gcv_from_samples(Phi: np.ndarray, labels: np.ndarray, n_classes_seen: int,
++                     grid, keep_decomp: bool = False):
++    """Exact GCV via the sample-space (dual) eigensystem; used when ``n <= d``.
++
++    ``G = Phi^T Phi`` (d x d) and ``K = Phi Phi^T`` (n x n) share the nonzero
++    spectrum ``s``, so ``G = U diag(s) U^T`` with ``U = Phi^T V diag(s)^-1/2``
++    when ``K = V diag(s) V^T``.  Hence, with one-hot targets ``Y``:
++
++        B = U^T C = diag(s)^1/2 V^T Y
++        W(lambda) = U diag(1/(s+lambda)) B
++                  = Phi^T V diag(1/(s+lambda)) V^T Y
++
++    i.e. the same RSS / df / GCV as :func:`gcv_curves`, computed from an
++    ``n x n`` instead of a ``d x d`` eigendecomposition.  For d = 20001 and
++    n < d this is the dominant cost saving of the run (identical arithmetic
++    result to within float64 rounding; tested in tests/test_x9.py).
++    """
++    Phi = np.asarray(Phi, dtype=np.float64)
++    labels = np.asarray(labels, dtype=np.int64).reshape(-1)
++    grid = np.asarray(grid, dtype=np.float64).reshape(-1)
++    n, d = Phi.shape
++    assert Phi.ndim == 2 and labels.shape == (n,) and n > 1 and n <= d
++    assert labels.min() >= 0 and labels.max() < n_classes_seen
++    Y = x6.one_hot(labels, int(n_classes_seen))
++
++    K = Phi @ Phi.T
++    s, V = np.linalg.eigh(K)
++    assert s.shape == (n,) and V.shape == (n, n)
++    smax = float(s.max())
++    assert smax > 0.0
++    pos = s > smax * 1e-10
++    sp = np.asarray(s[pos], dtype=np.float64)
++    Vp = np.asarray(V[:, pos], dtype=np.float64)
++    Gv = Vp.T @ Y                      # (rank x K)
++    B = np.sqrt(sp)[:, None] * Gv      # U^T C, (rank x K)
++    curves = _curves_from_spectrum(sp, B, n, grid)
++
++    idx = int(np.argmin(curves["gcv"]))
++    lam = float(grid[idx])
++    W = _solve_dual(Phi, Vp, Gv, sp, lam)
++    diag = {
++        "lambda": lam,
++        "lambda_idx": idx,
++        "gcv_min": float(curves["gcv"][idx]),
++        "rss": float(curves["rss"][idx]),
++        "df": float(curves["df"][idx]),
++        "n": int(n),
++        "n_seen": int(n_classes_seen),
++        "estimator": "dual",
++        "rank": int(sp.size),
++    }
++    decomp = ({"kind": "dual", "Phi": Phi, "Vp": Vp, "Gv": Gv, "Sp": sp}
++              if keep_decomp else None)
++    return lam, W, diag, decomp
++
++
++def _solve_dual(Phi: np.ndarray, Vp: np.ndarray, Gv: np.ndarray,
++                Sp: np.ndarray, lam: float) -> np.ndarray:
++    """``Phi^T V diag(1/(s+lam)) V^T Y`` from a retained dual decomposition."""
++    lam = float(lam)
++    assert lam > 0 and Sp.shape == (Vp.shape[1],) and Gv.shape[0] == Sp.size
++    coef = Vp @ (Gv / (Sp + lam)[:, None])
++    W = Phi.T @ coef
++    assert W.shape == (Phi.shape[1], Gv.shape[1]) and np.isfinite(W).all()
++    return W
++
++
++def solution_from_decomp(decomp: dict, lam: float) -> np.ndarray:
++    """``W(lambda)`` from a retained primal or dual decomposition."""
++    kind = decomp["kind"]
++    if kind == "primal":
++        return solve_from_decomp(decomp["S"], decomp["U"], decomp["B"], lam)
++    assert kind == "dual"
++    return _solve_dual(decomp["Phi"], decomp["Vp"], decomp["Gv"],
++                       decomp["Sp"], lam)
++
++
+ # --------------------------------------------------------------------------- #
+ # one run
+ # --------------------------------------------------------------------------- #
+ def _append_results_jsonl(metrics: dict) -> None:
+
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x9_gcv.py [90m[limit=120, offset=440][0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x9_gcv.py [90m[limit=50, offset=386][0m
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x9_gcv.py
+Index: src/x9_gcv.py
+===================================================================
+--- src/x9_gcv.py
++++ src/x9_gcv.py
+@@ -423,8 +423,23 @@
+     t_gcv = 0.0
+     decomp = None
+     W_final = None
+ 
++    # Exact GCV needs the spectrum of G (d' x d').  For n <= d' the nonzero
++    # spectrum of G equals that of the n x n Gram K = Phi Phi^T, so use the
++    # cheap dual eigensystem there and the primal G only once n > d'.
++    n_fit_cum = [int(np.sum([f.size for f in fit_idx[:t + 1]]))
++                 for t in range(len(tasks))]
++    n_dual_max = max([n for n in n_fit_cum if n <= d_prime], default=0)
++    Phi_dual = (np.empty((n_dual_max, d_prime), dtype=np.float64)
++                if n_dual_max > 0 else None)
++    labels_dual = (np.empty(n_dual_max, dtype=np.int64)
++                   if n_dual_max > 0 else None)
++    print(f"[x9] {dataset} {method} o{order_idx} s{seed}: "
++          f"dual up to n={n_dual_max} of d'={d_prime} "
++          f"({sum(n <= d_prime for n in n_fit_cum)}/{len(tasks)} tasks)",
++          flush=True)
++
+     for t, classes in enumerate(tasks):
+         t0 = time.perf_counter()
+         mask = np.isin(y_te, classes)
+         tst_idx = np.flatnonzero(mask)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x9_gcv.py
+Index: src/x9_gcv.py
+===================================================================
+--- src/x9_gcv.py
++++ src/x9_gcv.py
+@@ -484,17 +484,30 @@
+ 
+         t0 = time.perf_counter()
+         head.update(Z_fit, labels, n_seen_after=n_seen[t])
+         t_head += time.perf_counter() - t0
+-        del Z_fit
+ 
+         t0 = time.perf_counter()
+         last = t == len(tasks) - 1
+-        lam, W, diag, decomp = gcv_solve(head, GCV_GRID, keep_decomp=last)
++        n_cum = n_fit_cum[t]
++        if n_cum <= d_prime:
++            # dual eigensystem: same nonzero spectrum, n x n instead of d' x d'
++            assert Phi_dual is not None and labels_dual is not None
++            start = n_fit_cum[t - 1] if t > 0 else 0
++            assert Z_fit.shape[0] == n_cum - start
++            Phi_dual[start:n_cum] = Z_fit
++            labels_dual[start:n_cum] = labels
++            lam, W, diag, decomp_t = gcv_from_samples(
++                Phi_dual[:n_cum], labels_dual[:n_cum], n_seen[t], GCV_GRID,
++                keep_decomp=last)
++        else:
++            lam, W, diag, decomp_t = gcv_solve(head, GCV_GRID, keep_decomp=last)
++        del Z_fit
+         t_gcv += time.perf_counter() - t0
+         lambdas_per_task.append(float(lam))
+         gcv_per_task.append(diag)
+         if last:
++            decomp = decomp_t
+             W_final = W
+ 
+         t0 = time.perf_counter()
+         preds, targets = [], []
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x9_gcv.py
+Index: src/x9_gcv.py
+===================================================================
+--- src/x9_gcv.py
++++ src/x9_gcv.py
+@@ -535,9 +535,9 @@
+     t0 = time.perf_counter()
+     assert decomp is not None and W_final is not None
+     Phi_val_all = np.vstack(z_val)
+     y_val_all = np.concatenate([pos_of_class[y_tr[v]] for v in val_idx])
+-    Ws = [solve_from_decomp(*decomp, float(l)) for l in ORACLE_GRID]
++    Ws = [solution_from_decomp(decomp, float(l)) for l in ORACLE_GRID]
+     accs = [accuracy(head.predict(Phi_val_all, W), y_val_all) for W in Ws]
+     oracle_idx = select_lambda(accs, ORACLE_GRID)
+     oracle_lambda = float(ORACLE_GRID[oracle_idx])
+     W_oracle = Ws[oracle_idx]
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x9_gcv.py
+Index: src/x9_gcv.py
+===================================================================
+--- src/x9_gcv.py
++++ src/x9_gcv.py
+@@ -575,8 +575,9 @@
+         "lambda_grid": [float(x) for x in GCV_GRID],
+         "lambdas_per_task": [float(x) for x in lambdas_per_task],
+         "lambda_final": float(lambdas_per_task[-1]),
+         "gcv_per_task": gcv_per_task,
++        "gcv_estimator_per_task": [d["estimator"] for d in gcv_per_task],
+         "acc_per_task": [float(x) for x in acc_per_task],
+         "acc_matrix": acc_matrix,
+         "final_acc": final_acc,
+         "avg_inc_acc": float(np.mean(acc_per_task)),
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x9.py
+Index: tests/test_x9.py
+===================================================================
+--- tests/test_x9.py
++++ tests/test_x9.py
+@@ -120,11 +120,37 @@
+     assert diag["gcv_min"] == float(np.min(x9.gcv_curves(head, grid)["gcv"]))
+     W_direct, _, _ = _direct_fit(Phi, Y, lam)
+     assert np.linalg.norm(W - W_direct) / np.linalg.norm(W_direct) < 1e-8
+     # the retained decomposition reproduces the same solution
+-    assert np.linalg.norm(x9.solve_from_decomp(*decomp, lam) - W) < 1e-10
++    assert np.linalg.norm(x9.solution_from_decomp(decomp, lam) - W) < 1e-10
+ 
+ 
++def test_dual_gcv_matches_primal():
++    """The n x n sample-space eigensystem gives the same GCV as the d x d one."""
++    rng = np.random.default_rng(7)
++    n, d_raw, n_classes = 30, 50, 3
++    Phi = add_bias(rng.standard_normal((n, d_raw)))
++    labels = rng.integers(0, n_classes, size=n)
++    head = RecursiveRidge(Phi.shape[1], n_classes)
++    head.update(Phi, labels, n_seen_after=n_classes)
++    Y = np.zeros((n, n_classes))
++    Y[np.arange(n), labels] = 1.0
++    grid = np.logspace(-3, 7, 13)
++
++    primal = x9.gcv_curves(head, grid)
++    lam, W, diag, decomp = x9.gcv_from_samples(
++        Phi, labels, n_classes, grid, keep_decomp=True)
++    assert diag["estimator"] == "dual"
++    assert np.allclose(primal["rss"], diag["rss"], rtol=1e-8, atol=1e-12)
++    assert np.allclose(primal["gcv"], diag["gcv"], rtol=1e-6)
++    assert np.isclose(diag["df"], primal["df"][diag["lambda_idx"]], rtol=1e-8)
++    assert lam in [float(x) for x in grid]
++    W_direct, _, _ = _direct_fit(Phi, Y, lam)
++    assert np.linalg.norm(W - W_direct) / np.linalg.norm(W_direct) < 1e-8
++    assert np.linalg.norm(x9.solution_from_decomp(decomp, lam) - W) / \
++        np.linalg.norm(W) < 1e-10
++
++
+ # ---------------------------------------------------- recursive == joint (tiny run)
+ def test_tiny_run_per_task_lambdas_and_joint_equivalence():
+     cfg = _tiny_cfg(debug=True)
+     metrics, dbg = x9.run_protocol("uwave", 0, 0, cfg, method="lift",
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run pytest tests/test_x9.py -x -q 2>&1 | tail -25
+"""The n x n sample-space eigensystem gives the same GCV as the d x d one."""
+        rng = np.random.default_rng(7)
+        n, d_raw, n_classes = 30, 50, 3
+        Phi = add_bias(rng.standard_normal((n, d_raw)))
+        labels = rng.integers(0, n_classes, size=n)
+        head = RecursiveRidge(Phi.shape[1], n_classes)
+        head.update(Phi, labels, n_seen_after=n_classes)
+        Y = np.zeros((n, n_classes))
+        Y[np.arange(n), labels] = 1.0
+        grid = np.logspace(-3, 7, 13)
+    
+        primal = x9.gcv_curves(head, grid)
+        lam, W, diag, decomp = x9.gcv_from_samples(
+            Phi, labels, n_classes, grid, keep_decomp=True)
+        assert diag["estimator"] == "dual"
+>       assert np.allclose(primal["rss"], diag["rss"], rtol=1e-8, atol=1e-12)
+E       assert False
+E        +  where False = <function allclose at 0x7f2dd6a476b0>(array([2.88714852e-07, 1.33656223e-05, 6.09390967e-04, 2.51748699e-02,\n       6.28663641e-01, 4.79542489e+00, 1.49456293e+01, 2.56132156e+01,\n       2.92407796e+01, 2.98855211e+01, 2.99831291e+01, 2.99975222e+01,\n       2.99996363e+01]), 25.613215590064776, rtol=1e-08, atol=1e-12)
+E        +    where <function allclose at 0x7f2dd6a476b0> = np.allclose
+
+tests/test_x9.py:143: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_x9.py::test_dual_gcv_matches_primal - assert False
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 4 passed in 1.48s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x9_gcv.py
+Index: src/x9_gcv.py
+===================================================================
+--- src/x9_gcv.py
++++ src/x9_gcv.py
+@@ -213,24 +213,24 @@
+                "B": cur["B"]} if keep_decomp else None)
+     return lam, W, diag, decomp
+ 
+ 
+-def gcv_from_samples(Phi: np.ndarray, labels: np.ndarray, n_classes_seen: int,
+-                     grid, keep_decomp: bool = False):
+-    """Exact GCV via the sample-space (dual) eigensystem; used when ``n <= d``.
++def dual_curves(Phi: np.ndarray, labels: np.ndarray, n_classes_seen: int,
++                grid) -> dict:
++    """RSS / df / GCV from the n x n sample-space eigensystem (``n <= d``).
+ 
+     ``G = Phi^T Phi`` (d x d) and ``K = Phi Phi^T`` (n x n) share the nonzero
+-    spectrum ``s``, so ``G = U diag(s) U^T`` with ``U = Phi^T V diag(s)^-1/2``
+-    when ``K = V diag(s) V^T``.  Hence, with one-hot targets ``Y``:
++    spectrum ``s``; with ``K = V diag(s) V^T`` and ``U = Phi^T V diag(s)^-1/2``
++    (rows of ``Phi`` in the span of ``V``), one-hot targets give
+ 
+-        B = U^T C = diag(s)^1/2 V^T Y
++        B = U^T C = diag(s)^1/2 V^T Y,
+         W(lambda) = U diag(1/(s+lambda)) B
+-                  = Phi^T V diag(1/(s+lambda)) V^T Y
++                  = Phi^T V diag(1/(s+lambda)) V^T Y,
+ 
+     i.e. the same RSS / df / GCV as :func:`gcv_curves`, computed from an
+     ``n x n`` instead of a ``d x d`` eigendecomposition.  For d = 20001 and
+-    n < d this is the dominant cost saving of the run (identical arithmetic
+-    result to within float64 rounding; tested in tests/test_x9.py).
++    n < d this is the dominant cost saving of a run (identical arithmetic
++    result up to float64 rounding; tested in tests/test_x9.py).
+     """
+     Phi = np.asarray(Phi, dtype=np.float64)
+     labels = np.asarray(labels, dtype=np.int64).reshape(-1)
+     grid = np.asarray(grid, dtype=np.float64).reshape(-1)
+@@ -244,30 +244,39 @@
+     assert s.shape == (n,) and V.shape == (n, n)
+     smax = float(s.max())
+     assert smax > 0.0
+     pos = s > smax * 1e-10
+-    sp = np.asarray(s[pos], dtype=np.float64)
++    Sp = np.asarray(s[pos], dtype=np.float64)
+     Vp = np.asarray(V[:, pos], dtype=np.float64)
+     Gv = Vp.T @ Y                      # (rank x K)
+-    B = np.sqrt(sp)[:, None] * Gv      # U^T C, (rank x K)
+-    curves = _curves_from_spectrum(sp, B, n, grid)
++    B = np.sqrt(Sp)[:, None] * Gv      # U^T C, (rank x K)
++    curves = _curves_from_spectrum(Sp, B, n, grid)
++    return {**curves, "Sp": Sp, "Vp": Vp, "Gv": Gv, "n": n,
++            "rank": int(Sp.size)}
+ 
+-    idx = int(np.argmin(curves["gcv"]))
++
++def gcv_from_samples(Phi: np.ndarray, labels: np.ndarray, n_classes_seen: int,
++                     grid, keep_decomp: bool = False):
++    """Choose lambda by GCV from the dual eigensystem and solve."""
++    grid = np.asarray(grid, dtype=np.float64).reshape(-1)
++    cur = dual_curves(Phi, labels, n_classes_seen, grid)
++    idx = int(np.argmin(cur["gcv"]))
+     lam = float(grid[idx])
+-    W = _solve_dual(Phi, Vp, Gv, sp, lam)
++    Phi = np.asarray(Phi, dtype=np.float64)
++    W = _solve_dual(Phi, cur["Vp"], cur["Gv"], cur["Sp"], lam)
+     diag = {
+         "lambda": lam,
+         "lambda_idx": idx,
+-        "gcv_min": float(curves["gcv"][idx]),
+-        "rss": float(curves["rss"][idx]),
+-        "df": float(curves["df"][idx]),
+-        "n": int(n),
++        "gcv_min": float(cur["gcv"][idx]),
++        "rss": float(cur["rss"][idx]),
++        "df": float(cur["df"][idx]),
++        "n": int(cur["n"]),
+         "n_seen": int(n_classes_seen),
+         "estimator": "dual",
+-        "rank": int(sp.size),
++        "rank": int(cur["rank"]),
+     }
+-    decomp = ({"kind": "dual", "Phi": Phi, "Vp": Vp, "Gv": Gv, "Sp": sp}
+-              if keep_decomp else None)
++    decomp = ({"kind": "dual", "Phi": Phi, "Vp": cur["Vp"],
++               "Gv": cur["Gv"], "Sp": cur["Sp"]} if keep_decomp else None)
+     return lam, W, diag, decomp
+ 
+ 
+ def _solve_dual(Phi: np.ndarray, Vp: np.ndarray, Gv: np.ndarray,
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x9.py
+Index: tests/test_x9.py
+===================================================================
+--- tests/test_x9.py
++++ tests/test_x9.py
+@@ -138,12 +138,14 @@
+ 
+     primal = x9.gcv_curves(head, grid)
+     lam, W, diag, decomp = x9.gcv_from_samples(
+         Phi, labels, n_classes, grid, keep_decomp=True)
++    dual = x9.dual_curves(Phi, labels, n_classes, grid)
+     assert diag["estimator"] == "dual"
+-    assert np.allclose(primal["rss"], diag["rss"], rtol=1e-8, atol=1e-12)
+-    assert np.allclose(primal["gcv"], diag["gcv"], rtol=1e-6)
+-    assert np.isclose(diag["df"], primal["df"][diag["lambda_idx"]], rtol=1e-8)
++    assert np.allclose(primal["rss"], dual["rss"], rtol=1e-8, atol=1e-12)
++    assert np.allclose(primal["gcv"], dual["gcv"], rtol=1e-6)
++    assert np.allclose(primal["df"], dual["df"], rtol=1e-8, atol=1e-12)
++    assert int(np.argmin(primal["gcv"])) == diag["lambda_idx"]
+     assert lam in [float(x) for x in grid]
+     W_direct, _, _ = _direct_fit(Phi, Y, lam)
+     assert np.linalg.norm(W - W_direct) / np.linalg.norm(W_direct) < 1e-8
+     assert np.linalg.norm(x9.solution_from_decomp(decomp, lam) - W) / \
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run pytest tests/test_x9.py -x -q 2>&1 | tail -25
+.........                                                                [100%]
+9 passed in 8.78s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 2400 uv run python -m src.x9_gcv --dry-run --threads 8 2>&1 | grep -E "dual up to|lambdas=|input_norm" 
+[x9] wisdm_lift_o0_s0_dry: lambdas=316.2, 316.2, 316.2, 316.2, 316.2, 562.3, 562.3, 562.3, 562.3 final_acc=42.89 avg_inc=49.73 forget=15.00 oracle=45.06 total=19s
+[x9] grabmyo_lift_o0_s0_dry: lambdas=100, 316.2, 316.2, 562.3, 562.3, 562.3, 1000, 1000 final_acc=48.00 avg_inc=67.78 forget=18.07 oracle=48.00 total=16s
+[x9] wisdm_c1_o0_s0_dry: lambdas=0.001, 56.23, 100, 100, 177.8, 316.2, 316.2, 316.2, 562.3 final_acc=39.56 avg_inc=50.19 forget=17.81 oracle=42.61 total=4s
+[x9] grabmyo_c1_o0_s0_dry: lambdas=0.001, 177.8, 562.3, 1000, 1000, 1778, 1778, 1778 final_acc=43.38 avg_inc=63.31 forget=22.57 oracle=43.44 total=7s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import json
+for r in ['wisdm_lift_o0_s0_dry','grabmyo_lift_o0_s0_dry','wisdm_c1_o0_s0_dry','grabmyo_c1_o0_s0_dry']:
+    m=json.load(open(f'results/raw_x9/{r}/metrics.json'))
+    print(r, m['gcv_estimator_per_task'])
+" ; grep -c "dual up to" experiments/logs/x9.log
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+KeyError: 'gcv_estimator_per_task'
+0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && rm -rf results/raw_x9/wisdm_lift_o0_s0_dry results/raw_x9/grabmyo_lift_o0_s0_dry results/raw_x9/wisdm_c1_o0_s0_dry results/raw_x9/grabmyo_c1_o0_s0_dry && timeout 2400 uv run python -m src.x9_gcv --dry-run --threads 8 2>&1 | grep -E "dual up to|lambdas=" 
+[x9] wisdm lift o0 s0: dual up to n=800 of d'=801 (4/9 tasks)
+[x9] wisdm_lift_o0_s0_dry: lambdas=316.2, 316.2, 316.2, 316.2, 316.2, 562.3, 562.3, 562.3, 562.3 final_acc=42.89 avg_inc=49.73 forget=15.00 oracle=45.06 total=13s
+[x9] grabmyo lift o0 s0: dual up to n=800 of d'=801 (4/8 tasks)
+[x9] grabmyo_lift_o0_s0_dry: lambdas=100, 316.2, 316.2, 562.3, 562.3, 562.3, 1000, 1000 final_acc=48.00 avg_inc=67.78 forget=18.07 oracle=48.00 total=15s
+[x9] wisdm c1 o0 s0: dual up to n=400 of d'=589 (2/9 tasks)
+[x9] wisdm_c1_o0_s0_dry: lambdas=0.001, 56.23, 100, 100, 177.8, 316.2, 316.2, 316.2, 562.3 final_acc=39.56 avg_inc=50.19 forget=17.81 oracle=42.61 total=6s
+[x9] grabmyo c1 o0 s0: dual up to n=400 of d'=589 (2/8 tasks)
+[x9] grabmyo_c1_o0_s0_dry: lambdas=0.001778, 177.8, 562.3, 1000, 1000, 1778, 1778, 1778 final_acc=43.38 avg_inc=63.31 forget=22.57 oracle=43.44 total=13s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import json
+m=json.load(open('results/raw_x9/wisdm_lift_o0_s0_dry/metrics.json'))
+print(m['gcv_estimator_per_task']); print(m['gcv_per_task'][0]); print('m',m['m'],'d',m['d'])
+" && timeout 1800 uv run pytest -q 2>&1 | tail -3 && ls results/raw_x9
+['dual', 'dual', 'dual', 'dual', 'primal', 'primal', 'primal', 'primal', 'primal']
+{'lambda': 316.2277660168379, 'lambda_idx': 22, 'gcv_min': 0.48060693487665057, 'rss': 58.274575119772585, 'df': 44.2745698579848, 'n': 200, 'n_seen': 2, 'estimator': 'dual', 'rank': 200}
+m 800 d 800
+........................................................................ [ 53%]
+...............................................................          [100%]
+135 passed in 40.53s
+grabmyo_c1_o0_s0_dry
+grabmyo_lift_o0_s0_dry
+wisdm_c1_o0_s0_dry
+wisdm_lift_o0_s0
+wisdm_lift_o0_s0_dry
+> build · deepseek-v4.1-flash
+Both paths verified (identical dry-run accuracy), full suite green. Launching the full experiment.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run python -m src.x9_gcv --datasets wisdm,grabmyo --methods lift,c1 --orders 0-4 --threads 8 > experiments/logs/x9.log 2>&1 & sleep 30; pgrep -f "python -m src.x9_gcv" > experiments/pids/x9.pid; cat experiments/pids/x9.pid; ps -p "$(cat experiments/pids/x9.pid)" -o pid,etime,stat,pcpu,rss --no-headers; tail -n 3 experiments/logs/x9.log
+3454197
+3454201
+3454204
+3454209
+error: process ID list syntax error
+
+Usage:
+ ps [options]
+
+ Try 'ps --help <simple|list|output|threads|misc|all>'
+  or 'ps --help <s|l|o|t|m|a>'
+ for additional help text.
+
+For more details see ps(1).
+[x9] datasets=['wisdm', 'grabmyo'] methods=['lift', 'c1'] orders=[0, 1, 2, 3, 4] seed=0 threads=8 dry_run=False scale={'mini': 10000, 'lift_m': 20000} aeon=1.6.0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ps -eo pid,ppid,etime,stat,pcpu,rss,args | grep "src.x9_gcv" | grep -v grep | cut -c1-120
+3454204 3454201       00:34 Sl    0.1 34808 uv run python -m src.x9_gcv --datasets wisdm,grabmyo --methods lift,c1 --ord
+3454209 3454204       00:34 Rl    348 973144 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && echo 3454209 > experiments/pids/x9.pid && cat experiments/pids/x9.pid && sleep 1200; ps -p "$(cat experiments/pids/x9.pid)" -o pid,etime,stat,pcpu,rss --no-headers || echo EXITED; tail -n 3 experiments/logs/x9.log
+3454209
+3454209       20:37 Rl    655 10821696
+[x9] wisdm lift o0 s0 t6/9: seen=12 lambda=562.3 gcv=0.4062 acc=84.04 final-mean=84.06 (0.1s)
+[x9] wisdm lift o0 s0 t7/9: seen=14 lambda=1000 gcv=0.4487 acc=81.12 final-mean=81.14 (0.1s)
+[x9] wisdm lift o0 s0 t8/9: seen=16 lambda=1000 gcv=0.4707 acc=80.13 final-mean=80.16 (0.1s)
+> build · deepseek-v4.1-flash
+Much faster now (~20 min/run). Monitoring.

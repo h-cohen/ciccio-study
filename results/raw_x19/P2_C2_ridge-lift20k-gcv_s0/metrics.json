@@ -1,0 +1,24 @@
+{
+  "run_id": "P2_C2_ridge-lift20k-gcv_s0",
+  "part": "P2",
+  "dataset": "grabmyo",
+  "variant": "C2",
+  "features": "C2",
+  "calibration": "C2",
+  "head": "ridge-lift20k-gcv",
+  "order": 0,
+  "seed": 0,
+  "val_acc": 67.23568281938326,
+  "test_acc": 66.17109634551494,
+  "final_acc": null,
+  "lambda": 31622.776601683792,
+  "retained_mib": 812.07275390625,
+  "time_sec": 4546.442301213741,
+  "n_kernels": 10000,
+  "d_lift": 20000,
+  "gpu": {
+    "device": "cuda:0",
+    "uuid": "GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57"
+  },
+  "timestamp": "2026-11-27T04:15:30"
+}

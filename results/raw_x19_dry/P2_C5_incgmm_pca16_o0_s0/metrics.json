@@ -1,0 +1,59 @@
+{
+  "run_id": "P2_C5_incgmm_pca16_o0_s0",
+  "part": "P2",
+  "dataset": "grabmyo",
+  "variant": "C5",
+  "features": "C5",
+  "calibration": "C5",
+  "head": "gmm-full-K16-pca16",
+  "order": 0,
+  "seed": 0,
+  "val_acc": 16.5,
+  "test_acc": 16.280997472197296,
+  "final_acc": 16.280997472197296,
+  "pooled_acc": 16.0,
+  "avg_inc_acc": 32.43235719162414,
+  "forgetting": 8.126677858198756,
+  "retained_mib": 0.3329315185546875,
+  "time_sec": 1.2345410399138927,
+  "n_kernels": 20000,
+  "d": 16,
+  "gpu": {
+    "device": "cpu"
+  },
+  "task_classes": [
+    [
+      13,
+      11
+    ],
+    [
+      0,
+      12
+    ],
+    [
+      14,
+      2
+    ],
+    [
+      10,
+      7
+    ],
+    [
+      1,
+      9
+    ],
+    [
+      8,
+      4
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      3,
+      15
+    ]
+  ],
+  "timestamp": "2026-11-27T00:54:14"
+}

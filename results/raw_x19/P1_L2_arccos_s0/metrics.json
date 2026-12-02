@@ -1,0 +1,23 @@
+{
+  "run_id": "P1_L2_arccos_s0",
+  "part": "P1",
+  "dataset": "grabmyo",
+  "variant": "L2",
+  "features": "L2",
+  "calibration": "data_free_b",
+  "head": "arccos-ridge",
+  "order": 0,
+  "seed": 0,
+  "val_acc": 84.69162995594714,
+  "test_acc": 84.42691029900332,
+  "final_acc": null,
+  "lambda": 0.001,
+  "retained_mib": 1150.2568969726562,
+  "time_sec": 3491.425322175026,
+  "n_kernels": 10000,
+  "d": 10406,
+  "gpu": {
+    "device": "cpu"
+  },
+  "timestamp": "2026-11-27T01:53:45"
+}

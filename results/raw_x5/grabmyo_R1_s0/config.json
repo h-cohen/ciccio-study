@@ -1,0 +1,20 @@
+{
+  "run_id": "grabmyo_R1_s0",
+  "dataset": "grabmyo",
+  "probe": "R1",
+  "base_probe": null,
+  "seed": 0,
+  "dry_run": false,
+  "threads": 16,
+  "d": 23520,
+  "m": null,
+  "n_kernels_per_series": 840,
+  "n_series": 28,
+  "per_channel_d": 840,
+  "n_fit": 28888,
+  "n_val": 3632,
+  "n_test": 12040,
+  "input_norm": "identity",
+  "feature_rule": "univariate MiniRocket per input series, concatenated",
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes"
+}

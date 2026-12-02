@@ -1,0 +1,61 @@
+{
+  "run_id": "grabmyo_x4q3_rnd512_h3d_s0",
+  "exp_id": "x14_nonlinear_heads",
+  "mode": "offline",
+  "report_group": "grabmyo|x4q3|rnd|h3d",
+  "dataset": "grabmyo",
+  "features": "x4q3",
+  "proj": "rnd",
+  "p": 512,
+  "family": "h3d",
+  "head_tag": "H3-diag-K16",
+  "spec": {
+    "kind": "h3",
+    "cov": "diag",
+    "K": 16,
+    "seed": 0,
+    "max_iter": 15
+  },
+  "val_acc": 51.10132158590308,
+  "test_acc": 52.308970099667775,
+  "macro_test": 52.307337582294934,
+  "retained_mib": 21.7548828125,
+  "time_sec": 12.10496250167489,
+  "sweep_sec": 1009.4729681648314,
+  "grid_n": 69,
+  "n_classes": 16,
+  "d": 10626,
+  "n_fit": 28888,
+  "seed": 0,
+  "gpu": {
+    "cuda_ordinal": 0,
+    "smi_index": 0,
+    "gpu_name": "NVIDIA GeForce RTX 2080 Ti",
+    "gpu_used_mib_before": 180,
+    "vram_free_mib": 10491,
+    "vram_total_mib": 10824,
+    "uuid": "69e42c2d-27a4-ff64-073e-f3f6941027b1",
+    "torch_version": "2.5.1+cu121",
+    "torch_cuda": "12.1"
+  },
+  "dry_run": false,
+  "feature_meta": {
+    "features": "x4q3",
+    "dataset": "grabmyo",
+    "base_probe": "Q3",
+    "block_dims": {
+      "mini": 9996,
+      "n_kernels": 10000,
+      "n_input_channels": 84,
+      "classic": 224,
+      "cov": 406
+    },
+    "source": "x4 Q3",
+    "d": 10626,
+    "build_sec": 458.5363900773227,
+    "cache": "hit",
+    "cache_dir": "/mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0",
+    "git_hash_now": "fc95230873f3f2ad8c1cd407f25469c0fd287a40"
+  },
+  "timestamp": "2026-11-26T22:03:51"
+}

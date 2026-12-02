@@ -1,0 +1,612 @@
+[0m
+> build · mimo-v2.6-pro
+[0m✱ [0mGlob "experiments/**/x13*" [90m4 matches[0m
+[0m✱ [0mGlob "**/x13*" [90m10 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/specs/x13_novel.md 
+[0m✱ [0mGlob "experiments/logs/*" [90m0 matches[0m
+> build · mimo-v2.6-pro
+[0m✱ [0mGlob "experiments/**" [90m100 matches[0m
+[0m✱ [0mGlob "**/x13*.log*" [90m2 matches[0m
+[0m→ [0mRead experiments/reports/x13_report.md 
+> build · mimo-v2.6-pro
+[0m$ [0mls experiments/ ; wc -l experiments/agent_logs/x13.log experiments/agent_logs/x13_audit.log experiments/reports/x13_report.md
+agent_logs
+logs
+pids
+reports
+results.jsonl
+reviews
+specs
+  6792 experiments/agent_logs/x13.log
+    12 experiments/agent_logs/x13_audit.log
+    39 experiments/reports/x13_report.md
+  6843 total
+[0m$ [0mgit log --oneline -n 20 -- src/x13_probe.py src/x13_minirocket.py src/x13_heads.py src/x13_report.py scripts/x13_launch.sh experiments/reports/x13_report.md
+(no output)
+> build · mimo-v2.6-pro
+[0m$ [0mtail -n 60 experiments/agent_logs/x13.log
+ref64 val [72.86, 72.86, 71.43, 72.86, 78.57] test [67.78, 68.89, 64.44, 65.56, 71.11]
+> build · deepseek-v4.1-flash
+The lift Gram had a bias-column bug (found via a float64 reference check). Fixing and re-running all lift/ensemble runs:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && rm -f scratch_dbg.py scratch_check_width.py scratch_check_lift.py; cat > /tmp/opencode/waveR1.sh <<'EOF'
+launch n1_ppv_lift 0 --probe N1 --dataset grabmyo --variant base --pooling ppv --head lift --M 20000 --threads 8 --notes "rerun after lift Gram bias fix"
+launch n1_ppvmax_lift 2 --probe N1 --dataset grabmyo --variant base --pooling ppv+max --head lift --M 20000 --threads 8 --notes "rerun after lift Gram bias fix"
+launch n1_ppvmpv_lift 4 --probe N1 --dataset grabmyo --variant base --pooling ppv+mpv --head lift --M 20000 --threads 8 --notes "rerun after lift Gram bias fix"
+launch n1_all4_lift 5 --probe N1 --dataset grabmyo --variant base --pooling ppv+max+mpv+lspv --head lift --M 20000 --threads 8 --notes "rerun after lift Gram bias fix"
+EOF
+WAVE=/tmp/opencode/waveR1.sh bash scripts/x13_wave.sh 2>&1 | tail -n 8
+launched n1_ppv_lift gpu=0 pid=4175929
+launched n1_ppvmax_lift gpu=2 pid=4175930
+launched n1_ppvmpv_lift gpu=4 pid=4175931
+launched n1_all4_lift gpu=5 pid=4175932
+--- subwave done (failed=0) ---
+--- all waves done ---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -E "^\| N1" experiments/reports/x13_report.md; for i in 0 2 4 5; do echo -n "cuda$i "; nvidia-smi -i $(case $i in 0) echo 0;; 2) echo 2;; 4) echo 6;; 5) echo 7;; esac) --query-gpu=memory.used --format=csv,noheader; done
+| N1 | grabmyo | base | ppv+max+mpv+lspv | lift20k | 39984 | 69.03 | 69.56 | 1e+04 | 1526 | 315s |
+| N1 | grabmyo | base | ppv+max+mpv+lspv | ridge | 39984 | 64.56 | 64.88 | 3.16e+04 | 6099 | 182s |
+| N1 | grabmyo | base | ppv+max | lift20k | 19992 | 71.53 | 71.35 | 3.16e+03 | 1526 | 128s |
+| N1 | grabmyo | base | ppv+max | ridge | 19992 | 62.94 | 63.50 | 3.16e+03 | 1525 | 125s |
+| N1 | grabmyo | base | ppv+mpv | lift20k | 19992 | 71.97 | 72.52 | 3.16e+03 | 1526 | 191s |
+| N1 | grabmyo | base | ppv+mpv | ridge | 19992 | 64.12 | 65.32 | 1e+04 | 1525 | 114s |
+| N1 | grabmyo | base | ppv | lift20k | 9996 | 70.51 | 70.43 | 3.16e+03 | 1526 | 58s |
+| N1 | grabmyo | base | ppv | ridge | 9996 | 62.56 | 63.75 | 3.16e+03 | 381 | 56s |
+cuda0 180 MiB
+cuda2 4 MiB
+cuda4 4 MiB
+cuda5 4 MiB
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat > /tmp/opencode/waveR2.sh <<'EOF'
+launch n4_ens2 0 --probe N4 --dataset grabmyo --variant base --pooling ppv+max --head ens --K 2 --M 20000 --threads 8 --notes "rerun after lift Gram bias fix"
+launch n4_ens4 2 --probe N4 --dataset grabmyo --variant base --pooling ppv+max --head ens --K 4 --M 20000 --threads 8 --notes "rerun after lift Gram bias fix"
+launch n6_bestpool_w160k 4 --probe N6 --dataset grabmyo --variant base --pooling ppv+mpv --extras none --head width --M 160000 --threads 8 --notes "best N1 pooling (ppv+mpv, 71.97 val) x best head"
+launch wisdm_base_ens8 5 --probe W --dataset wisdm --variant base --pooling ppv+max --extras none --head ens --K 8 --M 20000 --threads 8 --notes "rerun after lift Gram bias fix"
+EOF
+WAVE=/tmp/opencode/waveR2.sh bash scripts/x13_wave.sh 2>&1 | tail -n 8
+launched n4_ens2 gpu=0 pid=4183438
+launched n4_ens4 gpu=2 pid=4183439
+launched n6_bestpool_w160k gpu=4 pid=4183440
+launched wisdm_base_ens8 gpu=5 pid=4183441
+--- subwave done (failed=0) ---
+--- all waves done ---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -E "^\| (N4|N6|W) " experiments/reports/x13_report.md
+| N4 | grabmyo | base | ppv+max | ens2x20k | 19992 | 73.40 | 73.66 | 3.16e+03 | 3052 | 264s |
+| N4 | grabmyo | base | ppv+max | ens4x20k | 19992 | 74.56 | 75.19 | 1e+03 | 6104 | 414s |
+| N4 | grabmyo | base | ppv+max | ens8x20k | 19992 | 75.63 | 76.33 | 1e+03 | 12208 | 462s |
+| N4 | grabmyo | base | ppv+max | width160k | 19992 | 78.30 | 77.43 | 1e+04 | 3183 | 329s |
+| N4 | grabmyo | base | ppv+max | width40k | 19992 | 73.57 | 73.80 | 1e+04 | 3183 | 135s |
+| N4 | grabmyo | base | ppv+max | width80k | 19992 | 75.41 | 75.26 | 1e+04 | 3183 | 252s |
+| N6 | grabmyo | base | ppv+mpv | width160k | 19992 | 79.27 | 78.70 | 1e+04 | 3183 | 624s |
+| N6 | grabmyo | desc+bandpower+fbcov | ppv+max | width160k | 21840 | 76.13 | 76.27 | 1e+04 | 3183 | 396s |
+| N6 | grabmyo | desc+fbcov | ppv+max | lift20k | 21616 | 69.66 | 70.17 | 1e+04 | 1526 | 232s |
+| W | wisdm | base | ppv+max | ens8x20k | 19992 | 84.01 | 84.15 | 316 | 12208 | 635s |
+| W | wisdm | base | ppv+max | width160k | 19992 | 85.21 | 85.40 | 316 | 807 | 1393s |
+| W | wisdm | desc+bandpower+fbcov | ppv+max | width160k | 20040 | 85.21 | 85.17 | 1 | 807 | 307s |
+| W | wisdm | desc+fbcov | ppv+max | width160k | 20016 | 84.93 | 85.38 | 1e+03 | 807 | 1393s |
+> build · deepseek-v4.1-flash
+[0m$ [0mls -la experiments/logs/ | head -n 30; git status --short | head -n 40
+total 444
+drwxrwxr-x 2 hadar hadar  4096 Nov 26 21:51 .
+drwxrwxr-x 8 hadar hadar  4096 Nov 26 04:22 ..
+-rw-rw-r-- 1 hadar hadar 24939 Nov 25 19:47 anchor_uwave.log
+-rw-rw-r-- 1 hadar hadar 11036 Nov 26 05:38 sweep_c2.log
+-rw-rw-r-- 1 hadar hadar   219 Nov 26 04:36 sweep_c3.log
+-rw-rw-r-- 1 hadar hadar 13469 Nov 26 01:04 sweep_n1.log
+-rw-rw-r-- 1 hadar hadar   885 Nov 26 18:55 x10b.log
+-rw-rw-r-- 1 hadar hadar  1170 Nov 26 16:07 x10.log
+-rw-rw-r-- 1 hadar hadar   535 Nov 26 21:49 x11.log
+-rw-rw-r-- 1 hadar hadar   668 Nov 26 19:19 x12_arccos.log
+-rw-rw-r-- 1 hadar hadar   182 Nov 26 18:33 x12_featcache.log
+-rw-rw-r-- 1 hadar hadar   671 Nov 26 19:05 x12_lift.log
+-rw-rw-r-- 1 hadar hadar   618 Nov 26 18:36 x12_ridge.log
+-rw-rw-r-- 1 hadar hadar  1108 Nov 26 19:47 x13_build_all_grabmyo.log
+-rw-rw-r-- 1 hadar hadar  1039 Nov 26 19:34 x13_build_base_grabmyo.log
+-rw-rw-r-- 1 hadar hadar   336 Nov 26 20:15 x13_build_base_wisdm.log
+-rw-rw-r-- 1 hadar hadar  1116 Nov 26 20:21 x13_build_desc_grabmyo.log
+-rw-rw-r-- 1 hadar hadar   853 Nov 26 20:18 x13_build_desc_wisdm.log
+-rw-rw-r-- 1 hadar hadar  1074 Nov 26 19:47 x13_build_spat_grabmyo.log
+-rw-rw-r-- 1 hadar hadar  1073 Nov 26 19:34 x13_build_spec_grabmyo.log
+-rw-rw-r-- 1 hadar hadar   644 Nov 26 21:39 x13_n1_all4_lift.log
+-rw-rw-r-- 1 hadar hadar   645 Nov 26 19:54 x13_n1_all4_ridge.log
+-rw-rw-r-- 1 hadar hadar   614 Nov 26 21:35 x13_n1_ppv_lift.log
+-rw-rw-r-- 1 hadar hadar   625 Nov 26 21:36 x13_n1_ppvmax_lift.log
+-rw-rw-r-- 1 hadar hadar   622 Nov 26 19:56 x13_n1_ppvmax_ridge.log
+-rw-rw-r-- 1 hadar hadar   625 Nov 26 21:37 x13_n1_ppvmpv_lift.log
+-rw-rw-r-- 1 hadar hadar   623 Nov 26 19:56 x13_n1_ppvmpv_ridge.log
+-rw-rw-r-- 1 hadar hadar   598 Nov 26 19:36 x13_n1_ppv_ridge.log
+-rw-rw-r-- 1 hadar hadar   628 Nov 26 19:58 x13_n2_spec_lift.log
+ M .gitignore
+ M paper/tab_drift.tex
+ M paper/tab_main.tex
+ M paper/tab_memory.tex
+ M pyproject.toml
+ M research_log.md
+ M uv.lock
+?? DECISIONS.md
+?? cache/
+?? experiments/agent_logs/
+?? experiments/reports/.x13_report.lock
+?? experiments/reports/verify_tsacl_trace.md
+?? experiments/reports/x10b_report.md
+?? experiments/reports/x10b_report_dry.md
+?? experiments/reports/x11_report.md
+?? experiments/reports/x11_report_dry.md
+?? experiments/reports/x12_report.md
+?? experiments/reports/x13_report.md
+?? experiments/reports/x16_stage1_dry.md
+?? experiments/reports/x16_stage1_dry.md.lock
+?? experiments/reports/x2_report.md
+?? experiments/reports/x3_report.md
+?? experiments/reports/x4_report.md
+?? experiments/reports/x5_report.md
+?? experiments/reports/x6_report.md
+?? experiments/reports/x7_report.md
+?? experiments/reports/x8_report.md
+?? experiments/reports/x9_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o0_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o1_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o2_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o3_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o0_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o1_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o2_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o3_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o4_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o0_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o1_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o2_report.md
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "73\.29|74\.65|81\.95|bias-column|bias col|Gram bias|bias fix" [90min experiments/agent_logs/x13.log · 18 matches[0m
+[0m✱ [0mGrep "def |class |seed|logspace|lambda|val|test" [90min src/x13_heads.py · 60 matches[0m
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "Gram|bias" [90min experiments/agent_logs/x13.log · 58 matches[0m
+[0m$ [0msed -n '6650,6740p' experiments/agent_logs/x13.log
+G vs A(f32) max abs 3925.41162109375 A scale 400.0
+eig min/max ref 3.5451523481641445 4432.082963863219
+eig min/max my  -22176.251387607703 25644.067878286565
+W my vs ref 0.6245751278595253 W scale 0.6249843753906148
+C vs Bref 3.223429553500523e-05 Bref scale 250.0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat >> scratch_dbg.py <<'EOF'
+
+print("--- blocks ---")
+print("G[:M,:M] vs A max", float((G[:M, :M] - A32[:M, :M]).abs().max()))
+print("G[:M,M]  max", float(G[:M, M].abs().max()))
+print("A[:M,M]  max", float(A32[:M, M].abs().max()))
+print("colsum std", float(torch.from_numpy(Lstd.cpu().numpy()).sum(0).abs().max()))
+print("rowsum Lstd mean", float(Lstd.sum(1).abs().mean()))
+EOF
+CUDA_VISIBLE_DEVICES=2 timeout 300 uv run --project gpu python scratch_dbg.py 2>&1 | grep -v NVML | grep -v warnings.warn | tail -n 6
+--- blocks ---
+G[:M,:M] vs A max 0.0003662109375
+G[:M,M]  max 3925.41162109375
+A[:M,M]  max 3.0375701953744283e-13
+colsum std 4.506111145019531e-05
+rowsum Lstd mean 20.652484893798828
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n '/def solve_lift_ridge/,/w, U, t_eigh/p' src/gpu_ridge.py
+def solve_lift_ridge(Z_fit, Y, Z_val, y_val, Z_tst, y_tst, R, lambdas,
+                     device) -> dict:
+    """relu(Z R) -> standardise -> ridge (primal).  Two lift passes for stats."""
+    t_start = time.perf_counter()
+    lambdas = np.asarray(lambdas, dtype=np.float64)
+    n, d = Z_fit.shape
+    m = int(R.shape[1])
+    k = Y.shape[1]
+    assert R.shape == (d, m) and m + 1 <= n
+
+    t0 = time.perf_counter()
+    Zf = _to_gpu(Z_fit, device)
+    Rg = _to_gpu(R, device)
+    mean, std = lift_stats(Zf, Rg)
+    t_stats = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
+    G = torch.zeros((m + 1, m + 1), dtype=torch.float32, device=device)
+    C = torch.zeros((m + 1, k), dtype=torch.float32, device=device)
+    bias = torch.zeros(m, dtype=torch.float32, device=device)
+    for i in range(0, n, LIFT_CHUNK):
+        j = min(i + LIFT_CHUNK, n)
+        L = torch.relu(_gemm(Zf[i:j], Rg))
+        L = (L - mean.to(torch.float32)) / std.to(torch.float32)
+        G[:m, :m] += _gemm(L.T, L)
+        C[:m] += _gemm(L.T, _to_gpu(Y[i:j], device))
+        bias += L.sum(dim=0)             # Gram row/col of the bias feature 1
+        del L
+    G[:m, m] = bias
+    G[m, :m] = bias
+    G[m, m] = float(n)
+    C[m] = _to_gpu(Y.sum(axis=0), device)
+    t_lift = time.perf_counter() - t0
+
+    src = check_sources(G)
+    plan = eigh_plan(int(G.shape[0]), device)
+    w, U, t_eigh = _eigh(G, plan)
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x13_heads.py
+Index: src/x13_heads.py
+===================================================================
+--- src/x13_heads.py
++++ src/x13_heads.py
+@@ -202,9 +202,9 @@
+     L.div_(std32)
+     t0 = time.perf_counter()
+     G = torch.zeros((m + 1, m + 1), dtype=torch.float32, device=device)
+     G[:m, :m] = L.T @ L
+-    G[:m, m] = G[:m, :m].sum(dim=1)
++    G[:m, m] = L.sum(dim=0)          # Gram row/col of the bias feature 1
+     G[m, :m] = G[:m, m]
+     G[m, m] = float(n)
+     Yg = torch.from_numpy(np.ascontiguousarray(Y, dtype=np.float32)).to(device)
+     C = torch.zeros((m + 1, Yg.shape[1]), dtype=torch.float32, device=device)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && CUDA_VISIBLE_DEVICES=2 timeout 300 uv run --project gpu python scratch_check_lift.py 2>&1 | grep -v NVML | grep -v warnings.warn | tail -n 4
+x13   val [72.86, 72.86, 71.43, 72.86, 78.57] test 71.111
+x12   val [72.86, 72.86, 71.43, 72.86, 78.57] test 71.111
+ref64 val [72.86, 72.86, 71.43, 72.86, 78.57] test [67.78, 68.89, 64.44, 65.56, 71.11]
+> build · deepseek-v4.1-flash
+The lift Gram had a bias-column bug (found via a float64 reference check). Fixing and re-running all lift/ensemble runs:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && rm -f scratch_dbg.py scratch_check_width.py scratch_check_lift.py; cat > /tmp/opencode/waveR1.sh <<'EOF'
+launch n1_ppv_lift 0 --probe N1 --dataset grabmyo --variant base --pooling ppv --head lift --M 20000 --threads 8 --notes "rerun after lift Gram bias fix"
+launch n1_ppvmax_lift 2 --probe N1 --dataset grabmyo --variant base --pooling ppv+max --head lift --M 20000 --threads 8 --notes "rerun after lift Gram bias fix"
+launch n1_ppvmpv_lift 4 --probe N1 --dataset grabmyo --variant base --pooling ppv+mpv --head lift --M 20000 --threads 8 --notes "rerun after lift Gram bias fix"
+launch n1_all4_lift 5 --probe N1 --dataset grabmyo --variant base --pooling ppv+max+mpv+lspv --head lift --M 20000 --threads 8 --notes "rerun after lift Gram bias fix"
+> build · mimo-v2.6-pro
+Now let me look at the code: how seeds/splits/lambda selection are handled, and how the memory column is computed.
+[0m✱ [0mGrep "mem|seed|split|n_fit|select_lambda|test" [90min src/x13_probe.py · 50 matches[0m
+[0m✱ [0mGrep "mem|seed|n_fit|def solve_width|def width|def solve_lift_ensemble|seeds =" [90min src/x13_heads.py · 32 matches[0m
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "seeds|retained_mib|head ==|elif args.head|args.K" [90min src/x13_probe.py · 15 matches[0m
+[0m→ [0mRead src/x13_heads.py [90m[offset=185, limit=85][0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead src/x13_heads.py [90m[limit=45, offset=333][0m
+[0m→ [0mRead src/x13_probe.py [90m[limit=25, offset=355][0m
+> build · mimo-v2.6-pro
+[0m$ [0mgrep -h "n_fit\|seed\|cache\|lambda" experiments/logs/x13_n4_ens2.log experiments/logs/x13_wisdm_base_ens8.log 2>/dev/null | head -n 20; ls experiments/logs/ | grep x13 | head -n 40
+[x13] features=base+ppv+max d=19992 n=28888/3632/12040 cache=hit feat_time=0.0s
+[x13ens] member 1/2 seed=0 val=71.53 lam=3.16e+03
+[x13ens] member 2/2 seed=1 val=71.31 lam=3.16e+03
+[x13] features=base+ppv+max d=19992 n=14542/1832/6062 cache=hit feat_time=0.0s
+[x13ens] member 1/8 seed=0 val=79.97 lam=316
+[x13ens] member 2/8 seed=1 val=81.00 lam=316
+[x13ens] member 3/8 seed=2 val=80.90 lam=316
+[x13ens] member 4/8 seed=3 val=79.59 lam=316
+[x13ens] member 5/8 seed=4 val=79.86 lam=316
+[x13ens] member 6/8 seed=5 val=80.02 lam=1e+03
+[x13ens] member 7/8 seed=6 val=81.06 lam=316
+[x13ens] member 8/8 seed=7 val=80.46 lam=1e+03
+x13_build_all_grabmyo.log
+x13_build_base_grabmyo.log
+x13_build_base_wisdm.log
+x13_build_desc_grabmyo.log
+x13_build_desc_wisdm.log
+x13_build_spat_grabmyo.log
+x13_build_spec_grabmyo.log
+x13_n1_all4_lift.log
+x13_n1_all4_ridge.log
+x13_n1_ppv_lift.log
+x13_n1_ppvmax_lift.log
+x13_n1_ppvmax_ridge.log
+x13_n1_ppvmpv_lift.log
+x13_n1_ppvmpv_ridge.log
+x13_n1_ppv_ridge.log
+x13_n2_spec_lift.log
+x13_n2_spec_ridge.log
+x13_n3_spat_lift.log
+x13_n3_spat_ridge.log
+x13_n4_ens2.log
+x13_n4_ens4.log
+x13_n4_ens8.log
+x13_n4_width160k.log
+x13_n4_width40k.log
+x13_n4_width80k.log
+x13_n5_lda1024.log
+x13_n5_lda256.log
+x13_n5_lda512.log
+x13_n5_qda1024.log
+x13_n5_qda256.log
+x13_n5_qda512.log
+x13_n6_bestpool_w160k.log
+x13_n6_fbbp_w160k.log
+x13_n6_fb_lift20k.log
+x13_n6_fb_w160k.log
+x13_wave0.log
+x13_wisdm_base_ens8.log
+x13_wisdm_base_ppvmpv_w160k.log
+x13_wisdm_base_w160k.log
+x13_wisdm_desc_fbbp_w160k.log
+[0m$ [0mgrep -n "retained_mib\|n_fit" experiments/logs/x13_n4_width160k.log experiments/logs/x13_wisdm_base_w160k.log 2>/dev/null | head; grep -h -o '"n_fit": [0-9]*' cache/x13/*/*.json 2>/dev/null | sort | uniq -c | head
+(no output)
+> build · mimo-v2.6-pro
+[0m$ [0mhead -n 12 experiments/agent_logs/x13_audit.log
+[0m
+> build · mimo-v2.6-pro
+[0m✱ [0mGlob "experiments/**/x13*" [90m4 matches[0m
+[0m✱ [0mGlob "**/x13*" [90m10 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/specs/x13_novel.md 
+[0m✱ [0mGlob "experiments/logs/*" [90m0 matches[0m
+> build · mimo-v2.6-pro
+[0m✱ [0mGlob "experiments/**" [90m100 matches[0m
+[0m✱ [0mGlob "**/x13*.log*" [90m2 matches[0m
+[0m→ [0mRead experiments/reports/x13_report.md 
+> build · mimo-v2.6-pro
+[0m$ [0mgrep -o '"run_id": "[^"]*ens[^"]*"[^}]*' experiments/results.jsonl | head -n 8
+"run_id": "x13_N4_grabmyo_base_ppv+max_ens2x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T20:02:06", "gpu": 0, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null
+"run_id": "x13_N4_grabmyo_base_ppv+max_ens4x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T20:03:44", "gpu": 1, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null
+"run_id": "x13_N4_grabmyo_base_ppv+max_ens8x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T20:07:40", "gpu": 2, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null
+"run_id": "x13_W_wisdm_base_ppv+max_ens8x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T21:13:12", "gpu": 5, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null
+"run_id": "x13_N4_grabmyo_base_ppv+max_ens2x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T21:44:57", "gpu": 0, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null
+"run_id": "x13_N4_grabmyo_base_ppv+max_ens4x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T21:47:21", "gpu": 2, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null
+"run_id": "x13_W_wisdm_base_ppv+max_ens8x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T21:51:03", "gpu": 5, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "Edit src/x13|Edit scripts/x13|←  .Edit" [90min experiments/agent_logs/x13.log · 30 matches[0m
+[0m$ [0mgrep -o '"run_id": "x13_N4_grabmyo_base_ppv+max_ens2x20k_s0".*"notes": "[^"]*"' experiments/results.jsonl | sed 's/"params".*"metrics"/.../' | head -n 4
+"run_id": "x13_N4_grabmyo_base_ppv+max_ens2x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T20:02:06", "gpu": 0, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, ...: {"val_acc": 72.93502202643171, "test_acc": 73.28903654485049, "macro_test": 73.28762300090419, "lambda": 3162.2776601683795, "retained_mib": 3052.0629959106445}, "duration_sec": 129.16971625760198, "status": "ok", "notes": "N4 lift_ensemble_K2"
+"run_id": "x13_N4_grabmyo_base_ppv+max_ens2x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T21:44:57", "gpu": 0, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, ...: {"val_acc": 73.40308370044053, "test_acc": 73.66279069767442, "macro_test": 73.66111793958916, "lambda": 3162.2776601683795, "retained_mib": 3052.0629959106445}, "duration_sec": 264.482783138752, "status": "ok", "notes": "N4 lift_ensemble_K2"
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "←  .Edit |✗  .Edit " [90min experiments/agent_logs/x13.log · 0 matches[0m
+> build · mimo-v2.6-pro
+[0m$ [0mgrep -n "Edit src/\|Edit scripts/\|Write src/\|Write scripts/" experiments/agent_logs/x13.log | awk -F: '$1 > 5400' | head -n 20
+5436:[0m← [0mEdit src/x13_probe.py
+5454:[0m← [0mEdit src/x13_probe.py
+5501:[0m← [0mEdit src/x13_probe.py
+5534:[0m← [0mEdit src/x13_probe.py
+5745:[0m← [0mEdit src/x13_probe.py
+5829:[0m← [0mEdit src/x13_probe.py
+5991:[0m← [0mEdit src/x13_report.py
+6016:[0m← [0mEdit src/x13_report.py
+6091:[0m← [0mEdit src/x13_report.py
+6175:[0m← [0mEdit src/x13_report.py
+6712:[0m← [0mEdit src/x13_heads.py
+> build · mimo-v2.6-pro
+[0m$ [0msed -n '5436,5470p;5501,5515p' experiments/agent_logs/x13.log
+[0m← [0mEdit src/x13_probe.py
+Index: src/x13_probe.py
+===================================================================
+--- src/x13_probe.py
++++ src/x13_probe.py
+@@ -64,9 +64,9 @@
+ REPO_ROOT = Path(__file__).resolve().parents[1]
+ EXP_ID = "x13_novel"
+ POOL_BLOCKS = mr.POOLINGS
+ EXTRA_BLOCKS = ("bandpower", "fbcov")
+-VARIANTS = ("base", "spec", "spat", "all")
++VARIANTS = ("base", "spec", "spat", "all", "desc")
+ N_BANDS_POWER = 8
+ N_BANDS_FB = 4
+ LOG_EPS = 1e-6
+ SPLITS = ("fit", "val", "test")
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x13_probe.py
+Index: src/x13_probe.py
+===================================================================
+--- src/x13_probe.py
++++ src/x13_probe.py
+@@ -248,8 +248,12 @@
+     if variant in ("spat", "all"):
+         A.append(bipolar_channels(X))
+         extras["fbcov"] = (fbcov_features(X) if device is None
+                            else fbcov_features_gpu(X, device))
++    if variant == "desc":            # N6: descriptors only, base conv channels
++        extras["bandpower"] = band_powers(X)
++        extras["fbcov"] = (fbcov_features(X) if device is None
++                           else fbcov_features_gpu(X, device))
+     out = np.concatenate(A, axis=1).astype(np.float32)
+     assert out.ndim == 3 and np.isfinite(out).all()
+     return out, extras
+[0m← [0mEdit src/x13_probe.py
+Index: src/x13_probe.py
+===================================================================
+--- src/x13_probe.py
++++ src/x13_probe.py
+@@ -528,16 +528,22 @@
+               f"conv={meta.get('conv_channels')} "
+               f"extras={meta.get('extra_dims')} {t_feat:.1f}s", flush=True)
+         return {"run_id": f"build_{args.variant}_{args.dataset}", "build": True}
+ 
++    want = [s for s in args.extras.split(",") if s]
++    if args.extras.strip() == "none":
++        want = []
++    for b in want:
++        assert b in EXTRA_BLOCKS, b
+[0m$ [0msed -n '5534,5548p;5745,5760p;5829,5845p' experiments/agent_logs/x13.log
+[0m← [0mEdit src/x13_probe.py
+Index: src/x13_probe.py
+===================================================================
+--- src/x13_probe.py
++++ src/x13_probe.py
+@@ -463,8 +463,11 @@
+     p.add_argument("--probe", default="N1")
+     p.add_argument("--dataset", default="grabmyo")
+     p.add_argument("--variant", default="base", choices=VARIANTS)
+     p.add_argument("--pooling", default="ppv")
++    p.add_argument("--extras", default="all",
++                   help="comma list of cached descriptor blocks to append "
++                        "(bandpower,fbcov) or 'none'")
+     p.add_argument("--head", default="ridge",
+                    choices=("ridge", "lift", "ens", "width", "qda", "lda"))
+[0m← [0mEdit src/x13_probe.py
+Index: src/x13_probe.py
+===================================================================
+--- src/x13_probe.py
++++ src/x13_probe.py
+@@ -532,8 +532,10 @@
+               f"extras={meta.get('extra_dims')} {t_feat:.1f}s", flush=True)
+         return {"run_id": f"build_{args.variant}_{args.dataset}", "build": True}
+ 
+     want = [s for s in args.extras.split(",") if s]
++    if args.extras.strip() == "all":
++        want = list(EXTRA_BLOCKS)
+     if args.extras.strip() == "none":
+         want = []
+     for b in want:
+         assert b in EXTRA_BLOCKS, b
+[0m← [0mEdit src/x13_probe.py
+Index: src/x13_probe.py
+===================================================================
+--- src/x13_probe.py
++++ src/x13_probe.py
+@@ -562,10 +562,11 @@
+                 "ens": f"ens{args.K}x{args.M // 1000}k",
+                 "width": f"width{args.M // 1000}k" if args.M >= 1000
+                 else f"width{args.M}",
+                 "qda": f"qda{args.pca}", "lda": f"lda{args.pca}"}[args.head]
+-    run_id = (f"x13_{args.probe}_{args.dataset}_{args.variant}_"
+-              f"{args.pooling}_{head_tag}_s{args.seed}"
++    extras_tag = ("_" + "+".join(extras_used)) if extras_used else ""
++    run_id = (f"x13_{args.probe}_{args.dataset}_{args.variant}"
++              f"{extras_tag}_{args.pooling}_{head_tag}_s{args.seed}"
+               + ("_dry" if dry else ""))
+     run_dir = Path(args.results_dir) / "raw_x13" / run_id
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "features=base\+ppv\+max d=" [90min experiments/agent_logs/x13.log · 2 matches[0m
+[0m$ [0mgrep -n "launch n4_ens2\|launch n4_ens4\|launch n4_ens8\|launch wisdm_base_ens8\|launch n4_width\|launch n1_ppvmax_lift\|launch n1_ppv_lift" experiments/agent_logs/x13.log | head
+4602:launch n1_ppv_lift 1 --probe N1 --dataset grabmyo --variant base --pooling ppv --head lift --M 20000 --threads 8
+4604:launch n1_ppvmax_lift 7 --probe N1 --dataset grabmyo --variant base --pooling ppv+max --head lift --M 20000 --threads 8
+5109:launch n1_ppvmax_lift 1 --probe N1 --dataset grabmyo --variant base --pooling ppv+max --head lift --M 20000 --threads 8
+5382:launch n4_ens2 0 --probe N4 --dataset grabmyo --variant base --pooling ppv+max --head ens --K 2 --M 20000 --threads 8
+5383:launch n4_ens4 1 --probe N4 --dataset grabmyo --variant base --pooling ppv+max --head ens --K 4 --M 20000 --threads 8
+5384:launch n4_ens8 2 --probe N4 --dataset grabmyo --variant base --pooling ppv+max --head ens --K 8 --M 20000 --threads 8
+5385:launch n4_width40k 3 --probe N4 --dataset grabmyo --variant base --pooling ppv+max --head width --M 40000 --threads 8
+5386:launch n4_width80k 4 --probe N4 --dataset grabmyo --variant base --pooling ppv+max --head width --M 80000 --threads 8
+5387:launch n4_width160k 5 --probe N4 --dataset grabmyo --variant base --pooling ppv+max --head width --M 160000 --threads 8
+5782:launch wisdm_base_ens8 5 --probe W --dataset wisdm --variant base --pooling ppv+max --extras none --head ens --K 8 --M 20000 --threads 8
+> build · mimo-v2.6-pro
+One critical check remains — whether the GrabMyo `ens8x20k` row was rerun after the fix:
+[0m$ [0mgrep -n "ens8x20k\|x13_n4_ens8" experiments/agent_logs/x13.log | head -n 20
+5405:| N4 | grabmyo | base | ppv+max | ens8x20k | 19992 | 75.63 | 76.33 | 1e+03 | 12208 | 462s |
+5793:| W | wisdm | base | ppv+max | ens8x20k | 19992 | 82.21 | 81.95 | 1e+03 | 12208 | 1333s |
+5803:x13_W_wisdm_base_ppv+max_ens8x20k_s0
+5926:ok     x13_N4_grabmyo_base_ppv+max_ens8x20k_s0
+5938:ok     x13_W_wisdm_base_ppv+max_ens8x20k_s0
+5982:x13_W_wisdm_base_ppv+max_ens8x20k_s0
+5986:| W | wisdm | base | ppv+max | ens8x20k | 19992 | 82.21 | 81.95 | 1e+03 | 12208 | 1333s |
+6069:| N4 | grabmyo | base | ppv+max | ens8x20k | 19992 | 75.63 | 76.33 | 1e+03 | 12208 | 462s |
+6081:| W | wisdm | base | ppv+max | ens8x20k | 19992 | 82.21 | 81.95 | 1e+03 | 12208 | 1333s |
+6781:| N4 | grabmyo | base | ppv+max | ens8x20k | 19992 | 75.63 | 76.33 | 1e+03 | 12208 | 462s |
+6788:| W | wisdm | base | ppv+max | ens8x20k | 19992 | 84.01 | 84.15 | 316 | 12208 | 635s |
+6807:[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -n 5 experiments/logs/x13_n4_ens8.log; echo ===; tail -n 5 experiments/logs/x13_wisdm_base_ppvmpv_w160k.log
+[0m$ [0mgrep -o '"run_id": "x13_N4_grabmyo_base_ppv+max_ens8x20k_s0"[^}]*"timestamp": "[^"]*"' experiments/results.jsonl | head; grep -c "ens8x20k_s0" experiments/results.jsonl
+"run_id": "x13_N4_grabmyo_base_ppv+max_ens8x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T20:07:40"
+3
+> build · mimo-v2.6-pro
+The agent log is still growing — the x13 session may still be active. Let me check its latest state:
+[0m$ [0mwc -l experiments/agent_logs/x13.log; tail -n 40 experiments/agent_logs/x13.log
+6830 experiments/agent_logs/x13.log
+| W | wisdm | desc+fbcov | ppv+max | width160k | 20016 | 84.93 | 85.38 | 1e+03 | 807 | 1393s |
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat > /tmp/opencode/waveR3.sh <<'EOF'
+launch n4_ens8 0 --probe N4 --dataset grabmyo --variant base --pooling ppv+max --head ens --K 8 --M 20000 --threads 8 --notes "rerun after lift Gram bias fix"
+launch n6_fb_lift20k 2 --probe N6 --dataset grabmyo --variant desc --pooling ppv+max --extras fbcov --head lift --M 20000 --threads 8 --notes "rerun after lift Gram bias fix"
+launch wisdm_base_ppvmpv_w160k 4 --probe W --dataset wisdm --variant base --pooling ppv+mpv --extras none --head width --M 160000 --threads 8 --notes "top-1 GrabMyo config repeated on WISDM"
+EOF
+WAVE=/tmp/opencode/waveR3.sh bash scripts/x13_wave.sh 2>&1 | tail -n 8
+launched n4_ens8 gpu=0 pid=3688
+launched n6_fb_lift20k gpu=2 pid=3689
+launched wisdm_base_ppvmpv_w160k gpu=4 pid=3690
+job pid=3688 FAILED
+job pid=3690 FAILED
+--- subwave done (failed=2) ---
+--- all waves done ---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -n 5 experiments/logs/x13_n4_ens8.log; echo ===; tail -n 5 experiments/logs/x13_wisdm_base_ppvmpv_w160k.log
+device, ginfo = select_device(args.gpu)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x13_probe.py", line 106, in select_device
+    raise RuntimeError(f"GPU smi={smi} already uses {used} MiB "
+RuntimeError: GPU smi=0 already uses 766 MiB (> 500); pick another GPU
+===
+    device, ginfo = select_device(args.gpu)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x13_probe.py", line 106, in select_device
+    raise RuntimeError(f"GPU smi={smi} already uses {used} MiB "
+RuntimeError: GPU smi=6 already uses 590 MiB (> 500); pick another GPU
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -E "^\| N6" experiments/reports/x13_report.md; for i in 0 1 2 4 6 7; do echo -n "smi$i "; nvidia-smi -i $i --query-gpu=memory.used --format=csv,noheader; done
+| N6 | grabmyo | base | ppv+mpv | width160k | 19992 | 79.27 | 78.70 | 1e+04 | 3183 | 624s |
+| N6 | grabmyo | desc+bandpower+fbcov | ppv+max | width160k | 21840 | 76.13 | 76.27 | 1e+04 | 3183 | 396s |
+| N6 | grabmyo | desc+fbcov | ppv+max | lift20k | 21616 | 69.93 | 70.19 | 1e+04 | 1526 | 181s |
+smi0 1034 MiB
+smi1 770 MiB
+smi2 4 MiB
+smi4 870 MiB
+smi6 590 MiB
+smi7 4 MiB
+> build · deepseek-v4.1-flash
+[0m$ [0mfor f in experiments/pids/x13_*.pid; do p=$(cat "$f" 2>/dev/null); ps -p "$p" -o pid= >/dev/null 2>&1 && echo "ALIVE $f pid=$p"; done | head
+ALIVE experiments/pids/x13_agent.pid pid=3959778
+ALIVE experiments/pids/x13_audit.pid pid=3571
+ALIVE experiments/pids/x13_n4_ens8.pid pid=8538
+ALIVE experiments/pids/x13_wisdm_base_ppvmpv_w160k.pid pid=8539
+> build · mimo-v2.6-pro
+[0m$ [0mps -p 8538,8539 -o pid,etime,args | cut -c1-160; ls -la experiments/logs/x13_n4_ens8.log experiments/logs/x13_wisdm_base_ppvmpv_w160k.log; tail -n 3 experiments/logs/x13_n4_ens8.log
+PID     ELAPSED COMMAND
+-rw-rw-r-- 1 hadar hadar 1027 Nov 26 22:02 experiments/logs/x13_n4_ens8.log
+-rw-rw-r-- 1 hadar hadar  632 Nov 26 22:01 experiments/logs/x13_wisdm_base_ppvmpv_w160k.log
+[x13ens] member 8/8 seed=7 val=71.48 lam=3.16e+03
+[x13] x13_N4_grabmyo_base_ppv+max_ens8x20k_s0: d=19992 solver=lift_ensemble_K8 val=76.07 test=76.38 macro=76.38 lam=1000 mem=12208MiB time=457.2s
+[x13] report /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x13_report.md (32 runs)
+> build · mimo-v2.6-pro
+The GrabMyo ens8 rerun just completed. Let me capture the report's final state:
+[0m→ [0mRead experiments/reports/x13_report.md 
+[0m$ [0mtail -n 3 experiments/logs/x13_wisdm_base_ppvmpv_w160k.log; grep -c "x13_N4_grabmyo_base_ppv+max_ens8x20k_s0\|x13_N6_grabmyo_desc+fbcov_ppv+max_lift20k_s0" experiments/results.jsonl
+[x13] features=base+ppv+mpv d=19992 n=14542/1832/6062 cache=hit feat_time=0.0s
+[x13] x13_W_wisdm_base_ppv+mpv_width160k_s0: d=19992 solver=liftwidth160000_dual_chol val=85.37 test=86.29 macro=86.29 lam=31.62 mem=807MiB time=386.4s
+[x13] report /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x13_report.md (32 runs)
+2
+> build · mimo-v2.6-pro
+Two potentially stale lift rows remain (N2, N3). Let me verify which lift/ens rows were actually rerun post-fix:
+[0m$ [0mgrep -o '"run_id": "x13_[^"]*lift[^"]*s0", "exp_id": "x13_novel", "timestamp": "[^"]*"' experiments/results.jsonl | sort | uniq -c
+1 "run_id": "x13_N1_grabmyo_base_ppv_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T19:36:20"
+      1 "run_id": "x13_N1_grabmyo_base_ppv_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T21:35:28"
+      1 "run_id": "x13_N1_grabmyo_base_ppv+max_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T19:49:22"
+      1 "run_id": "x13_N1_grabmyo_base_ppv+max_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T21:36:37"
+      1 "run_id": "x13_N1_grabmyo_base_ppv+max+mpv+lspv_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T19:50:22"
+      1 "run_id": "x13_N1_grabmyo_base_ppv+max+mpv+lspv_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T21:39:45"
+      1 "run_id": "x13_N1_grabmyo_base_ppv+mpv_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T19:49:18"
+      1 "run_id": "x13_N1_grabmyo_base_ppv+mpv_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T21:37:47"
+      1 "run_id": "x13_N2_grabmyo_spec_ppv+max_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T19:58:31"
+      1 "run_id": "x13_N3_grabmyo_spat_ppv+max_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T19:58:41"
+      1 "run_id": "x13_N6_grabmyo_desc_fbcov_ppv+max_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T21:54:35"
+      1 "run_id": "x13_N6_grabmyo_desc_ppv+max_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T20:26:06"
+[0m$ [0mls -la experiments/logs/x13_n2_spec_lift.log experiments/logs/x13_n3_spat_lift.log experiments/logs/x13_n1_ppv_lift.log; grep -o '"run_id": "x13_[^"]*ens[^"]*s0", "exp_id": "x13_novel", "timestamp": "[^"]*"' experiments/results.jsonl | sort | uniq -c
+-rw-rw-r-- 1 hadar hadar 614 Nov 26 21:35 experiments/logs/x13_n1_ppv_lift.log
+-rw-rw-r-- 1 hadar hadar 628 Nov 26 19:58 experiments/logs/x13_n2_spec_lift.log
+-rw-rw-r-- 1 hadar hadar 625 Nov 26 19:58 experiments/logs/x13_n3_spat_lift.log
+      1 "run_id": "x13_N4_grabmyo_base_ppv+max_ens2x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T20:02:06"
+      1 "run_id": "x13_N4_grabmyo_base_ppv+max_ens2x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T21:44:57"
+      1 "run_id": "x13_N4_grabmyo_base_ppv+max_ens4x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T20:03:44"
+      1 "run_id": "x13_N4_grabmyo_base_ppv+max_ens4x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T21:47:21"
+      1 "run_id": "x13_N4_grabmyo_base_ppv+max_ens8x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T20:07:40"
+      1 "run_id": "x13_N4_grabmyo_base_ppv+max_ens8x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T22:02:34"
+      1 "run_id": "x13_W_wisdm_base_ppv+max_ens8x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T21:13:12"
+      1 "run_id": "x13_W_wisdm_base_ppv+max_ens8x20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T21:51:03"
+> build · mimo-v2.6-pro
+All evidence is in. Writing the audit file:
+[0m← [0mWrite experiments/reviews/x13_audit.md
+Created file successfully: experiments/reviews/x13_audit.md
+> build · mimo-v2.6-pro
+Audit written to `experiments/reviews/x13_audit.md` (11 lines). Content:
+
+---
+
+# x13_audit — duplicate rows (set1: ens2x20k 73.29 / ens4x20k 74.65 / W-ens8x20k 81.95 vs set2: 73.66 / 75.19 / 84.15)
+
+1. CAUSE: one code change between the sets — a bug fix in the lift head's Gram, src/x13_heads.py:206 in `_lift_scores_all_lambdas`. Set1 built the bias column as `G[:m,m] = G[:m,:m].sum(dim=1)`; the fix is `G[:m,m] = L.sum(dim=0)`, the true cross terms of [L,1]ᵀ[L,1] (edit at x13.log:6712; float64-reference diagnosis at 6650-6734).
+2. IT IS A BUG FIX, not a new bug: set1's Gram was not positive semidefinite (eigmin −22176 vs +3.5 in the float64 reference), so every lambda's ridge solution was corrupted; after the fix x13 matches both a float64 normal-equation reference and x12's independent solve_lift_ridge (src/gpu_ridge.py, which always used `bias += L.sum(0)`).
+3. NOT the other suspects: same seed 0 (run_ids *_s0; ensemble member seeds range(K), x13_probe.py:395), same split (grabmyo 28888/3632/12040, wisdm 14542/1832/6062), same feature cache (reruns show cache=hit, feat_time=0.0s; cache key dataset_s{seed}, x13_probe.py:264; no rebuild between sets), same lambda grid logspace(-6,7,27) (x13_heads.py:30). The lambda shifts (ens4 3.16e3→1e3, W-ens8 1e3→316) are val-based reselection on the same grid after the fix, not a grid or selection change.
+4. NO TEST LEAK: lambda is chosen via select_lambda(val_accs) only (x13_heads.py:106, 260); test is scored after selection (x13_heads.py: 261); identical code path in both sets.
+5. VERDICT: set2 (73.66 / 75.19 / 84.15) is correct per spec x13_novel (lambda on VAL only, seed 0). Set1 (73.29 / 74.65 / 81.95) came from the buggy Gram and is invalid. Both sets remain in experiments/results.jsonl (20:02–21:13 vs 21:44–22:02); the pre-fix report version survives in x13.log:5403-5405,5793.
+6. The bug hits head=lift and head=ens only; ridge/width/qda/lda rows are unaffected and correctly kept. Post-fix reruns completed: N1 ×4 lift (waveR1), N4 ens2/ens4, W-ens8, N4 grabmyo ens8x20k (75.63/76.33 → 76.07/76.38, finished 22:02), N6 desc+fbcov lift20k (69.66/70.17 → 69.93/70.19).
+7. OPEN ISSUE — two buggy-code rows were never rerun and are still in the table: N2 spec+bandpower lift20k (61.51/61.53; single results.jsonl record 19:58:31) and N3 spat+fbcov lift20k (69.22/69.30; 19:58:41). Both ran pre-fix on the affected path; their numbers and the Findings "−10.5 / −2.8" are not spec-valid until rerun.
+8. MEMORY COLUMN, width rows (3183 / 807 MiB): not an M×M primal state. head=width keeps the dual n_fit×n_fit Gram (solve_lift_width, src/x13_heads.py:335,365) and retained_mib counts n_fit² fp32 (src/x13_probe.py:368-369): 28888²·4/2²⁰ = 3183 MiB (grabmyo), 14542²·4/2²⁰ = 807 MiB (wisdm). It is identical for width40k/80k/160k because it depends only on n_fit; a primal M=160k state would be ~97.6 GiB.
+9. Other rows are primal per the report footnote: ridge (d+1)², lift (M+1)² = 1526 MiB, ens K(M+1)² = 3052/6104/12208 MiB. The column mixes per-feature (primal) and per-sample (dual) state accounting — documented, but values are not comparable across heads.
+
+---
+
+Notes: no code, results, or running jobs touched. The x13 agent session was still active during the audit — it finished the grabmyo ens8 rerun (22:02) and updated the report findings; items 6–7 reflect that live state, with N2/N3 lift rows the one remaining gap to escalate.

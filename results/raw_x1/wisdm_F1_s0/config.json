@@ -1,0 +1,19 @@
+{
+  "run_id": "wisdm_F1_s0",
+  "dataset": "wisdm",
+  "feat": "F1",
+  "seed": 0,
+  "dry_run": false,
+  "threads": 4,
+  "n_fit": 14542,
+  "n_val": 1832,
+  "n_test": 6062,
+  "n_kernels": {
+    "mini": 10000,
+    "multi": null,
+    "hydra_k": 8,
+    "hydra_g": 64
+  },
+  "early_stop_used": false,
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes"
+}

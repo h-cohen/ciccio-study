@@ -1,0 +1,59 @@
+{
+  "run_id": "P2_C1_incgmm_pca128_o0_s0",
+  "part": "P2",
+  "dataset": "grabmyo",
+  "variant": "C1",
+  "features": "C1",
+  "calibration": "C1",
+  "head": "gmm-full-K16-pca128",
+  "order": 0,
+  "seed": 0,
+  "val_acc": 72.65969162995594,
+  "test_acc": 72.80743181904694,
+  "final_acc": 72.80743181904694,
+  "pooled_acc": 72.80730897009967,
+  "avg_inc_acc": 83.24272561303216,
+  "forgetting": 8.53770667107729,
+  "retained_mib": 21.395523071289062,
+  "time_sec": 228.80714029073715,
+  "n_kernels": 10000,
+  "d": 128,
+  "gpu": {
+    "device": "cpu"
+  },
+  "task_classes": [
+    [
+      13,
+      11
+    ],
+    [
+      0,
+      12
+    ],
+    [
+      14,
+      2
+    ],
+    [
+      10,
+      7
+    ],
+    [
+      1,
+      9
+    ],
+    [
+      8,
+      4
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      3,
+      15
+    ]
+  ],
+  "timestamp": "2026-11-27T04:01:03"
+}

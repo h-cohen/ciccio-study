@@ -1,0 +1,21 @@
+{
+  "run_id": "grabmyo_Q4_s0_dry",
+  "dataset": "grabmyo",
+  "probe": "Q4",
+  "base_probe": "Q1",
+  "seed": 0,
+  "dry_run": true,
+  "threads": 4,
+  "d": 800,
+  "m": 800,
+  "block_dims": {
+    "mini": 588,
+    "n_kernels": 600,
+    "n_input_channels": 84
+  },
+  "n_fit": 400,
+  "n_val": 400,
+  "n_test": 1000,
+  "input_norm": "identity",
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes"
+}

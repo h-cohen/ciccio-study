@@ -1,0 +1,15 @@
+{
+  "run_id": "grabmyo_k2_g0.25_s0",
+  "dataset": "grabmyo",
+  "kernel": "k2",
+  "g": 0.25,
+  "gamma": 1.5374471365417285e-05,
+  "seed": 0,
+  "dry_run": false,
+  "threads": 16,
+  "d": 10626,
+  "feature_source": "x4 Q3",
+  "lambda_grid": "logspace(-3, 7, 21)",
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes",
+  "solvers": "dual kernel ridge, one eigendecomposition of K on fit data"
+}

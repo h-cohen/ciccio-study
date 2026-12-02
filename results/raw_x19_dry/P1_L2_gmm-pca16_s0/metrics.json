@@ -1,0 +1,22 @@
+{
+  "run_id": "P1_L2_gmm-pca16_s0",
+  "part": "P1",
+  "dataset": "grabmyo",
+  "variant": "L2",
+  "features": "L2",
+  "calibration": "data_free_b",
+  "head": "gmm-full-K16",
+  "order": 0,
+  "seed": 0,
+  "val_acc": 8.0,
+  "test_acc": 6.0,
+  "final_acc": null,
+  "retained_mib": 0.9811248779296875,
+  "time_sec": 1.0422076806426048,
+  "n_kernels": 10000,
+  "d": 16,
+  "gpu": {
+    "device": "cpu"
+  },
+  "timestamp": "2026-11-27T00:53:37"
+}

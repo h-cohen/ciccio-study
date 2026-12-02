@@ -1,0 +1,48 @@
+{
+  "final_acc": 83.04981308038685,
+  "pooled_acc": 82.97040759352318,
+  "avg_inc_acc": 89.43503317623302,
+  "forgetting": 1.3173562983316636,
+  "per_task_final": [
+    94.03824521934759,
+    87.41496598639455,
+    75.19294377067254,
+    75.55309734513274
+  ],
+  "per_task_best": [
+    97.18785151856018,
+    88.3219954648526,
+    76.40573318632855,
+    75.55309734513274
+  ],
+  "dataset": "uwave",
+  "kernel": "K1",
+  "pool": "p2l",
+  "head": "H-G",
+  "order": 1,
+  "seed": 0,
+  "n_kernels": 10000,
+  "pca_dim_raw": 1764,
+  "lift_m": null,
+  "lambda_per_task": null,
+  "retained_mib": 8.92431640625,
+  "time_sec": 5.68495137244463,
+  "setup_sec": 2.9608607292175293e-05,
+  "head_sec": 5.682892952114344,
+  "class_order": [
+    0,
+    1,
+    5,
+    4,
+    7,
+    6,
+    2,
+    3
+  ],
+  "n_task0_fit": 162,
+  "run_id": "uwave_K1_p2l_H-G_o1_s0",
+  "exp_id": "x22_freerocket",
+  "timestamp": "2026-11-27T04:02:37",
+  "gpu": "GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57",
+  "dry": false
+}

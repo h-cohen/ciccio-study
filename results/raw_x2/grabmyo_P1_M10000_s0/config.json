@@ -1,0 +1,15 @@
+{
+  "run_id": "grabmyo_P1_M10000_s0",
+  "dataset": "grabmyo",
+  "probe": "P1",
+  "variant": "M10000",
+  "p6_sources": null,
+  "seed": 0,
+  "dry_run": false,
+  "threads": 8,
+  "n_fit": 28888,
+  "n_val": 3632,
+  "n_test": 12040,
+  "n_kernels": 10000,
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes"
+}

@@ -1,0 +1,19 @@
+{
+  "run_id": "grabmyo_lift_m80000_s0",
+  "dataset": "grabmyo",
+  "variant": "relu_lift",
+  "m": 80000,
+  "seed": 0,
+  "dry_run": false,
+  "threads": 16,
+  "d": 28888,
+  "n_fit": 28888,
+  "n_val": 3632,
+  "n_test": 12040,
+  "lambda_grid": "logspace(-6, 7, 27)",
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes",
+  "solver": "dual ridge, one eigendecomposition of the fit Gram",
+  "lift": "relu(Z R), R ~ N(0, 1/d), one rng stream, column blocks",
+  "chunk_cols": 5000,
+  "gram": "dual n x n Gram accumulated over lift-column blocks"
+}

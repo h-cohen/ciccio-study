@@ -1,0 +1,2293 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by reading the repo state and the preregistration document.
+[0m$ [0mls -la && echo "---" && git log --oneline -n 15 && echo "---" && ls src/ tests/ 2>/dev/null
+total 360
+drwxrwxr-x 16 hadar hadar   4096 Nov 27 02:56 .
+drwxrwxr-x  3 hadar hadar   4096 Nov 25 19:19 ..
+drwxrwxr-x  5 hadar hadar   4096 Nov 27 00:50 cache
+-rw-rw-r--  1 hadar hadar  15805 Nov 25 19:19 CLAUDE.md
+drwxrwxr-x  2 hadar hadar   4096 Nov 25 19:22 configs
+drwxrwxr-x  6 hadar hadar   4096 Nov 25 19:34 data
+-rw-rw-r--  1 hadar hadar   1673 Nov 26 04:37 DECISIONS.md
+drwxrwxr-x  8 hadar hadar   4096 Nov 27 00:56 experiments
+drwxrwxr-x  8 hadar hadar   4096 Nov 27 02:56 .git
+-rw-rw-r--  1 hadar hadar    290 Nov 26 19:52 .gitignore
+drwxrwxr-x  3 hadar hadar   4096 Nov 26 18:16 gpu
+drwxrwxr-x  2 hadar hadar   4096 Nov 25 21:48 paper
+-rw-rw-r--  1 hadar hadar   3593 Nov 25 19:22 PREREG.md
+-rw-rw-r--  1 hadar hadar   2760 Nov 27 02:56 PREREG_N2.md
+-rw-rw-r--  1 hadar hadar    960 Nov 26 20:11 pyproject.toml
+drwxrwxr-x  3 hadar hadar   4096 Nov 25 19:29 .pytest_cache
+-rw-rw-r--  1 hadar hadar      5 Nov 25 19:33 .python-version
+-rw-rw-r--  1 hadar hadar  12859 Nov 27 02:56 research_log.md
+drwxrwxr-x 32 hadar hadar   4096 Nov 27 02:37 results
+-rw-rw-r--  1 hadar hadar   3247 Nov 26 19:52 rolling_status.html
+-rw-rw-r--  1 hadar hadar   1323 Nov 26 19:52 rolling_status.md
+drwxrwxr-x  3 hadar hadar   4096 Nov 26 19:31 scripts
+drwxrwxr-x  3 hadar hadar   4096 Nov 27 02:33 src
+drwxrwxr-x  3 hadar hadar   4096 Nov 27 02:34 tests
+drwxrwxr-x  3 hadar hadar   4096 Nov 25 19:36 third_party
+-rw-rw-r--  1 hadar hadar 234347 Nov 26 20:11 uv.lock
+drwxrwxr-x  5 hadar hadar   4096 Nov 25 19:33 .venv
+---
+f9e07b7 Pre-register N2: whitened bias-free MiniRocket MPV + per-class GMM (K=32, PCA64), confirmatory protocol
+fc95230 Paper skeleton (sections, refs, script-generated table inputs)
+57f105c Tables: pooled acc, labelled SDs, TRACE N=0 refs, decision.csv (review r1 minors)
+a0b6c3e N1: TSCIL loader, MiniRocket/ROCKET features, exact recursive ridge head, runner, tables (review r1 APPROVE)
+b71f530 Pre-registration for N1 fast-signal check (MiniRocket + recursive ridge TSCIL)
+---
+src/:
+featcache.py
+features.py
+gpu_probe.py
+gpu_ridge.py
+head.py
+__pycache__
+rosa.py
+run_n1.py
+tscil_data.py
+x10b_fast.py
+x10_mrh.py
+x11_rocket.py
+x13_heads.py
+x13_minirocket.py
+x13_probe.py
+x13_report.py
+x14_heads.py
+x15_trees.py
+x16_rosa.py
+x17_gmm_incr.py
+x18_clean.py
+x19_calibration.py
+x1_offline.py
+x20_kestrel.py
+x21_feats.py
+x21_heads.py
+x22_features.py
+x22_heads.py
+x22_mech.py
+x22_rocket.py
+x22_run.py
+x23_l2_incr.py
+x24_combo.py
+x2_probe.py
+x3_wide_lift.py
+x4_grabmyo.py
+x5_perchannel.py
+x6_incremental.py
+x7_kernel_ceiling.py
+x8_width_curve.py
+x9_gcv.py
+
+tests/:
+conftest.py
+__pycache__
+test_data.py
+test_features.py
+test_head.py
+test_make_tables.py
+test_n1.py
+test_x10.py
+test_x11.py
+test_x13.py
+test_x14.py
+test_x16.py
+test_x17_gmm_incr.py
+test_x18.py
+test_x19.py
+test_x1.py
+test_x20.py
+test_x21.py
+test_x22.py
+test_x23.py
+test_x24.py
+test_x2.py
+test_x3.py
+test_x4.py
+test_x5.py
+test_x6.py
+test_x7.py
+test_x8.py
+test_x9.py
+[0m$ [0mcat PREREG_N2.md 2>/dev/null || find . -name "PREREG_N2.md" -not -path "*/node_modules/*" 2>/dev/null
+# Pre-registration N2: training-free whitened bias-free random-kernel features + per-class mixture head
+
+Written 2026-11-27, BEFORE any of the evaluation runs listed below. Exploratory phase results that motivated this
+design were seen on GrabMyo class order 0, seed 0 only (experiments/reports/x24_report.md). Those runs are
+disclosed and are EXCLUDED from the confirmatory evaluation.
+
+## Method (fixed; no further tuning)
+1. Input: official TSCIL preprocessing. GrabMyo: identity input norm (no per-sample LayerNorm). Other datasets: the
+   TSCIL per-sample norm. Channels: [x_w, |x|, MA(|x|, 8)], where x_w = W x with W = (Sigma_0 + s I)^(-1/2),
+   Sigma_0 the channel covariance of the task-0 fit windows (shrinkage s as in src/x21_*/x24_combo.py, the "wx" setting).
+   For datasets with < 4 channels (UWave, WISDM) W is still computed the same way.
+2. Transform: MiniRocket fixed kernels (84 kernels, length 9, weights {-1,2}, standard dilations, padding as
+   MiniRocket), threshold 0, pooling MPV0 = mean(C * [C > 0]) (no biases, no fitted state).
+3. Projection: per-feature standardization and PCA to p = 64, both fitted on task-0 fit rows only, then frozen.
+4. Head: per class, a Gaussian mixture with full covariance, K = 32 components, EM with Ledoit-Wolf shrinkage
+   (x14/x24 implementation, seeded, max_iter 10), fitted once when the class arrives on that class's fit rows only,
+   never updated. Predict argmax over seen classes of the log-likelihood (equal priors).
+   K is capped at floor(n_c / 10) for small classes.
+5. Variant B (co-primary check of the K choice): identical, except K per class chosen by BIC on that class's own
+   fit rows from {4, 8, 16, 32, 64}.
+No SGD, no backprop, no stored exemplars, no data or labels outside task 0 for any shared statistic.
+
+## Evaluation (confirmatory)
+- Datasets: HAR, UWave, DailySports, WISDM, GrabMyo (TSCIL data, TRACE protocol, 2 classes per task).
+- Runs: class orders 0-4 (np.random.RandomState(1234+o).permutation) x seeds 0-4 = 25 per dataset, EXCLUDING
+  GrabMyo (order 0, seed 0), which was seen during exploration; it is reported separately and not in the means.
+- Metric: final TSCIL A_T; also average incremental accuracy, forgetting, retained memory (fp32 MiB), time.
+- Statistics: mean +- SD over runs; 95% CI from the order-level means (t, df=4).
+
+## Decision rules (fixed now)
+- GrabMyo WIN if the 95% CI lower bound > 82.46 (TRACE); TIE if the CI contains 82.46; LOSS otherwise.
+- Same rule per dataset against TRACE's per-dataset numbers (HAR 90.06, UWave 93.22, DailySports 98.52,
+  WISDM 80.02).
+- 5-dataset mean compared with TRACE 88.85 and TS-ACL 84.61.
+- Variant A is the primary method. Variant B is reported alongside. If they disagree in verdict, both are reported.
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x24_combo.py 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l src/*.py | sort -n
+115 src/features.py
+    120 src/x13_report.py
+    128 src/head.py
+    157 src/x22_mech.py
+    226 src/tscil_data.py
+    264 src/x22_features.py
+    299 src/gpu_probe.py
+    304 src/rosa.py
+    338 src/x22_rocket.py
+    348 src/featcache.py
+    357 src/x13_minirocket.py
+    371 src/x22_heads.py
+    418 src/run_n1.py
+    438 src/x17_gmm_incr.py
+    486 src/x10b_fast.py
+    537 src/x3_wide_lift.py
+    542 src/x5_perchannel.py
+    606 src/x13_heads.py
+    615 src/x4_grabmyo.py
+    627 src/gpu_ridge.py
+    635 src/x13_probe.py
+    637 src/x1_offline.py
+    652 src/x11_rocket.py
+    655 src/x22_run.py
+    659 src/x2_probe.py
+    688 src/x18_clean.py
+    707 src/x6_incremental.py
+    713 src/x15_trees.py
+    713 src/x21_feats.py
+    774 src/x7_kernel_ceiling.py
+    777 src/x8_width_curve.py
+    904 src/x24_combo.py
+    917 src/x9_gcv.py
+    941 src/x21_heads.py
+   1214 src/x16_rosa.py
+   1219 src/x20_kestrel.py
+   1461 src/x23_l2_incr.py
+   1490 src/x19_calibration.py
+   1539 src/x10_mrh.py
+   1736 src/x14_heads.py
+  26327 total
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x21_feats.py 
+[0m→ [0mRead src/x22_features.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x22_rocket.py 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "class GMMHead" -A 160 src/x14_heads.py
+471:class GMMHead:
+472-    """Per-class Gaussian mixture with LW-shrunk full or diagonal covariance."""
+473-
+474-    def __init__(self, n_classes: int, kind: str, K: int, seed: int = 0,
+475-                 max_iter: int = 20, tol: float = 5e-4, device=None):
+476-        assert kind in ("diag", "full")
+477-        self.n_classes = int(n_classes)
+478-        self.kind = kind
+479-        self.K = int(K)
+480-        self.seed = int(seed)
+481-        self.max_iter = int(max_iter)
+482-        self.tol = float(tol)
+483-        self.device = device
+484-        self.weights: list = [None] * self.n_classes
+485-        self.means: list = [None] * self.n_classes
+486-        self.vars: list = [None] * self.n_classes
+487-        self.chols: list = [None] * self.n_classes
+488-        self.logdets: list = [None] * self.n_classes
+489-        self.fitted: list = []
+490-        self.ll: list = [None] * self.n_classes
+491-        self._gpu: dict = {}
+492-
+493-    def _component_logpdf(self, X, weights, means, covs):
+494-        n, p = X.shape
+495-        if self.kind == "diag":
+496-            inv = 1.0 / covs                      # (K, p)
+497-            logdet = np.sum(np.log(covs), axis=1)  # (K,)
+498-            A = (X * X) @ inv.T
+499-            B = X @ (means * inv).T
+500-            quad = np.sum(means * means * inv, axis=1)
+501-            maha = A - 2.0 * B + quad[None, :]
+502-            lp = np.log(np.maximum(weights, 1e-300))[None, :] \
+503-                - 0.5 * (logdet[None, :] + maha)
+504-            assert np.isfinite(lp).all()
+505-            return lp
+506-        lp = np.empty((n, self.K), dtype=np.float64)
+507-        for k in range(self.K):
+508-            diff = X - means[k]
+509-            L, logdet = _chol_logdet(covs[k])
+510-            z = np.linalg.solve(L, diff.T)
+511-            maha = np.einsum("ij,ij->j", z, z)
+512-            lp[:, k] = np.log(max(float(weights[k]), 1e-300)) \
+513-                - 0.5 * (logdet + maha)
+514-        assert np.isfinite(lp).all()
+515-        return lp
+516-
+517-    def _m_step(self, X, resp):
+518-        n, p = X.shape
+519-        nk = resp.sum(axis=0)
+520-        nk = np.maximum(nk, 1e-9)
+521-        weights = nk / float(n)
+522-        means = (resp.T @ X) / nk[:, None]
+523-        if self.kind == "diag":
+524-            sx2 = resp.T @ (X * X)
+525-            var = sx2 / nk[:, None] - means * means
+526-            floor = np.maximum(var.max(axis=1) * 1e-8, 1e-10)[:, None]
+527-            return weights, means, np.maximum(var, floor)
+528-        n2 = np.einsum("ij,ij->i", X, X)
+529-        covs = []
+530-        for k in range(self.K):
+531-            diff = X - means[k]
+532-            w = resp[:, k]
+533-            sxx = (w[:, None] * diff).T @ diff
+534-            cov = sxx / nk[k]
+535-            sxx_abs = (w[:, None] * X).T @ X
+536-            s4 = float(np.sum(w * n2 * n2))
+537-            v3 = (w * n2) @ X
+538-            shrink = xh._ledoit_wolf_from_moments(
+539-                float(nk[k]), means[k], cov, s4, v3, sxx_abs)
+540-            mu = float(np.trace(cov)) / p
+541-            cov = (1.0 - shrink) * cov + shrink * mu * np.eye(p)
+542-            cov = 0.5 * (cov + cov.T)
+543-            tr = float(np.trace(cov)) / p
+544-            cov = cov + max(1e-8 * tr, 1e-10) * np.eye(p)
+545-            covs.append(cov)
+546-        return weights, means, covs
+547-
+548-    def fit_class(self, c: int, X: np.ndarray) -> None:
+549-        if self.device is not None and str(self.device) != "cpu":
+550-            self._fit_class_gpu(c, np.asarray(X, dtype=np.float64))
+551-            return
+552-        self._fit_class_np(c, np.asarray(X, dtype=np.float64))
+553-
+554-    # -------------------------- GPU EM (torch) -------------------------- #
+555-    @staticmethod
+556-    def _chol_gpu(cov):
+557-        import torch
+558-
+559-        p = cov.shape[0]
+560-        eye = torch.eye(p, device=cov.device, dtype=cov.dtype)
+561-        scale = torch.diagonal(cov).mean().clamp(min=1e-12)
+562-        jitter = torch.zeros((), device=cov.device)
+563-        for _ in range(8):
+564-            try:
+565-                L = torch.linalg.cholesky(cov + jitter * eye)
+566-                if bool(torch.isfinite(L).all()):
+567-                    return L
+568-            except Exception:                     # noqa: BLE001
+569-                pass
+570-            jitter = torch.clamp(jitter * 10.0, min=1e-8 * scale)
+571-        raise np.linalg.LinAlgError("GPU Cholesky failed")
+572-
+573-    @staticmethod
+574-    def _lw_gpu(nk, mean, cov, sxx, s4, v3):
+575-        import torch
+576-
+577-        p = mean.numel()
+578-        m2 = (mean * mean).sum()
+579-        tr = torch.diagonal(sxx).sum()
+580-        msm = mean @ sxx @ mean
+581-        s4c = (s4 - 4.0 * (mean * v3).sum() + 2.0 * m2 * tr
+582-               + 4.0 * msm - 3.0 * nk * m2 * m2).clamp(min=0.0)
+583-        delta_ = (cov * cov).sum()
+584-        mu = torch.diagonal(cov).mean()
+585-        beta = (s4c / nk - delta_) / (p * nk)
+586-        delta = (delta_ - p * mu * mu) / p
+587-        if float(delta) <= 0.0:
+588-            return torch.zeros((), device=cov.device, dtype=cov.dtype)
+589-        return (beta / delta).clamp(0.0, 1.0)
+590-
+591-    def _logpdf_gpu(self, X, weights, means, covs):
+592-        import torch
+593-
+594-        n, p = X.shape
+595-        if self.kind == "diag":
+596-            inv = 1.0 / covs
+597-            logdet = torch.log(covs).sum(1)
+598-            A = (X * X) @ inv.T
+599-            B = X @ (means * inv).T
+600-            quad = (means * means * inv).sum(1)
+601-            return torch.log(weights.clamp(min=1e-30))[None, :] \
+602-                - 0.5 * (logdet[None, :] + A - 2.0 * B + quad[None, :])
+603-        lp = torch.empty((n, self.K), device=X.device, dtype=X.dtype)
+604-        for k in range(self.K):
+605-            L = self._chol_gpu(covs[k])
+606-            diff = X - means[k]
+607-            z = torch.linalg.solve_triangular(L, diff.T, upper=False)
+608-            maha = (z * z).sum(0)
+609-            logdet = 2.0 * torch.log(torch.diagonal(L)).sum()
+610-            lp[:, k] = torch.log(weights[k].clamp(min=1e-30)) \
+611-                - 0.5 * (logdet + maha)
+612-        return lp
+613-
+614-    def _fit_class_gpu(self, c: int, X: np.ndarray) -> None:
+615-        import torch
+616-
+617-        dev = self.device
+618-        Xg = torch.from_numpy(np.ascontiguousarray(X)).to(dev, torch.float32)
+619-        n, p = Xg.shape
+620-        assert n > self.K
+621-        centers, labels, _ = kmeans(X, self.K, self.seed + 1000 * c)
+622-        means = torch.from_numpy(centers.astype(np.float32)).to(dev)
+623-        resp = torch.zeros((n, self.K), device=dev)
+624-        resp[torch.arange(n, device=dev),
+625-             torch.from_numpy(labels).to(dev)] = 1.0
+626-        stats = AdditiveStats(p).add(X)
+627-        cov0 = 0.5 * (stats.cov + stats.cov.T)
+628-        eye = torch.eye(p, device=dev)
+629-        if self.kind == "diag":
+630-            v0 = torch.from_numpy(
+631-                np.maximum(np.diag(cov0).copy(), 1e-8).astype(np.float32)).to(dev)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def dev_split" -A 60 src/featcache.py && echo "=== tscil_data ===" && grep -n "def \|N_CLASSES\|DATASETS" src/tscil_data.py | head -60
+88:def dev_split(dataset: str, seed: int, dry: bool):
+89-    """Fit/val/test blocks of the x1 dev split (test reporting only)."""
+90-    assert dataset in DATASETS, dataset
+91-    X_tr, y_tr, X_te, y_te = load_dataset(dataset)
+92-    n_classes = int(DATASETS[dataset]["n_classes"])
+93-    rng_split = np.random.default_rng(int(seed))
+94-    fit_idx, _early, val_idx = split_indices(y_tr, list(range(n_classes)),
+95-                                             rng_split)
+96-    if dry:
+97-        rng_sub = np.random.default_rng(int(seed))
+98-
+99-        def _sub(idx, n):
+100-            return np.sort(rng_sub.choice(idx, size=min(n, idx.size),
+101-                                          replace=False))
+102-
+103-        fit_idx, val_idx = _sub(fit_idx, 400), _sub(val_idx, 400)
+104-        test_idx = np.flatnonzero(np.isin(y_te, np.arange(n_classes)))
+105-        test_idx = np.sort(rng_sub.choice(test_idx,
+106-                                          size=min(1000, test_idx.size),
+107-                                          replace=False))
+108-    else:
+109-        test_idx = np.arange(y_te.size)
+110-    blocks = {
+111-        "X_fit": X_tr[fit_idx], "y_fit": y_tr[fit_idx],
+112-        "X_val": X_tr[val_idx], "y_val": y_tr[val_idx],
+113-        "X_tst": X_te[test_idx], "y_tst": y_te[test_idx],
+114-        "n_classes": n_classes,
+115-    }
+116-    assert blocks["X_fit"].shape[0] == fit_idx.size > 0
+117-    return blocks
+118-
+119-
+120-# --------------------------------------------------------------------------- #
+121-# builders (one per named set; each returns float64 (fit, val, test) + meta)
+122-# --------------------------------------------------------------------------- #
+123-def _mini(seed, n_kernels, Xf, Xv, Xt):
+124-    return x2._mini_features(Xf, Xv, Xt, seed, int(n_kernels))
+125-
+126-
+127-def _rocket(seed, n_kernels, Xf, Xv, Xt):
+128-    from aeon.transformations.collection.convolution_based import Rocket
+129-
+130-    # x11: normalise=False (identity input norm, no second normalisation)
+131-    tr = Rocket(n_kernels=int(n_kernels), normalise=False, n_jobs=1,
+132-                random_state=int(seed))
+133-    tr.fit(np.asarray(Xf, dtype=np.float32))
+134-    Z = [x1.featurize([tr], X) for X in (Xf, Xv, Xt)]
+135-    assert Z[0].shape[1] == 2 * int(n_kernels)
+136-    return Z[0], Z[1], Z[2]
+137-
+138-
+139-def build_features(features: str, dataset: str, blocks: dict, seed: int,
+140-                   cfg: dict):
+141-    """Uncached (fit, val, test) float64 blocks + meta for one named set."""
+142-    assert features in FEATURE_SETS, features
+143-    Xf, Xv, Xt = blocks["X_fit"], blocks["X_val"], blocks["X_tst"]
+144-    scale = cfg["scale"]
+145-    meta: dict = {"features": features, "dataset": dataset}
+146-
+147-    if features in ("x4q3", "x4q1"):
+148-        probe = "Q3" if features == "x4q3" else "Q1"
+=== tscil_data ===
+39:    "DATASETS",
+50:DATASETS = {
+78:for _info in DATASETS.values():
+86:def _info(name: str) -> dict:
+88:        return DATASETS[name]
+90:        raise KeyError(f"unknown dataset {name!r}; choose from {sorted(DATASETS)}") from None
+93:def _load_pkl(path: Path):
+103:def _as_float32_NCL(x, name: str, expected: tuple[int, int]):
+115:def _as_int_labels(y, name: str, n_classes: int):
+127:def load_dataset(name: str):
+148:def load_val_set(name: str):
+170:def preset_order(name: str) -> list[int]:
+175:def class_order(name: str, run: int = 0, seed: int = 1234) -> list[int]:
+187:def task_classes(name: str, order: list[int], split: str = "all") -> list[list[int]]:
+211:def zscore_fit(X: np.ndarray):
+219:def zscore_apply(X: np.ndarray, mean: np.ndarray, std: np.ndarray) -> np.ndarray:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 630,760p src/x14_heads.py && echo "=== scores/fit_class_np ===" && grep -n "def _fit_class_np" -A 100 src/x14_heads.py | head -140 && echo "=== scores ===" && grep -n "def scores" -A 40 src/x14_heads.py
+v0 = torch.from_numpy(
+                np.maximum(np.diag(cov0).copy(), 1e-8).astype(np.float32)).to(dev)
+            covs = v0.unsqueeze(0).repeat(self.K, 1)
+        else:
+            tr0 = float(np.trace(cov0)) / p
+            c0 = torch.from_numpy(
+                (cov0 + max(1e-6 * tr0, 1e-10) * np.eye(p)).astype(np.float32)
+            ).to(dev)
+            covs = [c0.clone() for _ in range(self.K)]
+        weights = torch.full((self.K,), 1.0 / self.K, device=dev)
+        n2 = (Xg * Xg).sum(1)
+        ll = -np.inf
+        for it in range(self.max_iter):
+            lp = self._logpdf_gpu(Xg, weights, means, covs)
+            cur_ll = float(torch.logsumexp(lp, dim=1).mean())
+            m = lp.max(dim=1, keepdim=True).values
+            resp = torch.exp(lp - m)
+            resp /= resp.sum(dim=1, keepdim=True)
+            nk = resp.sum(0).clamp(min=1e-9)
+            weights = nk / float(n)
+            means = (resp.T @ Xg) / nk[:, None]
+            if self.kind == "diag":
+                sx2 = resp.T @ (Xg * Xg)
+                var = sx2 / nk[:, None] - means * means
+                floor = torch.clamp(var.max(1).values * 1e-8, min=1e-10)[:, None]
+                covs = torch.clamp(var, min=floor)
+            else:
+                new = []
+                for k in range(self.K):
+                    w = resp[:, k]
+                    diff = Xg - means[k]
+                    sxx = (w[:, None] * diff).T @ diff
+                    sxx_abs = (w[:, None] * Xg).T @ Xg
+                    s4 = (w * n2 * n2).sum()
+                    v3 = (w * n2) @ Xg
+                    cov = sxx / nk[k]
+                    s = self._lw_gpu(nk[k], means[k], cov, sxx_abs, s4, v3)
+                    mu = torch.diagonal(cov).mean()
+                    cov = (1.0 - s) * cov + s * mu * eye
+                    cov = 0.5 * (cov + cov.T)
+                    tr = torch.diagonal(cov).mean()
+                    new.append(cov + torch.clamp(1e-8 * tr, min=1e-10) * eye)
+                covs = new
+            if it > 2 and cur_ll - ll < self.tol:
+                break
+            ll = cur_ll
+        self.weights[c] = weights.detach().cpu().numpy().astype(np.float64)
+        self.means[c] = means.detach().cpu().numpy().astype(np.float64)
+        gp = {"weights": weights.detach().clone(),
+              "means": means.detach().clone()}
+        if self.kind == "diag":
+            self.vars[c] = covs.detach().cpu().numpy().astype(np.float64)
+            self.chols[c] = None
+            self.logdets[c] = np.log(np.maximum(self.vars[c], 1e-300)).sum(1)
+            gp["covs"] = covs.detach().clone()
+        else:
+            Ls = [self._chol_gpu(cov) for cov in covs]
+            self.vars[c] = None
+            self.chols[c] = None
+            self.logdets[c] = np.array(
+                [float(2.0 * torch.log(torch.diagonal(L)).sum())
+                 for L in Ls])
+            gp["chols"] = torch.stack(Ls).detach()
+        self._gpu[c] = gp
+        self.ll[c] = ll
+        if c not in self.fitted:
+            self.fitted.append(c)
+            self.fitted.sort()
+
+    def _fit_class_np(self, c: int, X: np.ndarray) -> None:
+        assert 0 <= c < self.n_classes
+        n, p = X.shape
+        assert n > self.K
+        centers, labels, _ = kmeans(X, self.K, self.seed + 1000 * c)
+        resp = np.zeros((n, self.K), dtype=np.float64)
+        resp[np.arange(n), labels] = 1.0
+        # deterministic init from the (global) class covariance
+        stats = AdditiveStats(p).add(X)
+        cov0 = 0.5 * (stats.cov + stats.cov.T)
+        if self.kind == "diag":
+            v0 = np.maximum(np.diag(cov0).copy(), 1e-8)
+            covs = np.tile(v0, (self.K, 1))
+        else:
+            tr = float(np.trace(cov0)) / p
+            covs = [cov0 + max(1e-6 * tr, 1e-10) * np.eye(p)
+                    for _ in range(self.K)]
+        weights = np.full(self.K, 1.0 / self.K)
+        means = centers.copy()
+        ll = -np.inf
+        for it in range(self.max_iter):
+            lp = self._component_logpdf(X, weights, means, covs)
+            cur_ll = float(_logsumexp(lp).mean())
+            m = lp.max(axis=1, keepdims=True)
+            resp = np.exp(lp - m)
+            resp /= resp.sum(axis=1, keepdims=True)
+            weights, means, covs = self._m_step(X, resp)
+            if it > 2 and cur_ll - ll < self.tol:
+                break
+            ll = cur_ll
+        self.weights[c] = weights
+        self.means[c] = means
+        if self.kind == "diag":
+            self.vars[c] = np.stack(covs)
+            self.chols[c] = None
+            self.logdets[c] = np.array(
+                [float(np.sum(np.log(v))) for v in covs])
+        else:
+            self.vars[c] = None
+            Ls, lds = [], []
+            for cov in covs:
+                L, ld = _chol_logdet(cov)
+                Ls.append(L)
+                lds.append(ld)
+            self.chols[c] = np.stack(Ls)
+            self.logdets[c] = np.array(lds)
+        self.ll[c] = ll
+        if c not in self.fitted:
+            self.fitted.append(c)
+            self.fitted.sort()
+
+    def _class_loglik(self, X: np.ndarray, c: int, chunk: int = 2048):
+        if self.kind == "diag":
+            inv = 1.0 / self.vars[c]               # (K, p)
+            means = self.means[c]
+            A = (X * X) @ inv.T
+            B = X @ (means * inv).T
+            quad = np.sum(means * means * inv, axis=1)
+            lp = np.log(np.maximum(self.weights[c], 1e-300))[None, :] \
+                - 0.5 * (self.logdets[c][None, :] + A - 2.0 * B
+                         + quad[None, :])
+            return _logsumexp(lp)
+=== scores/fit_class_np ===
+699:    def _fit_class_np(self, c: int, X: np.ndarray) -> None:
+700-        assert 0 <= c < self.n_classes
+701-        n, p = X.shape
+702-        assert n > self.K
+703-        centers, labels, _ = kmeans(X, self.K, self.seed + 1000 * c)
+704-        resp = np.zeros((n, self.K), dtype=np.float64)
+705-        resp[np.arange(n), labels] = 1.0
+706-        # deterministic init from the (global) class covariance
+707-        stats = AdditiveStats(p).add(X)
+708-        cov0 = 0.5 * (stats.cov + stats.cov.T)
+709-        if self.kind == "diag":
+710-            v0 = np.maximum(np.diag(cov0).copy(), 1e-8)
+711-            covs = np.tile(v0, (self.K, 1))
+712-        else:
+713-            tr = float(np.trace(cov0)) / p
+714-            covs = [cov0 + max(1e-6 * tr, 1e-10) * np.eye(p)
+715-                    for _ in range(self.K)]
+716-        weights = np.full(self.K, 1.0 / self.K)
+717-        means = centers.copy()
+718-        ll = -np.inf
+719-        for it in range(self.max_iter):
+720-            lp = self._component_logpdf(X, weights, means, covs)
+721-            cur_ll = float(_logsumexp(lp).mean())
+722-            m = lp.max(axis=1, keepdims=True)
+723-            resp = np.exp(lp - m)
+724-            resp /= resp.sum(axis=1, keepdims=True)
+725-            weights, means, covs = self._m_step(X, resp)
+726-            if it > 2 and cur_ll - ll < self.tol:
+727-                break
+728-            ll = cur_ll
+729-        self.weights[c] = weights
+730-        self.means[c] = means
+731-        if self.kind == "diag":
+732-            self.vars[c] = np.stack(covs)
+733-            self.chols[c] = None
+734-            self.logdets[c] = np.array(
+735-                [float(np.sum(np.log(v))) for v in covs])
+736-        else:
+737-            self.vars[c] = None
+738-            Ls, lds = [], []
+739-            for cov in covs:
+740-                L, ld = _chol_logdet(cov)
+741-                Ls.append(L)
+742-                lds.append(ld)
+743-            self.chols[c] = np.stack(Ls)
+744-            self.logdets[c] = np.array(lds)
+745-        self.ll[c] = ll
+746-        if c not in self.fitted:
+747-            self.fitted.append(c)
+748-            self.fitted.sort()
+749-
+750-    def _class_loglik(self, X: np.ndarray, c: int, chunk: int = 2048):
+751-        if self.kind == "diag":
+752-            inv = 1.0 / self.vars[c]               # (K, p)
+753-            means = self.means[c]
+754-            A = (X * X) @ inv.T
+755-            B = X @ (means * inv).T
+756-            quad = np.sum(means * means * inv, axis=1)
+757-            lp = np.log(np.maximum(self.weights[c], 1e-300))[None, :] \
+758-                - 0.5 * (self.logdets[c][None, :] + A - 2.0 * B
+759-                         + quad[None, :])
+760-            return _logsumexp(lp)
+761-        out = np.empty(X.shape[0], dtype=np.float64)
+762-        for i in range(0, X.shape[0], chunk):
+763-            j = min(i + chunk, X.shape[0])
+764-            B = X[i:j]
+765-            lp = np.empty((j - i, self.K), dtype=np.float64)
+766-            for k in range(self.K):
+767-                diff = B - self.means[c][k]
+768-                z = np.linalg.solve(self.chols[c][k], diff.T)
+769-                maha = np.einsum("ij,ij->j", z, z)
+770-                lp[:, k] = np.log(max(float(self.weights[c][k]), 1e-300)) \
+771-                    - 0.5 * (self.logdets[c][k] + maha)
+772-            out[i:j] = _logsumexp(lp)
+773-        return out
+774-
+775-    def _scores_gpu(self, X: np.ndarray) -> np.ndarray:
+776-        import torch
+777-
+778-        dev = self.device
+779-        Xg = torch.from_numpy(np.ascontiguousarray(X)).to(dev, torch.float32)
+780-        out = np.empty((Xg.shape[0], len(self.fitted)), dtype=np.float64)
+781-        for j, c in enumerate(self.fitted):
+782-            gp = self._gpu[c]
+783-            if self.kind == "diag":
+784-                inv = 1.0 / gp["covs"]
+785-                means = gp["means"]
+786-                logdet = torch.log(gp["covs"]).sum(1)
+787-                A = (Xg * Xg) @ inv.T
+788-                B = Xg @ (means * inv).T
+789-                quad = (means * means * inv).sum(1)
+790-                lp = torch.log(gp["weights"].clamp(min=1e-30))[None, :] \
+791-                    - 0.5 * (logdet[None, :] + A - 2.0 * B + quad[None, :])
+792-            else:
+793-                lp = torch.empty((Xg.shape[0], self.K), device=dev,
+794-                                 dtype=torch.float32)
+795-                for k in range(self.K):
+796-                    L = gp["chols"][k]
+797-                    diff = Xg - gp["means"][k]
+798-                    z = torch.linalg.solve_triangular(L, diff.T, upper=False)
+799-                    maha = (z * z).sum(0)
+=== scores ===
+245:    def scores(self, X: np.ndarray) -> np.ndarray:
+246-        return -self.residuals(X)
+247-
+248-    def predict(self, X: np.ndarray) -> np.ndarray:
+249-        return np.asarray(self.fitted)[self.scores(X).argmax(axis=1)]
+250-
+251-    def state_bytes(self) -> int:
+252-        total = 0
+253-        for c in self.fitted:
+254-            total += self.mu[c].size + self.U[c].size
+255-        return int(total * 4)
+256-
+257-
+258-class LiftSubspaceHead(SubspaceHead):
+259-    """H1k: H1 on a ReLU random-feature lift (M = 4096) of z."""
+260-
+261-    def __init__(self, n_classes: int, r: int, m: int = H1K_M, seed: int = 0,
+262-                 device=None):
+263-        super().__init__(n_classes, r, device=device)
+264-        self.m = int(m)
+265-        self.seed = int(seed)
+266-        self.W = None
+267-        self.lift_mean = None
+268-        self.lift_std = None
+269-
+270-    def fit_global(self, X_task0: np.ndarray) -> None:
+271-        X = np.asarray(X_task0, dtype=np.float32)
+272-        self.d = int(X.shape[1])
+273-        self.W = np.asarray(x2.random_projection(self.d, self.m, self.seed),
+274-                            dtype=np.float32)
+275-        assert self.W.shape == (self.d, self.m)
+276-        if self.device is not None and str(self.device) != "cpu":
+277-            import torch
+278-
+279-            W = torch.from_numpy(np.ascontiguousarray(self.W)).to(self.device)
+280-            L = torch.relu(torch.from_numpy(np.ascontiguousarray(X))
+281-                           .to(self.device) @ W).cpu().numpy()
+282-            del W
+283-        else:
+284-            L = np.maximum(X @ self.W, 0.0)
+285-        self.lift_mean, self.lift_std = fit_standardizer(L)
+--
+431:    def scores(self, X: np.ndarray) -> np.ndarray:
+432-        Xp = self._prepare(X)
+433-        out = np.empty((Xp.shape[0], len(self.fitted)), dtype=np.float64)
+434-        for j, c in enumerate(self.fitted):
+435-            out[:, j] = -self._dist(Xp, c)
+436-        assert np.isfinite(out).all()
+437-        return out
+438-
+439-    def predict(self, X: np.ndarray) -> np.ndarray:
+440-        return np.asarray(self.fitted)[self.scores(X).argmax(axis=1)]
+441-
+442-    def state_bytes(self) -> int:
+443-        total = sum(self.centers[c].size for c in self.fitted)
+444-        if self.kind == "mahal" and self.pooled is not None:
+445-            total += self.pooled.size
+446-        return int(total * 4)
+447-
+448-
+449-# --------------------------------------------------------------------------- #
+450-# H3: per-class Gaussian mixture
+451-# --------------------------------------------------------------------------- #
+452-def _logsumexp(a: np.ndarray, axis: int = 1) -> np.ndarray:
+453-    m = a.max(axis=axis, keepdims=True)
+454-    return (m + np.log(np.exp(a - m).sum(axis=axis, keepdims=True))).squeeze(axis)
+455-
+456-
+457-def _chol_logdet(cov: np.ndarray):
+458-    p = cov.shape[0]
+459-    scale = max(float(np.trace(cov)) / p, 1e-12)
+460-    jitter = 0.0
+461-    for _ in range(10):
+462-        mat = cov + jitter * np.eye(p)
+463-        try:
+464-            L = np.linalg.cholesky(mat)
+465-            return L, 2.0 * float(np.sum(np.log(np.diag(L))))
+466-        except np.linalg.LinAlgError:
+467-            jitter = max(jitter * 10.0, 1e-9 * scale)
+468-    raise np.linalg.LinAlgError("GMM covariance not positive definite")
+469-
+470-
+471-class GMMHead:
+--
+805:    def scores(self, X: np.ndarray) -> np.ndarray:
+806-        X = np.asarray(X, dtype=np.float64)
+807-        if self.device is not None and str(self.device) != "cpu" and self._gpu:
+808-            out = self._scores_gpu(X)
+809-        else:
+810-            out = np.empty((X.shape[0], len(self.fitted)), dtype=np.float64)
+811-            for j, c in enumerate(self.fitted):
+812-                out[:, j] = self._class_loglik(X, c)
+813-        assert np.isfinite(out).all()
+814-        return out
+815-
+816-    def predict(self, X: np.ndarray) -> np.ndarray:
+817-        return np.asarray(self.fitted)[self.scores(X).argmax(axis=1)]
+818-
+819-    def state_bytes(self) -> int:
+820-        total = 0
+821-        for c in self.fitted:
+822-            total += self.weights[c].size + self.means[c].size
+823-            if self.kind == "diag":
+824-                total += self.vars[c].size
+825-            elif self.chols[c] is not None:
+826-                total += self.chols[c].size
+827-            else:
+828-                total += int(self._gpu[c]["chols"].numel())
+829-        return int(total * 4)
+830-
+831-
+832-# --------------------------------------------------------------------------- #
+833-# H4: QDA / LDA with Ledoit-Wolf shrinkage (x13 N5 reference)
+834-# --------------------------------------------------------------------------- #
+835-class QDAHead:
+836-    """Per-class LW covariance; QDA or LDA; log prior = log class frequency."""
+837-
+838-    def __init__(self, n_classes: int, kind: str = "qda"):
+839-        assert kind in ("qda", "lda")
+840-        self.n_classes = int(n_classes)
+841-        self.kind = kind
+842-        self.mu: list = [None] * self.n_classes
+843-        self.covs: list = [None] * self.n_classes
+844-        self.counts: list = [0] * self.n_classes
+845-        self.fitted: list = []
+--
+879:    def scores(self, X: np.ndarray) -> np.ndarray:
+880-        self._prepare()
+881-        X = np.asarray(X, dtype=np.float64)
+882-        out = np.empty((X.shape[0], len(self.fitted)), dtype=np.float64)
+883-        for j, c in enumerate(self.fitted):
+884-            diff = X - self.mu[c]
+885-            L, logdet = self._chol[0] if self.kind == "lda" \
+886-                else self._chol[j]
+887-            z = np.linalg.solve(L, diff.T)
+888-            maha = np.einsum("ij,ij->j", z, z)
+889-            out[:, j] = -0.5 * (logdet + maha) + self._prior[j]
+890-        assert np.isfinite(out).all()
+891-        return out
+892-
+893-    def predict(self, X: np.ndarray) -> np.ndarray:
+894-        return np.asarray(self.fitted)[self.scores(X).argmax(axis=1)]
+895-
+896-    def state_bytes(self) -> int:
+897-        total = sum(self.mu[c].size + self.covs[c].size for c in self.fitted)
+898-        return int(total * 4)
+899-
+900-
+901-# --------------------------------------------------------------------------- #
+902-# projections
+903-# --------------------------------------------------------------------------- #
+904-class Projector:
+905-    """PCA fitted on task-0 rows, or a data-free Gaussian random projection."""
+906-
+907-    def __init__(self, kind: str, p: int, seed: int = 0, device="cpu"):
+908-        assert kind in ("pca", "rnd")
+909-        self.kind = kind
+910-        self.p = int(p)
+911-        self.seed = int(seed)
+912-        self.device = device
+913-        self.V = None
+914-        self.mean = None
+915-
+916-    def fit(self, X_task0: np.ndarray) -> "Projector":
+917-        X = np.asarray(X_task0, dtype=np.float32)
+918-        assert X.ndim == 2 and X.shape[0] > 1
+919-        self.d = int(X.shape[1])
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def fit_params" -A 30 src/x13_minirocket.py && grep -n "def _fit_dilations\|def _fit_channel_combinations\|N_KERNELS_MINI\|KERNEL_INDICES" src/x13_minirocket.py | head -20 && echo "=== dict sizes ===" && du -sh data/* && nvidia-smi --query-gpu=index,uuid,memory.used,memory.total,utilization.gpu --format=csv
+112:def fit_params(X_fit, n_kernels: int = 10_000, max_dilations: int = MAX_DILATIONS,
+113-               seed: int = 0) -> Params:
+114-    """Fit MiniRocket parameters on the fit split (aeon's exact routine).
+115-
+116-    aeon ``MiniRocket.fit`` draws the channel combinations and the quantile
+117-    biases with ``np.random.seed(seed)``; the returned ``parameters`` tuple is
+118-    exactly (n_channels_per_comb, channel_indices, dilations,
+119-    n_features_per_dilation, biases).
+120-    """
+121-    from aeon.transformations.collection.convolution_based import MiniRocket
+122-
+123-    X = np.asarray(X_fit, dtype=np.float32)
+124-    assert X.ndim == 3 and X.shape[0] > 0 and X.shape[2] >= 9
+125-    assert np.isfinite(X).all()
+126-    tr = MiniRocket(n_kernels=int(n_kernels),
+127-                    max_dilations_per_kernel=int(max_dilations),
+128-                    n_jobs=1, random_state=int(seed))
+129-    tr.fit(X)
+130-    ncc, ci, dil, nfpd, bias = tr.parameters
+131-    p = Params(channels_per_comb=np.asarray(ncc, dtype=np.int64),
+132-               channel_indices=np.asarray(ci, dtype=np.int64),
+133-               dilations=np.asarray(dil, dtype=np.int64),
+134-               n_features_per_dilation=np.asarray(nfpd, dtype=np.int64),
+135-               biases=np.asarray(bias, dtype=np.float32),
+136-               n_channels=int(X.shape[1]), n_timepoints=int(X.shape[2]))
+137-    nk = max(int(n_kernels), N_KERNELS_MINI)
+138-    assert p.n_features == N_KERNELS_MINI * (nk // N_KERNELS_MINI), \
+139-        (p.n_features, nk)
+140-    return p
+141-
+142-
+32:N_KERNELS_MINI = 84          # MiniRocket always uses the 84 fixed kernels
+34:KERNEL_INDICES = np.array(list(combinations(np.arange(9), 3)), dtype=np.int64)
+55:            self.kernel_indices = KERNEL_INDICES
+58:        chan_pad = np.zeros((D, N_KERNELS_MINI, ncmax), dtype=np.int64)
+59:        mask = np.zeros((D, N_KERNELS_MINI, ncmax), dtype=bool)
+62:            for k in range(N_KERNELS_MINI):
+63:                nc = int(self.channels_per_comb[j * N_KERNELS_MINI + k])
+77:                    self.biases[off:off + N_KERNELS_MINI * nf], dtype=np.float32
+78:                ).reshape(N_KERNELS_MINI, nf))
+79:            off += N_KERNELS_MINI * nf
+88:        return int(N_KERNELS_MINI * self.n_features_per_dilation.sum())
+137:    nk = max(int(n_kernels), N_KERNELS_MINI)
+138:    assert p.n_features == N_KERNELS_MINI * (nk // N_KERNELS_MINI), \
+259:                Bb, N_KERNELS_MINI, ncmax, -1)
+265:                    idx.reshape(-1), device=dev)).view(Bb, N_KERNELS_MINI,
+284:                    params.channels_per_comb[j * N_KERNELS_MINI:
+285:                                             (j + 1) * N_KERNELS_MINI],
+286:                    device=dev).view(1, N_KERNELS_MINI, 1)
+300:                ((pad0 + np.arange(N_KERNELS_MINI)) % 2) == 1, device=dev)
+=== dict sizes ===
+52K	data/logs
+1.9G	data/processed
+1.7G	data/raw
+4.0K	data/saved
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 40,90p src/tscil_data.py && sed -n 165,230p src/tscil_data.py && echo "=== x17 summarize ===" && grep -n "def summarize" -A 50 src/x17_gmm_incr.py && echo "=== envelope ===" && grep -n "def envelope_channels" -A 25 src/x2_probe.py && echo "=== normalize_input ===" && grep -n "def normalize_input" -A 30 src/features.py
+"load_dataset",
+    "load_val_set",
+    "class_order",
+    "preset_order",
+    "task_classes",
+    "zscore_fit",
+    "zscore_apply",
+]
+
+# Mirrors utils/setup_elements.py in third_party/TSCIL (do not edit casually).
+DATASETS = {
+    "har": dict(
+        dir="HAR_inertial", n_classes=6, n_tasks=3, n_tasks_val=3,
+        length=128, channels=9, preset_order=list(range(6)),
+        official_test="UCI HAR fixed train/test split (test set untouched)",
+    ),
+    "uwave": dict(
+        dir="UWave", n_classes=8, n_tasks=4, n_tasks_val=4,
+        length=315, channels=3, preset_order=[0, 2, 1, 3, 4, 6, 5, 7],
+        official_test="UEA UWaveGestureLibraryAll fixed TRAIN/TEST split",
+    ),
+    "dailysports": dict(
+        dir="DailySports", n_classes=18, n_tasks=9, n_tasks_val=3,
+        length=125, channels=45, preset_order=list(range(18)),
+        official_test="no official split: 75/25 stratified (random_state=0)",
+    ),
+    "wisdm": dict(
+        dir="WISDM", n_classes=18, n_tasks=9, n_tasks_val=3,
+        length=200, channels=3, preset_order=list(range(18)),
+        official_test="no official split: 75/25 stratified (random_state=0)",
+    ),
+    "grabmyo": dict(
+        dir="GRABMyo", n_classes=16, n_tasks=8, n_tasks_val=3,
+        length=128, channels=28, preset_order=list(range(16)),
+        official_test="no official split: 75/25 stratified (random_state=0)",
+    ),
+}
+
+for _info in DATASETS.values():
+    _info["classes_per_task"] = _info["n_classes"] // _info["n_tasks"]
+    _info["n_tasks_exp"] = (
+        _info["n_tasks"] if _info["n_tasks"] < 5
+        else _info["n_tasks"] - _info["n_tasks_val"]
+    )
+
+
+def _info(name: str) -> dict:
+    try:
+        return DATASETS[name]
+    except KeyError:
+        raise KeyError(f"unknown dataset {name!r}; choose from {sorted(DATASETS)}") from None
+    if len(X_val) != len(y_val):
+        raise AssertionError(f"{name}: val sample/label count mismatch")
+    return X_val, y_val
+
+
+def preset_order(name: str) -> list[int]:
+    """Fixed class order used when ``--fix_order`` is set (stream.py)."""
+    return list(_info(name)["preset_order"])
+
+
+def class_order(name: str, run: int = 0, seed: int = 1234) -> list[int]:
+    """Benchmark class order for a run: ``permutation(C)`` at numpy seed ``seed+run``.
+
+    Matches ``utils/stream.py::get_cls_order(fix_order=False)`` after
+    ``seed_fixer(args.seed + run)`` with the default ``args.seed = 1234``.
+    """
+    info = _info(name)
+    if run < 0:
+        raise ValueError("run must be non-negative")
+    return [int(c) for c in np.random.RandomState(seed + run).permutation(info["n_classes"])]
+
+
+def task_classes(name: str, order: list[int], split: str = "all") -> list[list[int]]:
+    """Group a class order into per-task class lists for ``stream_split=split``.
+
+    ``split="val"`` = first ``n_tasks_val`` tasks, ``"exp"`` = remaining tasks
+    (for HAR/UWave, whose val stream covers all tasks, ``"exp"`` is all tasks),
+    ``"all"`` = the whole sequence.  Mirrors ``IncrementalTaskStream.__init__``.
+    """
+    info = _info(name)
+    if sorted(order) != list(range(info["n_classes"])):
+        raise ValueError("order must be a permutation of 0..C-1")
+    if split == "all":
+        start, end = 0, info["n_tasks"]
+    elif split == "val":
+        start, end = 0, info["n_tasks_val"]
+    elif split == "exp":
+        start = 0 if info["n_tasks"] < 5 else info["n_tasks_val"]
+        end = info["n_tasks"]
+    else:
+        raise ValueError("split must be one of 'all', 'val', 'exp'")
+    k = info["classes_per_task"]
+    flat = list(order)[start * k:end * k]
+    return [flat[i:i + k] for i in range(0, len(flat), k)]
+
+
+def zscore_fit(X: np.ndarray):
+    """Per-channel mean/std over ``(N, L)``, as in ``experiment/exp.py``."""
+    X = np.asarray(X)
+    if X.ndim != 3:
+        raise AssertionError(f"expected (N, C, L), got {X.shape}")
+    return X.mean(axis=(0, 2), dtype=np.float64), X.std(axis=(0, 2), dtype=np.float64)
+
+
+def zscore_apply(X: np.ndarray, mean: np.ndarray, std: np.ndarray) -> np.ndarray:
+    """Apply frozen statistics ``(C,)`` broadcast over ``(N, C, L)``."""
+    X = np.asarray(X, dtype=np.float32)
+    mean = np.asarray(mean, dtype=np.float32).reshape(1, -1, 1)
+    std = np.asarray(std, dtype=np.float32).reshape(1, -1, 1)
+    if X.shape[1] != mean.shape[1]:
+        raise AssertionError("channel mismatch")
+    return (X - mean) / std
+=== x17 summarize ===
+147:def summarize(a: np.ndarray, pooled_steps: list[float]) -> dict:
+148-    """A_T / avg-inc / forgetting from the (T, T) after-task accuracy matrix."""
+149-    a = np.asarray(a, dtype=np.float64)
+150-    T = a.shape[0]
+151-    assert a.shape == (T, T) and T > 0
+152-    assert np.isfinite(a[np.tril_indices(T)]).all()
+153-    final_per_task = a[T - 1].copy()
+154-    best_per_task = np.array([np.nanmax(a[t:, t]) for t in range(T)])
+155-    assert np.isfinite(best_per_task).all()
+156-    return {
+157-        "final_acc": float(final_per_task.mean()),
+158-        "pooled_acc": float(pooled_steps[-1]),
+159-        "avg_inc_acc": float(np.mean(pooled_steps)),
+160-        "forgetting": float(np.mean(best_per_task - final_per_task)),
+161-        "per_task_final": [float(v) for v in final_per_task],
+162-        "per_task_best": [float(v) for v in best_per_task],
+163-    }
+164-
+165-
+166-# --------------------------------------------------------------------------- #
+167-# one incremental run (one dataset, order, projection width)
+168-# --------------------------------------------------------------------------- #
+169-def run_one(dataset: str, blocks: dict, Pf, Pv, Pt, p: int, order_idx: int,
+170-            seed: int, device, K: int, max_iter: int) -> dict:
+171-    from src import x14_heads as x14
+172-    from src.tscil_data import class_order, task_classes
+173-
+174-    y_fit, y_tst = blocks["y_fit"], blocks["y_tst"]
+175-    n_classes = int(blocks["n_classes"])
+176-    order = class_order(dataset, order_idx)
+177-    tasks = task_classes(dataset, order, "all")
+178-    assert len(tasks) * len(tasks[0]) == n_classes
+179-
+180-    rows0 = np.flatnonzero(np.isin(y_fit, tasks[0]))
+181-    assert rows0.size > 2
+182-    mean, std = x14.fit_standardizer(Pf[rows0])
+183-    Zf = x14.apply_standardizer(Pf, mean, std)
+184-    Zv = x14.apply_standardizer(Pv, mean, std)
+185-    Zt = x14.apply_standardizer(Pt, mean, std)
+186-    proj = x14.Projector("pca", int(p), seed=seed, device=device).fit(Zf[rows0])
+187-    Zpf, _Zpv, Zpt = (proj.transform(Z) for Z in (Zf, Zv, Zt))
+188-
+189-    t0 = time.perf_counter()
+190-    head = x14.GMMHead(n_classes, "full", int(K), seed=int(seed),
+191-                       max_iter=int(max_iter), device=device)
+192-    task_idx = [np.flatnonzero(np.isin(y_tst, tcs)) for tcs in tasks]
+193-    T = len(tasks)
+194-    a = np.full((T, T), np.nan, dtype=np.float64)
+195-    pooled_steps: list[float] = []
+196-    seen: list[int] = []
+197-    for t, tcs in enumerate(tasks):
+=== envelope ===
+133:def envelope_channels(X: np.ndarray, window: int = ENV_WINDOW) -> tuple[np.ndarray, np.ndarray]:
+134-    """|x| and its centered moving average over ``window`` samples (edge mode)."""
+135-    from scipy.ndimage import uniform_filter1d
+136-
+137-    X = np.asarray(X, dtype=np.float32)
+138-    assert X.ndim == 3 and window >= 1
+139-    amp = np.abs(X)
+140-    env = uniform_filter1d(amp, size=int(window), axis=2, mode="nearest")
+141-    assert amp.shape == env.shape == X.shape
+142-    return amp, env.astype(np.float32)
+143-
+144-
+145-def zscore_channels(X_fit: np.ndarray, X_val: np.ndarray, X_tst: np.ndarray):
+146-    """Per-channel z-score with mean/std over all fit samples and time."""
+147-    F = np.asarray(X_fit, dtype=np.float64)
+148-    assert F.ndim == 3
+149-    mean = F.mean(axis=(0, 2), keepdims=True)            # (1, C, 1)
+150-    std = F.std(axis=(0, 2), keepdims=True)
+151-    std = np.where(std < 1e-8, 1.0, std)
+152-    assert mean.shape == std.shape == (1, F.shape[1], 1)
+153-    out = []
+154-    for X in (X_fit, X_val, X_tst):
+155-        A = np.asarray(X, dtype=np.float64)
+156-        out.append(((A - mean) / std).astype(np.float32))
+157-    return out
+158-
+=== normalize_input ===
+56:def normalize_input(X: np.ndarray, dataset: str) -> np.ndarray:
+57-    """Apply the dataset's fixed TSCIL input normalisation to ``(N, C, L)``.
+58-
+59-    Non-fitted: nothing is estimated from the data, so train/val/test all get
+60-    the identical transform.
+61-    """
+62-    X = np.asarray(X, dtype=np.float32)
+63-    assert X.ndim == 3, f"expected (N, C, L), got {X.shape}"
+64-    assert np.isfinite(X).all(), "non-finite input"
+65-    kind = NORM_BY_DATASET[dataset]
+66-    if kind == "none":
+67-        return X
+68-    if kind == "layer":
+69-        return _layer_norm_channels(X)
+70-    return _instance_norm_time(X)
+71-
+72-
+73-def make_transform(cond: str, seed: int, n_kernels: int, n_jobs: int = 1):
+74-    """Build an unfitted aeon transform for one feature condition."""
+75-    assert cond in CONDITIONS, f"unknown condition {cond!r}"
+76-    if cond in ("C1", "C2"):
+77-        from aeon.transformations.collection.convolution_based import MiniRocket
+78-
+79-        return MiniRocket(n_kernels=n_kernels, n_jobs=n_jobs, random_state=seed)
+80-    from aeon.transformations.collection.convolution_based import Rocket
+81-
+82-    # normalise=False: the TSCIL input norm is applied by normalize_input().
+83-    return Rocket(n_kernels=n_kernels, normalise=False, n_jobs=n_jobs, random_state=seed)
+84-
+85-
+86-def fit_transform(tr, X: np.ndarray) -> None:
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat pyproject.toml && echo "=== conftest ===" && cat tests/conftest.py && echo "=== git ignore ===" && cat .gitignore && echo "=== results dirs ===" && ls experiments/reports/ && ls experiments/pids 2>/dev/null | tail -5
+[project]
+name = "minirocket-incremental-learning"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "aeon>=1.6",
+    "lightgbm>=4.7.0",
+    "numpy>=2.4.6",
+    "pandas>=2.0,<3.1",
+    "pytest>=9.2.0",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+    "xgboost>=3.2.0",
+]
+
+[project.optional-dependencies]
+baseline = [
+    "ipython>=9.19.1",
+    "matplotlib>=3.11.2",
+    "numba>=0.68.1",
+    "psutil>=7.2.2",
+    "pytz>=2026.6",
+    "seaborn>=0.13.2",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "tsai>=0.2.17,<0.3",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv]
+# aeon 1.6 caps numba<0.64; the baseline extra pins numba>=0.68.1 for TSCIL soft-DTW.
+# numba is backward compatible, so override the cap instead of downgrading.
+override-dependencies = ["numba>=0.68.1"]
+=== conftest ===
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+=== git ignore ===
+# downloaded / processed TSCIL data (never commit)
+data/
+result/
+experiments/logs/
+experiments/pids/
+
+# third-party code, keep only the provenance note
+third_party/*
+!third_party/README.md
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+rolling_status.md
+rolling_status.html
+=== results dirs ===
+anchor_report.md
+data_report.md
+impl_report.md
+lit_report.md
+paper_report.md
+tables_fix.md
+verify_tsacl_trace.md
+x10b_report_dry.md
+x10b_report.md
+x11_report_dry.md
+x11_report.md
+x12_report.md
+x13_report.md
+x14_report.md
+x15_report.md
+x16_stage1_dry.md
+x16_stage1_dry.md.lock
+x16_stage1.md
+x16_stage1.md.lock
+x17_report.md
+x19_report.md
+x21_report_dry.md
+x21_report_dry.md.lock
+x21_report.md
+x21_report.md.lock
+x22_report.md
+x23_report_dry.md
+x24_report.md
+x24_report.md.lock
+x2_report.md
+x3_report.md
+x4_report.md
+x5_report.md
+x6_report.md
+x7_report.md
+x8_report.md
+x9_report.md
+x9_rest_grabmyo_c1_o0_report.md
+x9_rest_grabmyo_c1_o1_report.md
+x9_rest_grabmyo_c1_o2_report.md
+x9_rest_grabmyo_c1_o3_report.md
+x9_rest_grabmyo_lift_o0_report.md
+x9_rest_grabmyo_lift_o1_report.md
+x9_rest_grabmyo_lift_o2_report.md
+x9_rest_grabmyo_lift_o3_report.md
+x9_rest_grabmyo_lift_o4_report.md
+x9_rest_wisdm_c1_o0_report.md
+x9_rest_wisdm_c1_o1_report.md
+x9_rest_wisdm_c1_o2_report.md
+x9_rest_wisdm_c1_o3_report.md
+x9_rest_wisdm_c1_o4_report.md
+x9_wisdm_o1_report.md
+x9_wisdm_o2_report.md
+x9_wisdm_o3_report.md
+x9_wisdm_o4_report.md
+x9_rest.pid
+x9_wisdm_o1.pid
+x9_wisdm_o2.pid
+x9_wisdm_o3.pid
+x9_wisdm_o4.pid
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && (nvidia-smi --query-gpu=index,uuid,memory.used,memory.total,utilization.gpu --format=csv 2>&1 | head -20); echo "---"; (nvidia-smi 2>&1 | tail -30)
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+---
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · deepseek-v4.1-flash
+[0m$ [0mnvidia-smi -L; echo "exit=$?"; ls /proc/driver/nvidia/gpus/ 2>/dev/null; for d in /proc/driver/nvidia/gpus/*; do echo "$d: $(head -c 200 $d/information 2>/dev/null | tr '\n' ' ')"; done
+GPU 0: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1)
+GPU 1: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798)
+GPU 2: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-a867db5d-e391-4ccc-825a-8443e68b59a3)
+Unable to determine the device handle for gpu 0000:61:00.0: Unknown Error
+GPU 4: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248)
+Unable to determine the device handle for gpu 0000:B2:00.0: Unknown Error
+GPU 6: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57)
+GPU 7: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4)
+exit=255
+0000:3d:00.0
+0000:3e:00.0
+0000:60:00.0
+0000:61:00.0
+0000:b1:00.0
+0000:b2:00.0
+0000:da:00.0
+0000:db:00.0
+/proc/driver/nvidia/gpus/0000:3d:00.0: Model: 		 NVIDIA GeForce RTX 2080 Ti IRQ:   		 232 GPU UUID: 	 GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1 Video BIOS: 	 90.02.17.00.5f Bus Type: 	 PCIe DMA Size: 	 47 bits DMA Mask: 	 0x7fffffffffff Bus
+/proc/driver/nvidia/gpus/0000:3e:00.0: Model: 		 NVIDIA GeForce RTX 2080 Ti IRQ:   		 233 GPU UUID: 	 GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798 Video BIOS: 	 90.02.17.00.5f Bus Type: 	 PCIe DMA Size: 	 47 bits DMA Mask: 	 0x7fffffffffff Bus
+/proc/driver/nvidia/gpus/0000:60:00.0: Model: 		 NVIDIA GeForce RTX 2080 Ti IRQ:   		 234 GPU UUID: 	 GPU-a867db5d-e391-4ccc-825a-8443e68b59a3 Video BIOS: 	 90.02.17.00.5f Bus Type: 	 PCIe DMA Size: 	 47 bits DMA Mask: 	 0x7fffffffffff Bus
+/proc/driver/nvidia/gpus/0000:61:00.0: Model: 		 NVIDIA GeForce RTX 2080 Ti IRQ:   		 235 GPU UUID: 	 GPU-c46d2a39-df21-7bae-282a-50ea13fad23d Video BIOS: 	 ??.??.??.??.?? Bus Type: 	 PCIe DMA Size: 	 47 bits DMA Mask: 	 0x7fffffffffff Bus
+/proc/driver/nvidia/gpus/0000:b1:00.0: Model: 		 NVIDIA GeForce RTX 2080 Ti IRQ:   		 236 GPU UUID: 	 GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248 Video BIOS: 	 90.02.17.00.5f Bus Type: 	 PCIe DMA Size: 	 47 bits DMA Mask: 	 0x7fffffffffff Bus
+/proc/driver/nvidia/gpus/0000:b2:00.0: Model: 		 NVIDIA GeForce RTX 2080 Ti IRQ:   		 237 GPU UUID: 	 GPU-21b34dcc-0659-c023-ebc5-79493108b99a Video BIOS: 	 ??.??.??.??.?? Bus Type: 	 PCIe DMA Size: 	 47 bits DMA Mask: 	 0x7fffffffffff Bus
+/proc/driver/nvidia/gpus/0000:da:00.0: Model: 		 NVIDIA GeForce RTX 2080 Ti IRQ:   		 238 GPU UUID: 	 GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57 Video BIOS: 	 90.02.30.00.a4 Bus Type: 	 PCIe DMA Size: 	 47 bits DMA Mask: 	 0x7fffffffffff Bus
+/proc/driver/nvidia/gpus/0000:db:00.0: Model: 		 NVIDIA GeForce RTX 2080 Ti IRQ:   		 239 GPU UUID: 	 GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4 Video BIOS: 	 90.02.30.00.a4 Bus Type: 	 PCIe DMA Size: 	 47 bits DMA Mask: 	 0x7fffffffffff Bus
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import torch
+print('torch', torch.__version__, 'cuda avail', torch.cuda.is_available(), 'count', torch.cuda.device_count())
+for i in range(torch.cuda.device_count()):
+    try:
+        print(i, torch.cuda.get_device_name(i), torch.cuda.mem_get_info(i))
+    except Exception as e:
+        print(i, 'ERR', type(e).__name__, e)
+" 2>&1 | tail -20
+torch 2.15.0+cpu cuda avail False count 0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nvidia-smi -i 0,1,2,4,6,7 --query-gpu=index,uuid,memory.used,memory.total,utilization.gpu --format=csv 2>&1; echo "---"; nvidia-smi --query-compute-apps=pid,gpu_uuid,used_memory --format=csv 2>&1 | head
+index, uuid, memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+0, GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1, 9010 MiB, 11264 MiB, 0 %
+1, GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798, 10816 MiB, 11264 MiB, 99 %
+2, GPU-a867db5d-e391-4ccc-825a-8443e68b59a3, 2804 MiB, 11264 MiB, 11 %
+4, GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248, 8210 MiB, 11264 MiB, 100 %
+6, GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57, 9090 MiB, 11264 MiB, 100 %
+7, GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4, 1826 MiB, 11264 MiB, 24 %
+---
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls gpu && cat gpu/pyproject.toml 2>/dev/null | head -40 && ls gpu/*.py 2>/dev/null; grep -rn "project gpu" --include="*.md" --include="*.py" . | head -10
+pyproject.toml
+uv.lock
+[project]
+name = "mgil-gpu"
+version = "0.1.0"
+description = "Isolated CUDA environment for the x12_gpu fast path (does not touch the CPU env)"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "aeon==1.6.0",
+    "numba==0.68.1",
+    "numpy==2.4.6",
+    "pandas>=2.0,<3.1",
+    "scikit-learn==1.9.1",
+    "scipy==1.17.1",
+    "torch==2.5.1+cu121",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu121" }
+
+[[tool.uv.index]]
+name = "pytorch-cu121"
+url = "https://download.pytorch.org/whl/cu121"
+explicit = true
+
+[tool.uv]
+# aeon 1.6 caps numba<0.64; same override as the repo root (numba is backward compatible).
+override-dependencies = ["numba>=0.68.1"]
+./src/x23_l2_incr.py:32:    uv run --project gpu python -m src.x23_l2_incr --heads H1,H3 --orders 0
+./src/x23_l2_incr.py:33:    uv run --project gpu python -m src.x23_l2_incr --report-only
+./src/x20_kestrel.py:59:    uv run --project gpu python -m src.x20_kestrel --stage 1 \\
+./src/x20_kestrel.py:62:    uv run --project gpu python -m src.x20_kestrel --select
+./src/x20_kestrel.py:63:    uv run --project gpu python -m src.x20_kestrel --stage 2 --orders 0,1,2,3,4
+./src/x20_kestrel.py:64:    uv run --project gpu python -m src.x20_kestrel --report-only
+./src/gpu_probe.py:3:    uv run --project gpu python -m src.gpu_probe --dataset grabmyo \\
+./src/x16_rosa.py:33:    uv run --project gpu python -m src.x16_rosa --mode sweep --dataset grabmyo \
+./src/x16_rosa.py:35:    uv run --project gpu python -m src.x16_rosa --mode one --dataset grabmyo \
+./src/x17_gmm_incr.py:30:    uv run --project gpu python -m src.x17_gmm_incr \\
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && head -40 experiments/reports/x24_report.md && echo ... && grep -n "A_T" experiments/reports/x24_report.md | head -20
+# x24_combo — x21 ZCA whitening + x22 bias-free pooling + GMM (EXPLORATORY, training free, no SGD)
+
+Combines two training-free gains on GrabMyo: (a) x21 probe-A spatial ZCA whitening (channel covariance with Ledoit-Wolf shrinkage, fitted on the task-0 **fit** rows only, frozen) applied to the input before the transform, and (b) x22 bias-free pooling on MiniRocket fixed kernels (K1) or ROCKET-style random zero-sum kernels (K2), threshold 0, MPV0 = mean(C*1[C>0]) (+ MAX for V2). Head: per-class full-covariance GMM (K=16, PCA-128 unless stated), fitted when the class arrives, never updated. Input `[x_w, |x_w|, env(8)]` (`wall`) or `[x_w, |x|, env(|x|)]` (`wx`, only x whitened). Standardiser and PCA are fitted on the task-0 fit rows only; nothing is fitted on val or test rows.
+
+Protocol: GrabMyo dev split (per-class 80/10/10, `default_rng(seed)`), class order `RandomState(1234+order)`, 2 classes/task, 8 tasks, seed 0. A_T = mean final per-task test accuracy; avg inc = mean pooled seen-class test accuracy over steps; forgetting = mean (best post-arrival - final); MiB = fp32 retained state (GMM + PCA + standardiser). References: x22 K1/MPV0 raw-input GMM **80.04**, x18 leak-free MiniRocket V2 GMM 73.95, TRACE GrabMyo **82.46**.
+
+## Order 0, seed 0 — every configuration (selection on task-0 VAL only)
+
+| variant | input | kernel | pooling | K | PCA | d | task-0 val | A_T | avg inc | forget | MiB |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| V3 | wall | K2 | p1 | 16 | 128 | 10000 | 98.68 | 83.48 | 90.26 | 5.38 | 21.1 |
+| V4 | wall | K1 | p1 | 32 | 256 | 1260 | 98.46 | 82.01 | 89.35 | 5.80 | 129.7 |
+| V4 | wall | K1 | p1 | 32 | 64 | 1260 | 98.24 | 86.95 | 92.39 | 4.63 | 8.4 |
+| V4 | wx | K1 | p1 | 32 | 64 | 1260 | 98.24 | 88.31 | 93.15 | 4.18 | 8.4 |
+| V2 | wx | K1 | p1+p2 | 16 | 128 | 2520 | 97.58 | 81.65 | 89.10 | 5.81 | 17.4 |
+| V3 | wx | K2 | p1 | 16 | 128 | 10000 | 97.58 | 80.81 | 89.07 | 6.88 | 21.1 |
+| V4 | wx | K1 | p1 | 32 | 256 | 1260 | 97.58 | 80.87 | 88.59 | 5.79 | 129.7 |
+| V1 | wx | K1 | p1 | 16 | 128 | 1260 | 97.36 | 82.37 | 89.62 | 5.62 | 16.8 |
+| V2 | wall | K1 | p1+p2 | 16 | 128 | 2520 | 97.14 | 81.74 | 89.13 | 5.83 | 17.4 |
+| V1 | wall | K1 | p1 | 16 | 128 | 1260 | 96.92 | 81.60 | 88.75 | 5.74 | 16.8 |
+| V4 | wall | K1 | p1 | 8 | 64 | 1260 | 96.92 | 77.24 | 86.34 | 7.24 | 2.3 |
+| V4 | wx | K1 | p1 | 8 | 256 | 1260 | 96.92 | 74.49 | 84.42 | 8.62 | 33.4 |
+| V4 | wx | K1 | p1 | 8 | 64 | 1260 | 96.92 | 79.65 | 87.75 | 6.92 | 2.3 |
+| V4 | wall | K1 | p1 | 8 | 256 | 1260 | 96.70 | 72.67 | 83.12 | 8.41 | 33.4 |
+
+VAL-selected configuration: **`V3_wall_K16_p128`** (task-0 val 98.68).
+
+## Gate
+
+Gate: selected order-0 A_T > 80 -> orders 0-4 seed 0; mean A_T > 81 -> seeds 1-4 (25 runs).
+
+- Selected order-0 A_T = **83.48** -> orders 0-4: **YES**
+- Orders 0-4 seed 0: 1/5 runs done.
+- Seeds 1-4: pending.
+
+## Selected configuration — per-run results
+
+| order | seed | A_T | avg inc | forget | MiB | time s |
+|---|---|---|---|---|---|---|
+| 0 | 0 | 83.48 | 90.26 | 5.38 | 21.1 | 127 |
+...
+5:Protocol: GrabMyo dev split (per-class 80/10/10, `default_rng(seed)`), class order `RandomState(1234+order)`, 2 classes/task, 8 tasks, seed 0. A_T = mean final per-task test accuracy; avg inc = mean pooled seen-class test accuracy over steps; forgetting = mean (best post-arrival - final); MiB = fp32 retained state (GMM + PCA + standardiser). References: x22 K1/MPV0 raw-input GMM **80.04**, x18 leak-free MiniRocket V2 GMM 73.95, TRACE GrabMyo **82.46**.
+9:| variant | input | kernel | pooling | K | PCA | d | task-0 val | A_T | avg inc | forget | MiB |
+30:Gate: selected order-0 A_T > 80 -> orders 0-4 seed 0; mean A_T > 81 -> seeds 1-4 (25 runs).
+32:- Selected order-0 A_T = **83.48** -> orders 0-4: **YES**
+38:| order | seed | A_T | avg inc | forget | MiB | time s |
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/ | head -40 && echo "=== x22 metas ===" && find results/raw_x22 -name meta.json | head -20 | while read f; do python3 -c "
+import json,sys; m=json.load(open('$f')); print(m['dataset'],m['kernel'],'o'+str(m['order']),'nk',m['n_kernels'],'p',m['p'],'d',m.get('raw_features'),'n_fit',m['n_fit'],'n_test',m['n_test'],'freeze',round(m['sec_freeze'],1),'proj',round(m['sec_project'],1))"; done
+agg
+raw
+raw_x1
+raw_x10
+raw_x10b
+raw_x10b_dry
+raw_x11
+raw_x12
+raw_x13
+raw_x14
+raw_x16
+raw_x17
+raw_x18
+raw_x19
+raw_x19_dry
+raw_x2
+raw_x21
+raw_x21_dry
+raw_x22
+raw_x23
+raw_x24
+raw_x3
+raw_x4
+raw_x5
+raw_x6
+raw_x7
+raw_x8
+raw_x9
+registry.csv
+x21_feats
+x21_feats_dry
+=== x22 metas ===
+grabmyo K1 o0 nk 10000 p 128 d 1260 n_fit 28888 n_test 12040 freeze 11.9 proj 115.9
+grabmyo K1 o0 nk 240 p 32 d 168 n_fit 1200 n_test 1200 freeze 2.3 proj 27.0
+grabmyo K2 o0 nk 10000 p 128 d 10000 n_fit 28888 n_test 12040 freeze 57.1 proj 486.6
+grabmyo K1b o0 nk 10000 p 128 d 9996 n_fit 28888 n_test 12040 freeze 9.5 proj 145.6
+grabmyo K2 o0 nk 240 p 32 d 240 n_fit 1200 n_test 1200 freeze 1.7 proj 19.7
+grabmyo K1b o0 nk 240 p 32 d 168 n_fit 1200 n_test 1200 freeze 1.7 proj 35.5
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,80p tests/test_x24.py && echo "=== x22 test spy ===" && grep -n "spy\|def test" tests/test_x22.py | head -40
+"""Spec x24_combo tests.
+
+Contracts checked here (all training free, no SGD):
+
+1. ZCA whitening, the standardiser and the PCA read only the task-0 fit rows
+   they are handed: perturbing every other fit row leaves them bit-identical,
+   and the whitening guard rejects rows whose labels are not task-0 labels.
+2. Pooling has no fitted state: a sample pooled alone and inside a batch gives
+   the same pooled features.
+3. No autograd / optimiser anywhere in ``src/x24_combo.py``.
+4. The incremental per-class GMM equals the batch head fitted on all classes.
+"""
+
+from __future__ import annotations
+
+import io
+import tokenize
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+torch = pytest.importorskip("torch")
+
+from src import x24_combo as x24  # noqa: E402
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def toy_blocks(n_per=24, C=4, L=48, n_classes=4, seed=0):
+    rng = np.random.default_rng(seed)
+    X = rng.standard_normal((n_per * n_classes, C, L)).astype(np.float32)
+    y = np.repeat(np.arange(n_classes), n_per).astype(np.int64)
+    out = {"X_fit": X, "y_fit": y, "n_classes": n_classes}
+    for split, count in (("val", 32), ("tst", 32)):
+        out[f"X_{split}"] = rng.standard_normal(
+            (count, C, L)).astype(np.float32)
+        out[f"y_{split}"] = (np.arange(count) % n_classes).astype(np.int64)
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# 1. task-0-only fitting
+# --------------------------------------------------------------------------- #
+def test_whitening_reads_task0_rows_only():
+    from src import x21_feats as f21
+
+    b = toy_blocks()
+    rows0 = np.flatnonzero(b["y_fit"] < 2)
+    tasks0 = [0, 1]
+    W1, mu1 = x24.fit_whitening(b["X_fit"], b["y_fit"], rows0, tasks0)
+
+    c = toy_blocks()
+    rng = np.random.default_rng(5)
+    c["X_fit"][rows0.size:] = (
+        rng.standard_normal(c["X_fit"][rows0.size:].shape) * 50.0 + 3.0
+    ).astype(np.float32)
+    W2, mu2 = x24.fit_whitening(c["X_fit"], c["y_fit"], rows0, tasks0)
+    np.testing.assert_array_equal(W1, W2)
+    np.testing.assert_array_equal(mu1, mu2)
+
+    d = toy_blocks()
+    d["X_fit"][rows0] *= 3.0
+    W3, _mu3 = x24.fit_whitening(d["X_fit"], d["y_fit"], rows0, tasks0)
+    assert not np.allclose(W1, W3)
+
+    with pytest.raises(AssertionError):
+        f21.fit_zca_task0(b["X_fit"], b["y_fit"], np.arange(b["y_fit"].size),
+                          tasks0)
+
+
+def test_standardizer_pca_read_task0_rows_only():
+    rng = np.random.default_rng(0)
+    P = rng.standard_normal((400, 24)).astype(np.float32)
+    rows0 = np.arange(80)
+    mean1, std1, V1 = x24.fit_frozen(P, rows0, 8, device="cpu")
+
+    Q = P.copy()
+    Q[80:] = (rng.standard_normal(Q[80:].shape) * 50.0 + 3.0).astype(
+        np.float32)
+=== x22 test spy ===
+9:   calls the pooling callback with exactly ``rows0`` (spy) and its statistics
+42:def test_pool_single_equals_batch():
+51:def test_pool_definitions_hand_computed():
+75:def test_k2_kernels_sum_to_zero_and_cover_lengths():
+99:def test_freeze_reads_task0_rows_only():
+125:def test_freeze_changes_when_task0_rows_change():
+136:def test_task0_rows_are_task0_classes():
+164:def test_no_autograd_or_optimizer():
+176:def test_ridge_incremental_equals_batch():
+206:def test_ridge_weights_match_direct_solve():
+237:def test_gmm_batch_equals_incremental():
+256:def test_gcv_matches_x9_stable_reference():
+279:def test_ridge_columns_are_fixed_across_tasks():
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "^def kmeans" -A 45 src/x14_heads.py && nproc && uptime && free -g | head -3 && ls /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/ | tail -20
+324:def kmeans(X: np.ndarray, k: int, seed: int, max_iter: int = 100,
+325-           tol: float = 1e-8):
+326-    """Seeded k-means++ init + Lloyd; deterministic given the seed."""
+327-    X = np.asarray(X, dtype=np.float64)
+328-    n, p = X.shape
+329-    k = int(min(k, n))
+330-    rng = np.random.default_rng(int(seed))
+331-    centers = np.empty((k, p), dtype=np.float64)
+332-    centers[0] = X[rng.integers(n)]
+333-    d2 = ((X - centers[0]) ** 2).sum(axis=1)
+334-    for j in range(1, k):
+335-        s = float(d2.sum())
+336-        idx = int(rng.integers(n)) if s <= 0 else int(rng.choice(n, p=d2 / s))
+337-        centers[j] = X[idx]
+338-        d2 = np.minimum(d2, ((X - centers[j]) ** 2).sum(axis=1))
+339-    labels = None
+340-    inertia = 0.0
+341-    for _ in range(int(max_iter)):
+342-        d = (X * X).sum(axis=1)[:, None] - 2.0 * (X @ centers.T) \
+343-            + (centers * centers).sum(axis=1)[None, :]
+344-        new_labels = d.argmin(axis=1)
+345-        if labels is not None and np.array_equal(new_labels, labels):
+346-            break
+347-        labels = new_labels
+348-        mind = d[np.arange(n), labels]
+349-        new_centers = centers.copy()
+350-        for j in range(k):
+351-            sel = labels == j
+352-            if sel.any():
+353-                new_centers[j] = X[sel].mean(axis=0)
+354-            else:                       # deterministic: farthest point
+355-                new_centers[j] = X[int(np.argmax(mind))]
+356-        shift = float(np.abs(new_centers - centers).max())
+357-        centers = new_centers
+358-        if shift <= tol:
+359-            break
+360-    d = (X * X).sum(axis=1)[:, None] - 2.0 * (X @ centers.T) \
+361-        + (centers * centers).sum(axis=1)[None, :]
+362-    labels = d.argmin(axis=1)
+363-    inertia = float(d[np.arange(n), labels].sum())
+364-    assert centers.shape == (k, p) and labels.shape == (n,)
+365-    return centers, labels, inertia
+366-
+367-
+368-class PrototypeHead:
+369-    """Per-class k-means centroids; score = -nearest distance."""
+40
+ 02:57:49 up 227 days, 14:48, 25 users,  load average: 51.79, 72.30, 78.31
+               total        used        free      shared  buff/cache   available
+Mem:             251          47         142           2          62         199
+Swap:              1           1           0
+x2.pid
+x3_agent.pid
+x3.pid
+x4_agent.pid
+x4.pid
+x5_agent.pid
+x5.pid
+x6_agent.pid
+x6.pid
+x7_agent.pid
+x7.pid
+x8_agent.pid
+x8.pid
+x9_agent.pid
+x9.pid
+x9_rest.pid
+x9_wisdm_o1.pid
+x9_wisdm_o2.pid
+x9_wisdm_o3.pid
+x9_wisdm_o4.pid
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 80,400p tests/test_x24.py
+np.float32)
+    mean2, std2, V2 = x24.fit_frozen(Q, rows0, 8, device="cpu")
+    np.testing.assert_array_equal(mean1, mean2)
+    np.testing.assert_array_equal(std1, std2)
+    np.testing.assert_array_equal(V1, V2)
+
+    R = P.copy()
+    R[rows0] += 5.0
+    mean3, _, _ = x24.fit_frozen(R, rows0, 8, device="cpu")
+    assert not np.allclose(mean1, mean3)
+
+
+def test_whitened_channel_modes():
+    from src import x21_feats as f21
+
+    b = toy_blocks()
+    rows0 = np.flatnonzero(b["y_fit"] < 2)
+    W, mu = x24.fit_whitening(b["X_fit"], b["y_fit"], rows0, [0, 1])
+    Xw = f21.apply_zca(b["X_fit"], W, mu)
+    C = b["X_fit"].shape[1]
+
+    wall = x24.whitened_channels(b, W, mu, "wall")["fit"]
+    wx = x24.whitened_channels(b, W, mu, "wx")["fit"]
+    assert wall.shape[0] == wx.shape[0] == b["X_fit"].shape[0]
+    assert wall.shape[1] == wx.shape[1] == 3 * C
+    np.testing.assert_allclose(wall[:, :C], Xw, atol=1e-6)
+    np.testing.assert_allclose(wall[:, C:2 * C], np.abs(Xw), atol=1e-6)
+    np.testing.assert_allclose(wx[:, :C], Xw, atol=1e-6)
+    np.testing.assert_allclose(wx[:, C:2 * C], np.abs(b["X_fit"]), atol=1e-6)
+
+
+# --------------------------------------------------------------------------- #
+# 2. pooling has no fitted state
+# --------------------------------------------------------------------------- #
+def test_pooling_single_equals_batch():
+    from src import x22_rocket as rk
+
+    rng = np.random.default_rng(0)
+    X = rng.standard_normal((4, 6, 64)).astype(np.float32)
+    bank = rk.KernelBank("K2", 6, 64, 120, 3, "cpu")
+    batched = x24.pool_blocks(bank, X, ("p1", "p2"), batch=4)
+    for i in range(X.shape[0]):
+        one = x24.pool_blocks(bank, X[i:i + 1], ("p1", "p2"), batch=1)
+        for p in ("p1", "p2"):
+            np.testing.assert_allclose(one[p][0], batched[p][i],
+                                       rtol=0.0, atol=1e-5)
+
+
+# --------------------------------------------------------------------------- #
+# 3. no autograd / optimiser / SGD
+# --------------------------------------------------------------------------- #
+def _code_only(path: Path) -> str:
+    skip = {tokenize.COMMENT, tokenize.STRING}
+    out = []
+    with path.open() as fh:
+        for tok in tokenize.generate_tokens(fh.readline):
+            if tok.type not in skip:
+                out.append(tok.string)
+    return " ".join(out)
+
+
+def test_no_autograd_or_optimizer():
+    forbidden = ("backward", "torch.optim", "optimizer", "sgd", "adam(",
+                 "requires_grad", ".step(")
+    code = _code_only(REPO_ROOT / "src" / "x24_combo.py").lower()
+    for tok in forbidden:
+        assert tok.lower() not in code, tok
+
+
+# --------------------------------------------------------------------------- #
+# 4. incremental GMM == batch GMM
+# --------------------------------------------------------------------------- #
+def test_incremental_gmm_equals_batch():
+    from src import x14_heads as x14
+    from src.tscil_data import class_order, task_classes
+
+    rng = np.random.default_rng(0)
+    n_classes, n_per, p = 16, 40, 6
+    Z = rng.standard_normal((n_classes * n_per, p)).astype(np.float32)
+    y_fit = np.repeat(np.arange(n_classes), n_per).astype(np.int64)
+    Zt = rng.standard_normal((200, p)).astype(np.float32)
+    y_tst = (np.arange(200) % n_classes).astype(np.int64)
+    blocks = {"Z_fit": Z, "Z_val": Zt, "Z_tst": Zt}
+    Zd = {"fit": Z, "val": Zt, "tst": Zt}
+
+    out = x24.run_incremental(Zd, y_fit, y_tst, p, 3, 0, 0, n_classes,
+                              device="cpu")
+
+    batch = x14.GMMHead(n_classes, "full", 3, seed=0, max_iter=10,
+                        device="cpu")
+    for c in range(n_classes):
+        batch.fit_class(c, Z[y_fit == c])
+    pred_b = np.asarray(batch.fitted)[batch.scores(Zt).argmax(axis=1)]
+
+    # the incremental run's last step already covers every class
+    tasks = task_classes("grabmyo", class_order("grabmyo", 0), "all")
+    assert len(tasks) * len(tasks[0]) == n_classes
+    finals = []
+    for tcs in tasks:
+        idx = np.flatnonzero(np.isin(y_tst, tcs))
+        finals.append(100.0 * float(np.mean(pred_b[idx] == y_tst[idx])))
+    assert out["final_acc"] == pytest.approx(float(np.mean(finals)), abs=1e-9)
+    assert out["n_task0_fit"] == 2 * n_per
+
+    # scores from the batch head equal a sequence of per-class fits
+    inc = x14.GMMHead(n_classes, "full", 3, seed=0, max_iter=10, device="cpu")
+    scores_inc = []
+    for tcs in tasks:
+        for c in tcs:
+            inc.fit_class(int(c), Z[y_fit == c])
+        scores_inc.append(inc.scores(Zt))
+    np.testing.assert_array_equal(scores_inc[-1], batch.scores(Zt))
+    assert blocks  # keeps the fixture honest about the API shape
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls data/processed | head && ls cache | head && du -sh cache/* 2>/dev/null | head
+DailySports
+GRABMyo
+HAR_inertial
+UWave
+WISDM
+features
+x16
+x19
+50G	cache/features
+1.2G	cache/x16
+5.4G	cache/x19
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 600 uv run python -c "
+from src import featcache
+for d in ('har','uwave','dailysports','wisdm','grabmyo'):
+    b = featcache.dev_split(d, 0, dry=False)
+    import numpy as np
+    yf=b['y_fit']; print(d, 'fit', b['X_fit'].shape, 'test', b['X_tst'].shape, 'C', b['X_fit'].shape[1], 'L', b['X_fit'].shape[2])
+    cnt=np.bincount(yf)
+    print('   per-class fit min/max', cnt.min(), cnt.max(), 'n_classes', b['n_classes'])
+" 2>&1 | tail -20
+har fit (5291, 9, 128) test (2947, 9, 128) C 9 L 128
+   per-class fit min/max 715 1016 n_classes 6
+uwave fit (641, 3, 315) test (3582, 3, 315) C 3 L 315
+   per-class fit min/max 74 92 n_classes 8
+dailysports fit (5184, 45, 125) test (2160, 45, 125) C 45 L 125
+   per-class fit min/max 288 288 n_classes 18
+wisdm fit (14542, 3, 200) test (6062, 3, 200) C 3 L 200
+   per-class fit min/max 747 863 n_classes 18
+grabmyo fit (28888, 28, 128) test (12040, 28, 128) C 28 L 128
+   per-class fit min/max 1805 1806 n_classes 16
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def _smi" -A 30 src/x22_run.py && grep -n "def accuracy" -A 8 src/x14_heads.py && grep -n "def fit_standardizer\|def apply_standardizer" -A 12 src/x14_heads.py | head -40
+59:def _smi() -> list[tuple[int, str]]:
+60-    out = subprocess.run(["nvidia-smi", "-L"], check=False,
+61-                         capture_output=True, text=True).stdout
+62-    gpus = []
+63-    for line in out.splitlines():
+64-        m = re.match(r"GPU (\d+): .*\(UUID: (GPU-[0-9a-fA-F-]+)\)", line)
+65-        if m:
+66-            gpus.append((int(m.group(1)), m.group(2)))
+67-    return gpus
+68-
+69-
+70-def free_gpus(max_used_mib: int = MAX_USED_MIB) -> list[tuple[int, str, int]]:
+71-    out = []
+72-    for idx, uuid in _smi():
+73-        try:
+74-            txt = subprocess.run(
+75-                ["nvidia-smi", "-i", str(idx), "--query-gpu=memory.used,"
+76-                 "utilization.gpu", "--format=csv,noheader,nounits"],
+77-                check=True, capture_output=True, text=True).stdout.strip()
+78-            used, util = [int(v.strip()) for v in txt.splitlines()[0].split(",")]
+79-        except (OSError, subprocess.CalledProcessError, ValueError, IndexError):
+80-            continue
+81-        if used <= max_used_mib and util == 0:
+82-            out.append((idx, uuid, used))
+83-    return out
+84-
+85-
+86-# --------------------------------------------------------------------------- #
+87-# jobs
+88-# --------------------------------------------------------------------------- #
+89-def job_id(job: dict) -> str:
+94:def accuracy(pred, target) -> float:
+95-    pred = np.asarray(pred).reshape(-1)
+96-    target = np.asarray(target).reshape(-1)
+97-    assert pred.shape == target.shape and pred.size > 0
+98-    return float(np.mean(pred == target) * 100.0)
+99-
+100-
+101-def macro_accuracy(pred, target) -> float:
+102-    pred = np.asarray(pred).reshape(-1)
+108:def fit_standardizer(X: np.ndarray):
+109-    """Mean/std of one block (used only for task-0 fit rows by the callers)."""
+110-    X = np.asarray(X, dtype=np.float64)
+111-    assert X.ndim == 2 and X.shape[0] > 1
+112-    mean = X.mean(axis=0)
+113-    std = X.std(axis=0)
+114-    std = np.where(std < 1e-8, 1.0, std)
+115-    assert np.isfinite(mean).all() and np.isfinite(std).all() and (std > 0).all()
+116-    return mean.astype(np.float32), std.astype(np.float32)
+117-
+118-
+119:def apply_standardizer(X: np.ndarray, mean, std, chunk: int = 8192) -> np.ndarray:
+120-    X = np.asarray(X, dtype=np.float32)
+121-    out = np.empty_like(X, dtype=np.float32)
+122-    for i in range(0, X.shape[0], chunk):
+123-        j = min(i + chunk, X.shape[0])
+124-        out[i:j] = (X[i:j] - mean) / std
+125-    assert np.isfinite(out).all()
+126-    return out
+127-
+128-
+129-def lift_blocks(Zf, Zv, Zt, task0_rows, R, chunk: int = 4096,
+130-                device=None):
+131-    """relu(Z R), standardised with task-0 lift statistics; (Lf, Lv, Lt, m, s)."""
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 300 uv run --project gpu python -c "
+import torch
+print('cuda', torch.cuda.is_available(), torch.cuda.device_count(), torch.__version__)
+" 2>&1 | tail -5; ls gpu/.venv/bin/python 2>/dev/null
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+cuda True 6 2.5.1+cu121
+gpu/.venv/bin/python
+> build · deepseek-v4.1-flash
+Now I'll write the method module.
+[0m← [0mWrite src/n2_method.py
+Created file successfully: src/n2_method.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n2_method.py
+Index: src/n2_method.py
+===================================================================
+--- src/n2_method.py
++++ src/n2_method.py
+@@ -153,18 +153,8 @@
+ 
+ # --------------------------------------------------------------------------- #
+ # projection: standardiser + PCA on the task-0 fit rows only
+ # --------------------------------------------------------------------------- #
+-def fit_frozen_guarded(P: np.ndarray, rows0, y_fit, tasks0,
+-                       p: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+-    """Standardiser + PCA fitted on ``P[rows0]`` after checking the labels."""
+-    from src import x24_combo as x24
+-
+-    rows0 = task0_rows(y_fit[rows0] if False else y_fit, tasks0) \
+-        if False else None  # placeholder replaced below
+-    raise AssertionError("unreachable")
+-
+-
+ def fit_projection(P0: np.ndarray, rows0, y_fit, tasks0,
+                    p: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+     """Frozen standardiser + PCA from task-0 fit rows; labels asserted."""
+     from src import x21_feats as f21
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n2_method.py
+Index: src/n2_method.py
+===================================================================
+--- src/n2_method.py
++++ src/n2_method.py
+@@ -32,9 +32,8 @@
+ from __future__ import annotations
+ 
+ import subprocess
+ import time
+-from dataclasses import dataclass, field
+ from pathlib import Path
+ 
+ import numpy as np
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mWrite src/n2_run.py
+Created file successfully: src/n2_run.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n2_method.py
+Index: src/n2_method.py
+===================================================================
+--- src/n2_method.py
++++ src/n2_method.py
+@@ -129,22 +129,41 @@
+ # transform: MiniRocket K1 bias-free + MPV0 (no fitted state in the pooling)
+ # --------------------------------------------------------------------------- #
+ def pool_mpv0(chans: dict, n_kernels: int, seed: int, device,
+               fit_rows: np.ndarray, batch: int = K1_BATCH) -> dict:
+-    """MPV0 blocks of every split from one bias-free MiniRocket bank."""
++    """MPV0 blocks of every split from one bias-free MiniRocket bank.
++
++    MPV0 = mean_t(C * 1[C > 0]) is the x22 ``p1`` pooling and a pure per-row
++    function of one convolution output (no fitted state); computing only that
++    column set avoids the other poolings.  ``tests/test_n2.py`` checks it
++    against ``x24_combo.pool_blocks`` on the same bank.
++    """
++    import torch
++
+     from src import x22_rocket as rk
+-    from src import x24_combo as x24
+ 
+     n_ch = int(chans["fit"].shape[1])
+     n_time = int(chans["fit"].shape[2])
+     bank = rk.KernelBank("K1", n_ch, n_time, int(n_kernels), int(seed),
+                          device, fit_rows=np.asarray(fit_rows,
+                                                      dtype=np.float32))
++    assert bank.kernel == "K1"
++    dev = torch.device(device)
+     raw = {}
+     for split in SPLITS:
+-        got = x24.pool_blocks(bank, chans[split], ("p1",), batch=int(batch))
+-        block = np.asarray(got["p1"], dtype=np.float32)
+-        assert block.shape == (chans[split].shape[0], bank.n_features)
++        X = np.asarray(chans[split], dtype=np.float32)
++        assert X.ndim == 3 and X.shape[1] == n_ch and X.shape[2] == n_time
++        parts = []
++        for i0 in range(0, X.shape[0], int(batch)):
++            xb = torch.from_numpy(
++                np.ascontiguousarray(X[i0:i0 + int(batch)])).to(dev)
++            C = torch.cat(rk.k1_conv_biasfree(xb, bank.params, dev), dim=1)
++            assert C.shape[1] == bank.n_features, (C.shape, bank.n_features)
++            p1 = torch.clamp_min(C, 0.0).sum(dim=-1) / float(C.shape[2])
++            parts.append(p1.to(torch.float32).cpu().numpy())
++            del xb, C, p1
++        block = np.concatenate(parts, axis=0).astype(np.float32)
++        assert block.shape == (X.shape[0], bank.n_features)
+         assert np.isfinite(block).all()
+         raw[split] = block
+     del bank
+     return raw
+
+> build · deepseek-v4.1-flash
+[0m← [0mWrite tests/test_n2.py
+Created file successfully: tests/test_n2.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run --project gpu python -m pytest tests/test_n2.py -q 2>&1 | tail -30
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python: No module named pytest
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 1200 uv run python -m pytest tests/test_n2.py -q 2>&1 | tail -40
+>           assert s.shape == (Zt.shape[0], inc.n_classes)
+E           assert (120, 2) == (120, 4)
+E             
+E             At index 1 diff: 2 != 4
+E             Use -v to get more diff
+
+tests/test_n2.py:200: AssertionError
+______________ test_per_class_mixture_incremental_equals_batch[B] ______________
+
+variant = 'B'
+
+    @pytest.mark.parametrize("variant", ["A", "B"])
+    def test_per_class_mixture_incremental_equals_batch(variant):
+        from src import x14_heads as x14
+    
+        Z, y, Zt = _toy_mixture_data()
+        n_classes = int(y.max()) + 1
+    
+        inc = n2.PerClassMix(n_classes, variant, seed=0)
+        scores_inc = []
+        for c in range(n_classes):
+            inc.fit_class(c, Z[y == c])
+            scores_inc.append(inc.scores(Zt))
+        batch = n2.PerClassMix(n_classes, variant, seed=0)
+        for c in (3, 0, 2, 1):
+            batch.fit_class(c, Z[y == c])
+        np.testing.assert_array_equal(inc.scores(Zt), batch.scores(Zt))
+        for s in scores_inc[1:]:
+>           assert s.shape == (Zt.shape[0], inc.n_classes)
+E           assert (120, 2) == (120, 4)
+E             
+E             At index 1 diff: 2 != 4
+E             Use -v to get more diff
+
+tests/test_n2.py:200: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_n2.py::test_mpv0_pooling_has_no_fitted_state - ValueError: ...
+FAILED tests/test_n2.py::test_per_class_mixture_incremental_equals_batch[A]
+FAILED tests/test_n2.py::test_per_class_mixture_incremental_equals_batch[B]
+3 failed, 8 passed in 52.81s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 600 uv run python -m pytest tests/test_n2.py::test_mpv0_pooling_has_no_fitted_state -q 2>&1 | head -50
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_mpv0_pooling_has_no_fitted_state _____________________
+
+    def test_mpv0_pooling_has_no_fitted_state():
+        chans = _toy_chans()
+        fit_rows = chans["fit"][:2]
+        full = n2.pool_mpv0(chans, 84, 3, "cpu", fit_rows, batch=4)
+        for i in range(chans["fit"].shape[0]):
+            one = {s: chans[s][i:i + 1] for s in ("fit", "val", "tst")}
+>           got = n2.pool_mpv0(one, 84, 3, "cpu", fit_rows, batch=1)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_n2.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chans = {'fit': array([[[-7.55670905e-01,  5.31272411e-01,  7.38409579e-01,
+          3.54372531e-01, -2.36057830e+00,  1.0079..., dtype=float32), 'val': array([], shape=(0, 6, 64), dtype=float32), 'tst': array([], shape=(0, 6, 64), dtype=float32)}
+n_kernels = 84, seed = 3, device = 'cpu'
+fit_rows = array([[[ 1.25730217e-01, -1.32104859e-01,  6.40422642e-01,
+          1.04900114e-01, -5.35669386e-01,  3.61595064e-01...4.51200157e-01,
+          2.11693931e+00, -3.04799676e-01,  8.86132754e-03,
+         -1.97279960e-01]]], dtype=float32)
+batch = 1
+
+    def pool_mpv0(chans: dict, n_kernels: int, seed: int, device,
+                  fit_rows: np.ndarray, batch: int = K1_BATCH) -> dict:
+        """MPV0 blocks of every split from one bias-free MiniRocket bank.
+    
+        MPV0 = mean_t(C * 1[C > 0]) is the x22 ``p1`` pooling and a pure per-row
+        function of one convolution output (no fitted state); computing only that
+        column set avoids the other poolings.  ``tests/test_n2.py`` checks it
+        against ``x24_combo.pool_blocks`` on the same bank.
+        """
+        import torch
+    
+        from src import x22_rocket as rk
+    
+        n_ch = int(chans["fit"].shape[1])
+        n_time = int(chans["fit"].shape[2])
+        bank = rk.KernelBank("K1", n_ch, n_time, int(n_kernels), int(seed),
+                             device, fit_rows=np.asarray(fit_rows,
+                                                         dtype=np.float32))
+        assert bank.kernel == "K1"
+        dev = torch.device(device)
+        raw = {}
+        for split in SPLITS:
+            X = np.asarray(chans[split], dtype=np.float32)
+            assert X.ndim == 3 and X.shape[1] == n_ch and X.shape[2] == n_time
+            parts = []
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 600 uv run python -m pytest tests/test_n2.py::test_mpv0_pooling_has_no_fitted_state -q 2>&1 | sed -n 50,90p
+parts = []
+            for i0 in range(0, X.shape[0], int(batch)):
+                xb = torch.from_numpy(
+                    np.ascontiguousarray(X[i0:i0 + int(batch)])).to(dev)
+                C = torch.cat(rk.k1_conv_biasfree(xb, bank.params, dev), dim=1)
+                assert C.shape[1] == bank.n_features, (C.shape, bank.n_features)
+                p1 = torch.clamp_min(C, 0.0).sum(dim=-1) / float(C.shape[2])
+                parts.append(p1.to(torch.float32).cpu().numpy())
+                del xb, C, p1
+>           block = np.concatenate(parts, axis=0).astype(np.float32)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: need at least one array to concatenate
+
+src/n2_method.py:164: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_n2.py::test_mpv0_pooling_has_no_fitted_state - ValueError: ...
+1 failed in 9.27s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n2_method.py
+Index: src/n2_method.py
+===================================================================
+--- src/n2_method.py
++++ src/n2_method.py
+@@ -151,8 +151,11 @@
+     raw = {}
+     for split in SPLITS:
+         X = np.asarray(chans[split], dtype=np.float32)
+         assert X.ndim == 3 and X.shape[1] == n_ch and X.shape[2] == n_time
++        if X.shape[0] == 0:
++            raw[split] = np.empty((0, bank.n_features), dtype=np.float32)
++            continue
+         parts = []
+         for i0 in range(0, X.shape[0], int(batch)):
+             xb = torch.from_numpy(
+                 np.ascontiguousarray(X[i0:i0 + int(batch)])).to(dev)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_n2.py
+Index: tests/test_n2.py
+===================================================================
+--- tests/test_n2.py
++++ tests/test_n2.py
+@@ -195,10 +195,10 @@
+     batch = n2.PerClassMix(n_classes, variant, seed=0)
+     for c in (3, 0, 2, 1):
+         batch.fit_class(c, Z[y == c])
+     np.testing.assert_array_equal(inc.scores(Zt), batch.scores(Zt))
+-    for s in scores_inc[1:]:
+-        assert s.shape == (Zt.shape[0], inc.n_classes)
++    for j, s in enumerate(scores_inc):
++        assert s.shape == (Zt.shape[0], j + 1)
+     np.testing.assert_array_equal(inc.predict(Zt), batch.predict(Zt))
+ 
+     # each class equals a direct x14 GMMHead fit with that class's K
+     ref = x14.GMMHead(n_classes, "full", inc.ks[0], seed=0, max_iter=n2.MAX_ITER,
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 1200 uv run python -m pytest tests/test_n2.py -q 2>&1 | tail -25
+...........                                                              [100%]
+11 passed in 38.55s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 2400 uv run --project gpu python -m src.n2_run --stage dry --cpu-workers 5 2>&1 | tail -40
+[n2] 5 jobs, 0 already done, 5 queued
+[n2] launch har_o0_s0 on cpu pid=489462 (log n2_har_o0_s0.log)
+[n2] launch uwave_o0_s0 on cpu pid=489463 (log n2_uwave_o0_s0.log)
+[n2] launch dailysports_o0_s0 on cpu pid=489466 (log n2_dailysports_o0_s0.log)
+[n2] launch wisdm_o0_s0 on cpu pid=489470 (log n2_wisdm_o0_s0.log)
+[n2] launch grabmyo_o0_s0 on cpu pid=489471 (log n2_grabmyo_o0_s0.log)
+[n2] done har_o0_s0
+[n2] done uwave_o0_s0
+[n2] done dailysports_o0_s0
+[n2] done wisdm_o0_s0
+[n2] done grabmyo_o0_s0
+[n2] report -> /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n2_report.md
+[n2] dry: 10 records, 10/10 dataset x variant cells
+[n2] dry dailysports_A_o0_s0: A_T=94.98 avg_inc=96.63 forget=0.26 mib=0.5 K={'0': 6, '1': 7, '2': 7, '3': 6, '4': 8, '5': 7, '6': 6, '7': 6, '8': 6, '9': 5, '10': 6, '11': 6, '12': 6, '13': 6, '14': 7, '15': 6, '16': 5, '17': 7}
+[n2] dry dailysports_B_o0_s0: A_T=95.25 avg_inc=96.89 forget=0.79 mib=0.3 K={'0': 4, '1': 4, '2': 4, '3': 4, '4': 4, '5': 4, '6': 4, '7': 4, '8': 4, '9': 4, '10': 4, '11': 4, '12': 4, '13': 4, '14': 4, '15': 4, '16': 4, '17': 4}
+[n2] dry grabmyo_A_o0_s0: A_T=41.71 avg_inc=58.79 forget=15.07 mib=0.5 K={'0': 6, '1': 7, '2': 8, '3': 6, '4': 7, '5': 6, '6': 7, '7': 8, '8': 8, '9': 7, '10': 9, '11': 6, '12': 6, '13': 7, '14': 9, '15': 6}
+[n2] dry grabmyo_B_o0_s0: A_T=41.57 avg_inc=56.61 forget=14.56 mib=0.3 K={'0': 4, '1': 4, '2': 4, '3': 4, '4': 4, '5': 4, '6': 4, '7': 4, '8': 4, '9': 4, '10': 4, '11': 4, '12': 4, '13': 4, '14': 4, '15': 4}
+[n2] dry har_A_o0_s0: A_T=79.17 avg_inc=83.60 forget=1.56 mib=0.5 K={'0': 22, '1': 16, '2': 15, '3': 21, '4': 21, '5': 22}
+[n2] dry har_B_o0_s0: A_T=88.85 avg_inc=91.38 forget=0.78 mib=0.1 K={'0': 4, '1': 4, '2': 4, '3': 4, '4': 4, '5': 4}
+[n2] dry uwave_A_o0_s0: A_T=95.81 avg_inc=97.81 forget=1.24 mib=0.3 K={'0': 8, '1': 7, '2': 7, '3': 7, '4': 9, '5': 7, '6': 8, '7': 7}
+[n2] dry uwave_B_o0_s0: A_T=95.27 avg_inc=97.35 forget=0.77 mib=0.2 K={'0': 4, '1': 4, '2': 4, '3': 4, '4': 4, '5': 4, '6': 4, '7': 4}
+[n2] dry wisdm_A_o0_s0: A_T=40.62 avg_inc=51.45 forget=12.78 mib=0.5 K={'0': 7, '1': 6, '2': 6, '3': 6, '4': 7, '5': 5, '6': 5, '7': 6, '8': 7, '9': 6, '10': 7, '11': 6, '12': 6, '13': 7, '14': 7, '15': 6, '16': 6, '17': 7}
+[n2] dry wisdm_B_o0_s0: A_T=38.29 avg_inc=47.96 forget=12.82 mib=0.3 K={'0': 4, '1': 4, '2': 4, '3': 4, '4': 4, '5': 4, '6': 4, '7': 4, '8': 4, '9': 4, '10': 4, '11': 4, '12': 4, '13': 4, '14': 4, '15': 4, '16': 4, '17': 4}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for f in results/raw_n2_dry/*/metrics.json; do python3 -c "
+import json;m=json.load(open('$f'));print(m['run_id'],'feat',round(m['time_feat_sec'],1),'head',round(m['time_head_sec'],1),'mib',round(m['retained_mib'],2),'draw',m['d_raw'],'rows0',m['n_task0_fit'])"; done; echo "--- raw_n2 exists?"; ls results/raw_n2 2>&1 | head -3; echo "--- jsonl tail"; tail -2 experiments/results.jsonl
+dailysports_A_o0_s0 feat 35.0 head 1.2 mib 0.48 draw 168 rows0 125
+dailysports_B_o0_s0 feat 35.0 head 1.5 mib 0.31 draw 168 rows0 125
+grabmyo_A_o0_s0 feat 51.0 head 2.7 mib 0.48 draw 168 rows0 141
+grabmyo_B_o0_s0 feat 51.0 head 2.9 mib 0.28 draw 168 rows0 141
+har_A_o0_s0 feat 25.0 head 1.5 mib 0.49 draw 168 rows0 318
+har_B_o0_s0 feat 25.0 head 3.1 mib 0.12 draw 168 rows0 318
+uwave_A_o0_s0 feat 33.4 head 0.6 mib 0.26 draw 168 rows0 152
+uwave_B_o0_s0 feat 33.4 head 0.8 mib 0.15 draw 168 rows0 152
+wisdm_A_o0_s0 feat 36.8 head 1.8 mib 0.48 draw 168 rows0 125
+wisdm_B_o0_s0 feat 36.8 head 1.6 mib 0.31 draw 168 rows0 125
+--- raw_n2 exists?
+ls: cannot access 'results/raw_n2': No such file or directory
+--- jsonl tail
+{"run_id": "H3-lam1000_ridge-M20k_o0_s0", "exp_id": "x23_l2_incr", "timestamp": "2026-11-27T03:04:56", "gpu": "GPU-a867db5d-e391-4ccc-825a-8443e68b59a3", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "L2", "head": "H3-lam1000", "order": 0, "seed": 0, "M": 20000, "p": null, "K": null, "n_lifts": 1}, "metrics": {"final_acc": 6.402558444504773, "avg_inc_acc": 5.175909375441066, "forgetting": 7.996725421010992, "retained_mib": 1527.404857635498}, "duration_sec": 144.5146499760449, "status": "ok", "notes": "incremental"}
+{"run_id": "grabmyo_K1_p1l_H-G_o0_s0", "exp_id": "x22_freerocket", "timestamp": "2026-11-27T03:05:23", "gpu": "GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "kernel": "K1", "pooling": "p1l", "head": "H-G", "order": 0, "seed": 0, "n_kernels": 10000, "lift_m": null}, "metrics": {"final_acc": 84.01243905765219, "pooled_acc": 84.01162790697676, "avg_inc_acc": 90.72545364233824, "forgetting": 5.365086059886183, "retained_mib": 16.7412109375}, "duration_sec": 18.384578593075275, "status": "ok", "notes": "training_free_bias_free_pooling"}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && time timeout 1800 uv run --project gpu python -m src.n2_run --stage confirm --datasets har --orders 1 --seeds 1 --cpu-workers 1 2>&1 | tail -15
+File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n2_run.py", line 728, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n2_run.py", line 719, in main
+    render_report(verbose=False)
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n2_run.py", line 470, in render_report
+    stats = dataset_stats(rows)
+            ^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n2_run.py", line 409, in dataset_stats
+    ci = ci95_order_means(order_means)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n2_run.py", line 374, in ci95_order_means
+    assert n > 1
+           ^^^^^
+AssertionError
+
+real	15m7.985s
+user	0m14.911s
+sys	0m34.423s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat results/raw_n2/har_A_o1_s1/metrics.json | python3 -c "
+import json,sys;m=json.load(sys.stdin)
+for k in ('run_id','n_kernels','p','d_raw','n_task0_fit','final_acc','avg_inc_acc','forgetting','K_per_class','time_feat_sec','time_head_sec','time_sec','device'): print(k,'=',m[k])" ; tail -5 experiments/logs/n2_har_o1_s1.log
+run_id = har_A_o1_s1
+n_kernels = 10000
+p = 64
+d_raw = 1260
+n_task0_fit = 1656
+final_acc = 83.40157446360286
+avg_inc_acc = 90.21636429243371
+forgetting = 9.690926228141711
+K_per_class = {'0': 32, '1': 32, '2': 32, '3': 32, '4': 32, '5': 32}
+time_feat_sec = 862.4730184301734
+time_head_sec = 34.882873613387346
+time_sec = 897.5523930564523
+device = cpu
+[n2] har_A_o1_s1 A_T=83.40 avg_inc=90.22 forget=9.69 mib=3.4 K=32.0 t=898s dev=cpu
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def \|numba\|njit\|poolings\|mpv\|ppv" src/x13_minirocket.py | head -60
+1:"""Spec x13_novel N1: torch MiniRocket transform with amplitude-aware poolings.
+31:POOLINGS = ("ppv", "max", "mpv", "lspv")
+53:    def __post_init__(self):
+83:    def n_dilations(self) -> int:
+87:    def n_features(self) -> int:
+90:    def save(self, path: str | Path) -> None:
+101:    def load(cls, path: str | Path) -> "Params":
+112:def fit_params(X_fit, n_kernels: int = 10_000, max_dilations: int = MAX_DILATIONS,
+146:def pool_convolution(C: torch.Tensor, biases: torch.Tensor,
+154:    Returns {"ppv","max","mpv","lspv"} each (N, K, M).
+169:    out["ppv"] = pos.to(torch.float32).mean(dim=-1)
+174:    out["mpv"] = s / cnt.clamp(min=1).to(s.dtype)
+175:    assert out["mpv"].shape == out["ppv"].shape
+196:def _convolution_stack(A: torch.Tensor, G: torch.Tensor, dilation: int):
+200:    numba loops so the float32 result is bit-comparable.
+223:def transform_poolings(X, params: Params, poolings=("ppv",), device="cpu",
+225:    """MiniRocket convolution + all requested poolings, GPU/CPU, batched.
+235:    for p in poolings:
+241:    out_blocks = {p: [[] for _ in range(D)] for p in poolings}
+271:            # channel reduction with numpy/numba's summation order:
+305:            for p in poolings:
+320:    for p in poolings:
+332:def build_parser() -> argparse.ArgumentParser:
+337:    p.add_argument("--poolings", default="ppv")
+342:def main(argv=None) -> int:
+347:    out = transform_poolings(X, params,
+348:                             poolings=tuple(args.poolings.split(",")),
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 140,232p src/x13_minirocket.py
+return p
+
+
+# --------------------------------------------------------------------------- #
+# pooling
+# --------------------------------------------------------------------------- #
+def pool_convolution(C: torch.Tensor, biases: torch.Tensor,
+                     window: tuple[int, int] | None = None) -> dict:
+    """Pool one dilation's convolution output.
+
+    C        (N, K, L) float32, one row per kernel
+    biases   (K, M) float32, M biases per kernel (aeon's feature layout)
+    window   optional (lo, hi) slice applied along L (aeon's padding parity)
+
+    Returns {"ppv","max","mpv","lspv"} each (N, K, M).
+    """
+    assert C.ndim == 3 and biases.ndim == 2
+    assert C.shape[1] == biases.shape[0]
+    if window is not None:
+        lo, hi = int(window[0]), int(window[1])
+        assert 0 <= lo < hi <= C.shape[2], (lo, hi, C.shape[2])
+        Cw = C[:, :, lo:hi]
+    else:
+        Cw = C
+    B = biases.unsqueeze(0).unsqueeze(-1)                # (1, K, M, 1)
+    vals = Cw.unsqueeze(2)                               # (N, K, 1, L)
+    pos = vals > B                                       # strict, as aeon _PPV
+    L = Cw.shape[-1]
+    out = {}
+    out["ppv"] = pos.to(torch.float32).mean(dim=-1)
+    out["max"] = Cw.amax(dim=-1).unsqueeze(-1).expand(-1, -1, biases.shape[1])
+    s = torch.where(pos, vals, torch.zeros((), dtype=vals.dtype,
+                                           device=vals.device)).sum(dim=-1)
+    cnt = pos.sum(dim=-1)
+    out["mpv"] = s / cnt.clamp(min=1).to(s.dtype)
+    assert out["mpv"].shape == out["ppv"].shape
+    if L <= 1:
+        out["lspv"] = torch.where(pos, torch.ones_like(vals),
+                                  torch.zeros_like(vals)).amax(dim=-1)
+    else:
+        idx = torch.arange(L, dtype=torch.float32, device=C.device)
+        idx = idx.view(1, 1, 1, L)
+        last_neg = torch.cummax(torch.where(pos, torch.full_like(vals, -1.0),
+                                            idx.expand_as(vals)),
+                                dim=-1).values
+        run = torch.where(pos, idx - last_neg, torch.zeros_like(vals))
+        out["lspv"] = run.amax(dim=-1)
+    for k, v in out.items():
+        assert v.shape == (C.shape[0], C.shape[1], biases.shape[1]), (k, v.shape)
+        assert torch.isfinite(v).all(), k
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# transform
+# --------------------------------------------------------------------------- #
+def _convolution_stack(A: torch.Tensor, G: torch.Tensor, dilation: int):
+    """aeon's shifted cumulative sums for one dilation.
+
+    A = -X, G = 3X (both (N, C, L)).  Element order is identical to aeon's
+    numba loops so the float32 result is bit-comparable.
+    """
+    B, C, L = A.shape
+    padding = (8 * int(dilation)) // 2
+    assert padding >= 0 and 2 * padding < L, (dilation, L)
+    C_alpha = A.clone()
+    C_gamma = torch.zeros((9, B, C, L), dtype=A.dtype, device=A.device)
+    C_gamma[4] = G
+    end = L - padding
+    start = int(dilation)
+    for gi in range(4):
+        assert end > 0 and end <= L
+        C_alpha[:, :, L - end:] = C_alpha[:, :, L - end:] + A[:, :, :end]
+        C_gamma[gi, :, :, L - end:] = G[:, :, :end]
+        end += int(dilation)
+    for gi in range(5, 9):
+        assert start > 0 and start <= L
+        C_alpha[:, :, :L - start] = C_alpha[:, :, :L - start] + A[:, :, start:]
+        C_gamma[gi, :, :, :L - start] = G[:, :, start:]
+        start += int(dilation)
+    return C_alpha, C_gamma
+
+
+def transform_poolings(X, params: Params, poolings=("ppv",), device="cpu",
+                       batch: int = 64, progress: bool = False) -> dict:
+    """MiniRocket convolution + all requested poolings, GPU/CPU, batched.
+
+    X : (N, C, L) float32-like array, C == params.n_channels
+    Returns {pooling: (N, params.n_features) float32 numpy}.
+    """
+    X = np.asarray(X, dtype=np.float32)
+    assert X.ndim == 3 and X.shape[0] > 0
+    assert X.shape[1:] == (params.n_channels, params.n_timepoints), \
+> build · deepseek-v4.1-flash

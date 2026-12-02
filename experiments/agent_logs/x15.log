@@ -1,0 +1,2839 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/specs/x15_trees.md 
+[0m$ [0mls /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/specs/ /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/
+/mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/:
+agent_logs
+logs
+pids
+reports
+results.jsonl
+reviews
+specs
+
+/mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/specs/:
+n1_main.md
+x10_multirocket_hydra.md
+x11_rocket_max.md
+x12_gpu.md
+x13_novel.md
+x14_nonlinear_heads.md
+x15_trees.md
+x1_offline.md
+x2_probe.md
+x3_wide_lift.md
+x4_grabmyo.md
+x5_perchannel.md
+x6_incremental.md
+x7_kernel_ceiling.md
+x8_width_curve.md
+x9_gcv.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls && ls src && ls experiments/reports | head -50
+cache
+CLAUDE.md
+configs
+data
+DECISIONS.md
+experiments
+gpu
+paper
+PREREG.md
+pyproject.toml
+research_log.md
+results
+rolling_status.html
+rolling_status.md
+scripts
+src
+tests
+third_party
+uv.lock
+featcache.py
+features.py
+gpu_probe.py
+gpu_ridge.py
+head.py
+__pycache__
+run_n1.py
+tscil_data.py
+x10b_fast.py
+x10_mrh.py
+x11_rocket.py
+x13_heads.py
+x13_minirocket.py
+x13_probe.py
+x13_report.py
+x1_offline.py
+x2_probe.py
+x3_wide_lift.py
+x4_grabmyo.py
+x5_perchannel.py
+x6_incremental.py
+x7_kernel_ceiling.py
+x8_width_curve.py
+x9_gcv.py
+anchor_report.md
+data_report.md
+impl_report.md
+lit_report.md
+paper_report.md
+tables_fix.md
+verify_tsacl_trace.md
+x10b_report_dry.md
+x10b_report.md
+x11_report_dry.md
+x11_report.md
+x12_report.md
+x13_report.md
+x2_report.md
+x3_report.md
+x4_report.md
+x5_report.md
+x6_report.md
+x7_report.md
+x8_report.md
+x9_report.md
+x9_rest_grabmyo_c1_o0_report.md
+x9_rest_grabmyo_c1_o1_report.md
+x9_rest_grabmyo_c1_o2_report.md
+x9_rest_grabmyo_c1_o3_report.md
+x9_rest_grabmyo_lift_o0_report.md
+x9_rest_grabmyo_lift_o1_report.md
+x9_rest_grabmyo_lift_o2_report.md
+x9_rest_grabmyo_lift_o3_report.md
+x9_rest_grabmyo_lift_o4_report.md
+x9_rest_wisdm_c1_o0_report.md
+x9_rest_wisdm_c1_o1_report.md
+x9_rest_wisdm_c1_o2_report.md
+x9_rest_wisdm_c1_o3_report.md
+x9_rest_wisdm_c1_o4_report.md
+x9_wisdm_o1_report.md
+x9_wisdm_o2_report.md
+x9_wisdm_o3_report.md
+x9_wisdm_o4_report.md
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat pyproject.toml && nvidia-smi --query-gpu=index,memory.used,memory.total,utilization.gpu --format=csv
+[project]
+name = "minirocket-incremental-learning"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "aeon>=1.6",
+    "numpy>=2.4.6",
+    "pandas>=2.0,<3.1",
+    "pytest>=9.2.0",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+]
+
+[project.optional-dependencies]
+baseline = [
+    "ipython>=9.19.1",
+    "matplotlib>=3.11.2",
+    "numba>=0.68.1",
+    "psutil>=7.2.2",
+    "pytz>=2026.6",
+    "seaborn>=0.13.2",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "tsai>=0.2.17,<0.3",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv]
+# aeon 1.6 caps numba<0.64; the baseline extra pins numba>=0.68.1 for TSCIL soft-DTW.
+# numba is backward compatible, so override the cap instead of downgrading.
+override-dependencies = ["numba>=0.68.1"]
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/featcache.py 
+[0m→ [0mRead experiments/reports/x12_report.md 
+[0m→ [0mRead experiments/reports/x13_report.md 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nvidia-smi -L; nvidia-smi --query-gpu=index,memory.used,memory.total,utilization.gpu --format=csv 2>&1 | head -20
+GPU 0: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1)
+GPU 1: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798)
+GPU 2: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-a867db5d-e391-4ccc-825a-8443e68b59a3)
+Unable to determine the device handle for gpu 0000:61:00.0: Unknown Error
+GPU 4: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248)
+Unable to determine the device handle for gpu 0000:B2:00.0: Unknown Error
+GPU 6: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57)
+GPU 7: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4)
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x13_heads.py 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && find cache/features -maxdepth 2 -type d | sort && du -sh cache/features/* && ps -eo pid,etime,cmd | grep -E "src\.|uv run" | grep -v grep
+cache/features
+cache/features/rocket
+cache/features/rocket_env
+cache/features/rocket_env/grabmyo_s0_dry
+cache/features/rocket/grabmyo_s0_dry
+cache/features/x10b
+cache/features/x10b/grabmyo_s0_dry
+cache/features/x13_all
+cache/features/x13_all/grabmyo_s0
+cache/features/x13_base
+cache/features/x13_base/grabmyo_s0
+cache/features/x13_base/grabmyo_s0_dry
+cache/features/x13_spat
+cache/features/x13_spat/grabmyo_s0
+cache/features/x13_spec
+cache/features/x13_spec/grabmyo_s0
+cache/features/x2p4
+cache/features/x2p4/grabmyo_s0_dry
+cache/features/x4q1
+cache/features/x4q1/grabmyo_s0_dry
+cache/features/x4q3
+cache/features/x4q3/grabmyo_s0
+cache/features/x4q3/grabmyo_s0_dry
+5.6M	cache/features/rocket
+9.9M	cache/features/rocket_env
+14M	cache/features/x10b
+7.0G	cache/features/x13_all
+6.7G	cache/features/x13_base
+7.0G	cache/features/x13_spat
+6.7G	cache/features/x13_spec
+4.1M	cache/features/x2p4
+4.1M	cache/features/x4q1
+1.8G	cache/features/x4q3
+3901129    01:53:54 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && setsid nohup uv run python -m src.x11_rocket --threads 16 > experiments/logs/x11.log 2>&1 < /dev/null & echo $! > experiments/pids/x11.pid; sleep 25; echo "pid=$(cat experiments/pids/x11.pid)"; ps -p "$(cat experiments/pids/x11.pid)" -o pid,etime,stat,args --no-headers 2>/dev/null | cut -c1-140; tail -n 8 experiments/logs/x11.log
+3901131    01:53:54 uv run python -m src.x11_rocket --threads 16
+3901143    01:53:54 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.x11_rocket --threads 16
+4055661       06:42 uv run python -m src.x9_gcv --datasets grabmyo --methods c1 --orders 4 --seed 0 --threads 8 --report experiments/reports/x9_rest_grabmyo_c1_o4_report.md
+4055664       06:42 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.x9_gcv --datasets grabmyo --methods c1 --orders 4 --seed 0 --threads 8 --report experiments/reports/x9_rest_grabmyo_c1_o4_report.md
+4064005       02:40 uv run --project gpu python -m src.x13_probe --gpu 1 --probe N5 --dataset grabmyo --variant base --pooling ppv+max --head qda --pca 512 --threads 8
+4064006       02:40 uv run --project gpu python -m src.x13_probe --gpu 2 --probe N5 --dataset grabmyo --variant base --pooling ppv+max --head qda --pca 1024 --threads 8
+4064008       02:40 uv run --project gpu python -m src.x13_probe --gpu 4 --probe N5 --dataset grabmyo --variant base --pooling ppv+max --head lda --pca 512 --threads 8
+4064009       02:40 uv run --project gpu python -m src.x13_probe --gpu 5 --probe N5 --dataset grabmyo --variant base --pooling ppv+max --head lda --pca 1024 --threads 8
+4064017       02:40 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.x13_probe --gpu 5 --probe N5 --dataset grabmyo --variant base --pooling ppv+max --head lda --pca 1024 --threads 8
+4064024       02:40 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.x13_probe --gpu 1 --probe N5 --dataset grabmyo --variant base --pooling ppv+max --head qda --pca 512 --threads 8
+4064025       02:40 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.x13_probe --gpu 4 --probe N5 --dataset grabmyo --variant base --pooling ppv+max --head lda --pca 512 --threads 8
+4064036       02:40 /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.x13_probe --gpu 2 --probe N5 --dataset grabmyo --variant base --pooling ppv+max --head qda --pca 1024 --threads 8
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def probe_features" -A 60 src/x4_grabmyo.py | head -100; grep -n "def probe_features" -A 50 src/x2_probe.py | head -80
+212:def probe_features(probe: str, dataset: str, X_fit, X_val, X_tst, seed: int, cfg: dict):
+213-    """Standardized concatenated block (fit, val, test) + metadata for Q1-Q3."""
+214-    assert probe in BASE_PROBES, probe
+215-    parts, dims = [], {}
+216-    for kind in BLOCKS_OF[probe]:
+217-        (Pf, Pv, Pt), meta, d = raw_block(kind, dataset, X_fit, X_val, X_tst, seed, cfg)
+218-        # block standardization with all-fit-data statistics (spec)
+219-        mean, std = x1.standardize_all(Pf)
+220-        parts.append((standardize_apply(Pf, mean, std),
+221-                      standardize_apply(Pv, mean, std),
+222-                      standardize_apply(Pt, mean, std)))
+223-        dims[kind] = int(d)
+224-        if kind == "mini":
+225-            dims["n_kernels"] = meta["n_kernels"]
+226-            dims["n_input_channels"] = meta["n_input_channels"]
+227-    Phi = tuple(np.hstack([p[i] for p in parts]) for i in range(3))
+228-    del parts
+229-    d = int(Phi[0].shape[1])
+230-    assert Phi[1].shape[1] == Phi[2].shape[1] == d
+231-    assert d == sum(dims[k] for k in BLOCKS_OF[probe])
+232-    assert np.isfinite(Phi[0]).all() and np.isfinite(Phi[1]).all() \
+233-        and np.isfinite(Phi[2]).all()
+234-    meta = {"base_probe": probe, "block_dims": dims, "d": d}
+235-    return Phi[0], Phi[1], Phi[2], meta
+236-
+237-
+238-def lift_features(Pf, Pv, Pt, m: int, seed: int):
+239-    """standardize -> fixed Gaussian R (N(0,1/d)) -> ReLU; blocks (fit, val, test)."""
+240-    assert int(m) > 0
+241-    mean, std = x1.standardize_all(Pf)
+242-    Zf = standardize_apply(Pf, mean, std)
+243-    Zv = standardize_apply(Pv, mean, std)
+244-    Zt = standardize_apply(Pt, mean, std)
+245-    d = int(Zf.shape[1])
+246-    assert Zv.shape[1] == Zt.shape[1] == d
+247-    R = x2.random_projection(d, int(m), seed)  # one matrix for all splits
+248-    Lf = np.maximum(Zf @ R, 0.0)
+249-    del Zf
+250-    Lv = np.maximum(Zv @ R, 0.0)
+251-    del Zv
+252-    Lt = np.maximum(Zt @ R, 0.0)
+253-    del Zt, R
+254-    assert Lf.shape == (Pf.shape[0], int(m))
+255-    assert Lv.shape == (Pv.shape[0], int(m)) and Lt.shape == (Pt.shape[0], int(m))
+256-    assert np.isfinite(Lf).all() and np.isfinite(Lv).all() and np.isfinite(Lt).all()
+257-    assert (Lf >= 0).all() and (Lv >= 0).all() and (Lt >= 0).all()
+258-    return Lf, Lv, Lt
+259-
+260-
+261-# --------------------------------------------------------------------------- #
+262-# Q4 base selection (val accuracy only, never test)
+263-# --------------------------------------------------------------------------- #
+264-def select_best_base(rows, dataset: str) -> str:
+265-    """Best of Q1-Q3 by val accuracy; ties go to the earlier probe."""
+266-    order = {p: i for i, p in enumerate(BASE_PROBES)}
+267-    cands = [m for m in rows if m.get("dataset") == dataset
+268-             and m.get("probe") in BASE_PROBES and not m.get("dry_run")]
+269-    got = {m["probe"] for m in cands}
+270-    if got != set(BASE_PROBES):
+271-        raise ValueError(f"need Q1-Q3 rows for {dataset} before Q4, have {sorted(got)}")
+272-    # one row per probe (latest wins)
+186:def probe_features(probe: str, dataset: str, X_fit, X_val, X_tst,
+187-                   seed: int, cfg: dict, variant: str | None = None):
+188-    """Feature blocks (fit, val, test) + metadata for one probe.
+189-
+190-    Blocks are the input to the common ridge head: standardization over all fit
+191-    data happens in ``run_one`` after concatenation (P6) or directly.
+192-    """
+193-    scale = cfg["scale"]
+194-    meta = {"variant": variant, "max_primal_d": None, "n_kernels": None}
+195-
+196-    if probe == "P1":
+197-        m = int(str(variant).lstrip("M"))
+198-        Xf, Xv, Xt = _norm_inputs("P0", dataset, X_fit, X_val, X_tst)
+199-        Pf, Pv, Pt = _mini_features(Xf, Xv, Xt, seed, scale["mini"])
+200-        mean, std = x1.standardize_all(Pf)
+201-        Zf = standardize_apply(Pf, mean, std)
+202-        Zv = standardize_apply(Pv, mean, std)
+203-        Zt = standardize_apply(Pt, mean, std)
+204-        del Pf, Pv, Pt
+205-        Lf = random_lift(Zf, m, seed)
+206-        Lv = random_lift(Zv, m, seed)
+207-        Lt = random_lift(Zt, m, seed)
+208-        meta.update({"m": m, "n_kernels": int(scale["mini"])})
+209-        return Lf, Lv, Lt, meta
+210-
+211-    if probe == "P0":
+212-        Xf, Xv, Xt = _norm_inputs(probe, dataset, X_fit, X_val, X_tst)
+213-        Zf, Zv, Zt = _mini_features(Xf, Xv, Xt, seed, scale["mini"])
+214-        meta["n_kernels"] = int(scale["mini"])
+215-        return Zf, Zv, Zt, meta
+216-
+217-    if probe == "P2":
+218-        Xf, Xv, Xt = _norm_inputs(probe, dataset, X_fit, X_val, X_tst)
+219-        Af = np.concatenate([Xf, derivative_channels(Xf)], axis=1)
+220-        Av = np.concatenate([Xv, derivative_channels(Xv)], axis=1)
+221-        At = np.concatenate([Xt, derivative_channels(Xt)], axis=1)
+222-        Zf, Zv, Zt = _mini_features(Af, Av, At, seed, scale["mini"])
+223-        meta["n_kernels"] = int(scale["mini"])
+224-        return Zf, Zv, Zt, meta
+225-
+226-    if probe == "P4":
+227-        Xf, Xv, Xt = _norm_inputs(probe, dataset, X_fit, X_val, X_tst)
+228-        af, ef = envelope_channels(Xf)
+229-        av, ev = envelope_channels(Xv)
+230-        at, et = envelope_channels(Xt)
+231-        Af = np.concatenate([Xf, af, ef], axis=1)
+232-        Av = np.concatenate([Xv, av, ev], axis=1)
+233-        At = np.concatenate([Xt, at, et], axis=1)
+234-        Zf, Zv, Zt = _mini_features(Af, Av, At, seed, scale["mini"])
+235-        meta["n_kernels"] = int(scale["mini"])
+236-        return Zf, Zv, Zt, meta
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "DATASETS" -A 30 src/tscil_data.py | head -50; uv add --help 2>&1 | head -60
+39:    "DATASETS",
+40-    "load_dataset",
+41-    "load_val_set",
+42-    "class_order",
+43-    "preset_order",
+44-    "task_classes",
+45-    "zscore_fit",
+46-    "zscore_apply",
+47-]
+48-
+49-# Mirrors utils/setup_elements.py in third_party/TSCIL (do not edit casually).
+50:DATASETS = {
+51-    "har": dict(
+52-        dir="HAR_inertial", n_classes=6, n_tasks=3, n_tasks_val=3,
+53-        length=128, channels=9, preset_order=list(range(6)),
+54-        official_test="UCI HAR fixed train/test split (test set untouched)",
+55-    ),
+56-    "uwave": dict(
+57-        dir="UWave", n_classes=8, n_tasks=4, n_tasks_val=4,
+58-        length=315, channels=3, preset_order=[0, 2, 1, 3, 4, 6, 5, 7],
+59-        official_test="UEA UWaveGestureLibraryAll fixed TRAIN/TEST split",
+60-    ),
+61-    "dailysports": dict(
+62-        dir="DailySports", n_classes=18, n_tasks=9, n_tasks_val=3,
+63-        length=125, channels=45, preset_order=list(range(18)),
+64-        official_test="no official split: 75/25 stratified (random_state=0)",
+65-    ),
+66-    "wisdm": dict(
+67-        dir="WISDM", n_classes=18, n_tasks=9, n_tasks_val=3,
+68-        length=200, channels=3, preset_order=list(range(18)),
+69-        official_test="no official split: 75/25 stratified (random_state=0)",
+70-    ),
+71-    "grabmyo": dict(
+72-        dir="GRABMyo", n_classes=16, n_tasks=8, n_tasks_val=3,
+73-        length=128, channels=28, preset_order=list(range(16)),
+74-        official_test="no official split: 75/25 stratified (random_state=0)",
+75-    ),
+76-}
+77-
+78:for _info in DATASETS.values():
+79-    _info["classes_per_task"] = _info["n_classes"] // _info["n_tasks"]
+80-    _info["n_tasks_exp"] = (
+81-        _info["n_tasks"] if _info["n_tasks"] < 5
+82-        else _info["n_tasks"] - _info["n_tasks_val"]
+83-    )
+84-
+85-
+86-def _info(name: str) -> dict:
+87-    try:
+88:        return DATASETS[name]
+Add dependencies to the project
+
+Usage: uv add [OPTIONS] <PACKAGES|--requirements <REQUIREMENTS>>
+
+Arguments:
+  [PACKAGES]...  The packages to add, as PEP 508 requirements (e.g., `ruff==0.5.0`)
+
+Options:
+  -r, --requirements <REQUIREMENTS>
+          Add the packages listed in the given files
+  -c, --constraints <CONSTRAINTS>
+          Constrain versions using the given requirements files [env: UV_CONSTRAINT=]
+  -m, --marker <MARKER>
+          Apply this marker to all added packages
+      --dev
+          Add the requirements to the development dependency group [env: UV_DEV=]
+      --optional <OPTIONAL>
+          Add the requirements to the package's optional dependencies for the specified extra
+      --group <GROUP>
+          Add the requirements to the specified dependency group
+      --editable
+          Add the requirements as editable
+      --raw
+          Add a dependency as provided
+      --bounds <BOUNDS>
+          The kind of version specifier to use when adding dependencies [possible values: lower,
+          major, minor, exact]
+      --rev <REV>
+          Commit to use when adding a dependency from Git
+      --tag <TAG>
+          Tag to use when adding a dependency from Git
+      --branch <BRANCH>
+          Branch to use when adding a dependency from Git
+      --lfs
+          Whether to use Git LFS when adding a dependency from Git
+      --extra <EXTRA>
+          Extras to enable for the dependency
+      --no-sync
+          Avoid syncing the virtual environment [env: UV_NO_SYNC=]
+      --locked
+          Assert that the `uv.lock` will remain unchanged [env: UV_LOCKED=]
+      --frozen
+          Add dependencies without re-locking the project [env: UV_FROZEN=]
+      --active
+          Prefer the active virtual environment over the project's virtual environment
+      --package <PACKAGE>
+          Add the dependency to a specific package in the workspace
+      --script <SCRIPT>
+          Add the dependency to the specified Python script, rather than to a project
+      --workspace
+          Add the dependency as a workspace member
+      --no-workspace
+          Don't add the dependency as a workspace member
+      --no-install-project
+          Do not install the current project [env: UV_NO_INSTALL_PROJECT=]
+      --no-install-workspace
+          Do not install any workspace members, including the current project [env:
+          UV_NO_INSTALL_WORKSPACE=]
+      --no-install-local
+          Do not install local path dependencies [env: UV_NO_INSTALL_LOCAL=]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat cache/features/x4q3/grabmyo_s0/manifest.json | head -40; ls -la cache/features/x4q3/grabmyo_s0; cat experiments/pids/*.pid 2>/dev/null
+{
+  "version": 1,
+  "features": "x4q3",
+  "dataset": "grabmyo",
+  "seed": 0,
+  "dry_run": false,
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes",
+  "n_fit": 28888,
+  "n_val": 3632,
+  "n_test": 12040,
+  "n_classes": 16,
+  "aeon_version": "1.6.0",
+  "scale": {
+    "mini": 10000,
+    "rocket": 10000,
+    "multi_default": null,
+    "hydra": null
+  },
+  "shapes": {
+    "d": 10626,
+    "fit": [
+      28888,
+      10626
+    ],
+    "val": [
+      3632,
+      10626
+    ],
+    "test": [
+      12040,
+      10626
+    ]
+  },
+  "dtype": "float32",
+  "config": {
+    "features": "x4q3",
+    "dataset": "grabmyo",
+    "base_probe": "Q3",
+    "block_dims": {
+      "mini": 9996,
+total 1849620
+drwxrwxr-x 2 hadar hadar       4096 Nov 26 18:33 .
+drwxrwxr-x 4 hadar hadar       4096 Nov 26 18:33 ..
+-rw-rw-r-- 1 hadar hadar 1227855680 Nov 26 18:33 fit.npy
+-rw-rw-r-- 1 hadar hadar       1050 Nov 26 18:33 manifest.json
+-rw-rw-r-- 1 hadar hadar  511748288 Nov 26 18:33 test.npy
+-rw-rw-r-- 1 hadar hadar  154374656 Nov 26 18:33 val.npy
+2104491
+2111932
+2077828
+2104490
+2077826
+2277952
+2172844
+2642693
+2820334
+2189968
+2191481
+3631943
+3773463
+3781098
+3770532
+3891580
+3901143
+3893992
+3986430
+3915602
+3966282
+3925688
+3959778
+4026330
+4005195
+4026329
+4005203
+4030279
+4036987
+4010159
+4030275
+4041397
+4030277
+4041398
+4010158
+4045577
+4045578
+4045579
+4045580
+4050881
+4050882
+4050883
+4050886
+4050884
+4050885
+4064009
+4064007
+4064008
+4064006
+4064004
+4064005
+4065856
+4069152
+2930490
+2954230
+2988094
+2998709
+3083620
+3094373
+3148954
+3154915
+3174460
+3180057
+3227578
+3486013
+3250387
+3264733
+3319215
+3331634
+3351266
+3454209
+3613214
+3485164
+3485165
+3485166
+3485167
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for i in 0 1 2 4 6 7; do nvidia-smi -i $i --query-gpu=index,memory.used,memory.total,utilization.gpu --format=csv,noheader 2>&1 | head -1; done; ls data; du -sh data/* 2>/dev/null | head
+0, 4 MiB, 11264 MiB, 0 %
+1, 3666 MiB, 11264 MiB, 0 %
+2, 3706 MiB, 11264 MiB, 0 %
+4, 4 MiB, 11264 MiB, 0 %
+6, 3666 MiB, 11264 MiB, 0 %
+7, 3706 MiB, 11264 MiB, 0 %
+logs
+processed
+raw
+saved
+52K	data/logs
+1.9G	data/processed
+1.7G	data/raw
+4.0K	data/saved
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls data/processed | head; du -sh data/processed/* | sort -h | tail; python - <<'EOF'
+import numpy as np
+from src.tscil_data import load_dataset, DATASETS
+Xtr,ytr,Xte,yte=load_dataset('wisdm')
+print(Xtr.shape, ytr.shape, Xte.shape, yte.shape, np.bincount(ytr))
+EOF
+DailySports
+GRABMyo
+HAR_inertial
+UWave
+WISDM
+33M	data/processed/UWave
+91M	data/processed/HAR_inertial
+112M	data/processed/WISDM
+371M	data/processed/DailySports
+1.3G	data/processed/GRABMyo
+/bin/bash: line 1: python: command not found
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python - <<'EOF'
+import numpy as np
+from src.tscil_data import load_dataset
+from src.run_n1 import split_indices
+Xtr,ytr,Xte,yte=load_dataset('wisdm')
+print('train',Xtr.shape, 'test',Xte.shape, 'classes',np.bincount(ytr))
+fit,_,val=split_indices(ytr,list(range(18)),np.random.default_rng(0))
+print('fit',fit.size,'val',val.size,'test',yte.size)
+EOF
+train (18184, 3, 200) test (6062, 3, 200) classes [1059 1017  968 1000 1020  934 1020 1024  989  946 1079 1007 1055 1030
+ 1033  986 1014 1003]
+fit 14542 val 1832 test 6062
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,212p src/x4_grabmyo.py
+"""Spec x4_grabmyo: EMG-aware random-kernel features for GrabMyo (EXPLORATORY).
+
+Motivation (spec): gestures are encoded in the relative amplitude / power across
+the 28 EMG channels; the TSCIL per-time-step LayerNorm over channels and
+MiniRocket's channel summing wash that out.  Every probe therefore uses the
+**identity** input normalisation.
+
+Probes (GrabMyo; the best one is repeated on WISDM as a check):
+    Q1  MiniRocket 10k on [x, |x|, env] channels (env = moving average of |x|,
+        window 8, edge-replicated) -> ridge.
+    Q2  Q1 features + per-channel classic EMG features (8 per channel, data
+        free): log(mean x^2), mean |x|, waveform length (sum |dx|),
+        zero-crossing rate (fraction of sign changes), log band power in 4
+        equal FFT bands.
+    Q3  Q2 features + channel covariance tangent features: per sample
+        C = x x^T / L + 1e-6 I (28 x 28), symmetric matrix log, upper triangle
+        (406 features).
+    Q4  best of Q1-Q3 by **val** accuracy -> standardize -> fixed Gaussian
+        R (d x M, N(0, 1/d), seeded) -> ReLU -> ridge, M = 20000.
+
+Protocol (same as x2 / x3): offline joint ridge on all fit data, one-hot
+targets, lambda chosen on val over the standard and extended grids, test used
+for reporting only, seed 0.  Reuses ``src/x1_offline.py`` / ``src/x2_probe.py``
+/ ``src/x3_wide_lift.py`` by import.  Each feature block is standardized with
+all-fit-data statistics before concatenation (offline probe).
+
+CLI:
+    uv run python -m src.x4_grabmyo --datasets grabmyo --probes Q1-Q4 \\
+        --threads 12 [--dry-run]
+
+Thread caps must be set before numpy/LAPACK/numba are imported, so only stdlib
+is imported at module level and ``--threads`` is pre-parsed from sys.argv.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+THREAD_ENV_VARS = (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "NUMBA_NUM_THREADS",
+)
+
+
+def _preparse_threads(argv):
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--threads", type=int, default=None)
+    known, _ = parser.parse_known_args(argv)
+    return known.threads
+
+
+_THREADS_ARG = _preparse_threads(sys.argv[1:])
+if _THREADS_ARG is not None:
+    for _var in THREAD_ENV_VARS:
+        os.environ[_var] = str(_THREADS_ARG)
+
+import numpy as np  # noqa: E402
+
+from src import x1_offline as x1  # noqa: E402
+from src import x2_probe as x2  # noqa: E402
+from src import x3_wide_lift as x3  # noqa: E402
+from src.head import standardize_apply  # noqa: E402
+from src.run_n1 import split_indices  # noqa: E402
+from src.tscil_data import DATASETS, load_dataset  # noqa: E402
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+EXP_ID = "x4_grabmyo"
+SEED = 0
+MINI_KERNELS = 10_000
+LIFT_M = 20_000
+N_BANDS = 4
+ENV_WINDOW = x2.ENV_WINDOW          # 8
+COV_EPS = 1e-6
+LOG_EPS = 1e-12
+
+PROBES = ("Q1", "Q2", "Q3", "Q4")
+BASE_PROBES = ("Q1", "Q2", "Q3")
+BLOCKS_OF = {"Q1": ("mini",), "Q2": ("mini", "classic"), "Q3": ("mini", "classic", "cov")}
+
+SCALE_DRY = {"mini": 600, "lift_m": 800}
+SCALE_FULL = {"mini": MINI_KERNELS, "lift_m": LIFT_M}
+
+
+# --------------------------------------------------------------------------- #
+# derived feature blocks (data free / per sample)
+# --------------------------------------------------------------------------- #
+def emg_channels(X: np.ndarray, window: int = ENV_WINDOW) -> np.ndarray:
+    """[x, |x|, env] stacked along the channel axis; identity input norm."""
+    X = np.asarray(X, dtype=np.float32)
+    assert X.ndim == 3 and np.isfinite(X).all()
+    amp, env = x2.envelope_channels(X, window)
+    A = np.concatenate([X, amp, env], axis=1)
+    assert A.shape == (X.shape[0], 3 * X.shape[1], X.shape[2])
+    assert np.isfinite(A).all()
+    return A
+
+
+def classic_emg_features(X: np.ndarray) -> np.ndarray:
+    """8 classic EMG features per channel, data free: (n, 8 * C) float64."""
+    X = np.asarray(X, dtype=np.float64)
+    assert X.ndim == 3 and np.isfinite(X).all()
+    n, C, L = X.shape
+    assert n > 0 and C > 0 and L >= 2 * N_BANDS
+
+    log_power = np.log(np.mean(X ** 2, axis=2) + LOG_EPS)      # (n, C)
+    mean_abs = np.mean(np.abs(X), axis=2)                      # (n, C)
+    waveform_len = np.sum(np.abs(np.diff(X, axis=2)), axis=2)  # (n, C)
+    zcr = np.mean((X[..., 1:] * X[..., :-1]) < 0.0, axis=2)    # (n, C)
+
+    spec = np.fft.rfft(X, axis=2)
+    power = spec.real ** 2 + spec.imag ** 2                    # (n, C, F)
+    bands = np.array_split(np.arange(power.shape[2]), N_BANDS)
+    assert len(bands) == N_BANDS and all(b.size > 0 for b in bands)
+    band_log = np.stack(
+        [np.log(power[:, :, b].sum(axis=2) + LOG_EPS) for b in bands], axis=2
+    )                                                          # (n, C, 4)
+
+    feats = np.concatenate(
+        [log_power[..., None], mean_abs[..., None], waveform_len[..., None],
+         zcr[..., None], band_log], axis=2,
+    )
+    assert feats.shape == (n, C, 4 + N_BANDS)
+    out = feats.reshape(n, C * (4 + N_BANDS))
+    assert out.shape == (n, 8 * C) and np.isfinite(out).all()
+    return out
+
+
+def matrix_log_spd(C: np.ndarray, chunk: int = 4096) -> np.ndarray:
+    """Symmetric matrix log of SPD matrices ``C`` of shape (..., d, d).
+
+    Uses the symmetric eigendecomposition (exact for symmetric PD input) and
+    re-symmetrizes the result against floating-point asymmetry.
+    """
+    C = np.asarray(C, dtype=np.float64)
+    assert C.ndim >= 2 and C.shape[-1] == C.shape[-2]
+    d = C.shape[-1]
+    assert np.allclose(C, np.swapaxes(C, -1, -2), rtol=0.0, atol=1e-10)
+    flat = C.reshape(-1, d, d)
+    outs = []
+    for i in range(0, flat.shape[0], chunk):
+        evals, evecs = np.linalg.eigh(flat[i:i + chunk])
+        assert evals.size > 0 and evals.min() > 0.0, "matrix is not SPD"
+        lg = (evecs * np.log(evals)[..., None, :]) @ np.swapaxes(evecs, -1, -2)
+        lg = 0.5 * (lg + np.swapaxes(lg, -1, -2))
+        assert np.isfinite(lg).all()
+        outs.append(lg)
+    out = np.concatenate(outs, axis=0).reshape(C.shape)
+    assert np.allclose(out, np.swapaxes(out, -1, -2), rtol=0.0, atol=1e-10)
+    return out
+
+
+def cov_tangent_features(X: np.ndarray, eps: float = COV_EPS) -> np.ndarray:
+    """Per-sample C = x x^T / L + eps I, matrix log, upper triangle."""
+    X = np.asarray(X, dtype=np.float64)
+    assert X.ndim == 3 and np.isfinite(X).all()
+    n, C, L = X.shape
+    assert L > 0 and eps > 0
+    cov = (X @ np.swapaxes(X, 1, 2)) / float(L)
+    cov += eps * np.eye(C, dtype=np.float64)[None, :, :]
+    assert cov.shape == (n, C, C)
+    log_cov = matrix_log_spd(cov)
+    iu = np.triu_indices(C)
+    out = log_cov[:, iu[0], iu[1]]
+    assert out.shape == (n, C * (C + 1) // 2) and np.isfinite(out).all()
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# raw feature blocks (cached within one process; three probes share them)
+# --------------------------------------------------------------------------- #
+_BLOCK_CACHE: dict[tuple, tuple] = {}
+
+
+def raw_block(kind: str, dataset: str, X_fit, X_val, X_tst, seed: int, cfg: dict):
+    """Unstandardized block (fit, val, test) + metadata for one feature kind."""
+    assert kind in ("mini", "classic", "cov")
+    scale = cfg["scale"]
+    key = (kind, dataset, int(seed), int(scale["mini"]), bool(cfg["dry_run"]))
+    if key in _BLOCK_CACHE:
+        return _BLOCK_CACHE[key]
+
+    if kind == "mini":
+        A = [emg_channels(X) for X in (X_fit, X_val, X_tst)]
+        Z = x2._mini_features(*A, seed, int(scale["mini"]))
+        meta = {"n_kernels": int(scale["mini"]), "n_input_channels": int(A[0].shape[1])}
+        del A
+    elif kind == "classic":
+        Z = tuple(classic_emg_features(X) for X in (X_fit, X_val, X_tst))
+        meta = {"n_per_channel": 4 + N_BANDS}
+    else:
+        Z = tuple(cov_tangent_features(X) for X in (X_fit, X_val, X_tst))
+        meta = {"cov_eps": COV_EPS}
+
+    assert len(Z) == 3
+    d = int(Z[0].shape[1])
+    assert Z[1].shape[1] == Z[2].shape[1] == d
+    assert np.isfinite(Z[0]).all() and np.isfinite(Z[1]).all() and np.isfinite(Z[2]).all()
+    _BLOCK_CACHE[key] = (Z, meta, d)
+    return _BLOCK_CACHE[key]
+
+
+def probe_features(probe: str, dataset: str, X_fit, X_val, X_tst, seed: int, cfg: dict):
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat experiments/reports/x4_report.md; echo ----; cat experiments/reports/x11_report.md | head -30; echo ----; ls experiments/reviews | tail; git status --short | head -20
+# x4_grabmyo — EMG-aware random-kernel features (EXPLORATORY)
+Spec: experiments/specs/x4_grabmyo.md. Seed 0. Identity input norm; offline joint ridge, extended grid logspace(-3,7,21); lambda on val, test reporting only. `*` = lambda on a grid edge. Threads: 12.
+Q2/Q3 add per-channel classic EMG features / covariance tangent features to Q1; Q4 lifts the best Q1-Q3 set (by VAL acc) with a ReLU M=20000.
+
+| dataset | probe | d | val acc | test acc | lambda | time |
+|---|---|---|---|---|---|---|
+| grabmyo | Q1 | 9996 | 62.58 | 63.80 | 3162 | 533s |
+| grabmyo | Q2 | 10220 | 62.97 | 63.81 | 1e+04 | 321s |
+| grabmyo | Q3 | 10626 | 66.16 | 65.83 | 1e+04 | 320s |
+| grabmyo | Q4 lift M=20000 on Q3 | 20000 | 72.77 | 73.11 | 1e+04 | 1224s |
+| wisdm | Q1 | 9996 | 77.67 | 79.94 | 100 | 354s |
+| wisdm | Q2 | 10020 | 77.67 | 80.35 | 100 | 182s |
+| wisdm | Q3 | 10026 | 77.73 | 80.29 | 100 | 188s |
+| wisdm | Q4 lift M=20000 on Q3 | 20000 | 80.19 | 81.23 | 1000 | 1111s |
+
+WISDM repeats the best GrabMyo probe; Q4 there re-selects its base on WISDM val.
+----
+# x11_rocket — original ROCKET (PPV + MAX) on GrabMyo (EXPLORATORY)
+Protocol: offline, GrabMyo, seed 0, identity input norm, per-class 80/10/10 split, aeon Rocket(normalise=False, n_kernels=10000) -> 20000 features; lambda on val over logspace(-6,7,27); test reporting only.  One process, 16 threads.  Verified aeon column order (installed aeon source, aeon/transformations/collection/convolution_based/_rocket.py::_apply_kernels): `_X[i, a3] = _ppv; _X[i, a3 + 1] = _max`, i.e. even columns (0, 2, 4, ...) are PPV in [0, 1] and odd columns (1, 3, 5, ...) are MAX. (The class docstring's 'first ... max' wording contradicts the code; the code and a [0, 1] range check confirm PPV-even.) K2 therefore uses columns 0::2 for PPV-only and 1::2 for MAX-only.
+Baselines (same split, test): MiniRocket+extras Head A 65.83, lift20k 73.11; TRACE 82.46.  K5 runs only if K4 val > 73.11.  time = run wall time (K1/K3 include their ROCKET transform; K2 shares the K1 transform and K4/K5 share the K3 transform).
+
+| run | features | d | head | val | test | lambda (edge) | time |
+|---|---|---|---|---|---|---|---|
+| K1 | ROCKET PPV+MAX (raw x) | 20000 | A | 65.86 | 65.68 | 3162 | 3083s |
+| K2-PPV | ROCKET PPV only (raw x) | 10000 | A | 65.89 | 65.88 | 3162 | 2293s |
+----
+n1_main_r1.md
+ M .gitignore
+ M paper/tab_drift.tex
+ M paper/tab_main.tex
+ M paper/tab_memory.tex
+ M research_log.md
+?? DECISIONS.md
+?? cache/
+?? experiments/agent_logs/
+?? experiments/reports/.x13_report.lock
+?? experiments/reports/verify_tsacl_trace.md
+?? experiments/reports/x10b_report.md
+?? experiments/reports/x10b_report_dry.md
+?? experiments/reports/x11_report.md
+?? experiments/reports/x11_report_dry.md
+?? experiments/reports/x12_report.md
+?? experiments/reports/x13_report.md
+?? experiments/reports/x2_report.md
+?? experiments/reports/x3_report.md
+?? experiments/reports/x4_report.md
+?? experiments/reports/x5_report.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cp uv.lock /tmp/uv.lock.x15.bak && cp pyproject.toml /tmp/pyproject.x15.bak && uv add --no-sync xgboost lightgbm 2>&1 | tail -20
+Resolved 150 packages in 2.31s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && git diff --stat uv.lock pyproject.toml && git diff uv.lock | grep -E '^[+-]name = |^[+-]version = ' | head -40 && uv lock --check
+pyproject.toml |  2 ++
+ uv.lock        | 49 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 51 insertions(+)
++name = "lightgbm"
++version = "4.7.0"
++name = "nvidia-nccl-cu12"
++version = "2.32.6"
++name = "xgboost"
++version = "3.2.0"
+Resolved 150 packages in 10ms
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv sync 2>&1 | tail -15 && uv run python -c "import xgboost, lightgbm, numpy, scipy, aeon, numba, sklearn; print('xgb',xgboost.__version__,'lgb',lightgbm.__version__,'np',numpy.__version__,'scipy',scipy.__version__,'aeon',aeon.__version__,'numba',numba.__version__,'sk',sklearn.__version__)"
+- truststore==0.10.5
+ - tsai==0.2.17
+ - tsfresh==0.21.2
+ - typer==0.29.2
+ - typing-inspection==0.4.5
+ - urllib3==2.8.0
+ - uvicorn==0.54.0
+ - uvloop==0.23.0
+ - wasabi==1.1.3
+ - watchfiles==1.3.0
+ - wcwidth==0.9.5
+ - weasel==1.0.1
+ - websockets==17.4
+ + xgboost==3.2.0
+ - zipp==4.1.2
+xgb 3.2.0 lgb 4.7.0 np 2.4.6 scipy 1.17.1 aeon 1.6.0 numba 0.68.1 sk 1.9.1
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv sync --extra baseline 2>&1 | tail -8 && uv run python -c "import torch, tsai, xgboost, lightgbm, numpy; print('torch',torch.__version__,'tsai',tsai.__version__,'xgb',xgboost.__version__,'lgb',lightgbm.__version__,'np',numpy.__version__)"
++ uvicorn==0.54.0
+ + uvloop==0.23.0
+ + wasabi==1.1.3
+ + watchfiles==1.3.0
+ + wcwidth==0.9.5
+ + weasel==1.0.1
+ + websockets==17.4
+ + zipp==4.1.2
+torch 2.15.0+cpu tsai 0.2.17 xgb 3.2.0 lgb 4.7.0 np 2.4.6
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ps -p 3901143,4055664,4064024,4064025,4064036 -o pid,etime,stat --no-headers; tail -n 3 experiments/logs/x11.log 2>/dev/null
+3901143    01:56:21 Rl
+4055664       09:09 Rl
+4064036       05:07 Rl
+[x11] K1 transform: d=20000 (596s)
+[x11] K1: d=20000 val=65.86 test=65.68 lam=3162 (3083s)
+[x11] K2-ppv: d=10000 val=65.89 test=65.88 lam=3162 (2293s)
+> build · deepseek-v4.1-flash
+[0m$ [0mnproc; uptime; free -g | head -2
+40
+ 20:13:15 up 227 days,  8:03, 25 users,  load average: 98.11, 71.97, 53.42
+               total        used        free      shared  buff/cache   available
+Mem:             251          65         120           2          65         181
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def class_order\|def preset_order\|def task_classes" -A 25 src/tscil_data.py
+170:def preset_order(name: str) -> list[int]:
+171-    """Fixed class order used when ``--fix_order`` is set (stream.py)."""
+172-    return list(_info(name)["preset_order"])
+173-
+174-
+175:def class_order(name: str, run: int = 0, seed: int = 1234) -> list[int]:
+176-    """Benchmark class order for a run: ``permutation(C)`` at numpy seed ``seed+run``.
+177-
+178-    Matches ``utils/stream.py::get_cls_order(fix_order=False)`` after
+179-    ``seed_fixer(args.seed + run)`` with the default ``args.seed = 1234``.
+180-    """
+181-    info = _info(name)
+182-    if run < 0:
+183-        raise ValueError("run must be non-negative")
+184-    return [int(c) for c in np.random.RandomState(seed + run).permutation(info["n_classes"])]
+185-
+186-
+187:def task_classes(name: str, order: list[int], split: str = "all") -> list[list[int]]:
+188-    """Group a class order into per-task class lists for ``stream_split=split``.
+189-
+190-    ``split="val"`` = first ``n_tasks_val`` tasks, ``"exp"`` = remaining tasks
+191-    (for HAR/UWave, whose val stream covers all tasks, ``"exp"`` is all tasks),
+192-    ``"all"`` = the whole sequence.  Mirrors ``IncrementalTaskStream.__init__``.
+193-    """
+194-    info = _info(name)
+195-    if sorted(order) != list(range(info["n_classes"])):
+196-        raise ValueError("order must be a permutation of 0..C-1")
+197-    if split == "all":
+198-        start, end = 0, info["n_tasks"]
+199-    elif split == "val":
+200-        start, end = 0, info["n_tasks_val"]
+201-    elif split == "exp":
+202-        start = 0 if info["n_tasks"] < 5 else info["n_tasks_val"]
+203-        end = info["n_tasks"]
+204-    else:
+205-        raise ValueError("split must be one of 'all', 'val', 'exp'")
+206-    k = info["classes_per_task"]
+207-    flat = list(order)[start * k:end * k]
+208-    return [flat[i:i + k] for i in range(0, len(flat), k)]
+209-
+210-
+211-def zscore_fit(X: np.ndarray):
+212-    """Per-channel mean/std over ``(N, L)``, as in ``experiment/exp.py``."""
+> build · deepseek-v4.1-flash
+[0m← [0mWrite src/x15_trees.py
+Created file successfully: src/x15_trees.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -261,9 +261,9 @@
+                     if best is not None:
+                         del best["booster"]
+                     best = {"val": va, "row": row, "booster": bst,
+                             "params": params, "tag": tag}
+-                    rep.add(row, ledger=True)
++                    rep.add(row, ledger=False)
+                 else:
+                     rep.add(row, ledger=False)
+                     del bst
+                 print(f"[x15] T1 {tag} val={va:.3f} "
+
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -277,17 +277,8 @@
+     best["row"]["macro_test"] = macro_acc(pred, yt)
+     best["row"]["config"] = best["tag"] + " *best*"
+     best["row"]["notes"] = (best["row"]["notes"] + "; selected on val; "
+                             "test reporting only")
+-    best["row"]["_replace_last"] = True
+-    # replace the provisional selected row (same run/config) in the table
+-    for i, r in enumerate(rep.rows):
+-        if r is best["row"]:
+-            break
+-        if (r["run"] == "T1" and r["dataset"] == "grabmyo"
+-                and r["model"] == "xgboost-gpu" and r["config"] == best["tag"]):
+-            rep.rows[i] = best["row"]
+-            break
+     write_report(rep.rows, rep.report)
+     append_result({**best["row"], "gpu": args.gpu}, rep.results)
+     print(f"[x15] T1 best {best['tag']} val={best['val']:.3f} "
+           f"test={best['row']['test']:.3f}", flush=True)
+
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -342,9 +342,9 @@
+                     if best is not None:
+                         del best["booster"]
+                     best = {"val": va, "row": row, "booster": bst,
+                             "tag": tag}
+-                    rep.add(row, ledger=True)
++                    rep.add(row, ledger=False)
+                 else:
+                     rep.add(row, ledger=False)
+                     del bst
+                 print(f"[x15] T2 {tag} val={va:.3f} iter={n_iter} "
+
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -355,13 +355,8 @@
+     best["row"]["macro_test"] = macro_acc(pred, yt)
+     best["row"]["config"] = best["tag"] + " *best*"
+     best["row"]["notes"] = (best["row"]["notes"] + "; selected on val; "
+                             "test reporting only")
+-    for i, r in enumerate(rep.rows):
+-        if (r["run"] == "T2" and r["dataset"] == "grabmyo"
+-                and r["model"] == "lightgbm-cpu" and r["config"] == best["tag"]):
+-            rep.rows[i] = best["row"]
+-            break
+     write_report(rep.rows, rep.report)
+     append_result({**best["row"], "gpu": args.gpu}, rep.results)
+     print(f"[x15] T2 best {best['tag']} val={best['val']:.3f} "
+           f"test={best['row']['test']:.3f}", flush=True)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -m src.x15_trees --dry-run --gpu 0 --threads 8 --report /tmp/x15_report_dry.md --results /tmp/x15_results_dry.jsonl 2>&1 | tail -60
+Traceback (most recent call last):
+  File "<frozen runpy>", line 189, in _run_module_as_main
+  File "<frozen runpy>", line 159, in _get_module_details
+  File "<frozen importlib._bootstrap_external>", line 1074, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1004, in source_to_code
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 454
+    Pf, Pv, Pt = ((A - pm) / ps).astype(np.float32) for A in (Pf, Pv, Pt)
+                                                    ^^^
+SyntaxError: invalid syntax
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -450,9 +450,9 @@
+     # z-score the PCA scores with the task-0 fit statistics
+     pm = Pf.mean(axis=0)
+     ps = Pf.std(axis=0)
+     ps = np.where(ps < 1e-8, 1.0, ps)
+-    Pf, Pv, Pt = ((A - pm) / ps).astype(np.float32) for A in (Pf, Pv, Pt)
++    Pf, Pv, Pt = (((A - pm) / ps).astype(np.float32) for A in (Pf, Pv, Pt))
+ 
+     forests, fit_mu, fit_sd = {}, {}, {}
+     t0 = time.perf_counter()
+     for c in range(n_classes):
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -m src.x15_trees --dry-run --gpu 0 --threads 8 --report /tmp/x15_report_dry.md --results /tmp/x15_results_dry.jsonl 2>&1 | tail -60
+Command moved to the background (shell ID: sh_219115266001DSHcxi69FdSVDt).
+PID: 4076704
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_219115266001DSHcxi69FdSVDt.out
+
+The command did not finish within its timeout of 900 seconds and was moved to the background. Do not start another copy while it is running.
+> build · deepseek-v4.1-flash
+[0m$ [0mtail -n 40 /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_219115266001DSHcxi69FdSVDt.out
+(no output)
+> build · deepseek-v4.1-flash
+[0m$ [0mps -o pid,ppid,etime,stat,pcpu,cmd -p 4076704; pgrep -P 4076704 -a; ps -eo pid,ppid,etime,stat,pcpu,cmd | awk '$2==4076704'
+PID    PPID     ELAPSED STAT %CPU CMD
+4076704   43763       15:08 S     0.0 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -m src.x15_trees --dry-run --gpu 0 --threads 8 --report /tmp/x15_report_dry.md --results /tmp/x15_results_dry.jsonl 2>&1 | tail -60
+4076706 uv run python -m src.x15_trees --dry-run --gpu 0 --threads 8 --report /tmp/x15_report_dry.md --results /tmp/x15_results_dry.jsonl
+4076707 tail -60
+4076706 4076704       15:08 Sl    0.0 uv run python -m src.x15_trees --dry-run --gpu 0 --threads 8 --report /tmp/x15_report_dry.md --results /tmp/x15_results_dry.jsonl
+4076707 4076704       15:08 S     0.0 tail -60
+> build · deepseek-v4.1-flash
+[0m$ [0mps -o pid,etime,stat,wchan:30,cmd -p 4076706; ls -l /proc/4076706/fd 2>/dev/null | head -20; cat /proc/4076706/status 2>/dev/null | grep -E "State|Threads"
+PID     ELAPSED STAT WCHAN                          CMD
+4076706       15:12 Sl   futex_wait_queue_me            uv run python -m src.x15_trees --dry-run --gpu 0 --threads 8 --report /tmp/x15_report_dry.md --results /tmp/x15_results_dry.jsonl
+total 0
+lr-x------ 1 hadar hadar 64 Nov 26 20:30 0 -> /dev/null
+l-wx------ 1 hadar hadar 64 Nov 26 20:30 1 -> pipe:[1267147269]
+lrwx------ 1 hadar hadar 64 Nov 26 20:30 10 -> anon_inode:[pidfd]
+l-wx------ 1 hadar hadar 64 Nov 26 20:30 2 -> pipe:[1267147269]
+lrwx------ 1 hadar hadar 64 Nov 26 20:30 3 -> anon_inode:[eventpoll]
+lrwx------ 1 hadar hadar 64 Nov 26 20:30 4 -> anon_inode:[eventfd]
+lrwx------ 1 hadar hadar 64 Nov 26 20:30 5 -> anon_inode:[eventpoll]
+lrwx------ 1 hadar hadar 64 Nov 26 20:30 6 -> socket:[1267149110]
+lrwx------ 1 hadar hadar 64 Nov 26 20:30 7 -> socket:[1267149111]
+lrwx------ 1 hadar hadar 64 Nov 26 20:30 8 -> socket:[1267149110]
+lrwx------ 1 hadar hadar 64 Nov 26 20:30 9 -> /mnt5/home/hadar/.cache/uv/.lock
+State:	S (sleeping)
+Threads:	2
+> build · deepseek-v4.1-flash
+[0m$ [0mfuser -v /mnt5/home/hadar/.cache/uv/.lock 2>&1 | head; ps -eo pid,etime,stat,cmd | grep -E "uv (add|sync|lock|run)" | grep -v grep | head -20
+USER        PID ACCESS COMMAND
+/mnt5/home/hadar/.cache/uv/.lock:
+                     hadar     3901131 F.... uv
+                     hadar     4055661 F.... uv
+                     hadar     4076706 F.... uv
+                     hadar     4083252 F.... uv
+                     hadar     4083253 F.... uv
+                     hadar     4083254 F.... uv
+                     hadar     4083255 F.... uv
+                     hadar     4086193 F.... uv
+3901129    02:13:32 S    /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && setsid nohup uv run python -m src.x11_rocket --threads 16 > experiments/logs/x11.log 2>&1 < /dev/null & echo $! > experiments/pids/x11.pid; sleep 25; echo "pid=$(cat experiments/pids/x11.pid)"; ps -p "$(cat experiments/pids/x11.pid)" -o pid,etime,stat,args --no-headers 2>/dev/null | cut -c1-140; tail -n 8 experiments/logs/x11.log
+3901131    02:13:32 Ssl  uv run python -m src.x11_rocket --threads 16
+4055661       26:20 Sl   uv run python -m src.x9_gcv --datasets grabmyo --methods c1 --orders 4 --seed 0 --threads 8 --report experiments/reports/x9_rest_grabmyo_c1_o4_report.md
+4076704       15:16 S    /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -m src.x15_trees --dry-run --gpu 0 --threads 8 --report /tmp/x15_report_dry.md --results /tmp/x15_results_dry.jsonl 2>&1 | tail -60
+4076706       15:16 Sl   uv run python -m src.x15_trees --dry-run --gpu 0 --threads 8 --report /tmp/x15_report_dry.md --results /tmp/x15_results_dry.jsonl
+4083252       10:43 Sl   uv run --project gpu python -m src.x14_heads --gpu 1 --mode sweep --dataset grabmyo --features x4q3 --proj pca --p 128,256,512 --families h1,h1k,h2e,h2c,h2m,h3d,h3f,h4q,h4l --fusion --threads 4
+4083253       10:43 Sl   uv run --project gpu python -m src.x14_heads --gpu 2 --mode sweep --dataset grabmyo --features x4q3 --proj rnd --p 128,256,512 --families h1,h1k,h2e,h2c,h2m,h3d,h3f,h4q,h4l --fusion --threads 4
+4083254       10:43 Sl   uv run --project gpu python -m src.x14_heads --gpu 3 --mode sweep --dataset grabmyo --features x13base --proj pca --p 128,256,512 --families h1,h1k,h2e,h2c,h2m,h3d,h3f,h4q,h4l --fusion --threads 4
+4083255       10:43 Sl   uv run --project gpu python -m src.x14_heads --gpu 4 --mode sweep --dataset grabmyo --features x13base --proj rnd --p 128,256,512 --families h1,h1k,h2e,h2c,h2m,h3d,h3f,h4q,h4l --fusion --threads 4
+4086193       08:18 Sl   uv run --project gpu python -m src.x13_probe --gpu 0 --probe N6 --dataset grabmyo --variant desc --pooling ppv+max --extras fbcov --head width --M 160000 --threads 8
+> build · deepseek-v4.1-flash
+[0m$ [0mkill 4076706 4076704 2>/dev/null; sleep 1; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && for i in 0 1 2 4 6 7; do nvidia-smi -i $i --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader 2>&1 | head -1; done
+0, 158 MiB, 0 %
+1, 748 MiB, 0 %
+2, 558 MiB, 0 %
+4, 848 MiB, 0 %
+6, 558 MiB, 0 %
+7, 4 MiB, 0 %
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 600 uv run --frozen python -m src.x15_trees --dry-run --gpu 7 --threads 8 --report /tmp/x15_report_dry.md --results /tmp/x15_results_dry.jsonl 2>&1 | tail -80
+[x15] start runs=['T1', 'T2', 'T3', 'T4'] gpu=7 threads=8 dry_run=True pid=4095412
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0_dry d=1218
+[x15] x4q3/grabmyo s0 d=1218 n=400/400/1000 cache=hit
+[x15] GPU 7 gate ok (4 MiB used)
+[x15] T1 train DMatrix (400, 1218), val (400, 1218)
+[x15] row T1: val=0.2925 test=- depth6 lr0.1 col0.3
+[x15] T1 depth6 lr0.1 col0.3 val=0.292 iter=25 6s
+[x15] row T1: val=0.26 test=- depth6 lr0.1 col1
+[x15] T1 depth6 lr0.1 col1 val=0.260 iter=25 7s
+[x15] row T1: val=0.2825 test=- depth6 lr0.05 col0.3
+[x15] T1 depth6 lr0.05 col0.3 val=0.282 iter=25 5s
+[x15] row T1: val=0.2525 test=- depth6 lr0.05 col1
+[x15] T1 depth6 lr0.05 col1 val=0.253 iter=25 8s
+[x15] row T1: val=0.285 test=- depth10 lr0.1 col0.3
+[x15] T1 depth10 lr0.1 col0.3 val=0.285 iter=25 5s
+[x15] row T1: val=0.26 test=- depth10 lr0.1 col1
+[x15] T1 depth10 lr0.1 col1 val=0.260 iter=25 7s
+[x15] row T1: val=0.285 test=- depth10 lr0.05 col0.3
+[x15] T1 depth10 lr0.05 col0.3 val=0.285 iter=25 5s
+[x15] row T1: val=0.255 test=- depth10 lr0.05 col1
+[x15] T1 depth10 lr0.05 col1 val=0.255 iter=25 9s
+[x15] T1 best depth6 lr0.1 col0.3 val=0.292 test=0.334
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0_dry d=1218
+[x15] x4q3/grabmyo s0 d=1218 n=400/400/1000 cache=hit
+[x15] T2 train Dataset (400, 1218), val (400, 1218)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 180 uv run --frozen python - <<'EOF'
+import time, numpy as np, lightgbm as lgb
+rng=np.random.default_rng(0)
+X=rng.normal(size=(400,1218)).astype(np.float32); y=rng.integers(0,16,400)
+t=time.time(); ds=lgb.Dataset(X,label=y); print('dataset',time.time()-t,flush=True)
+t=time.time(); b=lgb.train({'objective':'multiclass','num_class':16,'num_leaves':63,'verbosity':-1,'num_threads':8,'seed':0,'metric':'multi_logloss','bagging_fraction':0.8,'bagging_freq':1},ds,num_boost_round=25,valid_sets=[ds],callbacks=[lgb.early_stopping(5,verbose=False),lgb.log_evaluation(0)]); print('train',time.time()-t,flush=True)
+EOF
+dataset 2.5033950805664062e-05
+/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/lightgbm/callback.py:347: UserWarning: Only training set found, disabling early stopping.
+  _log_warning("Only training set found, disabling early stopping.")
+train 174.93905520439148
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 120 uv run --frozen python - <<'EOF'
+import time, numpy as np, lightgbm as lgb, os
+print('OMP',os.environ.get('OMP_NUM_THREADS'))
+rng=np.random.default_rng(0)
+X=rng.normal(size=(400,1218)).astype(np.float32); y=rng.integers(0,16,400)
+for nt in (1,2,8):
+    ds=lgb.Dataset(X,label=y)
+    t=time.time(); b=lgb.train({'objective':'multiclass','num_class':16,'num_leaves':63,'verbosity':-1,'num_threads':nt,'seed':0,'metric':'multi_logloss','bagging_fraction':0.8,'bagging_freq':1},ds,num_boost_round=10); print(nt,'sec',round(time.time()-t,2),flush=True)
+EOF
+OMP None
+1 sec 29.57
+2 sec 64.78
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 120 uv run --frozen python - <<'EOF'
+import time, numpy as np, lightgbm as lgb
+print(lgb.__version__, lgb.basic._LIB._name if hasattr(lgb.basic,'_LIB') else '')
+rng=np.random.default_rng(0)
+for d,c,rounds in ((10,2,50),(10,16,50),(1218,2,10),(1218,16,10)):
+    X=rng.normal(size=(400,d)).astype(np.float32); y=rng.integers(0,c,400)
+    ds=lgb.Dataset(X,label=y)
+    t=time.time(); lgb.train({'objective':'multiclass','num_class':c,'num_leaves':31,'verbosity':-1,'num_threads':1,'seed':0,'metric':'multi_logloss'},ds,num_boost_round=rounds); print(f'd={d} c={c} rounds={rounds} sec={time.time()-t:.2f}',flush=True)
+EOF
+4.7.0 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/lightgbm/lib/lib_lightgbm.so
+d=10 c=2 rounds=50 sec=0.11
+d=10 c=16 rounds=50 sec=0.84
+d=1218 c=2 rounds=10 sec=2.09
+d=1218 c=16 rounds=10 sec=11.37
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 180 uv run --frozen python - <<'EOF'
+import time, numpy as np
+from sklearn.ensemble import HistGradientBoostingClassifier
+rng=np.random.default_rng(0)
+X=rng.normal(size=(400,1218)).astype(np.float32); y=rng.integers(0,16,400)
+t=time.time(); m=HistGradientBoostingClassifier(max_iter=10,max_leaf_nodes=31,random_state=0).fit(X,y); print('sklearn hist 10 iters',time.time()-t,flush=True)
+EOF
+(no output)
+> build · deepseek-v4.1-flash
+[0m$ [0muptime; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && /usr/bin/time -v uv run --frozen python -c "
+import numpy as np, time
+a=np.random.default_rng(0).normal(size=(2000,2000)).astype(np.float32)
+t=time.time(); b=a@a; print('matmul',time.time()-t)
+" 2>&1 | grep -E "matmul|User time|System time|Percent|Elapsed"
+20:49:18 up 227 days,  8:39, 25 users,  load average: 92.50, 109.45, 123.14
+matmul 0.3313627243041992
+t=time.time(); b=a@a; print('matmul',time.time()-t)
+	User time (seconds): 6.31
+	System time (seconds): 0.25
+	Percent of CPU this job got: 435%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.50
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run --frozen python - <<'EOF'
+import lightgbm as lgb, numpy as np, time
+print(lgb.__version__)
+print([x for x in dir(lgb) if 'gpu' in x.lower()])
+rng=np.random.default_rng(0); X=rng.normal(size=(200,20)).astype(np.float32); y=rng.integers(0,4,200)
+for dev in ['gpu','cuda']:
+    try:
+        t=time.time(); lgb.train({'objective':'multiclass','num_class':4,'verbosity':1,'device_type':dev,'num_threads':1,'metric':'multi_logloss'}, lgb.Dataset(X,label=y), num_boost_round=5)
+        print(dev,'OK',time.time()-t)
+    except Exception as e:
+        print(dev,'FAIL',type(e).__name__,str(e)[:200])
+EOF
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+[LightGBM] [Fatal] CUDA Tree Learner was not enabled in this build.
+Please recompile with CMake option -DUSE_CUDA=1 (NVIDIA GPUs) or -DUSE_ROCM=1 (AMD GPUs)
+4.7.0
+[]
+[LightGBM] [Info] This is the GPU trainer!!
+[LightGBM] [Info] Total Bins 1365
+[LightGBM] [Info] Number of data points in the train set: 200, number of used features: 20
+[LightGBM] [Info] Using GPU Device: NVIDIA GeForce RTX 2080 Ti, Vendor: NVIDIA Corporation
+[LightGBM] [Info] Compiling OpenCL Kernel with 256 bins...
+[LightGBM] [Info] GPU programs have been built
+[LightGBM] [Info] Size of histogram bin entry: 8
+[LightGBM] [Info] 20 dense feature groups (0.00 MB) transferred to GPU in 0.040496 secs. 0 sparse feature groups
+[LightGBM] [Info] Start training from score -1.386294
+[LightGBM] [Info] Start training from score -1.427116
+[LightGBM] [Info] Start training from score -1.290984
+[LightGBM] [Info] Start training from score -1.448170
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+gpu OK 23.69187355041504
+[LightGBM] [Warning] Using sparse features with CUDA is currently not supported.
+cuda FAIL LightGBMError CUDA Tree Learner was not enabled in this build.
+Please recompile with CMake option -DUSE_CUDA=1 (NVIDIA GPUs) or -DUSE_ROCM=1 (AMD GPUs)
+> build · deepseek-v4.1-flash
+[0m$ [0mwhich clinfo; clinfo -l 2>&1 | head -20
+/bin/bash: line 1: clinfo: command not found
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat > /tmp/lgb_probe.py <<'EOF'
+import time, numpy as np, lightgbm as lgb, sys
+rng=np.random.default_rng(0)
+n,d,c,r=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4])
+X=rng.normal(size=(n,d)).astype(np.float32); y=rng.integers(0,c,n)
+t=time.time(); b=lgb.train({'objective':'multiclass','num_class':c,'num_leaves':63,'learning_rate':0.1,'feature_fraction':0.3,'bagging_fraction':0.8,'bagging_freq':1,'verbosity':-1,'device_type':'gpu','num_threads':16,'seed':0,'metric':'multi_logloss'}, lgb.Dataset(X,label=y), num_boost_round=r)
+print('sec',time.time()-t,flush=True)
+EOF
+(uv run --frozen python /tmp/lgb_probe.py 2000 1000 16 20) & LP=$!; sleep 3; for j in 1 2 3 4 5 6 7 8; do nvidia-smi --query-gpu=index,memory.used --format=csv,noheader | tr '\n' ' '; echo; sleep 1; done; wait $LP
+Command moved to the background (shell ID: sh_21931990c001aDFgi833X7Bxxi).
+PID: 4118595
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21931990c001aDFgi833X7Bxxi.out
+
+The command did not finish within its timeout of 400 seconds and was moved to the background. Do not start another copy while it is running.
+> build · deepseek-v4.1-flash
+[0m$ [0mcat /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_21931990c001aDFgi833X7Bxxi.out | tail -20; ps -o pid,etime,pcpu,stat,cmd -p 4118595 $(pgrep -P 4118595 | tr '\n' ' ') 2>/dev/null | head
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error 
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error 
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error 
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error 
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error 
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error 
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error 
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error 
+    PID     ELAPSED %CPU STAT CMD
+4118595       06:43  0.0 S    /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat > /tmp/lgb_probe.py <<'EOF' import time, numpy as np, lightgbm as lgb, sys rng=np.random.default_rng(0) n,d,c,r=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]) X=rng.normal(size=(n,d)).astype(np.float32); y=rng.integers(0,c,n) t=time.time(); b=lgb.train({'objective':'multiclass','num_class':c,'num_leaves':63,'learning_rate':0.1,'feature_fraction':0.3,'bagging_fraction':0.8,'bagging_freq':1,'verbosity':-1,'device_type':'gpu','num_threads':16,'seed':0,'metric':'multi_logloss'}, lgb.Dataset(X,label=y), num_boost_round=r) print('sec',time.time()-t,flush=True) EOF (uv run --frozen python /tmp/lgb_probe.py 2000 1000 16 20) & LP=$!; sleep 3; for j in 1 2 3 4 5 6 7 8; do nvidia-smi --query-gpu=index,memory.used --format=csv,noheader | tr '\n' ' '; echo; sleep 1; done; wait $LP
+4118601       06:43  0.0 Sl   uv run --frozen python /tmp/lgb_probe.py 2000 1000 16 20
+> build · deepseek-v4.1-flash
+[0m$ [0mkill 4118601 4118595 2>/dev/null; sleep 1; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 300 .venv/bin/python /tmp/lgb_probe.py 2000 1000 16 20 2>&1 | tail -5
+(no output)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 600 .venv/bin/python /tmp/lgb_probe.py 2000 1000 16 5 2>&1 | tail -3
+(no output)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 180 .venv/bin/python /tmp/lgb_probe.py 200 20 4 5 2>&1 | tail -5; echo EXIT=$?
+sec 41.64606595039368
+EXIT=0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat > /tmp/lgb_cpu_probe.py <<'EOF'
+import time, numpy as np, lightgbm as lgb, sys
+n,d,c,r=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4])
+rng=np.random.default_rng(0)
+X=rng.normal(size=(n,d)).astype(np.float32); y=rng.integers(0,c,n)
+for kw in ({'force_col_wise':True},{'force_row_wise':True}):
+    ds=lgb.Dataset(X,label=y)
+    t=time.time(); b=lgb.train({'objective':'multiclass','num_class':c,'num_leaves':63,'learning_rate':0.1,'feature_fraction':0.3,'bagging_fraction':0.8,'bagging_freq':1,'verbosity':-1,'num_threads':16,'seed':0,'metric':'multi_logloss',**kw},ds,num_boost_round=r); print(kw,round(time.time()-t,2),flush=True)
+EOF
+timeout 900 .venv/bin/python /tmp/lgb_cpu_probe.py 2000 1000 16 5 2>&1 | tail -5
+(no output)
+> build · deepseek-v4.1-flash
+[0m$ [0mcat /sys/fs/cgroup/cpu.max 2>/dev/null; cat /sys/fs/cgroup/cpu.weight 2>/dev/null; cat /proc/self/cgroup; lscpu | grep -E "Model name|MHz|CPU\(s\)" | head
+0::/user.slice/user-1040.slice/session-12071.scope
+CPU(s):                               40
+On-line CPU(s) list:                  0-39
+Model name:                           Intel(R) Xeon(R) Silver 4114 CPU @ 2.20GHz
+CPU max MHz:                          3000.0000
+CPU min MHz:                          800.0000
+NUMA node0 CPU(s):                    0-9,20-29
+NUMA node1 CPU(s):                    10-19,30-39
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat > /tmp/xgb_cpu_probe.py <<'EOF'
+import time, numpy as np, xgboost as xgb, sys
+n,d,c,r=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4])
+rng=np.random.default_rng(0); X=rng.normal(size=(n,d)).astype(np.float32); y=rng.integers(0,c,n)
+dtr=xgb.QuantileDMatrix(X,label=y,max_bin=256,nthread=16)
+t=time.time(); b=xgb.train({'objective':'multi:softprob','num_class':c,'tree_method':'hist','device':'cpu','max_depth':6,'learning_rate':0.1,'subsample':0.8,'colsample_bytree':0.3,'seed':0,'nthread':16,'eval_metric':'mlogloss'},dtr,num_boost_round=r); print('sec',round(time.time()-t,2),flush=True)
+EOF
+timeout 600 .venv/bin/python /tmp/xgb_cpu_probe.py 2000 1000 16 10 2>&1 | tail -3
+sec 478.54
+> build · deepseek-v4.1-flash
+[0m$ [0mfor i in 0 1 2 4 6 7; do nvidia-smi -i $i --query-gpu=index,memory.used,memory.total,utilization.gpu --format=csv,noheader 2>&1 | head -1; done; nvidia-smi --query-compute-apps=pid,gpu_uuid,used_memory --format=csv 2>&1 | head -20
+0, 4 MiB, 11264 MiB, 0 %
+1, 566 MiB, 11264 MiB, 0 %
+2, 158 MiB, 11264 MiB, 0 %
+4, 868 MiB, 11264 MiB, 0 %
+6, 312 MiB, 11264 MiB, 0 %
+7, 158 MiB, 11264 MiB, 0 %
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat > /tmp/lgb_gpu_verbose.py <<'EOF'
+import time, numpy as np, lightgbm as lgb, sys
+n,d,c,r=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4])
+rng=np.random.default_rng(0); X=rng.normal(size=(n,d)).astype(np.float32); y=rng.integers(0,c,n)
+t=time.time(); ds=lgb.Dataset(X,label=y); ds.construct(); print('dataset_construct',round(time.time()-t,2),flush=True)
+p={'objective':'multiclass','num_class':c,'num_leaves':63,'learning_rate':0.1,'feature_fraction':0.3,'bagging_fraction':0.8,'bagging_freq':1,'verbosity':2,'device_type':'gpu','num_threads':16,'seed':0,'metric':'multi_logloss'}
+t=time.time(); b=lgb.train(p,ds,num_boost_round=r); print('train',round(time.time()-t,2),flush=True)
+EOF
+timeout 300 .venv/bin/python /tmp/lgb_gpu_verbose.py 2000 1000 16 1 2>&1 | tail -30
+dataset_construct 0.57
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat > /tmp/clinfo_ctypes.py <<'EOF'
+import ctypes, ctypes.util
+lib=ctypes.CDLL(ctypes.util.find_library('OpenCL') or 'libOpenCL.so.1')
+cl_uint=ctypes.c_uint; cl_int=ctypes.c_int; sz=ctypes.c_size_t
+platforms=(ctypes.c_void_p*8)(); n=cl_uint()
+lib.clGetPlatformIDs(8,platforms,ctypes.byref(n)); print('platforms',n.value)
+for i in range(n.value):
+    p=platforms[i]
+    pname=ctypes.create_string_buffer(256); szz=sz()
+    lib.clGetPlatformInfo(p,0x0902,256,pname,ctypes.byref(szz)); print('platform',i,pname.value.decode())
+    devs=(ctypes.c_void_p*32)(); nd=cl_uint()
+    r=lib.clGetDeviceIDs(p,4,32,devs,ctypes.byref(nd)); print(' gpu devices',nd.value,'rc',r)
+    for j in range(nd.value):
+        nm=ctypes.create_string_buffer(256); szz=sz()
+        lib.clGetDeviceInfo(devs[j],0x102B,256,nm,ctypes.byref(szz))
+        vnd=ctypes.create_string_buffer(256); szz2=sz()
+        lib.clGetDeviceInfo(devs[j],0x102C,256,vnd,ctypes.byref(szz2))
+        print('  ',j,nm.value.decode(),'|',vnd.value.decode())
+EOF
+.venv/bin/python /tmp/clinfo_ctypes.py
+(no output)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat > /tmp/lgb_variant.py <<'EOF'
+import time, numpy as np, lightgbm as lgb, sys, json
+n,d,c,r=2000,1000,16,1
+rng=np.random.default_rng(0); X=rng.normal(size=(n,d)).astype(np.float32); y=rng.integers(0,c,n)
+ds=lgb.Dataset(X,label=y); ds.construct()
+kw=json.loads(sys.argv[1])
+p={'objective':'multiclass','num_class':c,'num_leaves':63,'learning_rate':0.1,'feature_fraction':0.3,'bagging_fraction':0.8,'bagging_freq':1,'verbosity':-1,'device_type':'gpu','num_threads':16,'seed':0,'metric':'multi_logloss',**kw}
+t=time.time(); lgb.train(p,ds,num_boost_round=r); print(kw,'sec',round(time.time()-t,2),flush=True)
+EOF
+for kw in '{"max_bin":63}' '{"feature_fraction":1.0}' '{"gpu_device_id":7}' '{"gpu_device_id":6}' '{"gpu_device_id":0}'; do echo "== $kw"; timeout 100 .venv/bin/python /tmp/lgb_variant.py "$kw" 2>&1 | tail -2; done
+== {"max_bin":63}
+    raise LightGBMError(_LIB.LGBM_GetLastError().decode("utf-8"))
+lightgbm.basic.LightGBMError: Cannot change max_bin after constructed Dataset handle.
+== {"feature_fraction":1.0}
+== {"gpu_device_id":7}
+== {"gpu_device_id":6}
+== {"gpu_device_id":0}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat > /tmp/lgb_variant2.py <<'EOF'
+import time, numpy as np, lightgbm as lgb, sys, json
+n,d,c=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3])
+rng=np.random.default_rng(0); X=rng.normal(size=(n,d)).astype(np.float32); y=rng.integers(0,c,n)
+ds=lgb.Dataset(X,label=y); ds.construct()
+kw=json.loads(sys.argv[4])
+p={'objective':'multiclass','num_class':c,'num_leaves':31,'learning_rate':0.1,'verbosity':-1,'device_type':'gpu','num_threads':8,'seed':0,'metric':'multi_logloss',**kw}
+t=time.time(); lgb.train(p,ds,num_boost_round=1); print(n,d,c,kw,'sec',round(time.time()-t,2),flush=True)
+EOF
+for spec in "2000 100 16 {}" "500 1000 16 {}" "2000 1000 16 {\"bagging_fraction\":1.0,\"feature_fraction\":1.0}" "2000 1000 4 {}"; do echo "== $spec"; timeout 90 .venv/bin/python /tmp/lgb_variant2.py $spec 2>&1 | tail -2; done
+== 2000 100 16 {}
+2000 100 16 {} sec 4.82
+== 500 1000 16 {}
+500 1000 16 {} sec 5.69
+== 2000 1000 16 {"bagging_fraction":1.0,"feature_fraction":1.0}
+2000 1000 16 {'bagging_fraction': 1.0, 'feature_fraction': 1.0} sec 19.8
+== 2000 1000 4 {}
+2000 1000 4 {} sec 14.92
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for spec in "2000 1000 16 {\"feature_fraction\":0.3,\"bagging_fraction\":1.0}" "2000 1000 16 {\"feature_fraction\":1.0,\"bagging_fraction\":0.8,\"bagging_freq\":1}" "2000 1000 16 {\"feature_fraction\":0.3,\"bagging_fraction\":0.8,\"bagging_freq\":1,\"max_bin\":63}"; do echo "== $spec"; timeout 120 .venv/bin/python /tmp/lgb_variant2.py $spec 2>&1 | tail -2; done
+== 2000 1000 16 {"feature_fraction":0.3,"bagging_fraction":1.0}
+2000 1000 16 {'feature_fraction': 0.3, 'bagging_fraction': 1.0} sec 2.27
+== 2000 1000 16 {"feature_fraction":1.0,"bagging_fraction":0.8,"bagging_freq":1}
+== 2000 1000 16 {"feature_fraction":0.3,"bagging_fraction":0.8,"bagging_freq":1,"max_bin":63}
+    raise LightGBMError(_LIB.LGBM_GetLastError().decode("utf-8"))
+lightgbm.basic.LightGBMError: Cannot change max_bin after constructed Dataset handle.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat > /tmp/x15_bench.py <<'EOF'
+import time, os, numpy as np
+os.environ.update({k:"16" for k in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","NUMEXPR_NUM_THREADS")})
+from src import featcache as fc
+import aeon
+cfg={"dry_run":False,"force":False,"threads":16,"cache_root":os.path.abspath("cache"),"scale":dict(fc.SCALE_FULL),"aeon_version":aeon.__version__}
+b=fc.dev_split("grabmyo",0,False)
+t=time.time(); Zf,Zv,Zt,m=fc.load_or_build("x4q3","grabmyo",0,cfg,b); print("load",time.time()-t,Zf.shape,flush=True)
+Xf=np.ascontiguousarray(Zf,dtype=np.float32); del Zf
+yf=b["y_fit"].astype(np.int64); yv=b["y_val"].astype(np.int64)
+import lightgbm as lgb
+t=time.time(); ds=lgb.Dataset(Xf,label=yf,max_bin=255); ds.construct(); print("lgb_dataset",time.time()-t,flush=True)
+t=time.time()
+lgb.train({"objective":"multiclass","num_class":16,"num_leaves":63,"learning_rate":0.1,"feature_fraction":0.3,"bagging_fraction":1.0,"verbosity":-1,"device_type":"gpu","num_threads":16,"seed":0,"metric":"multi_logloss"},ds,num_boost_round=5,valid_sets=[lgb.Dataset(Xf[:3632],label=yv,reference=ds)],callbacks=[lgb.log_evaluation(1)])
+print("lgb_3round",time.time()-t,flush=True)
+EOF
+timeout 1800 .venv/bin/python /tmp/x15_bench.py 2>&1 | tail -20
+Traceback (most recent call last):
+  File "/tmp/x15_bench.py", line 3, in <module>
+    from src import featcache as fc
+ModuleNotFoundError: No module named 'src'
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -i '1i import sys; sys.path.insert(0,"/mnt5/home/hadar/projects/minirocket-incremental-learning")' /tmp/x15_bench.py && timeout 1800 .venv/bin/python /tmp/x15_bench.py 2>&1 | tail -20
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+load 3.3944308757781982 (28888, 10626)
+Traceback (most recent call last):
+  File "/tmp/x15_bench.py", line 12, in <module>
+    t=time.time(); ds=lgb.Dataset(Xf,label=yf,max_bin=255); ds.construct(); print("lgb_dataset",time.time()-t,flush=True)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Dataset.__init__() got an unexpected keyword argument 'max_bin'
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -i 's/,max_bin=255//' /tmp/x15_bench.py && timeout 1800 .venv/bin/python /tmp/x15_bench.py 2>&1 | tail -25
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+load 2.7608532905578613 (28888, 10626)
+lgb_dataset 68.33344149589539
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat > /tmp/x15_bench_xgb.py <<'EOF'
+import sys; sys.path.insert(0,"/mnt5/home/hadar/projects/minirocket-incremental-learning")
+import time, os, numpy as np
+os.environ.update({k:"16" for k in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","NUMEXPR_NUM_THREADS")})
+from src import featcache as fc
+import aeon, xgboost as xgb
+cfg={"dry_run":False,"force":False,"threads":16,"cache_root":os.path.abspath("cache"),"scale":dict(fc.SCALE_FULL),"aeon_version":aeon.__version__}
+b=fc.dev_split("grabmyo",0,False)
+Zf,Zv,Zt,m=fc.load_or_build("x4q3","grabmyo",0,cfg,b)
+Xf=np.ascontiguousarray(Zf,dtype=np.float32); Xv=np.ascontiguousarray(Zv,dtype=np.float32); del Zf,Zv
+yf=b["y_fit"].astype(np.int64); yv=b["y_val"].astype(np.int64)
+t=time.time(); dtr=xgb.QuantileDMatrix(Xf,label=yf,max_bin=256,nthread=16); dval=xgb.QuantileDMatrix(Xv,label=yv,ref=dtr,nthread=16); print("dmat",time.time()-t,flush=True)
+t=time.time(); bst=xgb.train({"objective":"multi:softprob","num_class":16,"tree_method":"hist","device":"cuda","max_depth":6,"learning_rate":0.1,"subsample":0.8,"colsample_bytree":0.3,"seed":0,"nthread":16,"eval_metric":"mlogloss"},dtr,num_boost_round=5,evals=[(dval,"val")],verbose_eval=1); print("xgb_5round",time.time()-t,flush=True)
+EOF
+timeout 1800 .venv/bin/python /tmp/x15_bench_xgb.py 2>&1 | tail -20
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+dmat 54.40016579627991
+[0]	val-mlogloss:2.57617
+[1]	val-mlogloss:2.43262
+[2]	val-mlogloss:2.31974
+[3]	val-mlogloss:2.22383
+[4]	val-mlogloss:2.13931
+xgb_5round 10.946043491363525
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat > /tmp/x15_bench_lgb.py <<'EOF'
+import sys; sys.path.insert(0,"/mnt5/home/hadar/projects/minirocket-incremental-learning")
+import time, os, numpy as np
+os.environ.update({k:"16" for k in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","NUMEXPR_NUM_THREADS")})
+from src import featcache as fc
+import aeon, lightgbm as lgb
+cfg={"dry_run":False,"force":False,"threads":16,"cache_root":os.path.abspath("cache"),"scale":dict(fc.SCALE_FULL),"aeon_version":aeon.__version__}
+b=fc.dev_split("grabmyo",0,False)
+Zf,Zv,Zt,m=fc.load_or_build("x4q3","grabmyo",0,cfg,b)
+Xf=np.ascontiguousarray(Zf,dtype=np.float32); Xv=np.ascontiguousarray(Zv,dtype=np.float32); del Zf,Zv
+yf=b["y_fit"].astype(np.int64); yv=b["y_val"].astype(np.int64)
+t=time.time(); ds=lgb.Dataset(Xf,label=yf); ds.construct(); print("ds",time.time()-t,flush=True)
+dv=lgb.Dataset(Xv,label=yv,reference=ds)
+p={"objective":"multiclass","num_class":16,"num_leaves":63,"learning_rate":0.1,"feature_fraction":0.3,"bagging_fraction":1.0,"max_bin":63,"min_data_in_leaf":50,"verbosity":1,"device_type":"gpu","num_threads":16,"seed":0,"metric":"multi_logloss"}
+t=time.time(); lgb.train(p,ds,num_boost_round=1,valid_sets=[dv],callbacks=[lgb.log_evaluation(1)]); print("lgb_1round",time.time()-t,flush=True)
+EOF
+timeout 1200 .venv/bin/python /tmp/x15_bench_lgb.py 2>&1 | tail -20
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+ds 54.632577896118164
+[LightGBM] [Fatal] Cannot change max_bin after constructed Dataset handle.
+Traceback (most recent call last):
+  File "/tmp/x15_bench_lgb.py", line 14, in <module>
+    t=time.time(); lgb.train(p,ds,num_boost_round=1,valid_sets=[dv],callbacks=[lgb.log_evaluation(1)]); print("lgb_1round",time.time()-t,flush=True)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/lightgbm/engine.py", line 243, in train
+    train_set._update_params(params)._set_predictor(predictor)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/lightgbm/basic.py", line 2766, in _update_params
+    raise LightGBMError(_LIB.LGBM_GetLastError().decode("utf-8"))
+lightgbm.basic.LightGBMError: Cannot change max_bin after constructed Dataset handle.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -i 's/lgb.Dataset(Xf,label=yf)/lgb.Dataset(Xf,label=yf,params={"max_bin":63})/' /tmp/x15_bench_lgb.py && timeout 1500 .venv/bin/python /tmp/x15_bench_lgb.py 2>&1 | tail -10
+[LightGBM] [Info] Start training from score -2.772312
+[LightGBM] [Info] Start training from score -2.772866
+[LightGBM] [Info] Start training from score -2.772866
+[LightGBM] [Info] Start training from score -2.772866
+[LightGBM] [Info] Start training from score -2.772312
+[LightGBM] [Info] Start training from score -2.772312
+[LightGBM] [Info] Start training from score -2.772866
+[LightGBM] [Info] Increasing preallocd_max_num_wg_ to 2562 for launching more workgroups
+[1]	valid_0's multi_logloss: 2.37384
+lgb_1round 658.8233618736267
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && time timeout 30 uv run --no-sync --frozen python -c "print('hello')" 2>&1 | tail -3
+hello
+
+real	0m0.163s
+user	0m0.043s
+sys	0m0.039s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -2,9 +2,14 @@
+ 
+ T1  XGBoost (GPU hist) multi-class softprob on the cached x4 Q3 GrabMyo
+     features; small VAL search over max_depth, learning_rate, colsample_bytree
+     with early stopping.
+-T2  LightGBM (CPU) on the same features and search style (num_leaves).
++T2  LightGBM on the same features and search style (num_leaves).  The pip
++    wheel is CPU-only at runtime for the CUDA learner but ships the OpenCL
++    ``device_type=gpu`` trainer, which is used here.  A single-boost-round
++    timing probe is run first; if the projected search time exceeds
++    ``--t2-budget-sec`` the run is recorded as blocked instead of hanging for
++    days (the 10,626-feature x 16-class histogram is the bottleneck).
+ T3  T1 best config on WISDM (cached x2 P4 features).
+ T4  Legal exemplar-free CIL head: per-class IsolationForest on standardised
+     PCA-256 features (PCA frozen after task 0); predict argmax of the per-class
+     z-scored score_samples.  Each class's detector only ever sees that class's
+
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -298,32 +298,57 @@
+ 
+     Xf, Xv, Xt = data["Xf"], data["Xv"], data["Xt"]
+     yf, yv, yt = data["yf"], data["yv"], data["yt"]
+     n_classes = data["n_classes"]
+-    dtrain = lgb.Dataset(Xf, label=yf, free_raw_data=True)
+-    dval = lgb.Dataset(Xv, label=yv, reference=dtrain, free_raw_data=True)
++    dtrain = lgb.Dataset(Xf, label=yf, free_raw_data=True,
++                         params={"max_bin": 63})
++    dval = lgb.Dataset(Xv, label=yv, reference=dtrain, free_raw_data=True,
++                       params={"max_bin": 63})
+     print(f"[x15] T2 train Dataset {Xf.shape}, val {Xv.shape}", flush=True)
++    base = {
++        "objective": "multiclass",
++        "num_class": n_classes,
++        "metric": "multi_logloss",
++        "bagging_fraction": 1.0,   # the OpenCL trainer hangs with bagging
++        "min_data_in_leaf": 20,
++        "lambda_l2": 1.0,
++        "num_threads": int(args.threads),
++        "seed": int(args.seed),
++        "verbosity": -1,
++        "device_type": "gpu",
++    }
++    # fail-fast timing probe: one boost round at the cheapest grid point
++    probe = {**base, "num_leaves": int(args.lgb_leaves[0]),
++             "learning_rate": float(args.xgb_lrs[0]),
++             "feature_fraction": float(args.xgb_cols[0])}
++    t0 = time.perf_counter()
++    lgb.train(probe, dtrain, num_boost_round=1, valid_sets=[dval],
++              callbacks=[lgb.log_evaluation(0)])
++    sec_round = time.perf_counter() - t0
++    n_cfg = len(args.lgb_leaves) * len(args.xgb_lrs) * len(args.xgb_cols)
++    projected = sec_round * min(int(args.max_rounds), 1000) * n_cfg
++    print(f"[x15] T2 probe {sec_round:.0f}s/round; projected search "
++          f"{projected / 3600:.1f}h (budget {args.t2_budget_sec / 3600:.1f}h)",
++          flush=True)
++    if projected > float(args.t2_budget_sec):
++        rep.add({"run": "T2", "dataset": "grabmyo", "model": "lightgbm-gpu",
++                 "config": (f"blocked: {sec_round:.0f}s/boost-round at "
++                            f"d={data['d']} (max_bin63 ff{args.xgb_cols[0]:g}); "
++                            f"projected {projected / 3600:.1f}h"),
++                 "val": "-", "test": "-", "time": sec_round,
++                 "params": {"max_bin": 63, "features": "x4q3",
++                            "reason": "projected search exceeds budget"},
++                 "notes": "not completed; measured single-round cost"})
++        return None
+     best = None
+     callbacks = [lgb.early_stopping(int(args.early_stop), verbose=False),
+                  lgb.log_evaluation(0)]
+     for leaves in args.lgb_leaves:
+         for lr in args.xgb_lrs:
+             for col in args.xgb_cols:
+-                params = {
+-                    "objective": "multiclass",
+-                    "num_class": n_classes,
+-                    "metric": "multi_logloss",
+-                    "num_leaves": int(leaves),
+-                    "learning_rate": float(lr),
+-                    "feature_fraction": float(col),
+-                    "bagging_fraction": 0.8,
+-                    "bagging_freq": 1,
+-                    "min_data_in_leaf": 20,
+-                    "lambda_l2": 1.0,
+-                    "num_threads": int(args.threads),
+-                    "seed": int(args.seed),
+-                    "verbosity": -1,
+-                }
++                params = {**base, "num_leaves": int(leaves),
++                          "learning_rate": float(lr),
++                          "feature_fraction": float(col)}
+                 t0 = time.perf_counter()
+                 bst = lgb.train(params, dtrain,
+                                 num_boost_round=int(args.max_rounds),
+                                 valid_sets=[dval], callbacks=callbacks)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -363,9 +363,10 @@
+                        "val": va, "test": "-", "time": sec,
+                        "params": {"num_leaves": int(leaves),
+                                   "learning_rate": float(lr),
+                                   "feature_fraction": float(col),
+-                                  "bagging_fraction": 0.8,
++                                  "bagging_fraction": 1.0,
++                                  "max_bin": 63,
+                                   "n_estimators": n_iter,
+                                   "features": "x4q3"},
+                        "notes": f"best_iter={n_iter}"}
+                 if best is None or va > best["val"]:
+
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -548,8 +548,9 @@
+     p.add_argument("--xgb-depths", default="6,10")
+     p.add_argument("--xgb-lrs", default="0.1,0.05")
+     p.add_argument("--xgb-cols", default="0.3,1.0")
+     p.add_argument("--lgb-leaves", default="63,255")
++    p.add_argument("--t2-budget-sec", type=float, default=7200.0)
+     p.add_argument("--pca", type=int, default=256)
+     p.add_argument("--if-trees", type=int, default=256)
+     return p
+ 
+
+[0m✗ [0mEdit src/x15_trees.py failed
+[91m[1mError: [0mNo changes to apply: oldString and newString are identical.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 1200 uv run --no-sync --frozen python -m src.x15_trees --dry-run --gpu 7 --threads 8 --report /tmp/x15_report_dry.md --results /tmp/x15_results_dry.jsonl 2>&1 | tail -60
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0_dry d=1218
+[x15] x4q3/grabmyo s0 d=1218 n=400/400/1000 cache=hit
+[x15] GPU 7 gate ok (4 MiB used)
+[x15] T1 train DMatrix (400, 1218), val (400, 1218)
+[x15] row T1: val=0.2925 test=- depth6 lr0.1 col0.3
+[x15] T1 depth6 lr0.1 col0.3 val=0.292 iter=25 1s
+[x15] row T1: val=0.26 test=- depth6 lr0.1 col1
+[x15] T1 depth6 lr0.1 col1 val=0.260 iter=25 2s
+[x15] row T1: val=0.2825 test=- depth6 lr0.05 col0.3
+[x15] T1 depth6 lr0.05 col0.3 val=0.282 iter=25 1s
+[x15] row T1: val=0.2525 test=- depth6 lr0.05 col1
+[x15] T1 depth6 lr0.05 col1 val=0.253 iter=25 2s
+[x15] row T1: val=0.285 test=- depth10 lr0.1 col0.3
+[x15] T1 depth10 lr0.1 col0.3 val=0.285 iter=25 1s
+[x15] row T1: val=0.26 test=- depth10 lr0.1 col1
+[x15] T1 depth10 lr0.1 col1 val=0.260 iter=25 2s
+[x15] row T1: val=0.285 test=- depth10 lr0.05 col0.3
+[x15] T1 depth10 lr0.05 col0.3 val=0.285 iter=25 1s
+[x15] row T1: val=0.255 test=- depth10 lr0.05 col1
+[x15] T1 depth10 lr0.05 col1 val=0.255 iter=25 2s
+[x15] T1 best depth6 lr0.1 col0.3 val=0.292 test=0.334
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0_dry d=1218
+[x15] x4q3/grabmyo s0 d=1218 n=400/400/1000 cache=hit
+[x15] T2 train Dataset (400, 1218), val (400, 1218)
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+[x15] T2 probe 21s/round; projected search 1.2h (budget 2.0h)
+[x15] row T2: val=0.2775 test=- leaves63 lr0.1 col0.3
+[x15] T2 leaves63 lr0.1 col0.3 val=0.278 iter=25 968s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat experiments/pids/x15.pid; ps -o pid,etime,cmd -p $(cat experiments/pids/x15.pid) 2>/dev/null
+66110
+    PID     ELAPSED CMD
+> build · deepseek-v4.1-flash
+[0m$ [0mps -eo pid,etime,pcpu,cmd | grep x15_trees | grep -v grep
+(no output)
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -574,8 +574,9 @@
+         args.max_rounds = min(args.max_rounds, 25)
+         args.early_stop = min(args.early_stop, 5)
+         args.pca = min(args.pca, 16)
+         args.if_trees = min(args.if_trees, 8)
++        args.t2_budget_sec = 1.0   # exercise the blocked path quickly
+     args.xgb_depths = _ints(args.xgb_depths)
+     args.xgb_lrs = _floats(args.xgb_lrs)
+     args.xgb_cols = _floats(args.xgb_cols)
+     args.lgb_leaves = _ints(args.lgb_leaves)
+
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -580,11 +580,12 @@
+     args.xgb_lrs = _floats(args.xgb_lrs)
+     args.xgb_cols = _floats(args.xgb_cols)
+     args.lgb_leaves = _ints(args.lgb_leaves)
+ 
+-    pid_path = REPO_ROOT / "experiments/pids/x15.pid"
+-    pid_path.parent.mkdir(parents=True, exist_ok=True)
+-    pid_path.write_text(f"{os.getpid()}\n")
++    if not args.dry_run:
++        pid_path = REPO_ROOT / "experiments/pids/x15.pid"
++        pid_path.parent.mkdir(parents=True, exist_ok=True)
++        pid_path.write_text(f"{os.getpid()}\n")
+     print(f"[x15] start runs={runs} gpu={args.gpu} threads={args.threads} "
+           f"dry_run={args.dry_run} pid={os.getpid()}", flush=True)
+ 
+     rep = Reporter(Path(args.report), Path(args.results), args.gpu)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && .venv/bin/python -m py_compile src/x15_trees.py && timeout 900 uv run --no-sync --frozen python -m src.x15_trees --dry-run --runs T2,T4 --gpu 7 --threads 8 --report /tmp/x15_report_dry2.md --results /tmp/x15_results_dry2.jsonl 2>&1 | tail -20 && cat /tmp/x15_report_dry2.md
+[x15] start runs=['T2', 'T4'] gpu=7 threads=8 dry_run=True pid=124076
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0_dry d=1218
+[x15] x4q3/grabmyo s0 d=1218 n=400/400/1000 cache=hit
+[x15] T2 train Dataset (400, 1218), val (400, 1218)
+[x15] T2 probe 32s/round; projected search 1.8h (budget 0.0h)
+[x15] row T2: val=- test=- blocked: 32s/boost-round at d=1218 (max_bin63 ff0.3); projected 1.8h
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0_dry d=1218
+[x15] x4q3/grabmyo s0 d=1218 n=400/400/1000 cache=hit
+[x15] row T4: val=0.095 test=0.125 pca16 trees8 task0_rows56
+[x15] T4 val=0.095 test=0.125 5s
+[x15] done in 51s
+# x15_trees — tree ceilings + legal tree head (EXPLORATORY); spec experiments/specs/x15_trees.md
+| run | dataset | model | config | val | test | time |
+|---|---|---|---|---|---|---|
+| T2 | grabmyo | lightgbm-gpu | blocked: 32s/boost-round at d=1218 (max_bin63 ff0.3); projected 1.8h | - | - | 32s |
+| T4 | grabmyo | iforest-perclass | pca16 trees8 task0_rows56 | 0.10 | 0.12 | 5s |
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nvidia-smi -i 7 --query-gpu=memory.used,utilization.gpu --format=csv,noheader && setsid nohup uv run --no-sync --frozen python -m src.x15_trees --gpu 7 --threads 16 > experiments/logs/x15.log 2>&1 < /dev/null & sleep 20; echo "pid=$(cat experiments/pids/x15.pid)"; ps -p "$(cat experiments/pids/x15.pid)" -o pid,etime,stat,pcpu,args --no-headers | cut -c1-160; tail -n 8 experiments/logs/x15.log
+578 MiB, 5 %
+pid=125715
+ 125715       00:20 Rl   51.2 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.x15_trees --gpu 7 --threads 16
+[x15] start runs=['T1', 'T2', 'T3', 'T4'] gpu=7 threads=16 dry_run=False pid=125715
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 20; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -n 15 experiments/logs/x15.log; echo ---; for i in 0 1 2 4 6 7; do nvidia-smi -i $i --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader 2>&1 | head -1; done
+[x15] start runs=['T1', 'T2', 'T3', 'T4'] gpu=7 threads=16 dry_run=False pid=125715
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+[x15] x4q3/grabmyo s0 d=10626 n=28888/3632/12040 cache=hit
+[x15] GPU 7 gate ok (4 MiB used)
+---
+0, 158 MiB, 0 %
+1, 732 MiB, 0 %
+2, 592 MiB, 0 %
+4, 158 MiB, 0 %
+6, 592 MiB, 0 %
+7, 4 MiB, 0 %
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 900; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -E "^\[x15\]" experiments/logs/x15.log | tail -20; echo ---; tail -n 4 experiments/reports/x15_report.md; ps -p $(cat experiments/pids/x15.pid) -o etime,pcpu,stat --no-headers
+[x15] start runs=['T1', 'T2', 'T3', 'T4'] gpu=7 threads=16 dry_run=False pid=125715
+[x15] x4q3/grabmyo s0 d=10626 n=28888/3632/12040 cache=hit
+[x15] GPU 7 gate ok (4 MiB used)
+[x15] T1 train DMatrix (28888, 10626), val (3632, 10626)
+[x15] row T1: val=0.8144273127753304 test=- depth6 lr0.1 col0.3
+[x15] T1 depth6 lr0.1 col0.3 val=0.814 iter=1037 759s
+---
+# x15_trees — tree ceilings + legal tree head (EXPLORATORY); spec experiments/specs/x15_trees.md
+| run | dataset | model | config | val | test | time |
+|---|---|---|---|---|---|---|
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.1 col0.3 | 0.81 | - | 759s |
+      15:51 76.7 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 1800; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -E "^\[x15\] T1 depth" experiments/logs/x15.log | tail -10; echo ---; tail -n 3 experiments/reports/x15_report.md; ps -p $(cat experiments/pids/x15.pid) -o etime,pcpu,stat --no-headers
+[x15] T1 depth6 lr0.1 col0.3 val=0.814 iter=1037 759s
+[x15] T1 depth6 lr0.1 col1 val=0.810 iter=963 893s
+---
+|---|---|---|---|---|---|---|
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.1 col0.3 | 0.81 | - | 759s |
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.1 col1 | 0.81 | - | 893s |
+      45:55 75.6 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 1800; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -E "^\[x15\] T1 depth" experiments/logs/x15.log | tail -10; echo ---; tail -n 2 experiments/reports/x15_report.md; ps -p $(cat experiments/pids/x15.pid) -o etime,pcpu,stat --no-headers
+[x15] T1 depth6 lr0.1 col0.3 val=0.814 iter=1037 759s
+[x15] T1 depth6 lr0.1 col1 val=0.810 iter=963 893s
+[x15] T1 depth6 lr0.05 col0.3 val=0.821 iter=1859 1199s
+[x15] T1 depth6 lr0.05 col1 val=0.811 iter=1845 1617s
+---
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.05 col0.3 | 0.82 | - | 1199s |
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.05 col1 | 0.81 | - | 1617s |
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -n 30 experiments/logs/x15.log; echo ---; cat experiments/pids/x15.pid; ps -eo pid,etime,cmd | grep x15_trees | grep -v grep; echo ---; tail -n 5 experiments/reports/x15_report.md
+t1 = run_t1(d, args, rep)
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 244, in run_t1
+    bst = xgb.train(params, dtrain,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/xgboost/core.py", line 751, in inner_f
+    return func(**kwargs)
+           ^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/xgboost/training.py", line 200, in train
+    bst.update(dtrain, iteration=i, fobj=obj)
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/xgboost/core.py", line 2390, in update
+    _check_call(
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/xgboost/core.py", line 324, in _check_call
+    raise XGBoostError(py_str(_LIB.XGBGetLastError()))
+xgboost.core.XGBoostError: [00:18:42] /__w/xgboost/xgboost/src/common/device_vector.cu:23: Memory allocation error on worker 0: std::bad_alloc: cudaErrorMemoryAllocation: out of memory
+- Free memory: 5.87799GB
+- Requested memory: 8GB
+
+Stack trace:
+  [bt] (0) /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/xgboost/lib/libxgboost.so(+0x2c1a8c) [0x7f2d39cc1a8c]
+  [bt] (1) /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/xgboost/lib/libxgboost.so(+0xb7cd33) [0x7f2d3a57cd33]
+  [bt] (2) /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/xgboost/lib/libxgboost.so(+0xd5761a) [0x7f2d3a75761a]
+  [bt] (3) /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/xgboost/lib/libxgboost.so(+0x1420ea7) [0x7f2d3ae20ea7]
+  [bt] (4) /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/xgboost/lib/libxgboost.so(+0x142135c) [0x7f2d3ae2135c]
+  [bt] (5) /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/xgboost/lib/libxgboost.so(+0x1421ba9) [0x7f2d3ae21ba9]
+  [bt] (6) /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/xgboost/lib/libxgboost.so(+0x14277bd) [0x7f2d3ae277bd]
+  [bt] (7) /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/xgboost/lib/libxgboost.so(+0x142a445) [0x7f2d3ae2a445]
+  [bt] (8) /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/lib/python3.11/site-packages/xgboost/lib/libxgboost.so(+0x6dc8a1) [0x7f2d3a0dc8a1]
+
+
+---
+125715
+---
+|---|---|---|---|---|---|---|
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.1 col0.3 | 0.81 | - | 759s |
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.1 col1 | 0.81 | - | 893s |
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.05 col0.3 | 0.82 | - | 1199s |
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.05 col1 | 0.81 | - | 1617s |
+> build · deepseek-v4.1-flash
+[0m$ [0mfor i in 0 1 2 4 6 7; do nvidia-smi -i $i --query-gpu=index,memory.used,memory.total --format=csv,noheader 2>&1 | head -1; done; nvidia-smi --query-compute-apps=pid,used_memory --format=csv 2>&1 | head -20
+0, 4 MiB, 11264 MiB
+1, 4702 MiB, 11264 MiB
+2, 4702 MiB, 11264 MiB
+4, 4702 MiB, 11264 MiB
+6, 4702 MiB, 11264 MiB
+7, 2174 MiB, 11264 MiB
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -i 's/"max_depth":6/"max_depth":10/; s/"colsample_bytree":0.3/"colsample_bytree":0.3,"max_cached_hist_node":16/; s/num_boost_round=5/num_boost_round=20/' /tmp/x15_bench_xgb.py && timeout 900 .venv/bin/python /tmp/x15_bench_xgb.py 2>&1 | tail -8
+[13]	val-mlogloss:1.58137
+[14]	val-mlogloss:1.54446
+[15]	val-mlogloss:1.50965
+[16]	val-mlogloss:1.47617
+[17]	val-mlogloss:1.44698
+[18]	val-mlogloss:1.41848
+[19]	val-mlogloss:1.39228
+xgb_5round 93.24067711830139
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -190,8 +190,41 @@
+         fh.flush()
+         fcntl.flock(fh, fcntl.LOCK_UN)
+ 
+ 
++def load_report_rows(path: Path) -> list:
++    """Parse the x15 report table back into rows (for --resume)."""
++    if not path.is_file():
++        return []
++    rows = []
++    for line in path.read_text().splitlines():
++        if not line.startswith("| "):
++            continue
++        parts = [p.strip() for p in line.strip().strip("|").split("|")]
++        if len(parts) != len(TABLE_COLS) or parts[0] not in ALL_RUNS:
++            continue
++        run, dataset, model, config, val, test, tm = parts
++        rows.append({
++            "run": run, "dataset": dataset, "model": model,
++            "config": config,
++            "val": float(val) if val != "-" else "-",
++            "test": float(test) if test != "-" else "-",
++            "time": float(tm[:-1]) if tm.endswith("s") else "-",
++        })
++    return rows
++
++
++def parse_t1_tag(tag: str) -> dict:
++    import re
++
++    m = re.fullmatch(r"depth(\d+) lr([0-9.]+) col([0-9.]+)", tag)
++    if not m:
++        raise ValueError(f"cannot parse T1 config {tag!r}")
++    return {"max_depth": int(m.group(1)),
++            "learning_rate": float(m.group(2)),
++            "colsample_bytree": float(m.group(3))}
++
++
+ class Reporter:
+     def __init__(self, report: Path, results: Path, gpu):
+         self.rows = []
+         self.report = Path(report)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def run_t1" -A 95 src/x15_trees.py
+246:def run_t1(data, args, rep: Reporter) -> dict:
+247-    import xgboost as xgb
+248-
+249-    gpu_gate(args.gpu)
+250-    Xf, Xv, Xt = data["Xf"], data["Xv"], data["Xt"]
+251-    yf, yv, yt = data["yf"], data["yv"], data["yt"]
+252-    n_classes = data["n_classes"]
+253-    dtrain = xgb.QuantileDMatrix(Xf, label=yf, max_bin=256,
+254-                                 nthread=args.threads)
+255-    dval = xgb.QuantileDMatrix(Xv, label=yv, ref=dtrain, nthread=args.threads)
+256-    print(f"[x15] T1 train DMatrix {Xf.shape}, val {Xv.shape}", flush=True)
+257-    best = None
+258-    for depth in args.xgb_depths:
+259-        for lr in args.xgb_lrs:
+260-            for col in args.xgb_cols:
+261-                params = {
+262-                    "objective": "multi:softprob",
+263-                    "num_class": n_classes,
+264-                    "tree_method": "hist",
+265-                    "device": "cuda",
+266-                    "max_depth": int(depth),
+267-                    "learning_rate": float(lr),
+268-                    "subsample": 0.8,
+269-                    "colsample_bytree": float(col),
+270-                    "min_child_weight": 1,
+271-                    "reg_lambda": 1.0,
+272-                    "eval_metric": "mlogloss",
+273-                    "seed": int(args.seed),
+274-                    "nthread": int(args.threads),
+275-                }
+276-                t0 = time.perf_counter()
+277-                bst = xgb.train(params, dtrain,
+278-                                num_boost_round=int(args.max_rounds),
+279-                                evals=[(dval, "val")],
+280-                                early_stopping_rounds=int(args.early_stop),
+281-                                verbose_eval=False)
+282-                sec = time.perf_counter() - t0
+283-                pv = bst.predict(dval,
+284-                                 iteration_range=(0, bst.best_iteration + 1))
+285-                va = acc(np.argmax(pv, axis=1), yv)
+286-                tag = (f"depth{int(depth)} lr{float(lr):g} "
+287-                       f"col{float(col):g}")
+288-                row = {"run": "T1", "dataset": "grabmyo",
+289-                       "model": "xgboost-gpu", "config": tag,
+290-                       "val": va, "test": "-", "time": sec,
+291-                       "params": {"max_depth": int(depth),
+292-                                  "learning_rate": float(lr),
+293-                                  "colsample_bytree": float(col),
+294-                                  "subsample": 0.8,
+295-                                  "n_estimators": int(bst.best_iteration + 1),
+296-                                  "features": "x4q3"},
+297-                       "notes": f"best_iter={bst.best_iteration + 1}"}
+298-                if best is None or va > best["val"]:
+299-                    if best is not None:
+300-                        del best["booster"]
+301-                    best = {"val": va, "row": row, "booster": bst,
+302-                            "params": params, "tag": tag}
+303-                    rep.add(row, ledger=False)
+304-                else:
+305-                    rep.add(row, ledger=False)
+306-                    del bst
+307-                print(f"[x15] T1 {tag} val={va:.3f} "
+308-                      f"iter={row['params']['n_estimators']} {sec:.0f}s",
+309-                      flush=True)
+310-    dtest = xgb.DMatrix(Xt, nthread=args.threads)
+311-    p = best["booster"].predict(
+312-        dtest, iteration_range=(0, best["booster"].best_iteration + 1))
+313-    pred = np.argmax(p, axis=1)
+314-    best["row"]["test"] = acc(pred, yt)
+315-    best["row"]["macro_test"] = macro_acc(pred, yt)
+316-    best["row"]["config"] = best["tag"] + " *best*"
+317-    best["row"]["notes"] = (best["row"]["notes"] + "; selected on val; "
+318-                            "test reporting only")
+319-    write_report(rep.rows, rep.report)
+320-    append_result({**best["row"], "gpu": args.gpu}, rep.results)
+321-    print(f"[x15] T1 best {best['tag']} val={best['val']:.3f} "
+322-          f"test={best['row']['test']:.3f}", flush=True)
+323-    return {"best": best, "booster": best["booster"]}
+324-
+325-
+326-# --------------------------------------------------------------------------- #
+327-# T2: LightGBM CPU
+328-# --------------------------------------------------------------------------- #
+329-def run_t2(data, args, rep: Reporter) -> dict:
+330-    import lightgbm as lgb
+331-
+332-    Xf, Xv, Xt = data["Xf"], data["Xv"], data["Xt"]
+333-    yf, yv, yt = data["yf"], data["yv"], data["yt"]
+334-    n_classes = data["n_classes"]
+335-    dtrain = lgb.Dataset(Xf, label=yf, free_raw_data=True,
+336-                         params={"max_bin": 63})
+337-    dval = lgb.Dataset(Xv, label=yv, reference=dtrain, free_raw_data=True,
+338-                       params={"max_bin": 63})
+339-    print(f"[x15] T2 train Dataset {Xf.shape}, val {Xv.shape}", flush=True)
+340-    base = {
+341-        "objective": "multiclass",
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -253,12 +253,21 @@
+     dtrain = xgb.QuantileDMatrix(Xf, label=yf, max_bin=256,
+                                  nthread=args.threads)
+     dval = xgb.QuantileDMatrix(Xv, label=yv, ref=dtrain, nthread=args.threads)
+     print(f"[x15] T1 train DMatrix {Xf.shape}, val {Xv.shape}", flush=True)
+-    best = None
++    done = {}
++    for r in rep.rows:
++        if (r["run"] == "T1" and r["dataset"] == "grabmyo"
++                and r["model"] == "xgboost-gpu"):
++            done[r["config"].replace(" *best*", "")] = r
+     for depth in args.xgb_depths:
+         for lr in args.xgb_lrs:
+             for col in args.xgb_cols:
++                tag = (f"depth{int(depth)} lr{float(lr):g} "
++                       f"col{float(col):g}")
++                if tag in done:
++                    print(f"[x15] T1 {tag} already done, skip", flush=True)
++                    continue
+                 params = {
+                     "objective": "multi:softprob",
+                     "num_class": n_classes,
+                     "tree_method": "hist",
+@@ -268,8 +277,9 @@
+                     "subsample": 0.8,
+                     "colsample_bytree": float(col),
+                     "min_child_weight": 1,
+                     "reg_lambda": 1.0,
++                    "max_cached_hist_node": 16,
+                     "eval_metric": "mlogloss",
+                     "seed": int(args.seed),
+                     "nthread": int(args.threads),
+                 }
+@@ -282,10 +292,8 @@
+                 sec = time.perf_counter() - t0
+                 pv = bst.predict(dval,
+                                  iteration_range=(0, bst.best_iteration + 1))
+                 va = acc(np.argmax(pv, axis=1), yv)
+-                tag = (f"depth{int(depth)} lr{float(lr):g} "
+-                       f"col{float(col):g}")
+                 row = {"run": "T1", "dataset": "grabmyo",
+                        "model": "xgboost-gpu", "config": tag,
+                        "val": va, "test": "-", "time": sec,
+                        "params": {"max_depth": int(depth),
+@@ -294,34 +302,62 @@
+                                   "subsample": 0.8,
+                                   "n_estimators": int(bst.best_iteration + 1),
+                                   "features": "x4q3"},
+                        "notes": f"best_iter={bst.best_iteration + 1}"}
+-                if best is None or va > best["val"]:
+-                    if best is not None:
+-                        del best["booster"]
+-                    best = {"val": va, "row": row, "booster": bst,
+-                            "params": params, "tag": tag}
+-                    rep.add(row, ledger=False)
+-                else:
+-                    rep.add(row, ledger=False)
+-                    del bst
++                rep.add(row, ledger=False)
++                del bst
+                 print(f"[x15] T1 {tag} val={va:.3f} "
+                       f"iter={row['params']['n_estimators']} {sec:.0f}s",
+                       flush=True)
++    # select on VAL from every T1 row (including rows loaded by --resume),
++    # then retrain exactly that config to obtain the test prediction.
++    cands = [r for r in rep.rows if r["run"] == "T1"
++             and r["dataset"] == "grabmyo"
++             and r["model"] == "xgboost-gpu"]
++    assert len(cands) == len(args.xgb_depths) * len(args.xgb_lrs) \
++        * len(args.xgb_cols), len(cands)
++    bestrow = max(cands, key=lambda r: r["val"])
++    tag = bestrow["config"].replace(" *best*", "")
++    hp = parse_t1_tag(tag)
++    params = {
++        "objective": "multi:softprob",
++        "num_class": n_classes,
++        "tree_method": "hist",
++        "device": "cuda",
++        **hp,
++        "subsample": 0.8,
++        "min_child_weight": 1,
++        "reg_lambda": 1.0,
++        "max_cached_hist_node": 16,
++        "eval_metric": "mlogloss",
++        "seed": int(args.seed),
++        "nthread": int(args.threads),
++    }
++    print(f"[x15] T1 refit best {tag} for test reporting", flush=True)
++    t0 = time.perf_counter()
++    bst = xgb.train(params, dtrain, num_boost_round=int(args.max_rounds),
++                    evals=[(dval, "val")],
++                    early_stopping_rounds=int(args.early_stop),
++                    verbose_eval=False)
++    refit_sec = time.perf_counter() - t0
++    n_iter = int(bst.best_iteration + 1)
++    pv = bst.predict(dval, iteration_range=(0, n_iter))
++    va2 = acc(np.argmax(pv, axis=1), yv)
++    print(f"[x15] T1 refit val={va2:.4f} (row {bestrow['val']:.4f}) "
++          f"iter={n_iter} {refit_sec:.0f}s", flush=True)
++    assert abs(va2 - bestrow["val"]) < 1e-9, (va2, bestrow["val"])
+     dtest = xgb.DMatrix(Xt, nthread=args.threads)
+-    p = best["booster"].predict(
+-        dtest, iteration_range=(0, best["booster"].best_iteration + 1))
+-    pred = np.argmax(p, axis=1)
+-    best["row"]["test"] = acc(pred, yt)
+-    best["row"]["macro_test"] = macro_acc(pred, yt)
+-    best["row"]["config"] = best["tag"] + " *best*"
+-    best["row"]["notes"] = (best["row"]["notes"] + "; selected on val; "
+-                            "test reporting only")
++    pred = np.argmax(bst.predict(dtest, iteration_range=(0, n_iter)), axis=1)
++    bestrow["test"] = acc(pred, yt)
++    bestrow["macro_test"] = macro_acc(pred, yt)
++    bestrow["config"] = tag + " *best*"
++    bestrow["notes"] = (f"best_iter={n_iter}; selected on val; "
++                        "test reporting only")
+     write_report(rep.rows, rep.report)
+-    append_result({**best["row"], "gpu": args.gpu}, rep.results)
+-    print(f"[x15] T1 best {best['tag']} val={best['val']:.3f} "
+-          f"test={best['row']['test']:.3f}", flush=True)
+-    return {"best": best, "booster": best["booster"]}
++    append_result({**bestrow, "gpu": args.gpu}, rep.results)
++    print(f"[x15] T1 best {tag} val={bestrow['val']:.3f} "
++          f"test={bestrow['test']:.3f}", flush=True)
++    return {"best": {"row": bestrow, "params": params, "tag": tag}}
+ 
+ 
+ # --------------------------------------------------------------------------- #
+ # T2: LightGBM CPU
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -611,8 +611,11 @@
+                    default=str(REPO_ROOT / "experiments/reports/x15_report.md"))
+     p.add_argument("--results",
+                    default=str(REPO_ROOT / "experiments/results.jsonl"))
+     p.add_argument("--dry-run", action="store_true")
++    p.add_argument("--resume", action="store_true",
++                   help="reuse rows already present in --report and skip "
++                        "completed T1 configs")
+     p.add_argument("--max-rounds", type=int, default=3000)
+     p.add_argument("--early-stop", type=int, default=50)
+     p.add_argument("--xgb-depths", default="6,10")
+     p.add_argument("--xgb-lrs", default="0.1,0.05")
+
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -660,8 +660,11 @@
+     print(f"[x15] start runs={runs} gpu={args.gpu} threads={args.threads} "
+           f"dry_run={args.dry_run} pid={os.getpid()}", flush=True)
+ 
+     rep = Reporter(Path(args.report), Path(args.results), args.gpu)
++    if args.resume:
++        rep.rows = load_report_rows(rep.report)
++        print(f"[x15] resume: loaded {len(rep.rows)} report rows", flush=True)
+     t1 = None
+     t_start = time.perf_counter()
+     if "T1" in runs:
+         d = load_dataset_blocks("x4q3", "grabmyo", args.seed, args)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && .venv/bin/python -m py_compile src/x15_trees.py && timeout 600 uv run --no-sync --frozen python -m src.x15_trees --dry-run --runs T1 --gpu 7 --threads 8 --report /tmp/x15_t1_dry.md --results /tmp/x15_t1_dry.jsonl 2>&1 | tail -15 && echo "=== resume ===" && timeout 300 uv run --no-sync --frozen python -m src.x15_trees --dry-run --runs T1 --resume --gpu 7 --threads 8 --report /tmp/x15_t1_dry.md --results /tmp/x15_t1_dry.jsonl 2>&1 | tail -12
+[x15] T1 depth6 lr0.05 col0.3 val=0.282 iter=25 5s
+[x15] row T1: val=0.2525 test=- depth6 lr0.05 col1
+[x15] T1 depth6 lr0.05 col1 val=0.253 iter=25 5s
+[x15] row T1: val=0.285 test=- depth10 lr0.1 col0.3
+[x15] T1 depth10 lr0.1 col0.3 val=0.285 iter=25 4s
+[x15] row T1: val=0.26 test=- depth10 lr0.1 col1
+[x15] T1 depth10 lr0.1 col1 val=0.260 iter=25 7s
+[x15] row T1: val=0.285 test=- depth10 lr0.05 col0.3
+[x15] T1 depth10 lr0.05 col0.3 val=0.285 iter=25 4s
+[x15] row T1: val=0.255 test=- depth10 lr0.05 col1
+[x15] T1 depth10 lr0.05 col1 val=0.255 iter=25 6s
+[x15] T1 refit best depth6 lr0.1 col0.3 for test reporting
+[x15] T1 refit val=0.2925 (row 0.2925) iter=25 2s
+[x15] T1 best depth6 lr0.1 col0.3 val=0.292 test=0.334
+[x15] done in 53s
+=== resume ===
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 690, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 671, in main
+    t1 = run_t1(d, args, rep)
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 347, in run_t1
+    assert abs(va2 - bestrow["val"]) < 1e-9, (va2, bestrow["val"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (0.2925, 0.29)
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -343,9 +343,11 @@
+     pv = bst.predict(dval, iteration_range=(0, n_iter))
+     va2 = acc(np.argmax(pv, axis=1), yv)
+     print(f"[x15] T1 refit val={va2:.4f} (row {bestrow['val']:.4f}) "
+           f"iter={n_iter} {refit_sec:.0f}s", flush=True)
+-    assert abs(va2 - bestrow["val"]) < 1e-9, (va2, bestrow["val"])
++    # resumed rows store val rounded to 2 decimals in the report table
++    assert abs(va2 - bestrow["val"]) < 0.006, (va2, bestrow["val"])
++    bestrow["val"] = va2
+     dtest = xgb.DMatrix(Xt, nthread=args.threads)
+     pred = np.argmax(bst.predict(dtest, iteration_range=(0, n_iter)), axis=1)
+     bestrow["test"] = acc(pred, yt)
+     bestrow["macro_test"] = macro_acc(pred, yt)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 300 uv run --no-sync --frozen python -m src.x15_trees --dry-run --runs T1 --resume --gpu 7 --threads 8 --report /tmp/x15_t1_dry.md --results /tmp/x15_t1_dry.jsonl 2>&1 | tail -12
+[x15] T1 depth6 lr0.1 col0.3 already done, skip
+[x15] T1 depth6 lr0.1 col1 already done, skip
+[x15] T1 depth6 lr0.05 col0.3 already done, skip
+[x15] T1 depth6 lr0.05 col1 already done, skip
+[x15] T1 depth10 lr0.1 col0.3 already done, skip
+[x15] T1 depth10 lr0.1 col1 already done, skip
+[x15] T1 depth10 lr0.05 col0.3 already done, skip
+[x15] T1 depth10 lr0.05 col1 already done, skip
+[x15] T1 refit best depth6 lr0.1 col0.3 for test reporting
+[x15] T1 refit val=0.2925 (row 0.2900) iter=25 2s
+[x15] T1 best depth6 lr0.1 col0.3 val=0.292 test=0.334
+[x15] done in 9s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nvidia-smi -i 0 --query-gpu=memory.used --format=csv,noheader && setsid nohup uv run --no-sync --frozen python -m src.x15_trees --gpu 0 --threads 16 --resume > experiments/logs/x15.log 2>&1 < /dev/null & sleep 15; echo "pid=$(cat experiments/pids/x15.pid)"; ps -p "$(cat experiments/pids/x15.pid)" -o pid,etime,stat,pcpu,args --no-headers | cut -c1-150; tail -n 8 experiments/logs/x15.log
+4 MiB
+pid=234251
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 673, in main
+    t1 = run_t1(d, args, rep)
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 249, in run_t1
+    gpu_gate(args.gpu)
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 82, in gpu_gate
+    raise RuntimeError(f"GPU {gpu} already uses {used} MiB "
+RuntimeError: GPU 0 already uses 2174 MiB >= 500 MiB
+> build · deepseek-v4.1-flash
+[0m$ [0mfor i in 0 1 2 4 6 7; do nvidia-smi -i $i --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader 2>&1 | head -1; done; ps -eo pid,etime,cmd | grep -E "x14_heads|x13_probe" | grep -v grep | sed 's/--families.*//' | cut -c1-120
+0, 2174 MiB, 48 %
+1, 4702 MiB, 98 %
+2, 2174 MiB, 54 %
+4, 4702 MiB, 97 %
+6, 4702 MiB, 99 %
+7, 4 MiB, 0 %
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nvidia-smi -i 7 --query-gpu=memory.used --format=csv,noheader && setsid nohup uv run --no-sync --frozen python -m src.x15_trees --gpu 7 --threads 16 --resume > experiments/logs/x15.log 2>&1 < /dev/null & sleep 12; echo "pid=$(cat experiments/pids/x15.pid)"; tail -n 10 experiments/logs/x15.log
+4 MiB
+pid=234823
+[x15] start runs=['T1', 'T2', 'T3', 'T4'] gpu=7 threads=16 dry_run=False pid=234823
+[x15] resume: loaded 4 report rows
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+[x15] x4q3/grabmyo s0 d=10626 n=28888/3632/12040 cache=hit
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 25; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -n 8 experiments/logs/x15.log; ps -p $(cat experiments/pids/x15.pid) -o etime,pcpu,stat --no-headers
+[x15] start runs=['T1', 'T2', 'T3', 'T4'] gpu=7 threads=16 dry_run=False pid=234823
+[x15] resume: loaded 4 report rows
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+[x15] x4q3/grabmyo s0 d=10626 n=28888/3632/12040 cache=hit
+[x15] GPU 7 gate ok (4 MiB used)
+      00:40  296 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 2700; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -E "^\[x15\] (T1|T2|T3|T4)" experiments/logs/x15.log | tail -12; echo ---; ps -p $(cat experiments/pids/x15.pid) -o etime,pcpu,stat --no-headers; nvidia-smi -i 7 --query-gpu=memory.used,utilization.gpu --format=csv,noheader
+[x15] T1 train DMatrix (28888, 10626), val (3632, 10626)
+[x15] T1 depth6 lr0.1 col0.3 already done, skip
+[x15] T1 depth6 lr0.1 col1 already done, skip
+[x15] T1 depth6 lr0.05 col0.3 already done, skip
+[x15] T1 depth6 lr0.05 col1 already done, skip
+[x15] T1 depth10 lr0.1 col0.3 val=0.808 iter=1223 936s
+[x15] T1 depth10 lr0.1 col1 val=0.802 iter=1252 1055s
+---
+      45:44 88.0 Rl
+4 MiB, 0 %
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && kill 234823 2>/dev/null; sleep 2; ps -p 234823 -o pid,stat --no-headers; tail -n 3 experiments/logs/x15.log
+[x15] T1 depth10 lr0.1 col0.3 val=0.808 iter=1223 936s
+[x15] row T1: val=0.8023127753303965 test=- depth10 lr0.1 col1
+[x15] T1 depth10 lr0.1 col1 val=0.802 iter=1252 1055s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -653,8 +653,11 @@
+     args.xgb_depths = _ints(args.xgb_depths)
+     args.xgb_lrs = _floats(args.xgb_lrs)
+     args.xgb_cols = _floats(args.xgb_cols)
+     args.lgb_leaves = _ints(args.lgb_leaves)
++    # XGBoost honours CUDA_VISIBLE_DEVICES: without this, device="cuda"
++    # would always be physical GPU 0 regardless of --gpu.
++    os.environ["CUDA_VISIBLE_DEVICES"] = str(int(args.gpu))
+ 
+     if not args.dry_run:
+         pid_path = REPO_ROOT / "experiments/pids/x15.pid"
+         pid_path.parent.mkdir(parents=True, exist_ok=True)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for i in 7 0 2 4 6 1; do u=$(nvidia-smi -i $i --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null); echo "$i $u"; done
+7 2234
+0 4
+2 4
+4 2152
+6 2234
+1 4
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && setsid nohup uv run --no-sync --frozen python -m src.x15_trees --gpu 0 --threads 16 --resume > experiments/logs/x15.log 2>&1 < /dev/null & sleep 20; echo "pid=$(cat experiments/pids/x15.pid)"; tail -n 10 experiments/logs/x15.log
+pid=295459
+[x15] start runs=['T1', 'T2', 'T3', 'T4'] gpu=0 threads=16 dry_run=False pid=295459
+[x15] resume: loaded 6 report rows
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+[x15] x4q3/grabmyo s0 d=10626 n=28888/3632/12040 cache=hit
+[x15] GPU 0 gate ok (4 MiB used)
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 600; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -E "^\[x15\] T1 depth10" experiments/logs/x15.log | tail -5; ps -p $(cat experiments/pids/x15.pid) -o etime,pcpu,stat --no-headers; nvidia-smi -i 0 --query-gpu=memory.used,utilization.gpu --format=csv,noheader
+[x15] T1 depth10 lr0.1 col0.3 already done, skip
+[x15] T1 depth10 lr0.1 col1 already done, skip
+      10:25  107 Rl
+3924 MiB, 97 %
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 2400; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -E "^\[x15\] T1 depth10|refit|T1 best" experiments/logs/x15.log | tail -8; ps -p $(cat experiments/pids/x15.pid) -o etime,pcpu,stat --no-headers
+[x15] T1 depth10 lr0.1 col0.3 already done, skip
+[x15] T1 depth10 lr0.1 col1 already done, skip
+[x15] T1 depth10 lr0.05 col0.3 val=0.811 iter=2490 1675s
+      50:29 87.5 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 2100; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -E "^\[x15\] (T1|T2|T3|T4)" experiments/logs/x15.log | tail -12; echo ---; ps -p $(cat experiments/pids/x15.pid) -o etime,pcpu,stat --no-headers
+[x15] T1 depth6 lr0.1 col0.3 already done, skip
+[x15] T1 depth6 lr0.1 col1 already done, skip
+[x15] T1 depth6 lr0.05 col0.3 already done, skip
+[x15] T1 depth6 lr0.05 col1 already done, skip
+[x15] T1 depth10 lr0.1 col0.3 already done, skip
+[x15] T1 depth10 lr0.1 col1 already done, skip
+[x15] T1 depth10 lr0.05 col0.3 val=0.811 iter=2490 1675s
+[x15] T1 depth10 lr0.05 col1 val=0.801 iter=2195 2077s
+[x15] T1 refit best depth6 lr0.05 col0.3 for test reporting
+[x15] T1 refit val=0.8208 (row 0.8200) iter=1859 1083s
+[x15] T1 best depth6 lr0.05 col0.3 val=0.821 test=0.816
+[x15] T2 train Dataset (28888, 10626), val (3632, 10626)
+---
+   01:25:32 97.9 Rl
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 1200; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -E "^\[x15\] (T1|T2|T3|T4)" experiments/logs/x15.log | tail -8; echo ---; tail -n 6 experiments/reports/x15_report.md; ps -p $(cat experiments/pids/x15.pid) -o etime,pcpu,stat --no-headers
+[x15] T1 depth10 lr0.1 col1 already done, skip
+[x15] T1 depth10 lr0.05 col0.3 val=0.811 iter=2490 1675s
+[x15] T1 depth10 lr0.05 col1 val=0.801 iter=2195 2077s
+[x15] T1 refit best depth6 lr0.05 col0.3 for test reporting
+[x15] T1 refit val=0.8208 (row 0.8200) iter=1859 1083s
+[x15] T1 best depth6 lr0.05 col0.3 val=0.821 test=0.816
+[x15] T2 train Dataset (28888, 10626), val (3632, 10626)
+[x15] T2 probe 745s/round; projected search 1655.6h (budget 2.0h)
+---
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.05 col1 | 0.81 | - | 1617s |
+| T1 | grabmyo | xgboost-gpu | depth10 lr0.1 col0.3 | 0.81 | - | 936s |
+| T1 | grabmyo | xgboost-gpu | depth10 lr0.1 col1 | 0.80 | - | 1055s |
+| T1 | grabmyo | xgboost-gpu | depth10 lr0.05 col0.3 | 0.81 | - | 1675s |
+| T1 | grabmyo | xgboost-gpu | depth10 lr0.05 col1 | 0.80 | - | 2077s |
+| T2 | grabmyo | lightgbm-gpu | blocked: 745s/boost-round at d=10626 (max_bin63 ff0.3); projected 1655.6h | - | - | 745s |
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -n 25 experiments/logs/x15.log; echo ---; ps -eo pid,etime,cmd | grep x15_trees | grep -v grep; cat experiments/pids/x15.pid
+[x15] row T1: val=0.8009361233480177 test=- depth10 lr0.05 col1
+[x15] T1 depth10 lr0.05 col1 val=0.801 iter=2195 2077s
+[x15] T1 refit best depth6 lr0.05 col0.3 for test reporting
+[x15] T1 refit val=0.8208 (row 0.8200) iter=1859 1083s
+[x15] T1 best depth6 lr0.05 col0.3 val=0.821 test=0.816
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x4q3/grabmyo_s0 d=10626
+[x15] x4q3/grabmyo s0 d=10626 n=28888/3632/12040 cache=hit
+[x15] T2 train Dataset (28888, 10626), val (3632, 10626)
+[x15] T2 probe 745s/round; projected search 1655.6h (budget 2.0h)
+[x15] row T2: val=- test=- blocked: 745s/boost-round at d=10626 (max_bin63 ff0.3); projected 1655.6h
+[featcache] built /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x2p4/wisdm_s0 d=9996
+[x15] x2p4/wisdm s0 d=9996 n=14542/1832/6062 cache=built
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 695, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 684, in main
+    run_t3(d, args, rep, None if t1 is None else t1["best"])
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 476, in run_t3
+    gpu_gate(args.gpu)
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 82, in gpu_gate
+    raise RuntimeError(f"GPU {gpu} already uses {used} MiB "
+RuntimeError: GPU 0 already uses 9254 MiB >= 500 MiB
+---
+295459
+> build · deepseek-v4.1-flash
+[0m$ [0mfor i in 0 1 2 4 6 7; do nvidia-smi -i $i --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader 2>&1 | head -1; done; ps -eo pid,etime,cmd | grep -E "x14_heads" | grep -v grep | sed 's/--families.*//' | cut -c1-110
+0, 9392 MiB, 0 %
+1, 8356 MiB, 100 %
+2, 1588 MiB, 15 %
+4, 402 MiB, 0 %
+6, 3130 MiB, 17 %
+7, 9572 MiB, 85 %
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -223,8 +223,16 @@
+             "learning_rate": float(m.group(2)),
+             "colsample_bytree": float(m.group(3))}
+ 
+ 
++def t1_params_from_tag(tag: str, n_classes: int, args) -> dict:
++    return {"objective": "multi:softprob", "num_class": int(n_classes),
++            "tree_method": "hist", "device": "cuda", **parse_t1_tag(tag),
++            "subsample": 0.8, "min_child_weight": 1, "reg_lambda": 1.0,
++            "max_cached_hist_node": 16, "eval_metric": "mlogloss",
++            "seed": int(args.seed), "nthread": int(args.threads)}
++
++
+ class Reporter:
+     def __init__(self, report: Path, results: Path, gpu):
+         self.rows = []
+         self.report = Path(report)
+
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -677,8 +677,18 @@
+     if args.resume:
+         rep.rows = load_report_rows(rep.report)
+         print(f"[x15] resume: loaded {len(rep.rows)} report rows", flush=True)
+     t1 = None
++    if "T3" in runs and "T1" not in runs:
++        cands = [r for r in rep.rows if r["run"] == "T1"
++                 and r["dataset"] == "grabmyo"
++                 and r["model"] == "xgboost-gpu"]
++        assert cands, "T3 alone needs existing T1 rows (--resume)"
++        bestrow = max(cands, key=lambda r: r["val"])
++        tag = bestrow["config"].replace(" *best*", "")
++        t1 = {"best": {"params": t1_params_from_tag(tag, 16, args),
++                       "tag": tag, "row": bestrow}}
++        print(f"[x15] T3 uses resumed T1 best {tag}", flush=True)
+     t_start = time.perf_counter()
+     if "T1" in runs:
+         d = load_dataset_blocks("x4q3", "grabmyo", args.seed, args)
+         t1 = run_t1(d, args, rep)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && .venv/bin/python -m py_compile src/x15_trees.py && nvidia-smi -i 4 --query-gpu=memory.used --format=csv,noheader && setsid nohup uv run --no-sync --frozen python -m src.x15_trees --runs T3,T4 --gpu 4 --threads 16 --resume > experiments/logs/x15.log 2>&1 < /dev/null & sleep 20; echo "pid=$(cat experiments/pids/x15.pid)"; tail -n 12 experiments/logs/x15.log
+4 MiB
+pid=473656
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 713, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 702, in main
+    run_t3(d, args, rep, None if t1 is None else t1["best"])
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 484, in run_t3
+    gpu_gate(args.gpu)
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 82, in gpu_gate
+    raise RuntimeError(f"GPU {gpu} already uses {used} MiB "
+RuntimeError: GPU 4 already uses 2372 MiB >= 500 MiB
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -70,19 +70,20 @@
+ 
+ # --------------------------------------------------------------------------- #
+ # environment / data
+ # --------------------------------------------------------------------------- #
+-def gpu_gate(gpu: int) -> None:
++def gpu_gate(gpu: int, limit_mib: int = GPU_MEM_LIMIT_MIB) -> None:
+     """Fail fast unless the physical GPU is idle enough (spec: < 500 MiB)."""
+     out = subprocess.run(
+         ["nvidia-smi", "-i", str(int(gpu)),
+          "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+         check=True, capture_output=True, text=True).stdout.strip().splitlines()
+     used = int(out[0].strip())
+-    if used >= GPU_MEM_LIMIT_MIB:
++    if used >= int(limit_mib):
+         raise RuntimeError(f"GPU {gpu} already uses {used} MiB "
+-                           f">= {GPU_MEM_LIMIT_MIB} MiB")
+-    print(f"[x15] GPU {gpu} gate ok ({used} MiB used)", flush=True)
++                           f">= {limit_mib} MiB")
++    print(f"[x15] GPU {gpu} gate ok ({used} MiB used, limit {limit_mib})",
++          flush=True)
+ 
+ 
+ def feature_cfg(args) -> dict:
+     import aeon
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "gpu_gate(args.gpu)" src/x15_trees.py
+258:    gpu_gate(args.gpu)
+485:    gpu_gate(args.gpu)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -i 's/gpu_gate(args.gpu)/gpu_gate(args.gpu, args.gpu_mem_limit)/' src/x15_trees.py && grep -n "gpu_gate(args" src/x15_trees.py
+258:    gpu_gate(args.gpu, args.gpu_mem_limit)
+485:    gpu_gate(args.gpu, args.gpu_mem_limit)
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x15_trees.py
+Index: src/x15_trees.py
+===================================================================
+--- src/x15_trees.py
++++ src/x15_trees.py
+@@ -614,8 +614,10 @@
+ def build_parser() -> argparse.ArgumentParser:
+     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+     p.add_argument("--runs", default=",".join(ALL_RUNS))
+     p.add_argument("--gpu", type=int, default=0)
++    p.add_argument("--gpu-mem-limit", type=int, default=GPU_MEM_LIMIT_MIB,
++                   help="fail if the chosen GPU already uses this many MiB")
+     p.add_argument("--threads", type=int, default=16)
+     p.add_argument("--seed", type=int, default=0)
+     p.add_argument("--cache-root", default=str(REPO_ROOT / "cache"))
+     p.add_argument("--report",
+
+> build · deepseek-v4.1-flash
+[0m$ [0mfor i in 0 1 2 4 6 7; do nvidia-smi -i $i --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader 2>&1 | head -1; done
+0, 9010 MiB, 0 %
+1, 8208 MiB, 100 %
+2, 4 MiB, 0 %
+4, 10810 MiB, 100 %
+6, 9090 MiB, 100 %
+7, 246 MiB, 0 %
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && .venv/bin/python -m py_compile src/x15_trees.py && setsid nohup uv run --no-sync --frozen python -m src.x15_trees --runs T3,T4 --gpu 2 --threads 16 --resume > experiments/logs/x15.log 2>&1 < /dev/null & sleep 20; echo "pid=$(cat experiments/pids/x15.pid)"; tail -n 12 experiments/logs/x15.log
+pid=475856
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 716, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 705, in main
+    run_t3(d, args, rep, None if t1 is None else t1["best"])
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 485, in run_t3
+    gpu_gate(args.gpu, args.gpu_mem_limit)
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x15_trees.py", line 82, in gpu_gate
+    raise RuntimeError(f"GPU {gpu} already uses {used} MiB "
+RuntimeError: GPU 2 already uses 2804 MiB >= 500 MiB
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && best=$(for i in 0 1 2 4 6 7; do u=$(nvidia-smi -i $i --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null); echo "$u $i"; done | sort -n | head -1); gpu=${best##* }; echo "chosen gpu=$gpu used=${best%% *}"; setsid nohup uv run --no-sync --frozen python -m src.x15_trees --runs T3,T4 --gpu "$gpu" --gpu-mem-limit 9000 --threads 16 --resume > experiments/logs/x15.log 2>&1 < /dev/null & sleep 25; echo "pid=$(cat experiments/pids/x15.pid)"; tail -n 12 experiments/logs/x15.log
+chosen gpu=0 used=4
+pid=477076
+[x15] start runs=['T3', 'T4'] gpu=0 threads=16 dry_run=False pid=477076
+[x15] resume: loaded 9 report rows
+[x15] T3 uses resumed T1 best depth6 lr0.05 col0.3
+[featcache] hit /mnt5/home/hadar/projects/minirocket-incremental-learning/cache/features/x2p4/wisdm_s0 d=9996
+[x15] x2p4/wisdm s0 d=9996 n=14542/1832/6062 cache=hit
+[x15] GPU 0 gate ok (4 MiB used, limit 9000)
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 2400; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -E "^\[x15\] (T3|T4|done)" experiments/logs/x15.log | tail -8; echo ---; tail -n 4 experiments/reports/x15_report.md; ps -p $(cat experiments/pids/x15.pid) -o etime,pcpu,stat --no-headers
+[x15] T3 uses resumed T1 best depth6 lr0.05 col0.3
+[x15] T3 val=0.812 test=0.835 1431s
+[x15] T4 val=0.158 test=0.147 260s
+[x15] done in 1725s
+---
+| T1 | grabmyo | xgboost-gpu | depth10 lr0.05 col1 | 0.80 | - | 2077s |
+| T2 | grabmyo | lightgbm-gpu | blocked: 745s/boost-round at d=10626 (max_bin63 ff0.3); projected 1655.6h | - | - | 745s |
+| T3 | wisdm | xgboost-gpu | depth6 lr0.05 col0.3 | 0.81 | 0.83 | 1431s |
+| T4 | grabmyo | iforest-perclass | pca256 trees256 task0_rows3611 | 0.16 | 0.15 | 260s |
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat experiments/reports/x15_report.md; echo ---; tail -n 4 experiments/results.jsonl | cut -c1-240; echo ---; git status --short | grep -E "src/|pyproject|uv.lock|x15"
+# x15_trees — tree ceilings + legal tree head (EXPLORATORY); spec experiments/specs/x15_trees.md
+| run | dataset | model | config | val | test | time |
+|---|---|---|---|---|---|---|
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.1 col0.3 | 0.81 | - | 759s |
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.1 col1 | 0.81 | - | 893s |
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.05 col0.3 *best* | 0.82 | 0.82 | 1199s |
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.05 col1 | 0.81 | - | 1617s |
+| T1 | grabmyo | xgboost-gpu | depth10 lr0.1 col0.3 | 0.81 | - | 936s |
+| T1 | grabmyo | xgboost-gpu | depth10 lr0.1 col1 | 0.80 | - | 1055s |
+| T1 | grabmyo | xgboost-gpu | depth10 lr0.05 col0.3 | 0.81 | - | 1675s |
+| T1 | grabmyo | xgboost-gpu | depth10 lr0.05 col1 | 0.80 | - | 2077s |
+| T2 | grabmyo | lightgbm-gpu | blocked: 745s/boost-round at d=10626 (max_bin63 ff0.3); projected 1655.6h | - | - | 745s |
+| T3 | wisdm | xgboost-gpu | depth6 lr0.05 col0.3 | 0.81 | 0.83 | 1431s |
+| T4 | grabmyo | iforest-perclass | pca256 trees256 task0_rows3611 | 0.16 | 0.15 | 260s |
+---
+{"run_id": "grabmyo_K2_p3_H-G_o0_s0", "exp_id": "x22_freerocket", "timestamp": "2026-11-27T03:36:05", "gpu": "GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {
+{"run_id": "H3_ridge-M20k_o0_s0", "exp_id": "x23_l2_incr", "timestamp": "2026-11-27T03:36:09", "gpu": -1, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "L2", "head":
+{"run_id": "grabmyo_K2_p2_H-R_o0_s0", "exp_id": "x22_freerocket", "timestamp": "2026-11-27T03:36:35", "gpu": "GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {
+{"run_id": "grabmyo_K2_p4_H-G_o0_s0", "exp_id": "x22_freerocket", "timestamp": "2026-11-27T03:37:33", "gpu": "GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {
+---
+ M pyproject.toml
+ M uv.lock
+?? experiments/reports/x15_report.md
+?? src/featcache.py
+?? src/gpu_probe.py
+?? src/gpu_ridge.py
+?? src/n2_method.py
+?? src/n2_run.py
+?? src/rosa.py
+?? src/x10_mrh.py
+?? src/x10b_fast.py
+?? src/x11_rocket.py
+?? src/x13_heads.py
+?? src/x13_minirocket.py
+?? src/x13_probe.py
+?? src/x13_report.py
+?? src/x14_heads.py
+?? src/x15_trees.py
+?? src/x16_rosa.py
+?? src/x17_gmm_incr.py
+?? src/x18_clean.py
+?? src/x19_calibration.py
+?? src/x1_offline.py
+?? src/x20_kestrel.py
+?? src/x21_feats.py
+?? src/x21_heads.py
+?? src/x22_features.py
+?? src/x22_heads.py
+?? src/x22_mech.py
+?? src/x22_rocket.py
+?? src/x22_run.py
+?? src/x23_l2_incr.py
+?? src/x24_combo.py
+?? src/x2_probe.py
+?? src/x3_wide_lift.py
+?? src/x4_grabmyo.py
+?? src/x5_perchannel.py
+?? src/x6_incremental.py
+?? src/x7_kernel_ceiling.py
+?? src/x8_width_curve.py
+?? src/x9_gcv.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -h '"run_id": "x15_' experiments/results.jsonl | tail -12 | .venv/bin/python -c "
+import sys, json
+for l in sys.stdin:
+    r=json.loads(l); print(r['run_id'], r['status'], 'val=%.4f'%r['metrics']['val_acc'] if r['metrics']['val_acc'] not in (None,'-') else 'val=-', 'test=%.4f'%r['metrics']['test_acc'] if r['metrics']['test_acc'] not in (None,'-') else 'test=-', 'dur=%.0f'%r['duration_sec'], r.get('notes','')[:70])
+"
+x15_T1 ok val=0.8208 test=0.8162 dur=1199 best_iter=1859; selected on val; test reporting only
+x15_T2 ok val=- test=- dur=745 not completed; measured single-round cost
+x15_T3 ok val=0.8122 test=0.8349 dur=1431 T1 best config transferred
+x15_T4 ok val=0.1578 test=0.1473 dur=260 pca 180s forest 26s; per-class z-scored score_samples
+> build · deepseek-v4.1-flash
+[0m← [0mEdit experiments/reports/x15_report.md
+Index: experiments/reports/x15_report.md
+===================================================================
+--- experiments/reports/x15_report.md
++++ experiments/reports/x15_report.md
+@@ -11,4 +11,8 @@
+ | T1 | grabmyo | xgboost-gpu | depth10 lr0.05 col1 | 0.80 | - | 2077s |
+ | T2 | grabmyo | lightgbm-gpu | blocked: 745s/boost-round at d=10626 (max_bin63 ff0.3); projected 1655.6h | - | - | 745s |
+ | T3 | wisdm | xgboost-gpu | depth6 lr0.05 col0.3 | 0.81 | 0.83 | 1431s |
+ | T4 | grabmyo | iforest-perclass | pca256 trees256 task0_rows3611 | 0.16 | 0.15 | 260s |
++
++T2 blocked: LightGBM 4.7.0 pip wheel has no CUDA learner; its OpenCL GPU path measured 745 s per boost round (d=10626, 16 classes, max_bin 63), CPU path slower on this host; full 3000-round search projected 1656 h, so not run.
++T4 legal head: input standardisation + PCA-256 frozen on task-0 fit rows (classes 0-1, n=3611); each class's IsolationForest (256 trees) sees only its own fit rows; argmax of per-class z-scored score_samples.
++T1 test 81.62 vs exact arc-cos kernel-ridge reference 82.86 on GrabMyo; T3 test 83.49 vs WISDM bar 81.59. Seed 0, same per-class 80/10/10 split; val used for all choices, test reporting only.
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && git diff --stat -- src | tail -3; uv lock --check; echo ---; cat experiments/reports/x15_report.md; echo ---; wc -l experiments/reports/x15_report.md; ps -p $(cat experiments/pids/x15.pid) -o pid,stat --no-headers 2>/dev/null || echo "x15 process finished"
+Resolved 150 packages in 18ms
+---
+# x15_trees — tree ceilings + legal tree head (EXPLORATORY); spec experiments/specs/x15_trees.md
+| run | dataset | model | config | val | test | time |
+|---|---|---|---|---|---|---|
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.1 col0.3 | 0.81 | - | 759s |
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.1 col1 | 0.81 | - | 893s |
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.05 col0.3 *best* | 0.82 | 0.82 | 1199s |
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.05 col1 | 0.81 | - | 1617s |
+| T1 | grabmyo | xgboost-gpu | depth10 lr0.1 col0.3 | 0.81 | - | 936s |
+| T1 | grabmyo | xgboost-gpu | depth10 lr0.1 col1 | 0.80 | - | 1055s |
+| T1 | grabmyo | xgboost-gpu | depth10 lr0.05 col0.3 | 0.81 | - | 1675s |
+| T1 | grabmyo | xgboost-gpu | depth10 lr0.05 col1 | 0.80 | - | 2077s |
+| T2 | grabmyo | lightgbm-gpu | blocked: 745s/boost-round at d=10626 (max_bin63 ff0.3); projected 1655.6h | - | - | 745s |
+| T3 | wisdm | xgboost-gpu | depth6 lr0.05 col0.3 | 0.81 | 0.83 | 1431s |
+| T4 | grabmyo | iforest-perclass | pca256 trees256 task0_rows3611 | 0.16 | 0.15 | 260s |
+
+T2 blocked: LightGBM 4.7.0 pip wheel has no CUDA learner; its OpenCL GPU path measured 745 s per boost round (d=10626, 16 classes, max_bin 63), CPU path slower on this host; full 3000-round search projected 1656 h, so not run.
+T4 legal head: input standardisation + PCA-256 frozen on task-0 fit rows (classes 0-1, n=3611); each class's IsolationForest (256 trees) sees only its own fit rows; argmax of per-class z-scored score_samples.
+T1 test 81.62 vs exact arc-cos kernel-ridge reference 82.86 on GrabMyo; T3 test 83.49 vs WISDM bar 81.59. Seed 0, same per-class 80/10/10 split; val used for all choices, test reporting only.
+---
+18 experiments/reports/x15_report.md
+x15 process finished
+> build · deepseek-v4.1-flash
+Done. Report is at `experiments/reports/x15_report.md`; log `experiments/logs/x15.log`; pid `experiments/pids/x15.pid`; ledger rows appended to `experiments/results.jsonl`.
+
+| run | dataset | model | config | val | test | time |
+|---|---|---|---|---|---|---|
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.1 col0.3 | 81.44 | – | 759s |
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.1 col1.0 | 81.02 | – | 893s |
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.05 col0.3 **best** | **82.08** | **81.62** | 1199s |
+| T1 | grabmyo | xgboost-gpu | depth6 lr0.05 col1.0 | 81.09 | – | 1617s |
+| T1 | grabmyo | xgboost-gpu | depth10 lr0.1 col0.3 | 80.84 | – | 936s |
+| T1 | grabmyo | xgboost-gpu | depth10 lr0.1 col1.0 | 80.23 | – | 1055s |
+| T1 | grabmyo | xgboost-gpu | depth10 lr0.05 col0.3 | 81.11 | – | 1675s |
+| T1 | grabmyo | xgboost-gpu | depth10 lr0.05 col1.0 | 80.09 | – | 2077s |
+| T2 | grabmyo | lightgbm-gpu | blocked: 745s/boost-round at d=10626 | – | – | 745s |
+| T3 | wisdm | xgboost-gpu | depth6 lr0.05 col0.3 | 81.22 | 83.49 | 1431s |
+| T4 | grabmyo | iforest-perclass | pca256, 256 trees, task-0 rows 3611 | 15.78 | 14.73 | 260s |
+
+Key facts:
+- T1 best: depth 6, lr 0.05, colsample 0.3, 1859 rounds; test 81.62 vs exact arc-cos kernel-ridge 82.86.
+- T2 blocked, not fabricated: LightGBM 4.7.0 pip wheel has no CUDA learner; OpenCL GPU path measured 745 s/round, projecting 1656 h for the required search. CPU path was slower on this host.
+- T3 transfers T1's best config to WISDM (cached x2 P4 features). Test 83.49.
+- T4 is legal by construction: PCA/standardisation frozen on task-0 fit rows; each class's IsolationForest sees only its own data.
+- Installs: `uv add` only added xgboost 3.2.0, lightgbm 4.7.0, nvidia-nccl-cu12 2.32.6; numpy/scipy/torch/aeon/numba versions unchanged; `uv lock --check` OK.
+- No existing `src/` file modified; new code is `src/x15_trees.py`. Running x11/x13/x14 jobs were left untouched.

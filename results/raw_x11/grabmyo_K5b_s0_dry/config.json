@@ -1,0 +1,21 @@
+{
+  "run": "K5b",
+  "features": "MiniRocket 200 + ROCKET-MAX + extras -> ReLU lift M=400",
+  "head": "B",
+  "dataset": "grabmyo",
+  "seed": 0,
+  "dry_run": true,
+  "d": 400,
+  "lambda_grid": "logspace(-6, 7, 27)",
+  "input_norm": "identity",
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes",
+  "rocket": {
+    "n_kernels": 10000,
+    "normalise": false,
+    "column_order": "even=PPV, odd=MAX (aeon 1.6.0 source)"
+  },
+  "lift_m": 400,
+  "mini_kernels": 200,
+  "rocket_max_d": 200,
+  "d_pre": 998
+}

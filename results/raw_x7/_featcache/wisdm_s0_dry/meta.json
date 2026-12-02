@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "dataset": "wisdm",
+  "seed": 0,
+  "dry_run": true,
+  "source": "x2 P4",
+  "n_mini": 600,
+  "n_fit": 400,
+  "n_val": 400,
+  "n_test": 1000,
+  "aeon_version": "1.6.0",
+  "d": 588
+}

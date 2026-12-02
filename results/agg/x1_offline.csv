@@ -1,0 +1,2 @@
+dataset,feat,d,n_seeds,acc_std_mean,acc_std_sd,acc_ext_mean,acc_ext_sd,macro_std_mean,macro_ext_mean,lambda_std_mean,lambda_ext_mean,edge_std_n,edge_ext_n,time_mean_sec,solver,c1_main,c1_main_sd,tscil_offline_cnn
+wisdm,F1,9996,1,70.55427251732101,,70.55427251732101,,70.49824784505343,70.49824784505343,100.0,100.0,0,0,251.57433247566223,primal,65.766484,5.615997,85.83

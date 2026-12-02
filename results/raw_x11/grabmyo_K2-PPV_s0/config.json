@@ -1,0 +1,19 @@
+{
+  "run": "K2-PPV",
+  "features": "ROCKET PPV only (raw x)",
+  "head": "A",
+  "dataset": "grabmyo",
+  "seed": 0,
+  "dry_run": false,
+  "d": 10000,
+  "lambda_grid": "logspace(-6, 7, 27)",
+  "input_norm": "identity",
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes",
+  "rocket": {
+    "n_kernels": 10000,
+    "normalise": false,
+    "column_order": "even=PPV, odd=MAX (aeon 1.6.0 source)"
+  },
+  "n_kernels": 10000,
+  "pooling": "ppv"
+}

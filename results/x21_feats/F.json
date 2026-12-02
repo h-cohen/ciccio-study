@@ -1,0 +1,11 @@
+{
+  "probe": "F",
+  "variant": "F",
+  "d": 10416,
+  "task0_val_acc": 95.81497797356829,
+  "note": "A_minirocket + D_both",
+  "chosen": [
+    "A_minirocket",
+    "D_both"
+  ]
+}

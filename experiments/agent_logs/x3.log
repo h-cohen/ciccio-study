@@ -1,0 +1,583 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by reading the spec files and the existing source to understand what's needed.
+[0m→ [0mRead experiments/specs/x3_wide_lift.md 
+[0m→ [0mRead experiments/specs/x2_probe.md 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x2_probe.py 
+[0m→ [0mRead src/x1_offline.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tests/test_x2.py 
+[0m$ [0mls src/ tests/ experiments/specs/ experiments/reports/ results/ experiments/logs/ experiments/pids/ 2>&1 | head -80
+experiments/logs/:
+anchor_uwave.log
+sweep_c2.log
+sweep_c3.log
+sweep_n1.log
+x1.log
+x2.log
+
+experiments/pids/:
+anchor_agent.pid
+anchor_uwave.pid
+data.pid
+impl.pid
+_launch.py
+lit.pid
+paper.pid
+review_r1.pid
+sweep_c2.pid
+sweep_c3.pid
+sweep_n1.pid
+tables_fix.pid
+x1_agent.pid
+x1.pid
+x2_agent.pid
+x2.pid
+x3_agent.pid
+
+experiments/reports/:
+anchor_report.md
+data_report.md
+impl_report.md
+lit_report.md
+paper_report.md
+tables_fix.md
+x2_report.md
+
+experiments/specs/:
+n1_main.md
+x1_offline.md
+x2_probe.md
+x3_wide_lift.md
+
+results/:
+agg
+raw
+raw_x1
+raw_x2
+registry.csv
+
+src/:
+features.py
+head.py
+__pycache__
+run_n1.py
+tscil_data.py
+x1_offline.py
+x2_probe.py
+
+tests/:
+conftest.py
+__pycache__
+test_data.py
+test_features.py
+test_head.py
+test_make_tables.py
+test_n1.py
+test_x1.py
+test_x2.py
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/features.py 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && head -n 80 src/tscil_data.py && echo "---" && cat experiments/reports/x2_report.md && echo "---" && cat src/__init__.py 2>/dev/null | head -5 && echo "---" && cat pyproject.toml
+"""Loader for the official TSCIL benchmark (Qiao et al., KDD 2024).
+
+Source: https://github.com/zqiao11/TSCIL (Apache-2.0), commit 5a8aee4.
+The benchmark ships *preprocessed* pickles (``data/saved/<Dataset>/``); this
+module loads them verbatim and only transposes (L, C) -> (C, L) for
+scikit-learn/MiniRocket-style estimators.  No values are altered.
+
+Protocol facts reproduced here (see third_party/TSCIL):
+  * ``utils/setup_elements.py``: class counts, task counts, val/exp task split,
+    preset (fixed) orders, (L, C) input sizes.
+  * ``utils/stream.py::get_cls_order``: class order per run is a *random*
+    permutation drawn after ``seed_fixer(args.seed + run)`` (``utils/utils.py``),
+    default seed 1234.  :func:`class_order` reproduces that draw exactly
+    (``np.random.RandomState(seed + run).permutation(n_classes)`` equals
+    ``np.random.seed(seed + run); np.random.shuffle(np.arange(n_classes))``).
+  * ``utils/stream.py::setup_offline``: the offline baseline uses
+    ``order_list`` as the label permutation.  Task-incremental streams use
+    ``order_list`` sliced to the val (first 3 tasks) or exp (remaining) part.
+
+Normalisation is *not* baked into the pickles.  The benchmark applies it in
+the model (``models/base.py``): a non-trainable LayerNorm / InstanceNorm over
+channels.  The offline CNN baseline instead uses per-channel z-score fitted on
+its own training split (``experiment/exp.py``); :func:`zscore_fit` /
+:func:`zscore_apply` reproduce that convention for callers that want it.
+"""
+
+from __future__ import annotations
+
+import os
+import pickle
+from pathlib import Path
+
+import numpy as np
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+_DATA_ROOT = Path(os.environ.get("TSCIL_DATA_ROOT", _REPO_ROOT / "data" / "processed"))
+
+__all__ = [
+    "DATASETS",
+    "load_dataset",
+    "load_val_set",
+    "class_order",
+    "preset_order",
+    "task_classes",
+    "zscore_fit",
+    "zscore_apply",
+]
+
+# Mirrors utils/setup_elements.py in third_party/TSCIL (do not edit casually).
+DATASETS = {
+    "har": dict(
+        dir="HAR_inertial", n_classes=6, n_tasks=3, n_tasks_val=3,
+        length=128, channels=9, preset_order=list(range(6)),
+        official_test="UCI HAR fixed train/test split (test set untouched)",
+    ),
+    "uwave": dict(
+        dir="UWave", n_classes=8, n_tasks=4, n_tasks_val=4,
+        length=315, channels=3, preset_order=[0, 2, 1, 3, 4, 6, 5, 7],
+        official_test="UEA UWaveGestureLibraryAll fixed TRAIN/TEST split",
+    ),
+    "dailysports": dict(
+        dir="DailySports", n_classes=18, n_tasks=9, n_tasks_val=3,
+        length=125, channels=45, preset_order=list(range(18)),
+        official_test="no official split: 75/25 stratified (random_state=0)",
+    ),
+    "wisdm": dict(
+        dir="WISDM", n_classes=18, n_tasks=9, n_tasks_val=3,
+        length=200, channels=3, preset_order=list(range(18)),
+        official_test="no official split: 75/25 stratified (random_state=0)",
+    ),
+    "grabmyo": dict(
+        dir="GRABMyo", n_classes=16, n_tasks=8, n_tasks_val=3,
+        length=128, channels=28, preset_order=list(range(16)),
+        official_test="no official split: 75/25 stratified (random_state=0)",
+    ),
+}
+
+for _info in DATASETS.values():
+    _info["classes_per_task"] = _info["n_classes"] // _info["n_tasks"]
+    _info["n_tasks_exp"] = (
+---
+# x2_probe — fast-signal probes (EXPLORATORY)
+Spec: experiments/specs/x2_probe.md. Seed 0. Offline joint ridge, extended grid logspace(-3,7,21); lambda on val, test reporting only. `*` = lambda on a grid edge.
+Threads: 8. d = feature dim before bias. Data: TSCIL dev split (fit/val), held-out test.
+
+| dataset | probe | d | val acc | test acc | lambda | time |
+|---|---|---|---|---|---|---|
+| wisdm | P0 baseline (x1 F1) | 9996 | 69.81 | 70.55 | 100 | 426s |
+| wisdm | P1 lift M=10000 | 10000 | 73.42 | 74.79 | 316.2 | 348s |
+| wisdm | P1 lift M=20000 | 20000 | 76.47 | 77.45 | 1000 | 1516s |
+| wisdm | P3a identity | 9996 | 69.81 | 70.55 | 100 | 514s |
+| wisdm | P3b z-score | 9996 | 68.72 | 70.70 | 100 | 266s |
+
+Standard-grid test accuracy is in each run's metrics.json (acc_std). Test acc is pooled over all classes.
+Sanity: wisdm P0 = 70.55 vs x1 F1 seed-0 70.55 (differs only by ext-grid lambda choice).
+---
+---
+[project]
+name = "minirocket-incremental-learning"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "aeon>=1.6",
+    "numpy>=2.4.6",
+    "pandas>=2.0,<3.1",
+    "pytest>=9.2.0",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+]
+
+[project.optional-dependencies]
+baseline = [
+    "ipython>=9.19.1",
+    "matplotlib>=3.11.2",
+    "numba>=0.68.1",
+    "psutil>=7.2.2",
+    "pytz>=2026.6",
+    "seaborn>=0.13.2",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "tsai>=0.2.17,<0.3",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv]
+# aeon 1.6 caps numba<0.64; the baseline extra pins numba>=0.68.1 for TSCIL soft-DTW.
+# numba is backward compatible, so override the cap instead of downgrading.
+override-dependencies = ["numba>=0.68.1"]
+> build · deepseek-v4.1-flash
+[0m$ [0mfree -g; nproc; df -h /mnt5/home/hadar/projects/minirocket-incremental-learning | tail -1; ls -la /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/x3_agent.pid; cat /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/x3_agent.pid
+total        used        free      shared  buff/cache   available
+Mem:             251          26         108           2         116         220
+Swap:              1           1           0
+40
+/dev/nvme0n1     14T   14T  163G  99% /mnt5
+-rw-rw-r-- 1 hadar hadar 8 Nov 26 05:44 /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/x3_agent.pid
+3083620
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/raw_x2/ && echo "---" && uv run python -c "
+import json,glob
+for p in sorted(glob.glob('results/raw_x2/*/metrics.json')):
+    m=json.load(open(p))
+    print(m['run_id'], 'n_fit',m['n_fit'],'n_val',m['n_val'],'n_test',m['n_test'],'d',m['d'],'solver',m['solver'],'val',round(m['val_acc_ext'],2),'acc',round(m['acc_ext'],2),'lam',m['lambda_ext'],'t',round(m['time_sec']['total']))
+" 2>&1 | tail -30
+grabmyo_P0_s0_dry
+grabmyo_P1_M300_s0_dry
+grabmyo_P1_M500_s0_dry
+grabmyo_P2_s0_dry
+grabmyo_P3a_s0_dry
+grabmyo_P3b_s0_dry
+grabmyo_P4_s0_dry
+grabmyo_P5_s0_dry
+grabmyo_P6_P3b+P3a_s0_dry
+wisdm_P0_s0
+wisdm_P0_s0_dry
+wisdm_P1_M10000_s0
+wisdm_P1_M20000_s0
+wisdm_P1_M300_s0_dry
+wisdm_P1_M500_s0_dry
+wisdm_P2_s0_dry
+wisdm_P3a_s0
+wisdm_P3a_s0_dry
+wisdm_P3b_s0
+wisdm_P3b_s0_dry
+wisdm_P4_s0
+wisdm_P4_s0_dry
+wisdm_P5_s0_dry
+wisdm_P6_P2+P4_s0_dry
+---
+grabmyo_P0_s0_dry n_fit 400 n_val 400 n_test 1000 d 588 solver primal val 38.75 acc 40.0 lam 1000.0 t 6
+grabmyo_P1_M300_s0_dry n_fit 400 n_val 400 n_test 1000 d 300 solver primal val 33.0 acc 33.1 lam 1000.0 t 7
+grabmyo_P1_M500_s0_dry n_fit 400 n_val 400 n_test 1000 d 500 solver primal val 34.25 acc 36.4 lam 3162.2776601683795 t 5
+grabmyo_P2_s0_dry n_fit 400 n_val 400 n_test 1000 d 588 solver primal val 39.75 acc 40.4 lam 1000.0 t 5
+grabmyo_P3a_s0_dry n_fit 400 n_val 400 n_test 1000 d 588 solver primal val 40.5 acc 39.1 lam 1000.0 t 5
+grabmyo_P3b_s0_dry n_fit 400 n_val 400 n_test 1000 d 588 solver primal val 41.5 acc 38.6 lam 1000.0 t 6
+grabmyo_P4_s0_dry n_fit 400 n_val 400 n_test 1000 d 588 solver primal val 40.25 acc 42.2 lam 3162.2776601683795 t 6
+grabmyo_P5_s0_dry n_fit 400 n_val 400 n_test 1000 d 588 solver dual val 38.75 acc 40.0 lam 1000.0 t 5
+grabmyo_P6_P3b+P3a_s0_dry n_fit 400 n_val 400 n_test 1000 d 1176 solver primal val 42.25 acc 39.5 lam 1000.0 t 7
+wisdm_P0_s0 n_fit 14542 n_val 1832 n_test 6062 d 9996 solver primal val 69.81 acc 70.55 lam 100.0 t 426
+wisdm_P0_s0_dry n_fit 400 n_val 400 n_test 1000 d 588 solver primal val 29.5 acc 31.4 lam 31.622776601683793 t 25
+wisdm_P1_M10000_s0 n_fit 14542 n_val 1832 n_test 6062 d 10000 solver primal val 73.42 acc 74.79 lam 316.2277660168379 t 348
+wisdm_P1_M20000_s0 n_fit 14542 n_val 1832 n_test 6062 d 20000 solver primal val 76.47 acc 77.45 lam 1000.0 t 1516
+wisdm_P1_M300_s0_dry n_fit 400 n_val 400 n_test 1000 d 300 solver primal val 27.5 acc 31.4 lam 100.0 t 7
+wisdm_P1_M500_s0_dry n_fit 400 n_val 400 n_test 1000 d 500 solver primal val 31.75 acc 30.5 lam 31.622776601683793 t 2
+wisdm_P2_s0_dry n_fit 400 n_val 400 n_test 1000 d 588 solver primal val 33.75 acc 32.5 lam 31.622776601683793 t 5
+wisdm_P3a_s0 n_fit 14542 n_val 1832 n_test 6062 d 9996 solver primal val 69.81 acc 70.55 lam 100.0 t 514
+wisdm_P3a_s0_dry n_fit 400 n_val 400 n_test 1000 d 588 solver primal val 29.5 acc 31.4 lam 31.622776601683793 t 2
+wisdm_P3b_s0 n_fit 14542 n_val 1832 n_test 6062 d 9996 solver primal val 68.72 acc 70.7 lam 100.0 t 266
+wisdm_P3b_s0_dry n_fit 400 n_val 400 n_test 1000 d 588 solver primal val 30.0 acc 32.0 lam 31.622776601683793 t 3
+wisdm_P4_s0_dry n_fit 400 n_val 400 n_test 1000 d 588 solver primal val 33.5 acc 35.9 lam 31.622776601683793 t 4
+wisdm_P5_s0_dry n_fit 400 n_val 400 n_test 1000 d 588 solver dual val 29.5 acc 31.4 lam 31.622776601683793 t 4
+wisdm_P6_P2+P4_s0_dry n_fit 400 n_val 400 n_test 1000 d 1176 solver primal val 37.25 acc 36.5 lam 31.622776601683793 t 11
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import numpy as np
+from src.tscil_data import load_dataset, DATASETS
+from src.run_n1 import split_indices
+for ds in ('grabmyo','wisdm'):
+    X_tr,y_tr,X_te,y_te=load_dataset(ds)
+    nc=DATASETS[ds]['n_classes']
+    rng=np.random.default_rng(0)
+    fit,early,val=split_indices(y_tr,list(range(nc)),rng)
+    print(ds,'X_tr',X_tr.shape,'X_te',X_te.shape,'n_fit',fit.size,'n_val',val.size,'n_test',y_te.size)
+"
+grabmyo X_tr (36120, 28, 128) X_te (12040, 28, 128) n_fit 28888 n_val 3632 n_test 12040
+wisdm X_tr (18184, 3, 200) X_te (6062, 3, 200) n_fit 14542 n_val 1832 n_test 6062
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/raw_x1/ | head && echo --- && ls results/raw_x1/ | wc -l && echo --- && uv run python -c "
+import json,glob
+for p in sorted(glob.glob('results/raw_x1/*/metrics.json')):
+    m=json.load(open(p))
+    if m.get('dry_run'): continue
+    print(m['run_id'],'n_fit',m['n_fit'],'d',m['d'],'t_total',round(m['time_sec']['total']),'t_transform',round(m['time_sec']['transform']),'t_gram',round(m['time_sec']['gram_eigh']),'t_solve',round(m['time_sec']['solve']))
+"
+grabmyo_F1_s0_dry
+grabmyo_F2_s0_dry
+grabmyo_F3_s0_dry
+grabmyo_F4_s0_dry
+grabmyo_F5_s0_dry
+wisdm_F1_s0
+wisdm_F1_s0_dry
+wisdm_F1_s1
+wisdm_F1_s2
+wisdm_F1_s3
+---
+27
+---
+wisdm_F1_s0 n_fit 14542 d 9996 t_total 410 t_transform 89 t_gram 304 t_solve 10
+wisdm_F1_s1 n_fit 14542 d 9996 t_total 451 t_transform 89 t_gram 344 t_solve 12
+wisdm_F1_s2 n_fit 14542 d 9996 t_total 289 t_transform 82 t_gram 192 t_solve 10
+wisdm_F1_s3 n_fit 14542 d 9996 t_total 315 t_transform 80 t_gram 218 t_solve 12
+wisdm_F1_s4 n_fit 14542 d 9996 t_total 551 t_transform 80 t_gram 437 t_solve 29
+wisdm_F2_s0 n_fit 14542 d 10080 t_total 631 t_transform 129 t_gram 479 t_solve 18
+wisdm_F2_s1 n_fit 14542 d 10080 t_total 567 t_transform 184 t_gram 367 t_solve 12
+wisdm_F2_s2 n_fit 14542 d 10080 t_total 549 t_transform 146 t_gram 385 t_solve 10
+wisdm_F2_s3 n_fit 14542 d 10080 t_total 444 t_transform 162 t_gram 266 t_solve 11
+wisdm_F2_s4 n_fit 14542 d 10080 t_total 734 t_transform 176 t_gram 541 t_solve 12
+wisdm_F3_s0 n_fit 14542 d 5120 t_total 584 t_transform 536 t_gram 41 t_solve 4
+wisdm_F3_s1 n_fit 14542 d 5120 t_total 613 t_transform 542 t_gram 62 t_solve 5
+wisdm_F3_s2 n_fit 14542 d 5120 t_total 711 t_transform 661 t_gram 44 t_solve 3
+wisdm_F3_s3 n_fit 14542 d 5120 t_total 550 t_transform 494 t_gram 49 t_solve 4
+wisdm_F3_s4 n_fit 14542 d 5120 t_total 861 t_transform 729 t_gram 127 t_solve 4
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/head.py 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat tests/conftest.py && ls -a | head -30 && cat pytest.ini setup.cfg 2>/dev/null; grep -n "pytest" -A5 pyproject.toml | head -20
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+.
+..
+CLAUDE.md
+configs
+data
+DECISIONS.md
+experiments
+.git
+.gitignore
+paper
+PREREG.md
+pyproject.toml
+.pytest_cache
+.python-version
+research_log.md
+results
+scripts
+src
+tests
+third_party
+uv.lock
+.venv
+9:    "pytest>=9.2.0",
+10-    "scikit-learn>=1.9.1",
+11-    "scipy>=1.17.1",
+12-]
+13-
+14-[project.optional-dependencies]
+> build · deepseek-v4.1-flash
+Now I'll write the new module. First the implementation:
+[0m← [0mWrite src/x3_wide_lift.py
+Created file successfully: src/x3_wide_lift.py
+> build · deepseek-v4.1-flash
+[0m← [0mWrite tests/test_x3.py
+Created file successfully: tests/test_x3.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x3.py
+Index: tests/test_x3.py
+===================================================================
+--- tests/test_x3.py
++++ tests/test_x3.py
+@@ -44,11 +44,11 @@
+ 
+     rng = np.random.default_rng(0)
+     Y = np.zeros((12, 3))
+     Y[np.arange(12), rng.integers(0, 3, size=12)] = 1.0
+-    Zp = rng.standard_normal((12, 20))
++    Zp = rng.standard_normal((12, 10))
+     Zd = rng.standard_normal((12, 40))
+-    primal = x1.OfflineRidge(Zp, Y, max_primal_d=x3.choose_max_primal_d(20, 12))
++    primal = x1.OfflineRidge(Zp, Y, max_primal_d=x3.choose_max_primal_d(10, 12))
+     dual = x1.OfflineRidge(Zd, Y, max_primal_d=x3.choose_max_primal_d(40, 12))
+     assert primal.mode == "primal" and dual.mode == "dual"
+ 
+ 
+
+[0m← [0mEdit tests/test_x3.py
+Index: tests/test_x3.py
+===================================================================
+--- tests/test_x3.py
++++ tests/test_x3.py
+@@ -56,13 +56,12 @@
+ def test_dual_matches_primal_on_tiny_lifted_data():
+     Z, Y = _toy(n=60, d=8, k=3, seed=5)
+     M = 12
+     L = x2_lift(Z, M, seed=0)
+-    n_fit = L.shape[0]
+-    primal = x1.OfflineRidge(L, Y, max_primal_d=x3.choose_max_primal_d(M, n_fit))
+-    dual = x1.OfflineRidge(L, Y, max_primal_d=x3.choose_max_primal_d(M + 100, n_fit))
++    assert M <= L.shape[0]  # primal allowed
++    primal = x1.OfflineRidge(L, Y, max_primal_d=M + 1)
++    dual = x1.OfflineRidge(L, Y, max_primal_d=0)  # forced dual (n x n kernel)
+     assert primal.mode == "primal" and dual.mode == "dual"
+-    assert M <= n_fit and M + 100 > n_fit
+     for lam, Wp, Wd in zip(x1.GRID_STD, primal.solve_all(x1.GRID_STD),
+                            dual.solve_all(x1.GRID_STD)):
+         assert np.linalg.norm(Wp - Wd) / np.linalg.norm(Wp) < 1e-10
+     for lam in x1.GRID_EXT:
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run pytest tests/test_x3.py -q 2>&1 | tail -25
+.......                                                                  [100%]
+7 passed in 5.91s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x3_wide_lift.py
+Index: src/x3_wide_lift.py
+===================================================================
+--- src/x3_wide_lift.py
++++ src/x3_wide_lift.py
+@@ -502,17 +502,18 @@
+ 
+     results: list[dict] = []
+     for step in steps:
+         if step == 4:
+-            rows = results if not args.dry_run else []
+-            if not args.dry_run:
++            if args.dry_run:
++                norm = "tscil"  # smoke mode: no real step-1/2 comparison
++            else:
+                 rows = load_rows(cfg["results_dir"])
+                 for r in results:  # include this process's fresh rows
+                     if all(r["run_id"] != q["run_id"] for q in rows):
+                         rows.append(r)
+-            norm = pick_step4_norm(rows)
++                norm = pick_step4_norm(rows)
++                print(f"[x3] step 4 input norm from steps 1-2: {norm}", flush=True)
+             cells = (("grabmyo", STEP4_M, norm),)
+-            print(f"[x3] step 4 input norm from steps 1-2: {norm}", flush=True)
+         else:
+             cells = STEPS[step]
+ 
+         for dataset, m, norm in cells:
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && rm -rf /tmp/opencode/x3_dry_results /tmp/opencode/x3_dry_report.md && uv run python -m src.x3_wide_lift --steps 1-4 --threads 16 --dry-run --results-dir /tmp/opencode/x3_dry_results --report /tmp/opencode/x3_dry_report.md 2>&1 | tail -20
+[x3] steps=[1, 2, 3, 4] seed=0 threads=16 dry_run=True aeon=1.6.0
+[x3] grabmyo_M800_tscil_s0_dry: solver=dual d=800 val_acc=39.75 acc_ext=38.00 lam_ext=3162 edge=False total=9s
+[x3] grabmyo_M800_identity_s0_dry: solver=dual d=800 val_acc=36.00 acc_ext=38.00 lam_ext=1000 edge=False total=4s
+[x3] wisdm_M800_tscil_s0_dry: solver=dual d=800 val_acc=32.25 acc_ext=30.70 lam_ext=31.62 edge=False total=2s
+[x3] resume wisdm_M800_tscil_s0_dry (metrics.json present)
+[x3] wisdm_M800_tscil_s0_dry: solver=dual d=800 val_acc=32.25 acc_ext=30.70 lam_ext=31.62 edge=False total=2s
+[x3] resume grabmyo_M800_tscil_s0_dry (metrics.json present)
+[x3] grabmyo_M800_tscil_s0_dry: solver=dual d=800 val_acc=39.75 acc_ext=38.00 lam_ext=3162 edge=False total=9s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/x3_wide_lift.py
+Index: src/x3_wide_lift.py
+===================================================================
+--- src/x3_wide_lift.py
++++ src/x3_wide_lift.py
+@@ -250,17 +250,18 @@
+     """One (dataset, M, input-norm) cell; writes raw_x3/<run_id>/metrics.json."""
+     t_start = time.perf_counter()
+     dry = bool(cfg["dry_run"])
+     m_eff = int(min(m, cfg["scale"]["m"])) if dry else int(m)
+-    run_id = f"{dataset}_M{m_eff}_{norm}_s{seed}" + ("_dry" if dry else "")
++    run_id = f"{dataset}_M{int(m)}_{norm}_s{seed}" + ("_dry" if dry else "")
+     run_dir = Path(cfg["results_dir"]) / "raw_x3" / run_id
+     run_dir.mkdir(parents=True, exist_ok=True)
+     assert dataset in DATASETS and norm in NORMS and step in STEPS_ALL
+ 
+     metrics_path = run_dir / "metrics.json"
+     if metrics_path.is_file():
+         prev = json.loads(metrics_path.read_text())
+         if (prev.get("dataset") == dataset and int(prev.get("m", -1)) == m_eff
++                and int(prev.get("m_spec", -1)) == int(m)
+                 and prev.get("input_norm") == norm
+                 and bool(prev.get("dry_run")) == dry):
+             print(f"[x3] resume {run_id} (metrics.json present)", flush=True)
+             return prev
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && rm -rf /tmp/opencode/x3_dry_results && uv run python -m src.x3_wide_lift --steps 1-4 --threads 16 --dry-run --results-dir /tmp/opencode/x3_dry_results 2>&1 | tail -12
+[x3] steps=[1, 2, 3, 4] seed=0 threads=16 dry_run=True aeon=1.6.0
+[x3] grabmyo_M20000_tscil_s0_dry: solver=dual d=800 val_acc=39.75 acc_ext=38.00 lam_ext=3162 edge=False total=8s
+[x3] grabmyo_M20000_identity_s0_dry: solver=dual d=800 val_acc=36.00 acc_ext=38.00 lam_ext=1000 edge=False total=4s
+[x3] wisdm_M40000_tscil_s0_dry: solver=dual d=800 val_acc=32.25 acc_ext=30.70 lam_ext=31.62 edge=False total=2s
+[x3] wisdm_M80000_tscil_s0_dry: solver=dual d=800 val_acc=32.25 acc_ext=30.70 lam_ext=31.62 edge=False total=1s
+[x3] grabmyo_M40000_tscil_s0_dry: solver=dual d=800 val_acc=39.75 acc_ext=38.00 lam_ext=3162 edge=False total=4s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ps -p 3083620 -o pid,etime,stat,cmd 2>&1 | tail -3; ls results/raw_x3 2>&1; uptime; free -g | head -2
+PID     ELAPSED STAT CMD
+3083620       04:20 S    /bin/bash -c source /home/hadar/.claude/shell-snapshots/snapshot-bash-1795627401527-wcsbd6.sh 2>/dev/null || true && \builtin shopt -u extglob 2>/dev/null || true && { \builtin unalias -- 'which'; \builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'P=$(pwd) && nohup opencode run --auto -m "opencode-go/deepseek-v4.1-flash#high" "Implementer + operator in repo $P. Implement and run experiments/specs/x3_wide_lift.md exactly (read it, plus experiments/specs/x2_probe.md and src/x2_probe.py for reuse by import; do not modify existing src files — other jobs use them). uv only, max 16 threads. Quick test tests/test_x3.py (dual == primal on tiny data). Then run the 4 steps in order with nohup to experiments/logs/x3.log, pid experiments/pids/x3.pid, updating experiments/reports/x3_report.md after each run. Wait for completion. Commit nothing. Final reply: report table." > experiments/agent_logs/x3.log 2>&1 & echo $! > experiments/pids/x3_agent.pid; echo "- 2026-11-26: C2 sweep complete (125 runs). EXPLORATORY x3_wide_lift launched (spec experiments/specs/x3_wide_lift.md)." >> research_log.md' < /dev/null && pwd -P >| /tmp/claude-5b90-cwd
+ls: cannot access 'results/raw_x3': No such file or directory
+ 05:49:12 up 226 days, 17:39, 25 users,  load average: 26.24, 48.97, 61.21
+               total        used        free      shared  buff/cache   available
+Mem:             251          31         104           2         116         215
+> build · deepseek-v4.1-flash
+Code and quick tests pass. Launching the full 4-step run:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && mkdir -p experiments/logs experiments/pids && nohup uv run python -m src.x3_wide_lift --steps 1-4 --threads 16 > experiments/logs/x3.log 2>&1 & echo $! > /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/x3.pid; sleep 20; cat /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/x3.pid; tail -n 5 /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/logs/x3.log
+3094373
+[x3] steps=[1, 2, 3, 4] seed=0 threads=16 dry_run=False aeon=1.6.0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ps -p 3094373 -o pid,ppid,etime,stat,rss,cmd | cut -c1-140; pgrep -af "src.x3_wide_lift" | head
+PID    PPID     ELAPSED STAT   RSS CMD
+3094373       1       00:24 S     1836 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && mkdir -p experiments/log
+3094373 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && mkdir -p experiments/logs experiments/pids && nohup uv run python -m src.x3_wide_lift --steps 1-4 --threads 16 > experiments/logs/x3.log 2>&1 & echo $! > /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/x3.pid; sleep 20; cat /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/x3.pid; tail -n 5 /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/logs/x3.log
+3094379 uv run python -m src.x3_wide_lift --steps 1-4 --threads 16
+3094382 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.x3_wide_lift --steps 1-4 --threads 16
+3095906 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && ps -p 3094373 -o pid,ppid,etime,stat,rss,cmd | cut -c1-140; pgrep -af "src.x3_wide_lift" | head
+> build · deepseek-v4.1-flash
+Run is alive (python pid 3094382). Setting a completion waiter:
+[0m$ [0mwhile kill -0 3094382 2>/dev/null; do sleep 60; done; echo JOB_FINISHED; tail -n 30 /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/logs/x3.log
+Command moved to the background (shell ID: sh_215f94e58001Tb7R2TLyCSs3Js).
+PID: 3096336
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_215f94e58001Tb7R2TLyCSs3Js.out
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 90; cd /mnt5/home/hadar/projects/minirocket-incremental-learning && ps -p 3094382 -o pid,etime,rss,pcpu,stat; free -g | head -2; tail -n 3 experiments/logs/x3.log
+PID     ELAPSED   RSS %CPU STAT
+3094382       02:05 4991368 98.2 Rl
+               total        used        free      shared  buff/cache   available
+Mem:             251          34         100           2         116         212
+[x3] steps=[1, 2, 3, 4] seed=0 threads=16 dry_run=False aeon=1.6.0
+> build · deepseek-v4.1-flash
+Job is running normally (MiniRocket feature extraction, single-thread phase; 4.9 GB RSS, 212 GB free). The 4 steps will take a few hours. I'll report when it completes.
+[0m$ [0msleep 1
+(no output)
+> build · deepseek-v4.1-flash
+Waiting on the run; I'll continue when the completion notification arrives.
+[90mwaiting for 1 background job[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/reports/x3_report.md 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/raw_x3/ && grep -c '"exp_id": "x3_wide_lift"' experiments/results.jsonl && ps -p 3094382 -o pid,stat 2>&1 | tail -1 && git status --short | head
+grabmyo_M20000_identity_s0
+grabmyo_M20000_tscil_s0
+grabmyo_M40000_identity_s0
+wisdm_M40000_tscil_s0
+wisdm_M80000_tscil_s0
+13
+    PID STAT
+ M paper/tab_drift.tex
+ M paper/tab_main.tex
+ M paper/tab_memory.tex
+ M research_log.md
+?? DECISIONS.md
+?? experiments/agent_logs/
+?? experiments/reports/x2_report.md
+?? experiments/reports/x3_report.md
+?? experiments/reports/x4_report.md
+?? experiments/reports/x5_report.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -Ei "warn|error|traceback|nan" experiments/logs/x3.log | head -5; uv run python -c "
+import json,glob
+for p in sorted(glob.glob('results/raw_x3/*/metrics.json')):
+    m=json.load(open(p))
+    t=m['time_sec']
+    print(f\"{m['run_id']}: solver={m['solver']} d={m['d']} n_fit={m['n_fit']} d_mini={m['d_mini']} val={m['val_acc_ext']:.2f} test={m['acc_ext']:.2f} macro={m['macro_ext']:.2f} lam={m['lambda_ext']:.4g} edge={m['edge_ext']} gramMiB={m['primal_gram_mib_fp32']:.0f} t_total={t['total']:.0f} t_xform={t['transform']:.0f} t_gram={t['gram_eigh']:.0f} t_solve={t['solve']:.0f} threads={m['threads']}\")
+"
+grabmyo_M20000_identity_s0: solver=primal d=20000 n_fit=28888 d_mini=9996 val=69.38 test=69.18 macro=69.18 lam=3162 edge=False gramMiB=1526 t_total=975 t_xform=250 t_gram=692 t_solve=16 threads=16
+grabmyo_M20000_tscil_s0: solver=primal d=20000 n_fit=28888 d_mini=9996 val=64.73 test=65.60 macro=65.60 lam=3.162e+04 edge=False gramMiB=1526 t_total=1021 t_xform=275 t_gram=715 t_solve=16 threads=16
+grabmyo_M40000_identity_s0: solver=dual d=40000 n_fit=28888 d_mini=9996 val=71.78 test=71.31 macro=71.31 lam=1e+04 edge=False gramMiB=6104 t_total=4206 t_xform=408 t_gram=3660 t_solve=82 threads=16
+wisdm_M40000_tscil_s0: solver=dual d=40000 n_fit=14542 d_mini=9996 val=79.04 test=80.04 macro=80.02 lam=316.2 edge=False gramMiB=6104 t_total=546 t_xform=173 t_gram=324 t_solve=35 threads=16
+wisdm_M80000_tscil_s0: solver=dual d=80000 n_fit=14542 d_mini=9996 val=81.50 test=81.49 macro=81.47 lam=1000 edge=False gramMiB=24414 t_total=1019 t_xform=329 t_gram=589 t_solve=57 threads=16
+> build · deepseek-v4.1-flash
+Done — 5/5 runs completed, no errors in `experiments/logs/x3.log`, no grid-edge lambdas, solver rule per spec (grabmyo M=20k primal at n_fit=28888; everything else dual), nothing committed.
+
+| dataset | input norm | M | val acc | test acc | lambda | time | primal G MiB fp32 |
+|---|---|---|---|---|---|---|---|
+| grabmyo | tscil | 20000 | 64.73 | 65.60 | 31620 | 1021s | 1526 |
+| grabmyo | identity | 20000 | 69.38 | 69.18 | 3162 | 975s | 1526 |
+| wisdm | tscil | 40000 | 79.04 | 80.04 | 316.2 | 546s | 6104 |
+| wisdm | tscil | 80000 | 81.50 | 81.49 | 1000 | 1019s | 24414 |
+| grabmyo | identity | 40000 | 71.78 | 71.31 | 10000 | 4206s | 6104 |
+
+Step 4 used `identity` (won steps 1–2 on val: 69.38 vs 64.73). WISDM's TSCIL norm is identity. Report at `experiments/reports/x3_report.md`; raw metrics under `results/raw_x3/`; test `tests/test_x3.py` 7 passed (dual==primal on tiny data, rel. weight error <1e-10).

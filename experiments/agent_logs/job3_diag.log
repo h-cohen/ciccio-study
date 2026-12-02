@@ -1,0 +1,439 @@
+[0m
+> build · glm-5.3-flash
+[0m$ [0mls results/raw_n4/*/metrics.json
+results/raw_n4/dailysports_o0_s0/metrics.json
+results/raw_n4/grabmyo_o0_s0/metrics.json
+results/raw_n4/grabmyo_o0_s1/metrics.json
+results/raw_n4/grabmyo_o0_s2/metrics.json
+results/raw_n4/grabmyo_o0_s3/metrics.json
+results/raw_n4/grabmyo_o1_s0/metrics.json
+results/raw_n4/har_o0_s0/metrics.json
+results/raw_n4/har_o1_s0/metrics.json
+results/raw_n4/uwave_o0_s0/metrics.json
+results/raw_n4/wisdm_o0_s0/metrics.json
+> build · glm-5.3-flash
+[0m$ [0mpython3 -m json.tool results/raw_n4/har_o0_s0/metrics.json | head -100
+{
+    "run_id": "har_o0_s0",
+    "exp_id": "n4",
+    "dataset": "har",
+    "order": 0,
+    "seed": 0,
+    "dry": false,
+    "device": "cuda:0",
+    "status": "ok",
+    "git_hash": "c35dca8ad3c4667a41e5526e47b3852303b8d0e1",
+    "timestamp": "2026-11-27T14:50:02",
+    "n_kernels": 10000,
+    "p_bg": 64,
+    "m_br": 40000,
+    "n_classes": 6,
+    "n_tasks": 3,
+    "class_order": [
+        2,
+        1,
+        5,
+        0,
+        4,
+        3
+    ],
+    "tasks": [
+        [
+            2,
+            1
+        ],
+        [
+            5,
+            0
+        ],
+        [
+            4,
+            3
+        ]
+    ],
+    "n_test": 2947,
+    "val_rows": 187,
+    "val_seen": [
+        1,
+        2
+    ],
+    "val_labels": [
+        2,
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        1,
+        2,
+        1,
+> build · glm-5.3-flash
+[0m$ [0mpython3 -c "
+import json
+d=json.load(open('results/raw_n4/har_o0_s0/metrics.json'))
+print(list(d.keys()))
+print(json.dumps(d.get('selection'),indent=1))
+print(json.dumps(d.get('rules'),indent=1))
+"
+['run_id', 'exp_id', 'dataset', 'order', 'seed', 'dry', 'device', 'status', 'git_hash', 'timestamp', 'n_kernels', 'p_bg', 'm_br', 'n_classes', 'n_tasks', 'class_order', 'tasks', 'n_test', 'val_rows', 'val_seen', 'val_labels', 'selection', 'tau', 'rules', 'branches', 'time_sec', 'n4', 'source', 'reused_from', 'reused_note']
+{
+ "R1": {
+  "branch": "G",
+  "val_acc_G": 100.0,
+  "val_acc_R": 51.87165775401069
+ },
+ "R3": {
+  "w": 0.75,
+  "val_acc": 100.0,
+  "table": [
+   {
+    "w": 0.0,
+    "val_acc": 51.87165775401069
+   },
+   {
+    "w": 0.25,
+    "val_acc": 51.87165775401069
+   },
+   {
+    "w": 0.5,
+    "val_acc": 74.33155080213903
+   },
+   {
+    "w": 0.75,
+    "val_acc": 100.0
+   },
+   {
+    "w": 1.0,
+    "val_acc": 100.0
+   }
+  ]
+ }
+}
+{
+ "R0a": {
+  "final_acc": 83.38122551483087,
+  "avg_inc_acc": 86.40590451754348,
+  "forgetting": 0.18705574261129718,
+  "per_task_final": [
+   93.37822671156005,
+   72.89448209099709,
+   83.87096774193549
+  ],
+  "acc_matrix": [
+   [
+    93.93939393939394,
+    NaN,
+    NaN
+   ],
+   [
+    93.37822671156005,
+    72.89448209099709,
+    NaN
+   ],
+   [
+    93.37822671156005,
+    72.89448209099709,
+    83.87096774193549
+   ]
+  ],
+  "pooled_steps": [
+   93.93939393939394,
+   82.38045738045739,
+   82.89786223277909
+  ],
+  "retained_mib": 3.364837646484375,
+  "note": "B-G only"
+ },
+ "R0b": {
+  "final_acc": 96.86670678700712,
+  "avg_inc_acc": 98.74089980978341,
+  "forgetting": 0.2684331392516839,
+  "per_task_final": [
+   99.77553310886644,
+   98.64472410454985,
+   92.17986314760508
+  ],
+  "acc_matrix": [
+   [
+    100.0,
+    NaN,
+    NaN
+   ],
+   [
+    99.77553310886644,
+    99.22555663117134,
+    NaN
+   ],
+   [
+    99.77553310886644,
+    98.64472410454985,
+    92.17986314760508
+   ]
+  ],
+  "pooled_steps": [
+   100.0,
+   99.48024948024948,
+   96.74244994910079
+  ],
+  "retained_mib": 6103.820804595947,
+  "note": "B-R only"
+ },
+ "R1": {
+  "final_acc": 83.38122551483087,
+  "avg_inc_acc": 86.40590451754348,
+  "forgetting": 0.18705574261129718,
+  "per_task_final": [
+   93.37822671156005,
+   72.89448209099709,
+   83.87096774193549
+  ],
+  "acc_matrix": [
+   [
+    93.93939393939394,
+    NaN,
+    NaN
+   ],
+   [
+    93.37822671156005,
+    72.89448209099709,
+    NaN
+   ],
+   [
+    93.37822671156005,
+    72.89448209099709,
+    83.87096774193549
+   ]
+  ],
+  "pooled_steps": [
+   93.93939393939394,
+   82.38045738045739,
+   82.89786223277909
+  ],
+  "retained_mib": 3.364837646484375,
+  "note": "selected G"
+ },
+ "R2": {
+  "final_acc": 96.35911940817789,
+  "avg_inc_acc": 97.92869917573005,
+  "forgetting": 0.0,
+  "per_task_final": [
+   100.0,
+   97.38625363020329,
+   91.6911045943304
+  ],
+  "acc_matrix": [
+   [
+    98.98989898989899,
+    NaN,
+    NaN
+   ],
+   [
+    100.0,
+    97.38625363020329,
+    NaN
+   ],
+   [
+    100.0,
+    97.38625363020329,
+    91.6911045943304
+   ]
+  ],
+  "pooled_steps": [
+   98.98989898989899,
+   98.5966735966736,
+   96.19952494061758
+  ],
+  "retained_mib": 6107.185642242432,
+  "note": "w = 0.5"
+ },
+ "R3": {
+  "final_acc": 95.64217773282785,
+  "avg_inc_acc": 95.59788146486484,
+  "forgetting": 0.0,
+  "per_task_final": [
+   99.88776655443323,
+   95.93417231364957,
+   91.10459433040077
+  ],
+  "acc_matrix": [
+   [
+    93.93939393939394,
+    NaN,
+    NaN
+   ],
+   [
+    99.43883277216611,
+    95.64375605033882,
+    NaN
+   ],
+   [
+    99.88776655443323,
+    95.93417231364957,
+    91.10459433040077
+   ]
+  ],
+  "pooled_steps": [
+   93.93939393939394,
+   97.4012474012474,
+   95.45300305395318
+  ],
+  "retained_mib": 6107.185642242432,
+  "note": "w = 0.75"
+ },
+ "R4": {
+  "final_acc": 95.04329794572571,
+  "avg_inc_acc": 97.18926138166044,
+  "forgetting": 0.3806665848184612,
+  "per_task_final": [
+   99.43883277216611,
+   93.80445304937076,
+   91.88660801564026
+  ],
+  "acc_matrix": [
+   [
+    100.0,
+    NaN,
+    NaN
+   ],
+   [
+    99.43883277216611,
+    94.38528557599226,
+    NaN
+   ],
+   [
+    99.43883277216611,
+    93.80445304937076,
+    91.88660801564026
+   ]
+  ],
+  "pooled_steps": [
+   100.0,
+   96.72557172557173,
+   94.84221241940956
+  ],
+  "retained_mib": 6107.185642242432,
+  "note": "rank sum"
+ },
+ "R5": {
+  "final_acc": 84.3659694697317,
+  "avg_inc_acc": 87.25318037801543,
+  "forgetting": 0.14964459408903963,
+  "per_task_final": [
+   93.71492704826038,
+   75.12100677637947,
+   84.26197458455523
+  ],
+  "acc_matrix": [
+   [
+    94.1638608305275,
+    NaN,
+    NaN
+   ],
+   [
+    93.71492704826038,
+    75.02420135527589,
+    NaN
+   ],
+   [
+    93.71492704826038,
+    75.12100677637947,
+    84.26197458455523
+   ]
+  ],
+  "pooled_steps": [
+   94.1638608305275,
+   83.67983367983368,
+   83.91584662368511
+  ],
+  "retained_mib": 6107.185642242432,
+  "note": "tau = 0.5"
+ }
+}
+> build · glm-5.3-flash
+[0m$ [0mpython3 - <<'EOF'
+import json, glob, re
+rows=[]; missing=[]
+for p in sorted(glob.glob('results/raw_n4/*/metrics.json')):
+    d=json.load(open(p))
+    sel=d.get('selection'); rules=d.get('rules') or {}
+    if not sel: missing.append(d.get('run_id')); continue
+    try:
+        g=sel['R1']['val_acc_G']; r=sel['R1']['val_acc_R']; w=sel['R3']['w']
+        r3=rules['R3']['final_acc']; r0a=rules['R0a']['final_acc']; r0b=rules['R0b']['final_acc']
+        rows.append((d['run_id'],g,r,w,r3,r0a,r0b))
+    except KeyError as e:
+        missing.append(f"{d.get('run_id')} ({e})")
+lines=["| run | task-0 VAL acc branch G | task-0 VAL acc branch R | chosen w | R3 A_T | R0a A_T | R0b A_T |",
+       "|---|---|---|---|---|---|---|---|"]
+low=0
+for rid,g,r,w,r3,r0a,r0b in rows:
+    if r<60: low+=1
+    lines.append(f"| {rid} | {g:.2f} | {r:.2f} | {w} | {r3:.2f} | {r0a:.2f} | {r0b:.2f} |")
+lines.append("")
+lines.append(f"Runs with branch R task-0 VAL acc < 60%: {low}")
+open('experiments/reports/n4_selection_diag.md','w').write("\n".join(lines)+"\n")
+print(f"{len(rows)} runs, low={low}")
+print("missing:", missing)
+EOF
+10 runs, low=10
+missing: []
+> build · glm-5.3-flash
+[0m$ [0mdate '+%Y-%m-%d %H:%M'
+2026-11-28 00:24
+> build · glm-5.3-flash
+[0m$ [0mecho "2026-11-28 00:24 | JOB 3 | STATUS ok | n4_selection_diag.md written for 10 runs; branch R task-0 VAL acc < 60% in 10 runs | NEXT none" >> experiments/AGENT_STATUS.md
+(no output)
+> build · glm-5.3-flash
+JOB 3 complete.
+
+- **Runs covered:** 10 finished N4 runs
+- **Branch R task-0 VAL acc < 60%:** 10 of 10 runs
+- **Written:** `experiments/reports/n4_selection_diag.md` (table + one summary line, no commentary)
+- **Missing keys:** none — all 10 `metrics.json` had the `selection` block (`R1.val_acc_G`, `R1.val_acc_R`, `R3.w`) and `rules.R3/R0a/R0b.final_acc`
+- `experiments/AGENT_STATUS.md` appended: `STATUS ok` at 2026-11-28 00:24

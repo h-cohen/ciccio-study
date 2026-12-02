@@ -1,0 +1,44 @@
+{
+  "final_acc": 86.95648258377868,
+  "pooled_acc": 87.07159823549372,
+  "avg_inc_acc": 89.94911957763698,
+  "forgetting": 7.0431234633971656,
+  "per_task_final": [
+    74.04343329886245,
+    93.96887159533074,
+    92.85714285714286
+  ],
+  "per_task_best": [
+    89.14167528438469,
+    100.0,
+    92.85714285714286
+  ],
+  "dataset": "har",
+  "kernel": "K1",
+  "pool": "p2l",
+  "head": "H-G",
+  "order": 4,
+  "seed": 0,
+  "n_kernels": 10000,
+  "pca_dim_raw": 1260,
+  "lift_m": null,
+  "lambda_per_task": null,
+  "retained_mib": 6.6624755859375,
+  "time_sec": 4.456489112228155,
+  "setup_sec": 2.722814679145813e-05,
+  "head_sec": 4.455500707030296,
+  "class_order": [
+    1,
+    0,
+    3,
+    5,
+    2,
+    4
+  ],
+  "n_task0_fit": 1656,
+  "run_id": "har_K1_p2l_H-G_o4_s0",
+  "exp_id": "x22_freerocket",
+  "timestamp": "2026-11-27T04:01:26",
+  "gpu": "GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4",
+  "dry": false
+}

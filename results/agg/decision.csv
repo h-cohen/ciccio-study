@@ -1,0 +1,7 @@
+row_type,dataset,c1_mean,c1_ci95_lo,c1_ci95_hi,c2_minus_c1,c2_flag_gt2,c3_minus_c1,n0_reported,c1_minus_n0,thr_strong_go,thr_go,decision,borderline
+overall,5-dataset mean,82.266540,80.853438,83.679643,,,,,,88.850000,84.610000,STOP,no
+per_dataset,har,95.890865,95.005236,96.776495,0.294753,no,,89.550000,6.340865,,,,
+per_dataset,uwave,94.934096,93.396790,96.471402,0.126855,no,1.524168,92.790000,2.144096,,,,
+per_dataset,dailysports,98.575926,98.205930,98.945922,0.018519,no,,98.690000,-0.114074,,,,
+per_dataset,wisdm,65.766484,59.790999,71.741969,1.658792,no,,,,,,,
+per_dataset,grabmyo,56.165331,55.438611,56.892050,,,,73.820000,-17.654669,,,,

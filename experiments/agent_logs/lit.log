@@ -1,0 +1,85 @@
+[0m
+> build · glm-5.3
+I'll do the literature work directly per your instructions. Starting with the searches and the TRACE paper fetch in parallel.
+[0m✗ [0mWeb Search "MiniRocket class-incremental learning time series" failed
+[91m[1mError: [0mWeb search cancelled
+[0m✗ [0mWeb Search "ROCKET continual learning time series random convolutional kernels" failed
+[91m[1mError: [0mWeb search cancelled
+[0m✗ [0mWeb Search ""analytic continual learning" ROCKET ridge closed-form time series" failed
+[91m[1mError: [0mWeb search cancelled
+[0m✱ [0mGlob "HANDOFF.md" [90m0 matches[0m
+[0m% [0mWebFetch https://arxiv.org/abs/2610.35727 
+> build · glm-5.3
+TRACE paper confirmed on arXiv. Web searches failed — retrying them, and fetching the full TRACE HTML for Table 2 and protocol details.
+[0m✗ [0mWeb Search "MiniRocket class-incremental learning" failed
+[91m[1mError: [0mWeb search cancelled
+[0m% [0mWebFetch https://arxiv.org/html/2610.35727v1 
+> build · glm-5.3
+The TRACE full text was saved to a tool-output file. Reading the rest of it (references, N=0 ablation), and retrying search via arXiv/Semantic Scholar APIs since the websearch tool keeps failing.
+[0m→ [0mRead /home/hadar/.local/share/opencode/tool-output/tool_213bcade2001V8YgNtr1FkxrCu [90m[offset=400, limit=190][0m
+> build · glm-5.3
+I now have the full TRACE paper including Table 2, Table 4 (N=0), and the references. All searches via the websearch tool are failing, so I'll use the arXiv API and Semantic Scholar API directly for the novelty check.
+[0m% [0mWebFetch http://export.arxiv.org/api/query?search_query=abs:%22ROCKET%22+AND+abs:%22continual+learning%22&start=0&max_results=20 
+[0m% [0mWebFetch http://export.arxiv.org/api/query?search_query=abs:%22MiniRocket%22+AND+abs:%22incremental%22&start=0&max_results=20 
+[0m✗ [0mWebFetch https://api.semanticscholar.org/graph/v1/paper/search?query=MiniRocket%20class-incremental%20learning&fields=title,year,venue,externalIds&limit=20 failed
+[91m[1mError: [0mStatusCode: non 2xx status code (429 GET https://api.semanticscholar.org/graph/v1/paper/search?query=MiniRocket%20class-incremental%20learning&fields=title,year,venue,externalIds&limit=20)
+> build · glm-5.3
+Zero results may mean the query worked but nothing matched, or a syntax issue. Sanity-checking the arXiv API and running broader novelty queries.
+[0m% [0mWebFetch http://export.arxiv.org/api/query?search_query=abs:%22MiniRocket%22&start=0&max_results=3 
+[0m% [0mWebFetch http://export.arxiv.org/api/query?search_query=all:%22MiniRocket%22+AND+all:%22continual%22&start=0&max_results=20 
+[0m% [0mWebFetch http://export.arxiv.org/api/query?search_query=all:%22ROCKET%22+AND+all:%22class-incremental%22&start=0&max_results=20 
+> build · glm-5.3
+arXiv API works. Key novelty queries coming up clean so far. Running the remaining novelty queries plus fetching TS-ACL's abstract (needed for both tasks 1 and 3).
+[0m% [0mWebFetch https://arxiv.org/abs/2410.15954 
+[0m% [0mWebFetch http://export.arxiv.org/api/query?search_query=all:%22random+convolutional%22+AND+all:%22continual+learning%22&start=0&max_results=20 
+[0m% [0mWebFetch http://export.arxiv.org/api/query?search_query=all:%22random+convolutional+kernels%22+AND+all:%22incremental%22&start=0&max_results=20 
+[0m% [0mWebFetch http://export.arxiv.org/api/query?search_query=all:%22analytic+continual+learning%22+AND+all:%22time+series%22&start=0&max_results=20 
+> build · glm-5.3
+TS-ACL verified. Now running the remaining novelty-landscape query and BibTeX verification lookups in parallel.
+[0m% [0mWebFetch http://export.arxiv.org/api/query?search_query=all:%22LoRanPAC%22&start=0&max_results=5 
+[0m% [0mWebFetch http://export.arxiv.org/api/query?search_query=ti:%22RanPAC%22&start=0&max_results=5 
+[0m% [0mWebFetch http://export.arxiv.org/api/query?search_query=ti:%22class-incremental%22+AND+abs:%22time+series%22&start=0&max_results=30&sortBy=submittedDate&sortOrder=descending 
+[0m% [0mWebFetch http://export.arxiv.org/api/query?search_query=all:%22Analytic+Class-Incremental+Learning%22&start=0&max_results=10 
+> build · glm-5.3
+Good progress: Qiao (arXiv 2402.12035), RanPAC (2307.02251), LoRanPAC (2410.00645, ICLR 2025), ACIL (2205.14922, NeurIPS 2022) all verified. Now GACL, KLDA, MultiRocket, ROCKET, and HADA's DOI.
+[0m% [0mWebFetch http://export.arxiv.org/api/query?search_query=ti:%22MultiRocket%22&start=0&max_results=5 
+[0m% [0mWebFetch http://export.arxiv.org/api/query?search_query=ti:%22Continual+learning+using+a+kernel-based+method%22&start=0&max_results=5 
+[0m% [0mWebFetch http://export.arxiv.org/api/query?search_query=all:%22Generalized+Analytic+Class-incremental+Learning%22&start=0&max_results=5 
+[0m% [0mWebFetch http://export.arxiv.org/api/query?search_query=ti:%22ROCKET%22+AND+ti:%22time+series%22&start=0&max_results=5 
+> build · glm-5.3
+KLDA (2412.15571), MultiRocket (2102.00457 — note: not 2102.00422), ROCKET (1910.13051) verified. Now hunting GACL, HADA's DOI, and MultiRocket's journal info.
+[0m% [0mWebFetch https://arxiv.org/abs/2102.00457 
+[0m% [0mWebFetch http://export.arxiv.org/api/query?search_query=all:%22GACL%22+AND+au:%22Zhuang%22&start=0&max_results=10 
+[0m% [0mWebFetch https://doi.org/10.1109/TKDE.2026.3730166 
+> build · glm-5.3
+GACL (2403.15706) and HADA (TKDE 2026, DOI verified) confirmed. Now fetching canonical BibTeX from DBLP for the published versions, and retrying Semantic Scholar + Google Scholar for the novelty check.
+[0m✗ [0mWebFetch https://api.semanticscholar.org/graph/v1/paper/search?query=MiniRocket%20class-incremental&fields=title,year,venue,externalIds&limit=20 failed
+[91m[1mError: [0mStatusCode: non 2xx status code (429 GET https://api.semanticscholar.org/graph/v1/paper/search?query=MiniRocket%20class-incremental&fields=title,year,venue,externalIds&limit=20)
+[0m% [0mWebFetch https://dblp.uni-trier.de/search/publ/api?q=MiniRocket&format=bib&h=10 
+[0m% [0mWebFetch https://dblp.uni-trier.de/search/publ/api?q=Class-incremental+Learning+for+Time+Series+Benchmark&format=bib&h=10 
+[0m% [0mWebFetch https://dblp.uni-trier.de/search/publ/api?q=MultiRocket&format=bib&h=10 
+> build · glm-5.3
+DBLP is bot-blocked; switching to the Crossref API for canonical published metadata, plus one Google Scholar attempt.
+[0m% [0mWebFetch https://api.crossref.org/works?query.bibliographic=MultiRocket+multiple+pooling+operators+transformations+time+series&rows=5&select=title,author,container-title,volume,issue,page,published,DOI,type 
+[0m% [0mWebFetch https://api.crossref.org/works?query.bibliographic=Class-incremental+Learning+for+Time+Series+Benchmark+and+Evaluation&rows=5&select=title,author,container-title,volume,issue,page,published,DOI,type 
+[0m% [0mWebFetch https://api.crossref.org/works?query.bibliographic=MiniRocket+a+very+fast+almost+deterministic+transform+for+time+series+classification&rows=5&select=title,author,container-title,volume,issue,page,published,DOI,type 
+> build · glm-5.3
+All published-metadata verified via Crossref. Final verification calls: KLDA's AAAI record and one Google Scholar attempt for the novelty check.
+[0m% [0mWebFetch https://api.crossref.org/works?query.bibliographic=Continual+Learning+Using+a+Kernel-Based+Method+Over+Foundation+Models&rows=3&select=title,author,container-title,volume,page,published,DOI,type 
+[0m% [0mWebFetch https://scholar.google.com/scholar?q=%22MiniRocket%22+%22class-incremental%22 
+> build · glm-5.3
+All verifications complete. KLDA's AAAI record confirmed (DOI 10.1609/aaai.v39i18.34150). Google Scholar is bot-blocked — coverage noted as a caveat. Now writing the two deliverables.
+[0m← [0mWrite paper/refs.bib
+Created file successfully: paper/refs.bib
+> build · glm-5.3
+[0m← [0mWrite experiments/reports/lit_report.md
+Created file successfully: experiments/reports/lit_report.md
+> build · glm-5.3
+Done. Report at `experiments/reports/lit_report.md`, BibTeX at `paper/refs.bib`.
+
+**1) Novelty:** No paper found that evaluates MiniRocket/ROCKET random convolutional features with a closed-form/ridge head in class-incremental time-series learning, and none on the Qiao et al. KDD 2024 TSCIL benchmark. Closest works: TS-ACL (arXiv 2410.15954) and HADA (TKDE 2026) do closed-form analytic TSCIL but on CNN/PTM features, not ROCKET; RanPAC/LoRanPAC/ACIL/GACL are vision-only. `PRIOR_WORK_ON_TSCIL: no`. (Caveat: Semantic Scholar was rate-limited, DBLP/Google Scholar bot-blocked; used arXiv API + Crossref + TRACE's own Oct 2026 survey as cross-check.)
+
+**2) TRACE (arXiv 2610.35727) verified — paper found.** All your claimed numbers match Table 2/Table 4 exactly: TRACE 90.06/93.22/98.52/80.02/82.46, mean 88.85, 9.17 MiB; TS-ACL mean 84.61, 525.68 MiB; Offline mean 91.83; N=0 HAR 89.55, UWave 92.79, DailySports 98.69, GrabMyo 73.82. **Zero discrepancies.** Protocol: 2 classes/task, all classes streamed (3/4/9/9/8 tasks — note this *differs* from the original TSCIL task structure on DailySports/WISDM/GrabMyo), 5 class orders × 5 seeds, 80/10/10 per-class dev split, TSCIL normalization, and **no CI/forgetting metric is reported** — only final accuracy + memory.
+
+**3) BibTeX:** all 12 entries VERIFIED with URLs, none invented. Notable: HADA DOI 10.1109/TKDE.2026.3730166 resolves; MultiRocket is arXiv **2102.00457** (not 2102.00422); GACL has no published venue listed (cited as preprint).
+[91m[1mError: [0mCancelled a request for input this run cannot answer: Web Search

@@ -1,0 +1,369 @@
+[0m
+> build · glm-5.3-flash
+[0m→ [0mRead scripts/x13_launch.sh 
+[0m→ [0mRead experiments/reviews/x13_audit.md 
+[0m→ [0mRead experiments/reports/x13_report.md 
+> build · glm-5.3-flash
+[0m$ [0mls experiments/logs/x13_*.log | tail -30; grep -h "spec+bandpower\|spat+fbcov" experiments/results.jsonl | tail -10
+experiments/logs/x13_n1_ppvmpv_lift.log
+experiments/logs/x13_n1_ppvmpv_ridge.log
+experiments/logs/x13_n1_ppv_ridge.log
+experiments/logs/x13_n2_spec_lift.log
+experiments/logs/x13_n2_spec_ridge.log
+experiments/logs/x13_n3_spat_lift.log
+experiments/logs/x13_n3_spat_ridge.log
+experiments/logs/x13_n4_ens2.log
+experiments/logs/x13_n4_ens4.log
+experiments/logs/x13_n4_ens8.log
+experiments/logs/x13_n4_width160k.log
+experiments/logs/x13_n4_width40k.log
+experiments/logs/x13_n4_width80k.log
+experiments/logs/x13_n5_lda1024.log
+experiments/logs/x13_n5_lda256.log
+experiments/logs/x13_n5_lda512.log
+experiments/logs/x13_n5_qda1024.log
+experiments/logs/x13_n5_qda256.log
+experiments/logs/x13_n5_qda512.log
+experiments/logs/x13_n6_bestpool_w160k.log
+experiments/logs/x13_n6_fbbp_w160k.log
+experiments/logs/x13_n6_fb_lift20k.log
+experiments/logs/x13_n6_fb_w160k.log
+experiments/logs/x13_wave0.log
+experiments/logs/x13_wisdm_base_ens8.log
+experiments/logs/x13_wisdm_base_ppvmpv_w160k.log
+experiments/logs/x13_wisdm_base_w160k.log
+experiments/logs/x13_wisdm_desc_fbbp_w160k.log
+experiments/logs/x13_wisdm_desc_fb_w160k.log
+experiments/logs/x13_wisdm_w160k.log
+> build · glm-5.3-flash
+[0m$ [0mhead -n 5 experiments/logs/x13_n2_spec_lift.log experiments/logs/x13_n3_spat_lift.log; wc -l experiments/results.jsonl; tail -n 6 experiments/results.jsonl
+==> experiments/logs/x13_n2_spec_lift.log <==
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x13] cuda=2 smi=2 NVIDIA GeForce RTX 2080 Ti free=10667MiB torch=2.5.1+cu121/cu12.1
+[x13] features=spec+ppv+max+bandpower d=20216 n=28888/3632/12040 cache=hit feat_time=0.0s
+
+==> experiments/logs/x13_n3_spat_lift.log <==
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x13] cuda=5 smi=7 NVIDIA GeForce RTX 2080 Ti free=10667MiB torch=2.5.1+cu121/cu12.1
+[x13] features=spat+ppv+max+fbcov d=21616 n=28888/3632/12040 cache=hit feat_time=0.0s
+288 experiments/results.jsonl
+{"run_id": "grabmyo_x4q3_rnd512_h2c_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:03:51", "gpu": 0, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x4q3", "proj": "rnd", "p": 512, "head": "H2-cosine-k64", "spec": {"kind": "h2", "variant": "cosine", "k": 64, "seed": 0}, "seed": 0}, "metrics": {"val_acc": 45.56718061674009, "test_acc": 44.99169435215947, "macro_test": 44.989523289819445, "retained_mib": 22.75390625}, "duration_sec": 12.557636443525553, "status": "ok", "notes": "offline"}
+{"run_id": "grabmyo_x4q3_rnd256_h2m_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:03:51", "gpu": 0, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x4q3", "proj": "rnd", "p": 256, "head": "H2-mahal-k64", "spec": {"kind": "h2", "variant": "mahal", "k": 64, "seed": 0}, "seed": 0}, "metrics": {"val_acc": 55.86453744493392, "test_acc": 56.5282392026578, "macro_test": 56.526288463168605, "retained_mib": 11.626953125}, "duration_sec": 16.53185558691621, "status": "ok", "notes": "offline"}
+{"run_id": "grabmyo_x4q3_rnd512_h3d_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:03:51", "gpu": 0, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x4q3", "proj": "rnd", "p": 512, "head": "H3-diag-K16", "spec": {"kind": "h3", "cov": "diag", "K": 16, "seed": 0, "max_iter": 15}, "seed": 0}, "metrics": {"val_acc": 51.10132158590308, "test_acc": 52.308970099667775, "macro_test": 52.307337582294934, "retained_mib": 21.7548828125}, "duration_sec": 12.10496250167489, "status": "ok", "notes": "offline"}
+{"run_id": "grabmyo_x4q3_rnd512_h3f_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:03:51", "gpu": 0, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x4q3", "proj": "rnd", "p": 512, "head": "H3-full-K16", "spec": {"kind": "h3", "cov": "full", "K": 16, "seed": 0, "max_iter": 10}, "seed": 0}, "metrics": {"val_acc": 67.318281938326, "test_acc": 67.02657807308971, "macro_test": 67.02515072687972, "retained_mib": 277.2548828125}, "duration_sec": 18.072670254856348, "status": "ok", "notes": "offline"}
+{"run_id": "grabmyo_x4q3_rnd256_h4q_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:03:51", "gpu": 0, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x4q3", "proj": "rnd", "p": 256, "head": "QDA", "spec": {"kind": "h4", "variant": "qda"}, "seed": 0}, "metrics": {"val_acc": 53.00110132158591, "test_acc": 53.064784053156146, "macro_test": 53.06231854496907, "retained_mib": 14.392578125}, "duration_sec": 7.358429096639156, "status": "ok", "notes": "offline"}
+{"run_id": "grabmyo_x4q3_rnd512_h4l_s0", "exp_id": "x14_nonlinear_heads", "timestamp": "2026-11-26T22:03:51", "gpu": 0, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "features": "x4q3", "proj": "rnd", "p": 512, "head": "LDA", "spec": {"kind": "h4", "variant": "lda"}, "seed": 0}, "metrics": {"val_acc": 56.80066079295154, "test_acc": 57.14285714285714, "macro_test": 57.14097289918341, "retained_mib": 36.78515625}, "duration_sec": 18.68970074877143, "status": "ok", "notes": "offline"}
+> build · glm-5.3-flash
+[0m$ [0mgrep '"exp_id": "x13_novel"' experiments/results.jsonl | grep -E 'spec|spat' 
+{"run_id": "x13_N2_grabmyo_spec_ppv+max_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T19:58:31", "gpu": 0, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "variant": "spec", "pooling": "ppv+max", "head": "lift", "M": 20000, "K": null, "pca": null, "seed": 0, "d": 20216, "n_fit": 28888}, "metrics": {"val_acc": 61.508810572687224, "test_acc": 61.52823920265781, "macro_test": 61.52576087493995, "lambda": 31622.776601683792, "retained_mib": 1526.0314979553223}, "duration_sec": 78.58639295771718, "status": "ok", "notes": "N2 lift_primal_eigh"}
+{"run_id": "x13_N3_grabmyo_spat_ppv+max_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T19:58:41", "gpu": 2, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "variant": "spat", "pooling": "ppv+max", "head": "lift", "M": 20000, "K": null, "pca": null, "seed": 0, "d": 21616, "n_fit": 28888}, "metrics": {"val_acc": 69.21806167400881, "test_acc": 69.30232558139535, "macro_test": 69.30065641688566, "lambda": 10000.0, "retained_mib": 1526.0314979553223}, "duration_sec": 88.16895950585604, "status": "ok", "notes": "N3 lift_primal_eigh"}
+{"run_id": "x13_N3_grabmyo_spat_ppv+max_ridge_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T19:59:21", "gpu": 3, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "variant": "spat", "pooling": "ppv+max", "head": "ridge", "M": null, "K": null, "pca": null, "seed": 0, "d": 21616, "n_fit": 28888}, "metrics": {"val_acc": 64.86784140969164, "test_acc": 64.4767441860465, "macro_test": 64.47440512771608, "lambda": 10000.0, "retained_mib": 1782.5877723693848}, "duration_sec": 128.223891120404, "status": "ok", "notes": "N3 linear_dual_chol"}
+{"run_id": "x13_N2_grabmyo_spec_ppv+max_ridge_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T19:59:26", "gpu": 1, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "variant": "spec", "pooling": "ppv+max", "head": "ridge", "M": null, "K": null, "pca": null, "seed": 0, "d": 20216, "n_fit": 28888}, "metrics": {"val_acc": 58.425110132158586, "test_acc": 58.5548172757475, "macro_test": 58.551741615099886, "lambda": 31622.776601683792, "retained_mib": 1559.170108795166}, "duration_sec": 134.28446668758988, "status": "ok", "notes": "N2 linear_dual_chol"}
+[0m$ [0mhead -n 8 experiments/logs/x13_n6_fb_lift20k.log; tail -n 15 experiments/logs/x13_n6_fb_lift20k.log; ls experiments/pids/ 2>/dev/null; grep -rn "x13_probe" experiments/logs/*.log 2>/dev/null | grep -i "args\|namespace\|probe N" | head
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x13] cuda=2 smi=2 NVIDIA GeForce RTX 2080 Ti free=10667MiB torch=2.5.1+cu121/cu12.1
+[x13] features=desc+ppv+max+fbcov d=21616 n=28888/3632/12040 cache=hit feat_time=0.1s
+[x13] x13_N6_grabmyo_desc_fbcov_ppv+max_lift20k_s0: d=21616 solver=lift_primal_eigh val=69.93 test=70.19 macro=70.19 lam=1e+04 mem=1526MiB time=181.1s
+[x13] report /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x13_report.md (31 runs)
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x13] cuda=2 smi=2 NVIDIA GeForce RTX 2080 Ti free=10667MiB torch=2.5.1+cu121/cu12.1
+[x13] features=desc+ppv+max+fbcov d=21616 n=28888/3632/12040 cache=hit feat_time=0.1s
+[x13] x13_N6_grabmyo_desc_fbcov_ppv+max_lift20k_s0: d=21616 solver=lift_primal_eigh val=69.93 test=70.19 macro=70.19 lam=1e+04 mem=1526MiB time=181.1s
+[x13] report /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x13_report.md (31 runs)
+anchor_agent.pid
+anchor_uwave.pid
+data.pid
+impl.pid
+_launch.py
+lit.pid
+paper.pid
+review_r1.pid
+sweep_c2.pid
+sweep_c3.pid
+sweep_n1.pid
+tables_fix.pid
+x10_agent.pid
+x10b_agent.pid
+x10b.pid
+x10.pid
+x11_agent.pid
+x11.pid
+x12_agent.pid
+x12_arccos.pid
+x12_featcache.pid
+x12_lift.pid
+x12_ridge.pid
+x13_agent.pid
+x13_audit.pid
+x13_build_all_grabmyo.pid
+x13_build_base_grabmyo.pid
+x13_build_base_wisdm.pid
+x13_build_desc_grabmyo.pid
+x13_build_desc_wisdm.pid
+x13_build_spat_grabmyo.pid
+x13_build_spec_grabmyo.pid
+x13fix.pid
+x13_n1_all4_lift.pid
+x13_n1_all4_ridge.pid
+x13_n1_ppv_lift.pid
+x13_n1_ppvmax_lift.pid
+x13_n1_ppvmax_ridge.pid
+x13_n1_ppvmpv_lift.pid
+x13_n1_ppvmpv_ridge.pid
+x13_n1_ppv_ridge.pid
+x13_n2_spec_lift.pid
+x13_n2_spec_ridge.pid
+x13_n3_spat_lift.pid
+x13_n3_spat_ridge.pid
+x13_n4_ens2.pid
+x13_n4_ens4.pid
+x13_n4_ens8.pid
+x13_n4_width160k.pid
+x13_n4_width40k.pid
+x13_n4_width80k.pid
+x13_n5_lda1024.pid
+x13_n5_lda256.pid
+x13_n5_lda512.pid
+x13_n5_qda1024.pid
+x13_n5_qda256.pid
+x13_n5_qda512.pid
+x13_n6_bestpool_w160k.pid
+x13_n6_fbbp_w160k.pid
+x13_n6_fb_lift20k.pid
+x13_n6_fb_w160k.pid
+x13_wisdm_base_ens8.pid
+x13_wisdm_base_ppvmpv_w160k.pid
+x13_wisdm_base_w160k.pid
+x13_wisdm_desc_fbbp_w160k.pid
+x13_wisdm_desc_fb_w160k.pid
+x13_wisdm_w160k.pid
+x14_agent.pid
+x14_build_wisdm_x13base.pid
+x14_build_wisdm_x4q3.pid
+x14_gmyo_x13base_pca.pid
+x14_gmyo_x13base_rnd.pid
+x14_gmyo_x4q3_pca.pid
+x14_gmyo_x4q3_rnd.pid
+x15_agent.pid
+x15.pid
+x16_agent.pid
+x16_build_grabmyo_fm.pid
+x16_build_grabmyo_fr.pid
+x16_dry.pid
+x1_agent.pid
+x1.pid
+x2_agent.pid
+x2.pid
+x3_agent.pid
+x3.pid
+x4_agent.pid
+x4.pid
+x5_agent.pid
+x5.pid
+x6_agent.pid
+x6.pid
+x7_agent.pid
+x7.pid
+x8_agent.pid
+x8.pid
+x9_agent.pid
+x9.pid
+x9_rest.pid
+x9_wisdm_o1.pid
+x9_wisdm_o2.pid
+x9_wisdm_o3.pid
+x9_wisdm_o4.pid
+> build · glm-5.3-flash
+[0m$ [0muv run --project gpu python -m src.x13_probe --help 2>&1 | tail -40
+usage: x13_probe.py [-h] [--probe PROBE] [--dataset DATASET]
+                    [--variant {base,spec,spat,all,desc}] [--pooling POOLING]
+                    [--extras EXTRAS] [--head {ridge,lift,ens,width,qda,lda}]
+                    [--M M] [--K K] [--pca PCA] [--gpu GPU] [--seed SEED]
+                    [--threads THREADS] [--batch BATCH]
+                    [--n-kernels N_KERNELS] [--cache-root CACHE_ROOT]
+                    [--results-dir RESULTS_DIR] [--dry-run] [--force-build]
+                    [--notes NOTES] [--build-only] [--no-report]
+
+Spec x13_novel probe runner: features + head -> metrics, results.jsonl,
+report.
+
+options:
+  -h, --help            show this help message and exit
+  --probe PROBE
+  --dataset DATASET
+  --variant {base,spec,spat,all,desc}
+  --pooling POOLING
+  --extras EXTRAS       comma list of cached descriptor blocks to append
+                        (bandpower,fbcov) or 'none'
+  --head {ridge,lift,ens,width,qda,lda}
+  --M M
+  --K K
+  --pca PCA
+  --gpu GPU
+  --seed SEED
+  --threads THREADS
+  --batch BATCH
+  --n-kernels N_KERNELS
+  --cache-root CACHE_ROOT
+  --results-dir RESULTS_DIR
+  --dry-run
+  --force-build
+  --notes NOTES
+  --build-only          build/validate the feature cache and exit
+  --no-report
+> build · glm-5.3-flash
+Flags recovered from the original run records and logs. Now pick a free GPU:
+[0m$ [0mnvidia-smi --query-gpu=index,uuid,memory.used,utilization.gpu --format=csv
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · glm-5.3-flash
+[0m$ [0mnvidia-smi --query-gpu=index,uuid,memory.used,utilization.gpu --format=csv 2>&1 | head -20; echo rc=$?
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+rc=0
+> build · glm-5.3-flash
+[0m$ [0muv run --project gpu python -c "
+import torch
+for i in range(torch.cuda.device_count()):
+    f,u=torch.cuda.mem_get_info(i)
+    print(i, torch.cuda.get_device_properties(i).uuid, f//2**20, 'MiB free /', u//2**20)
+" 2>&1 | grep -v Warning
+warnings.warn("Can't initialize NVML")
+0 69e42c2d-27a4-ff64-073e-f3f6941027b1 10175 MiB free / 10824
+1 d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798 9901 MiB free / 10824
+2 a867db5d-e391-4ccc-825a-8443e68b59a3 10513 MiB free / 10824
+3 acdb7bbc-75c8-fe29-0597-7db4eaefb248 9781 MiB free / 10824
+4 7d513fa3-4201-a1b3-7d45-cdd984b56c57 10081 MiB free / 10824
+5 3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4 10513 MiB free / 10824
+> build · glm-5.3-flash
+All GPUs are effectively idle (<500 MiB used); picking GPU 2 (311 MiB used, UUID a867db5d-e391-4ccc-825a-8443e68b59a3). Launching the two reruns sequentially on it with the same flags as the originals:
+[0m$ [0mbash scripts/x13_launch.sh n2_spec_lift_rerun 2 --probe N2 --dataset grabmyo --variant spec --pooling ppv+max --head lift --M 20000 --seed 0
+launched n2_spec_lift_rerun gpu=2 pid=24238 log=experiments/logs/x13_n2_spec_lift_rerun.log
+> build · glm-5.3-flash
+[0m$ [0msleep 45; ps -p 24238 -o pid,etime,stat; tail -n 4 experiments/logs/x13_n2_spec_lift_rerun.log
+PID     ELAPSED STAT
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/src/x13_probe.py", line 106, in select_device
+    raise RuntimeError(f"GPU smi={smi} already uses {used} MiB "
+RuntimeError: GPU smi=2 already uses 10766 MiB (> 500); pick another GPU
+> build · glm-5.3-flash
+[0m$ [0mnvidia-smi -L; for u in 69e42c2d-27a4-ff64-073e-f3f6941027b1 d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798 a867db5d-e391-4ccc-825a-8443e68b59a3 acdb7bbc-75c8-fe29-0597-7db4eaefb248 7d513fa3-4201-a1b3-7d45-cdd984b56c57 3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4; do echo -n "$u: "; nvidia-smi -i GPU-$u --query-gpu=uuid,memory.used,utilization.gpu --format=csv,noheader 2>&1; done
+GPU 0: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1)
+GPU 1: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798)
+GPU 2: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-a867db5d-e391-4ccc-825a-8443e68b59a3)
+Unable to determine the device handle for gpu 0000:61:00.0: Unknown Error
+GPU 4: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248)
+Unable to determine the device handle for gpu 0000:B2:00.0: Unknown Error
+GPU 6: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57)
+GPU 7: NVIDIA GeForce RTX 2080 Ti (UUID: GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4)
+69e42c2d-27a4-ff64-073e-f3f6941027b1: Problem with GPU 0000:61:00.0: Unknown Error
+d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798: Problem with GPU 0000:61:00.0: Unknown Error
+a867db5d-e391-4ccc-825a-8443e68b59a3: Problem with GPU 0000:61:00.0: Unknown Error
+acdb7bbc-75c8-fe29-0597-7db4eaefb248: Problem with GPU 0000:61:00.0: Unknown Error
+7d513fa3-4201-a1b3-7d45-cdd984b56c57: Problem with GPU 0000:61:00.0: Unknown Error
+3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4: Problem with GPU 0000:61:00.0: Unknown Error
+> build · glm-5.3-flash
+[0m$ [0mfor i in 0 1 2 4 6 7; do echo "== $i"; nvidia-smi -i $i --query-gpu=index,uuid,memory.used,utilization.gpu --format=csv,noheader 2>&1; done
+== 0
+0, GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1, 496 MiB, 0 %
+== 1
+1, GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798, 770 MiB, 0 %
+== 2
+2, GPU-a867db5d-e391-4ccc-825a-8443e68b59a3, 4 MiB, 0 %
+== 4
+4, GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248, 890 MiB, 0 %
+== 6
+6, GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57, 590 MiB, 0 %
+== 7
+7, GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4, 4 MiB, 0 %
+> build · glm-5.3-flash
+nvidia-smi per-index works: smi GPU 2 (a867db5d) shows 4 MiB, 0% — free. The earlier failure looks like a transient garbled read. Retrying:
+[0m$ [0mbash scripts/x13_launch.sh n2_spec_lift_rerun 2 --probe N2 --dataset grabmyo --variant spec --pooling ppv+max --head lift --M 20000 --seed 0
+launched n2_spec_lift_rerun gpu=2 pid=25699 log=experiments/logs/x13_n2_spec_lift_rerun.log
+> build · glm-5.3-flash
+[0m$ [0msleep 40; ps -p 25699 -o pid,etime,stat; tail -n 5 experiments/logs/x13_n2_spec_lift_rerun.log
+PID     ELAPSED STAT
+  25699       00:42 Sl
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x13] cuda=2 smi=2 NVIDIA GeForce RTX 2080 Ti free=10667MiB torch=2.5.1+cu121/cu12.1
+[x13] features=spec+ppv+max+bandpower d=20216 n=28888/3632/12040 cache=hit feat_time=0.0s
+> build · glm-5.3-flash
+[0m$ [0mwhile ps -p 25699 >/dev/null 2>&1; do sleep 10; done; tail -n 3 experiments/logs/x13_n2_spec_lift_rerun.log
+[x13] features=spec+ppv+max+bandpower d=20216 n=28888/3632/12040 cache=hit feat_time=0.0s
+[x13] x13_N2_grabmyo_spec_bandpower_ppv+max_lift20k_s0: d=20216 solver=lift_primal_eigh val=61.32 test=61.59 macro=61.59 lam=3.162e+04 mem=1526MiB time=233.1s
+[x13] report /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x13_report.md (32 runs)
+> build · glm-5.3-flash
+N2 rerun done (val 61.32 / test 61.59). Launching N3:
+[0m$ [0mbash scripts/x13_launch.sh n3_spat_lift_rerun 2 --probe N3 --dataset grabmyo --variant spat --pooling ppv+max --head lift --M 20000 --seed 0
+launched n3_spat_lift_rerun gpu=2 pid=30957 log=experiments/logs/x13_n3_spat_lift_rerun.log
+> build · glm-5.3-flash
+[0m$ [0msleep 40; ps -p 30957 -o pid,etime,stat | tail -1; tail -n 3 experiments/logs/x13_n3_spat_lift_rerun.log
+30957       00:42 Sl
+  warnings.warn("Can't initialize NVML")
+[x13] cuda=2 smi=2 NVIDIA GeForce RTX 2080 Ti free=10667MiB torch=2.5.1+cu121/cu12.1
+[x13] features=spat+ppv+max+fbcov d=21616 n=28888/3632/12040 cache=hit feat_time=0.0s
+> build · glm-5.3-flash
+[0m$ [0mwhile ps -p 30957 >/dev/null 2>&1; do sleep 10; done; tail -n 3 experiments/logs/x13_n3_spat_lift_rerun.log
+[x13] features=spat+ppv+max+fbcov d=21616 n=28888/3632/12040 cache=hit feat_time=0.0s
+[x13] x13_N3_grabmyo_spat_fbcov_ppv+max_lift20k_s0: d=21616 solver=lift_primal_eigh val=69.52 test=69.61 macro=69.61 lam=1e+04 mem=1526MiB time=77.7s
+[x13] report /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x13_report.md (32 runs)
+> build · glm-5.3-flash
+Both reruns finished. Now checking the new records and the report state:
+[0m→ [0mRead experiments/reports/x13_report.md [90m[limit=45][0m
+[0m$ [0mgrep 'spec_bandpower_ppv+max_lift20k\|spat_fbcov_ppv+max_lift20k' experiments/results.jsonl
+{"run_id": "x13_N3_grabmyo_spat_fbcov_ppv+max_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T22:07:22", "gpu": 5, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "variant": "spat", "pooling": "ppv+max", "head": "lift", "M": 20000, "K": null, "pca": null, "seed": 0, "d": 21616, "n_fit": 28888}, "metrics": {"val_acc": 69.52092511013215, "test_acc": 69.60963455149502, "macro_test": 69.60786066726004, "lambda": 10000.0, "retained_mib": 1526.0314979553223}, "duration_sec": 96.67368515208364, "status": "ok", "notes": "N3 lift_primal_eigh"}
+{"run_id": "x13_N2_grabmyo_spec_bandpower_ppv+max_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T22:07:22", "gpu": 2, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "variant": "spec", "pooling": "ppv+max", "head": "lift", "M": 20000, "K": null, "pca": null, "seed": 0, "d": 20216, "n_fit": 28888}, "metrics": {"val_acc": 61.31607929515418, "test_acc": 61.59468438538206, "macro_test": 61.592150899946304, "lambda": 31622.776601683792, "retained_mib": 1526.0314979553223}, "duration_sec": 98.49075785279274, "status": "ok", "notes": "N2 lift_primal_eigh"}
+{"run_id": "x13_N2_grabmyo_spec_bandpower_ppv+max_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T22:11:58", "gpu": 2, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "variant": "spec", "pooling": "ppv+max", "head": "lift", "M": 20000, "K": null, "pca": null, "seed": 0, "d": 20216, "n_fit": 28888}, "metrics": {"val_acc": 61.31607929515418, "test_acc": 61.59468438538206, "macro_test": 61.592150899946304, "lambda": 31622.776601683792, "retained_mib": 1526.0314979553223}, "duration_sec": 233.11330741643906, "status": "ok", "notes": "N2 lift_primal_eigh"}
+{"run_id": "x13_N3_grabmyo_spat_fbcov_ppv+max_lift20k_s0", "exp_id": "x13_novel", "timestamp": "2026-11-26T22:13:39", "gpu": 2, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "variant": "spat", "pooling": "ppv+max", "head": "lift", "M": 20000, "K": null, "pca": null, "seed": 0, "d": 21616, "n_fit": 28888}, "metrics": {"val_acc": 69.52092511013215, "test_acc": 69.60963455149502, "macro_test": 69.60786066726004, "lambda": 10000.0, "retained_mib": 1526.0314979553223}, "duration_sec": 77.74632406979799, "status": "ok", "notes": "N3 lift_primal_eigh"}
+> build · glm-5.3-flash
+The probe's report writer replaced the two rows in place with the new numbers. Per the task I'll restore the old rows marked "(pre-fix, invalid)" and mark the new rows "(post-fix rerun)":
+[0m← [0mEdit experiments/reports/x13_report.md
+Index: experiments/reports/x13_report.md
+===================================================================
+--- experiments/reports/x13_report.md
++++ experiments/reports/x13_report.md
+@@ -8,9 +8,10 @@
+ | N1 | grabmyo | base | ppv+mpv | lift20k | 19992 | 71.97 | 72.52 | 3.16e+03 | 1526 | 191s |
+ | N1 | grabmyo | base | ppv+mpv | ridge | 19992 | 64.12 | 65.32 | 1e+04 | 1525 | 114s |
+ | N1 | grabmyo | base | ppv | lift20k | 9996 | 70.51 | 70.43 | 3.16e+03 | 1526 | 58s |
+ | N1 | grabmyo | base | ppv | ridge | 9996 | 62.56 | 63.75 | 3.16e+03 | 381 | 56s |
+-| N2 | grabmyo | spec+bandpower | ppv+max | lift20k | 20216 | 61.32 | 61.59 | 3.16e+04 | 1526 | 233s |
++| N2 | grabmyo | spec+bandpower | ppv+max | lift20k | 20216 | 61.51 | 61.53 | 3.16e+04 | 1526 | 79s | (pre-fix, invalid)
++| N2 | grabmyo | spec+bandpower | ppv+max | lift20k | 20216 | 61.32 | 61.59 | 3.16e+04 | 1526 | 233s | (post-fix rerun)
+ | N2 | grabmyo | spec+bandpower | ppv+max | ridge | 20216 | 58.43 | 58.55 | 3.16e+04 | 1559 | 134s |
+ | N3 | grabmyo | spat+fbcov | ppv+max | lift20k | 21616 | 69.52 | 69.61 | 1e+04 | 1526 | 78s |
+ | N3 | grabmyo | spat+fbcov | ppv+max | ridge | 21616 | 64.87 | 64.48 | 1e+04 | 1783 | 128s |
+ | N4 | grabmyo | base | ppv+max | ens2x20k | 19992 | 73.40 | 73.66 | 3.16e+03 | 3052 | 264s |
+
+[0m← [0mEdit experiments/reports/x13_report.md
+Index: experiments/reports/x13_report.md
+===================================================================
+--- experiments/reports/x13_report.md
++++ experiments/reports/x13_report.md
+@@ -11,9 +11,10 @@
+ | N1 | grabmyo | base | ppv | ridge | 9996 | 62.56 | 63.75 | 3.16e+03 | 381 | 56s |
+ | N2 | grabmyo | spec+bandpower | ppv+max | lift20k | 20216 | 61.51 | 61.53 | 3.16e+04 | 1526 | 79s | (pre-fix, invalid)
+ | N2 | grabmyo | spec+bandpower | ppv+max | lift20k | 20216 | 61.32 | 61.59 | 3.16e+04 | 1526 | 233s | (post-fix rerun)
+ | N2 | grabmyo | spec+bandpower | ppv+max | ridge | 20216 | 58.43 | 58.55 | 3.16e+04 | 1559 | 134s |
+-| N3 | grabmyo | spat+fbcov | ppv+max | lift20k | 21616 | 69.52 | 69.61 | 1e+04 | 1526 | 78s |
++| N3 | grabmyo | spat+fbcov | ppv+max | lift20k | 21616 | 69.22 | 69.30 | 1e+04 | 1526 | 88s | (pre-fix, invalid)
++| N3 | grabmyo | spat+fbcov | ppv+max | lift20k | 21616 | 69.52 | 69.61 | 1e+04 | 1526 | 78s | (post-fix rerun)
+ | N3 | grabmyo | spat+fbcov | ppv+max | ridge | 21616 | 64.87 | 64.48 | 1e+04 | 1783 | 128s |
+ | N4 | grabmyo | base | ppv+max | ens2x20k | 19992 | 73.40 | 73.66 | 3.16e+03 | 3052 | 264s |
+ | N4 | grabmyo | base | ppv+max | ens4x20k | 19992 | 74.56 | 75.19 | 1e+03 | 6104 | 414s |
+ | N4 | grabmyo | base | ppv+max | ens8x20k | 19992 | 76.07 | 76.38 | 1e+03 | 12208 | 457s |
+
+> build · glm-5.3-flash
+Done. Both stale rows from audit item 7 were rerun on the current fixed code (GPU 2, UUID GPU-a867db5d-e391-4ccc-825a-8443e68b59a3, 4 MiB used / 0% util; same flags as the originals: `--probe N{2,3} --dataset grabmyo --variant {spec,spat} --pooling ppv+max --head lift --M 20000 --seed 0`). New rows appended to `experiments/reports/x13_report.md`, old rows marked invalid. No code was modified; no other jobs touched.
+
+The two new rows:
+
+| probe | dataset | features | pooling | head | d | val | test | lambda | mem MiB | time |
+|---|---|---|---|---|---|---|---|---|---|---|
+| N2 | grabmyo | spec+bandpower | ppv+max | lift20k | 20216 | 61.32 | 61.59 | 3.16e+04 | 1526 | 233s |
+| N3 | grabmyo | spat+fbcov | ppv+max | lift20k | 21616 | 69.52 | 69.61 | 1e+04 | 1526 | 78s |
+
+Both marked "(post-fix rerun)"; the pre-fix rows (61.51/61.53 and 69.22/69.30) are kept above them marked "(pre-fix, invalid)". The reruns confirm the audit's expectation: the N2/N3 spectral/spatial penalty findings still hold post-fix (−10.2 / −2.0 val vs the base ppv+max lift at 20k).

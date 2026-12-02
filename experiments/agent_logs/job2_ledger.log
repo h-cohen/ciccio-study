@@ -1,0 +1,1256 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && pwd && ls && wc -l experiments/results.jsonl results/registry.csv 2>/dev/null
+/mnt5/home/hadar/projects/minirocket-incremental-learning
+AGENT_ROUTING.md
+cache
+CLAUDE.md
+claude_project_starter_v2.zip
+configs
+data
+DECISIONS.md
+EXPERIMENT_MAP.md
+experiments
+gpu
+HANDOFF.md
+orchestrator_prompt.txt
+paper
+PAPER_EVIDENCE.md
+PREREG.md
+PREREG_N2.md
+PREREG_N3_WISDM.md
+PREREG_N4.md
+PROMPTS
+pyproject.toml
+RESEARCH_BRIEF.md
+research_log.md
+RESEARCH_STATE.md
+results
+rolling_status.html
+rolling_status.md
+RUNBOOK_AGENT.md
+scripts
+src
+tests
+third_party
+uv.lock
+WORKFLOWS
+   968 experiments/results.jsonl
+   273 results/registry.csv
+  1241 total
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/ 2>/dev/null | head -30; echo ---; ls results/raw_n3w 2>/dev/null | head -5; echo ---; ls results/raw_n4 2>/dev/null | head -5
+agg
+raw
+raw_n2
+raw_n2_dry
+raw_n3w
+raw_n4
+raw_n4_dry
+raw_x1
+raw_x10
+raw_x10b
+raw_x10b_dry
+raw_x11
+raw_x12
+raw_x13
+raw_x14
+raw_x16
+raw_x17
+raw_x18
+raw_x19
+raw_x19_dry
+raw_x2
+raw_x21
+raw_x21_dry
+raw_x22
+raw_x23
+raw_x24
+raw_x25
+raw_x26
+raw_x26_cpu_o0
+raw_x3
+---
+wisdm_o0_s0
+wisdm_o0_s1
+wisdm_o0_s2
+wisdm_o0_s3
+wisdm_o0_s4
+---
+dailysports_o0_s0
+grabmyo_o0_s0
+grabmyo_o0_s1
+grabmyo_o0_s2
+grabmyo_o0_s3
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for e in n1 n3w n4; do echo "== $e =="; grep -m1 "\"exp_id\": \"$e\"" experiments/results.jsonl || echo "(none)"; done
+== n1 ==
+(none)
+== n3w ==
+(none)
+== n4 ==
+{"run_id": "har_o1_s0", "exp_id": "n4", "timestamp": "2026-11-27T16:01:27", "gpu": "cuda:0", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "har", "order": 1, "seed": 0, "n_kernels": 10000, "p_bg": 64, "m_br": 40000}, "metrics": {"A_T": {"R0a": 81.38844766126097, "R0b": 96.82788628980727, "R1": 81.38844766126097, "R2": 96.45294460839303, "R3": 95.39845273155252, "R4": 94.21657583287333, "R5": 81.97518001992181}, "B_G_A_T": null, "B_R_A_T": null}, "duration_sec": 220.81735406070948, "status": "ok", "notes": "x26_dualhead"}
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && head -3 results/registry.csv; echo ---; head -3 results/raw_n3w/wisdm_o0_s0/metrics.json; echo ---; ls results/raw_n4/*/metrics.json | wc -l
+run_id,dataset,cond,order_idx,seed,lambda,final_acc,oracle_lambda,oracle_final_acc,d,time_total_sec,status,timestamp,metrics_path
+dry_uwave_C1_o0_s0,uwave,C1,0,0,3162.2776601683795,92.34977018486117,316.2277660168379,95.15953681523553,420,6.714,ok,2026-11-25T19:49:33,/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw/dry_uwave_C1_o0_s0/metrics.json
+dry_har_C1_o0_s0,har,C1,0,0,100.0,92.11797347442906,31.622776601683793,91.39263902853962,420,5.57,ok,2026-11-25T19:49:47,/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw/dry_har_C1_o0_s0/metrics.json
+---
+{
+  "run_id": "wisdm_F2_H3_o0_s0",
+  "exp_id": "x25_wisdm",
+---
+10
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat results/raw_n3w/wisdm_o0_s0/metrics.json
+{
+  "run_id": "wisdm_F2_H3_o0_s0",
+  "exp_id": "x25_wisdm",
+  "stage": "n3_confirmatory",
+  "dataset": "wisdm",
+  "feature": "F2",
+  "head": "H3",
+  "K": 1,
+  "m": 40000,
+  "d": 40001,
+  "d_raw": 20022,
+  "n_kernels": 10000,
+  "order_idx": 0,
+  "class_order": [
+    11,
+    3,
+    17,
+    10,
+    13,
+    14,
+    0,
+    2,
+    16,
+    7,
+    1,
+    9,
+    8,
+    4,
+    12,
+    5,
+    6,
+    15
+  ],
+  "tasks": [
+    [
+      11,
+      3
+    ],
+    [
+      17,
+      10
+    ],
+    [
+      13,
+      14
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      16,
+      7
+    ],
+    [
+      1,
+      9
+    ],
+    [
+      8,
+      4
+    ],
+    [
+      12,
+      5
+    ],
+    [
+      6,
+      15
+    ]
+  ],
+  "seed": 0,
+  "dry_run": false,
+  "input_norm": "identity",
+  "lambda_grid": [
+    0.001,
+    0.0017782794100389228,
+    0.0031622776601683794,
+    0.005623413251903491,
+    0.01,
+    0.01778279410038923,
+    0.03162277660168379,
+    0.056234132519034905,
+    0.1,
+    0.1778279410038923,
+    0.31622776601683794,
+    0.5623413251903491,
+    1.0,
+    1.7782794100389228,
+    3.1622776601683795,
+    5.62341325190349,
+    10.0,
+    17.78279410038923,
+    31.622776601683793,
+    56.23413251903491,
+    100.0,
+    177.82794100389228,
+    316.2277660168379,
+    562.341325190349,
+    1000.0,
+    1778.2794100389228,
+    3162.2776601683795,
+    5623.413251903491,
+    10000.0,
+    17782.794100389227,
+    31622.776601683792,
+    56234.13251903491,
+    100000.0,
+    177827.94100389228,
+    316227.7660168379,
+    562341.3251903491,
+    1000000.0,
+    1778279.410038923,
+    3162277.660168379,
+    5623413.251903491,
+    10000000.0
+  ],
+  "lambdas": [
+    [
+      0.001,
+      17.78279410038923,
+      56.23413251903491,
+      562.341325190349,
+      562.341325190349,
+      1000.0,
+      1000.0,
+      1000.0,
+      1000.0
+    ]
+  ],
+  "lambda_final": [
+    1000.0
+  ],
+  "gcv_diags": [
+    [
+      {
+        "lambda": 0.001,
+        "lambda_idx": 0,
+        "gcv_min": 0.09294803463459524,
+        "rss": 3.636805714537598e-10,
+        "df": 1604.9974940207928,
+        "n": 1605,
+        "n_seen": 2,
+        "rank": 1605,
+        "estimator": "dual_gv",
+        "eigh_dtype": "float32",
+        "gram_dtype": "float32",
+        "K_solve_mib": 9.82675552368164
+      },
+      {
+        "lambda": 17.78279410038923,
+        "lambda_idx": 17,
+        "gcv_min": 0.19398007706146114,
+        "rss": 0.4802976475214714,
+        "df": 3180.0190565746393,
+        "n": 3270,
+        "n_seen": 4,
+        "rank": 3270,
+        "estimator": "dual_gv",
+        "eigh_dtype": "float32",
+        "gram_dtype": "float32",
+        "K_solve_mib": 40.79017639160156
+      },
+      {
+        "lambda": 56.23413251903491,
+        "lambda_idx": 19,
+        "gcv_min": 0.258192486496039,
+        "rss": 6.650453583213508,
+        "df": 4564.011158881918,
+        "n": 4920,
+        "n_seen": 6,
+        "rank": 4920,
+        "estimator": "dual_gv",
+        "eigh_dtype": "float32",
+        "gram_dtype": "float32",
+        "K_solve_mib": 92.340087890625
+      },
+      {
+        "lambda": 562.341325190349,
+        "lambda_idx": 23,
+        "gcv_min": 0.29991916014354,
+        "rss": 213.82395533325627,
+        "df": 4381.5251603760835,
+        "n": 6541,
+        "n_seen": 8,
+        "rank": 6541,
+        "estimator": "dual_gv",
+        "eigh_dtype": "float32",
+        "gram_dtype": "float32",
+        "K_solve_mib": 163.2106056213379
+      },
+      {
+        "lambda": 562.341325190349,
+        "lambda_idx": 23,
+        "gcv_min": 0.35249149176394495,
+        "rss": 401.6457433400039,
+        "df": 5119.700272669465,
+        "n": 8171,
+        "n_seen": 10,
+        "rank": 8171,
+        "estimator": "dual_gv",
+        "eigh_dtype": "float32",
+        "gram_dtype": "float32",
+        "K_solve_mib": 254.68918228149414
+      },
+      {
+        "lambda": 1000.0,
+        "lambda_idx": 24,
+        "gcv_min": 0.4228061196603711,
+        "rss": 918.6115195694422,
+        "df": 5139.820378419573,
+        "n": 9740,
+        "n_seen": 12,
+        "rank": 9739,
+        "estimator": "dual_gv",
+        "eigh_dtype": "float32",
+        "gram_dtype": "float32",
+        "K_solve_mib": 361.89117431640625
+      },
+      {
+        "lambda": 1000.0,
+        "lambda_idx": 24,
+        "gcv_min": 0.45665653695062053,
+        "rss": 1305.9757120851646,
+        "df": 5650.432627284459,
+        "n": 11347,
+        "n_seen": 14,
+        "rank": 11347,
+        "estimator": "dual_gv",
+        "eigh_dtype": "float32",
+        "gram_dtype": "float32",
+        "K_solve_mib": 491.1590919494629
+      },
+      {
+        "lambda": 1000.0,
+        "lambda_idx": 24,
+        "gcv_min": 0.4741053776319055,
+        "rss": 1612.955849182897,
+        "df": 6303.512615975226,
+        "n": 12938,
+        "n_seen": 16,
+        "rank": 12937,
+        "estimator": "dual_gv",
+        "eigh_dtype": "float32",
+        "gram_dtype": "float32",
+        "K_solve_mib": 638.5492095947266
+      },
+      {
+        "lambda": 1000.0,
+        "lambda_idx": 24,
+        "gcv_min": 0.48366776921661475,
+        "rss": 2025.9098574282846,
+        "df": 6737.437639624777,
+        "n": 14542,
+        "n_seen": 18,
+        "rank": 14540,
+        "estimator": "dual_gv",
+        "eigh_dtype": "float32",
+        "gram_dtype": "float32",
+        "K_solve_mib": 806.6931304931641
+      }
+    ]
+  ],
+  "acc_matrix": [
+    [
+      93.43283582089552,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      90.59701492537313,
+      91.07913669064747,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      88.80597014925374,
+      89.20863309352518,
+      81.22270742358079,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      87.46268656716418,
+      87.76978417266187,
+      85.8806404657933,
+      95.25925925925925,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      84.32835820895522,
+      84.31654676258992,
+      83.69723435225619,
+      95.4074074074074,
+      86.91176470588235,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      81.04477611940298,
+      81.72661870503597,
+      83.55167394468704,
+      95.55555555555556,
+      83.97058823529412,
+      86.3914373088685,
+      null,
+      null,
+      null
+    ],
+    [
+      77.91044776119404,
+      81.15107913669065,
+      82.82387190684133,
+      95.4074074074074,
+      83.52941176470588,
+      84.09785932721712,
+      77.91044776119404,
+      null,
+      null
+    ],
+    [
+      77.76119402985074,
+      80.57553956834532,
+      78.31149927219796,
+      94.66666666666667,
+      81.91176470588235,
+      83.79204892966361,
+      78.05970149253731,
+      89.29110105580695,
+      null
+    ],
+    [
+      75.82089552238806,
+      78.56115107913669,
+      80.34934497816593,
+      94.96296296296296,
+      80.88235294117648,
+      82.56880733944955,
+      75.67164179104478,
+      87.48114630467572,
+      86.82634730538922
+    ]
+  ],
+  "acc_per_task": [
+    93.43283582089552,
+    90.84249084249085,
+    86.40350877192982,
+    89.07224055738907,
+    86.90930437334899,
+    85.34843634572765,
+    83.25935320228281,
+    83.01816833518726,
+    82.54701418673706
+  ],
+  "final_acc": 82.56940558048771,
+  "avg_inc_acc": 86.75926138177655,
+  "avg_forgetting": 6.287983772123351,
+  "per_task_final": [
+    75.82089552238806,
+    78.56115107913669,
+    80.34934497816593,
+    94.96296296296296,
+    80.88235294117648,
+    82.56880733944955,
+    75.67164179104478,
+    87.48114630467572,
+    86.82634730538922
+  ],
+  "n_classes": 18,
+  "n_tasks": 9,
+  "n_seen": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18
+  ],
+  "n_fit": [
+    1605,
+    1665,
+    1650,
+    1621,
+    1630,
+    1569,
+    1607,
+    1591,
+    1604
+  ],
+  "n_val": [
+    202,
+    210,
+    207,
+    205,
+    205,
+    199,
+    202,
+    200,
+    202
+  ],
+  "n_test": [
+    670,
+    695,
+    687,
+    675,
+    680,
+    654,
+    670,
+    663,
+    668
+  ],
+  "memory_mib": {
+    "state": 6103.820804595947,
+    "projections": 3055.11474609375,
+    "per_member_state": 6103.820804595947
+  },
+  "peak_vram_mib": 9255,
+  "time_sec": {
+    "features": 0.16242952272295952,
+    "head": 114.44962932541966,
+    "lift": 2.257228422909975,
+    "gram": 79.06656275689602,
+    "solve": 31.132331635802984,
+    "total": 138.2818063609302
+  },
+  "threads": 8,
+  "eigh_dtype": "float32",
+  "device": "cuda:0",
+  "gpu_ordinal": 0,
+  "gpu_uuid": "69e42c2d-27a4-ff64-073e-f3f6941027b1",
+  "git_hash": "451c0fefb34e5a9fe9965674f190f10306c81cc0",
+  "timestamp": "2026-11-27T06:54:35",
+  "test_used_for_reporting_only": true,
+  "gcv_from": "fit statistics only (Phi Phi^T spectrum); no val/test",
+  "notes": "exact recursive ridge on a fixed ReLU lift; per-task exact GCV lambda; fp32 Gram accumulation, float64 weights",
+  "config": "F2 + H3 (PREREG_N3_WISDM.md)",
+  "prereg": "PREREG_N3_WISDM.md",
+  "note_seed0": "reused x25 exploration run, included in the confirmatory means per PREREG_N3_WISDM.md"
+}
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -o '"exp_id": "[^"]*"' experiments/results.jsonl | sort | uniq -c | sort -rn
+250 "exp_id": "n2"
+     82 "exp_id": "x14_nonlinear_heads"
+     68 "exp_id": "x22_freerocket"
+     52 "exp_id": "x10_mrh"
+     47 "exp_id": "x13_novel"
+     45 "exp_id": "x16_rosa"
+     42 "exp_id": "x25_wisdm"
+     40 "exp_id": "x18_clean"
+     38 "exp_id": "x24_combo"
+     37 "exp_id": "x1_offline"
+     32 "exp_id": "x2_probe"
+     28 "exp_id": "x26"
+     27 "exp_id": "x9_gcv"
+     21 "exp_id": "x19_calibration"
+     21 "exp_id": "x17_gmm_incr"
+     20 "exp_id": "x23_l2_incr"
+     18 "exp_id": "x21_trainfree_adapt"
+     16 "exp_id": "x4_grabmyo"
+     14 "exp_id": "x7_kernel_ceiling"
+     13 "exp_id": "x3_wide_lift"
+     12 "exp_id": "x8_width_curve"
+     12 "exp_id": "x6_incremental"
+      8 "exp_id": "x5_perchannel"
+      7 "exp_id": "x11_rocket"
+      5 "exp_id": "x12_gpu"
+      5 "exp_id": "n4"
+      4 "exp_id": "x15_trees"
+      4 "exp_id": "x10b_fast"
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -m2 '"exp_id": "n2"' experiments/results.jsonl | head -1; echo ---; grep -m1 '"exp_id": "x25_wisdm"' experiments/results.jsonl
+{"run_id": "har_A_o1_s1", "exp_id": "n2", "timestamp": "2026-11-27T03:21:13", "gpu": "cpu", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "har", "variant": "A", "order": 1, "seed": 1, "n_kernels": 10000, "p": 64, "K_fixed": 32, "cap": "floor(n_c/10)"}, "metrics": {"final_acc": 83.40157446360286, "avg_inc_acc": 90.21636429243371, "forgetting": 9.690926228141711, "retained_mib": 3.364837646484375}, "duration_sec": 897.5523930564523, "status": "ok", "notes": "prereg_n2"}
+---
+{"run_id": "wisdm_F1_H1_o0_s0", "exp_id": "x25_wisdm", "timestamp": "2026-11-27T06:48:01", "gpu": 0, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "feature": "F1", "head": "H1", "K": 1, "m": 20000, "d_raw": 10026, "n_kernels": 10000, "order_idx": 0, "seed": 0, "threads": 8}, "metrics": {"final_acc": 75.02399524635626, "avg_inc_acc": 82.66265185587572, "avg_forgetting": 10.241393185275067, "lambda_final": [1778.2794100389228], "state_mib": 1526.0314979553223}, "duration_sec": 54.36239552125335, "status": "ok", "notes": "stage1_exploration"}
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -2 experiments/results.jsonl; echo ---; cat experiments/AGENT_STATUS.md | tail -20
+{"run_id": "grabmyo_o1_s0", "exp_id": "n4", "timestamp": "2026-11-27T23:38:45", "gpu": "cuda:0", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "order": 1, "seed": 0, "n_kernels": 10000, "p_bg": 64, "m_br": 40000}, "metrics": {"A_T": {"R0a": 89.7844256485873, "R0b": 76.31140848589338, "R1": 89.7844256485873, "R2": 86.74403893726242, "R3": 90.78085530072872, "R4": 82.74050586724988, "R5": 90.19131421816328}, "B_G_A_T": null, "B_R_A_T": null}, "duration_sec": 17777.0792619884, "status": "ok", "notes": "x26_dualhead"}
+{"run_id": "grabmyo_o0_s3", "exp_id": "n4", "timestamp": "2026-11-27T23:51:40", "gpu": "cuda:0", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "order": 0, "seed": 3, "n_kernels": 10000, "p_bg": 64, "m_br": 40000}, "metrics": {"A_T": {"R0a": 88.53864341355155, "R0b": 75.55586251046802, "R1": 88.53864341355155, "R2": 85.19911488063204, "R3": 89.37706702466072, "R4": 81.42831638738043, "R5": 88.95391490017639}, "B_G_A_T": null, "B_R_A_T": null}, "duration_sec": 18552.422163575888, "status": "ok", "notes": "x26_dualhead"}
+---
+2026-11-27 23:54 | JOB 0 | STATUS stopped | orchestrator stopped all N4 processes (supervisor 1770474, dispatcher 1770496, workers); 10/125 runs done | NEXT agent follows RUNBOOK_AGENT.md Job 1
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n '/Job 2/,/Job 3/p' RUNBOOK_AGENT.md
+## Job 2 — Ledger backfill (can run while Job 1 runs; bookkeeping only)
+Append missing run records to `experiments/results.jsonl` using the existing JSON schema (see any existing line).
+Use `flock experiments/results.jsonl.lock` around appends. Never edit or delete existing lines.
+- N1: one record per row of `results/registry.csv` not starting with `dry_`; `exp_id` = `n1`; notes `backfill`.
+- N3: one record per `results/raw_n3w/*/metrics.json`; `exp_id` = `n3w`; notes `backfill`.
+- N4: one record per `results/raw_n4/*/metrics.json` whose run_id has no `"exp_id": "n4"` line yet.
+Check: N1 C1 mean over the 5 datasets (each dataset = mean of its 25 runs; then mean of 5) is 82.27 +- 0.01;
+N3 WISDM mean of 25 runs is 83.48 +- 0.01. Write counts and these two checks into `AGENT_STATUS.md`.
+
+## Job 3 — Read-only diagnostic (no reruns, no code edits)
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python - <<'EOF'
+import csv, collections
+rows=list(csv.DictReader(open('results/registry.csv')))
+print('rows',len(rows))
+print(collections.Counter(r['cond'] for r in rows))
+print(collections.Counter(r['dataset'] for r in rows))
+print('nondry',sum(1 for r in rows if not r['run_id'].startswith('dry_')))
+print(collections.Counter((r['cond'],r['dataset']) for r in rows if not r['run_id'].startswith('dry_')))
+print(rows[0].keys())
+EOF
+rows 272
+Counter({'C1': 135, 'C2': 130, 'C3': 7})
+Counter({'uwave': 58, 'har': 54, 'grabmyo': 54, 'dailysports': 53, 'wisdm': 53})
+nondry 255
+Counter({('C1', 'uwave'): 26, ('C1', 'grabmyo'): 26, ('C1', 'har'): 26, ('C1', 'dailysports'): 25, ('C1', 'wisdm'): 25, ('C2', 'uwave'): 25, ('C2', 'har'): 25, ('C2', 'dailysports'): 25, ('C2', 'wisdm'): 25, ('C2', 'grabmyo'): 25, ('C3', 'uwave'): 2})
+dict_keys(['run_id', 'dataset', 'cond', 'order_idx', 'seed', 'lambda', 'final_acc', 'oracle_lambda', 'oracle_final_acc', 'd', 'time_total_sec', 'status', 'timestamp', 'metrics_path'])
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls -d results/raw_n3w/*/ | wc -l; ls results/raw_n3w | sed 's/_o[0-9]_s[0-9]$//' | sort | uniq -c; echo ---; ls results/raw_n4/*/metrics.json | wc -l; ls results/raw_n4 | head -20; echo ---; grep -c '"exp_id": "n4"' experiments/results.jsonl
+25
+     25 wisdm
+---
+10
+dailysports_o0_s0
+grabmyo_o0_s0
+grabmyo_o0_s1
+grabmyo_o0_s2
+grabmyo_o0_s3
+grabmyo_o1_s0
+har_o0_s0
+har_o1_s0
+uwave_o0_s0
+wisdm_o0_s0
+---
+5
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python - <<'EOF'
+import csv, collections
+rows=list(csv.DictReader(open('results/registry.csv')))
+nd=[r for r in rows if not r['run_id'].startswith('dry_')]
+c1=[r for r in nd if r['cond']=='C1']
+print('C1 rows',len(c1))
+key=collections.Counter((r['dataset'],r['order_idx'],r['seed']) for r in c1)
+dups={k:v for k,v in key.items() if v>1}
+print('dups',dups)
+for r in c1:
+    if (r['dataset'],r['order_idx'],r['seed']) in dups: print(r['run_id'],r['dataset'],r['order_idx'],r['seed'],r['final_acc'],r['status'],r['timestamp'])
+print('status',collections.Counter(r['status'] for r in nd))
+print('status C1',collections.Counter(r['status'] for r in c1))
+import numpy as np
+for ds in ['har','uwave','dailysports','wisdm','grabmyo']:
+    v=[float(r['final_acc']) for r in c1 if r['dataset']==ds]
+    print(ds,len(v),np.mean(v))
+EOF
+C1 rows 128
+dups {('uwave', '0', '0'): 2, ('grabmyo', '0', '0'): 2, ('har', '0', '0'): 2}
+uwave_C1_o0_s0 uwave 0 0 94.86575416378133 ok 2026-11-25T19:57:10
+grabmyo_C1_o0_s0 grabmyo 0 0 57.307669570005835 ok 2026-11-25T20:02:05
+har_C1_o0_s0 har 0 0 95.44066712525493 ok 2026-11-25T20:29:49
+uwave_C1_o0_s0 uwave 0 0 94.86575416378133 ok 2026-11-25T20:54:10
+har_C1_o0_s0 har 0 0 95.44066712525493 ok 2026-11-25T21:24:23
+grabmyo_C1_o0_s0 grabmyo 0 0 57.307669570005835 ok 2026-11-25T23:15:14
+status Counter({'ok': 255})
+status C1 Counter({'ok': 128})
+har 26 95.87355011649419
+uwave 26 94.93146734493637
+dailysports 25 98.57592592592593
+wisdm 25 65.76648384560217
+grabmyo 26 56.209266998477105
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -rn "results.jsonl" scripts src --include=*.py | head -30
+src/x4_grabmyo.py:283:def _append_results_jsonl(metrics: dict) -> None:
+src/x4_grabmyo.py:284:    """One JSON line per run in experiments/results.jsonl (flock-protected)."""
+src/x4_grabmyo.py:287:    path = REPO_ROOT / "experiments" / "results.jsonl"
+src/x4_grabmyo.py:460:    _append_results_jsonl(metrics)
+src/x23_l2_incr.py:1213:        path = REPO_ROOT / "experiments" / "results.jsonl"
+src/x23_l2_incr.py:1303:    "   `experiments/results.jsonl` is append-only, so it also contains the "
+src/x3_wide_lift.py:213:def _append_results_jsonl(metrics: dict) -> None:
+src/x3_wide_lift.py:214:    """One JSON line per run in experiments/results.jsonl (flock-protected)."""
+src/x3_wide_lift.py:217:    path = REPO_ROOT / "experiments" / "results.jsonl"
+src/x3_wide_lift.py:379:    _append_results_jsonl(metrics)
+src/x20_kestrel.py:865:    path = REPO_ROOT / "experiments" / "results.jsonl"
+src/x26_run.py:42:JSONL = REPO_ROOT / "experiments" / "results.jsonl"
+src/gpu_probe.py:16:    experiments/results.jsonl                one JSON line per run (flock)
+src/gpu_probe.py:94:def _append_results_jsonl(row: dict) -> None:
+src/gpu_probe.py:97:    path = REPO_ROOT / "experiments" / "results.jsonl"
+src/gpu_probe.py:265:        _append_results_jsonl({
+src/x15_trees.py:626:                   default=str(REPO_ROOT / "experiments/results.jsonl"))
+src/x21_heads.py:659:    path = REPO_ROOT / "experiments" / "results.jsonl"
+src/x16_rosa.py:30:One JSON line per config in experiments/results.jsonl (flock).
+src/x16_rosa.py:82:RESULTS_JSONL = REPO_ROOT / "experiments" / "results.jsonl"
+src/x2_probe.py:302:def _append_results_jsonl(metrics: dict) -> None:
+src/x2_probe.py:303:    """One JSON line per run in experiments/results.jsonl (flock-protected)."""
+src/x2_probe.py:306:    path = REPO_ROOT / "experiments" / "results.jsonl"
+src/x2_probe.py:465:    _append_results_jsonl(metrics)
+src/x10_mrh.py:621:    _append_results_jsonl(metrics)
+src/x10_mrh.py:1053:    _append_results_jsonl(metrics)
+src/x10_mrh.py:1063:def _append_results_jsonl(metrics: dict) -> None:
+src/x10_mrh.py:1064:    """One JSON line per run in experiments/results.jsonl (flock-protected)."""
+src/x10_mrh.py:1065:    path = REPO_ROOT / "experiments" / "results.jsonl"
+src/x17_gmm_incr.py:240:    path = REPO_ROOT / "experiments" / "results.jsonl"
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -rln "n1" scripts src --include=*.py | head; echo ---; grep -rn "append_record\|def .*ledger\|exp_id" scripts/*.py | head -40
+src/x4_grabmyo.py
+src/x3_wide_lift.py
+src/x20_kestrel.py
+src/run_n1.py
+src/featcache.py
+src/x25_feats.py
+src/x2_probe.py
+src/x10_mrh.py
+src/x6_incremental.py
+src/x11_rocket.py
+---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "results.jsonl" -A 30 -B 20 src/run_n1.py | head -80
+(no output)
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls src | grep -i n3; grep -rn "n3w" src/*.py | head -20
+(no output)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls scripts | head -40; echo ---; grep -rln "raw_n3w\|n3w" scripts src experiments --include=*.py --include=*.sh 2>/dev/null | head
+download_tscil_data.sh
+make_tables.py
+n2_grabmyo.sh
+n3w_finish.sh
+n3w_launch.sh
+n4_launch.sh
+__pycache__
+reference_numbers.py
+run_x4.sh
+sweep_c2.sh
+sweep_c3.sh
+sweep_n1.sh
+x13_launch.sh
+x13_wave.sh
+x25_stage1.sh
+x9_rest.sh
+---
+scripts/n3w_launch.sh
+scripts/n3w_finish.sh
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l src/run_n1.py && grep -n "jsonl\|exp_id\|ledger" src/run_n1.py | head -20
+418 src/run_n1.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat scripts/n3w_launch.sh | head -40; echo ---; cat scripts/n3w_finish.sh | head -40
+#!/usr/bin/env bash
+# N3-WISDM confirmatory launcher (PREREG_N3_WISDM.md): config F2 + H3,
+# orders 0-4 x seeds 1-4 (20 new runs; seed 0 already exists in the x25
+# results and is reused, not rerun).
+#
+#   nohup scripts/n3w_launch.sh > experiments/logs/n3w_launch.log 2>&1 &
+#   echo $! > experiments/pids/n3w.pid        # done by the caller
+#
+# Each run is one process: uv run --project gpu python -m src.x25_run with a
+# fixed --gpu ordinal (checked free by smi MiB, < 500) and --threads 7, per the
+# x25 convention.  The x25 runner writes metrics to
+# results/raw_x25/wisdm_F2_H3_o<o>_s<s>/metrics.json and appends one line to
+# experiments/results.jsonl.  Only PIDs recorded in experiments/pids/n3w_*.pid
+# are ever waited on; no pkill / killall.
+set -u
+cd "$(dirname "$0")/.." || exit 1
+LOG_DIR=experiments/logs
+PID_DIR=experiments/pids
+CACHE_ROOT=/tmp/opencode/x25_cache
+CUDA_TO_SMI=(0 1 2 4 6 7)   # x13_probe.CUDA_TO_SMI
+MAX_USED=500
+mkdir -p "$LOG_DIR" "$PID_DIR" "$CACHE_ROOT"
+
+# free CUDA ordinals on this node (by smi memory used and utilisation)
+free_ords() {
+  local o smi used
+  for o in 0 1 2 3 4 5; do
+    smi=${CUDA_TO_SMI[$o]}
+    used=$(nvidia-smi -i "$smi" --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null) || continue
+    [ -n "$used" ] && [ "$used" -lt "$MAX_USED" ] && echo "$o"
+  done
+}
+
+# launch one run: feature head order seed ordinal
+launch() {
+  local f=$1 h=$2 o=$3 s=$4 g=$5
+  local id="wisdm_${f}_${h}_o${o}_s${s}"
+  if [ -s "$PID_DIR/${id}.pid" ] && kill -0 "$(cat "$PID_DIR/${id}.pid")" 2>/dev/null; then
+    echo "[launch] $id already running (pid $(cat "$PID_DIR/${id}.pid"))" >&2
+    cat "$PID_DIR/${id}.pid"
+---
+#!/usr/bin/env bash
+# N3-WISDM finish (PREREG_N3_WISDM.md): assemble the 25 confirmatory runs into
+# results/raw_n3w/wisdm_o<o>_s<s>/metrics.json.
+#
+#   - seeds 1-4: converted from the x25 runner outputs in
+#     results/raw_x25/wisdm_F2_H3_o<o>_s<s>/metrics.json (marked seed <s>)
+#   - seed 0: copied/converted from the existing x25 results
+#     results/raw_x25/wisdm_F2_H3_o<o>_s0/metrics.json (marked seed 0, reused)
+#
+# Read-only on the x25 results; writes only under results/raw_n3w/.  No source
+# code is modified.  uv only.
+set -u
+cd "$(dirname "$0")/.." || exit 1
+
+uv run python - <<'PY'
+import json, shutil
+from pathlib import Path
+
+root = Path("results")
+src_dir = root / "raw_x25"
+dst = root / "raw_n3w"
+
+for o in range(5):
+    for s in range(5):
+        src = src_dir / f"wisdm_F2_H3_o{o}_s{s}" / "metrics.json"
+        if not src.is_file():
+            print(f"MISSING {src}")
+            continue
+        m = json.loads(src.read_text())
+        assert m["feature"] == "F2" and m["head"] == "H3", (src, m["feature"], m["head"])
+        assert int(m["order_idx"]) == o and int(m["seed"]) == s, src
+        m["stage"] = "n3_confirmatory"
+        m["config"] = "F2 + H3 (PREREG_N3_WISDM.md)"
+        m["prereg"] = "PREREG_N3_WISDM.md"
+        m["seed"] = int(s)
+        m["order_idx"] = int(o)
+        m["note_seed0"] = ("reused x25 exploration run, included in the "
+                           "confirmatory means per PREREG_N3_WISDM.md"
+                           if s == 0 else "new confirmatory run")
+        out_dir = dst / f"wisdm_o{o}_s{s}"
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -rn "backfill" --include=*.md --include=*.py . 2>/dev/null | grep -v third_party | head -20
+./PROMPTS/agent_job2_ledger.md:1:# Sub-agent task: JOB 2 — Ledger backfill (bookkeeping only, no research decisions)
+./PROMPTS/agent_job2_ledger.md:9:- N1: one record per row of `results/registry.csv` not starting with `dry_`; `exp_id` = `n1`; notes `backfill`.
+./PROMPTS/agent_job2_ledger.md:10:- N3: one record per `results/raw_n3w/*/metrics.json`; `exp_id` = `n3w`; notes `backfill`.
+./PROMPTS/agent_job2_ledger.md:17:  appends `"exp_id": "n4"` records as runs finish — so only backfill N4 runs that are finished AND missing from the
+./PROMPTS/agent_job2_ledger.md:26:<YYYY-MM-DD HH:MM> | JOB 2 | STATUS ok | ledger backfill: n1 +X, n3w +Y, n4 +Z records | checks N1 C1 mean <val> (target 82.27+-0.01) PASS|FAIL, N3 WISDM mean <val> (target 83.48+-0.01) PASS|FAIL | NEXT none
+./RUNBOOK_AGENT.md:36:## Job 2 — Ledger backfill (can run while Job 1 runs; bookkeeping only)
+./RUNBOOK_AGENT.md:39:- N1: one record per row of `results/registry.csv` not starting with `dry_`; `exp_id` = `n1`; notes `backfill`.
+./RUNBOOK_AGENT.md:40:- N3: one record per `results/raw_n3w/*/metrics.json`; `exp_id` = `n3w`; notes `backfill`.
+./HANDOFF.md:5:- Execution agent follows `RUNBOOK_AGENT.md`: Job 1 finish N4; Job 2 ledger backfill; Job 3 selection diagnostic
+./gpu/.venv/lib/python3.11/site-packages/pandas/core/generic.py:4438:        method: Literal["backfill", "bfill", "pad", "ffill", "nearest"] | None = None,
+./gpu/.venv/lib/python3.11/site-packages/pandas/core/generic.py:4456:        method : {None, 'backfill'/'bfill', 'pad'/'ffill', 'nearest'}
+./gpu/.venv/lib/python3.11/site-packages/pandas/core/generic.py:4466:            * backfill / bfill: use next valid observation to fill gap
+./gpu/.venv/lib/python3.11/site-packages/pandas/core/generic.py:5212:        method : {None, 'backfill'/'bfill', 'pad'/'ffill', 'nearest'}
+./gpu/.venv/lib/python3.11/site-packages/pandas/core/generic.py:5220:            * backfill / bfill: Use next valid observation to fill gap.
+./gpu/.venv/lib/python3.11/site-packages/pandas/core/generic.py:6884:    def _pad_or_backfill(
+./gpu/.venv/lib/python3.11/site-packages/pandas/core/generic.py:6886:        method: Literal["ffill", "bfill", "pad", "backfill"],
+./gpu/.venv/lib/python3.11/site-packages/pandas/core/generic.py:6902:            result = self.T._pad_or_backfill(
+./gpu/.venv/lib/python3.11/site-packages/pandas/core/generic.py:6908:        new_mgr = self._mgr.pad_or_backfill(
+./gpu/.venv/lib/python3.11/site-packages/pandas/core/generic.py:7254:        return self._pad_or_backfill(
+./gpu/.venv/lib/python3.11/site-packages/pandas/core/generic.py:7367:        return self._pad_or_backfill(
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "JSONL\|def .*append\|flock\|records\|notes\|models" src/x26_run.py | head -40; echo ---; sed -n '/def .*append/,/^def /p' src/x26_run.py | head -60
+42:JSONL = REPO_ROOT / "experiments" / "results.jsonl"
+219:    notes = {"R0a": "B-G only", "R0b": "B-R only",
+243:            "note": notes[rule],
+327:def _append_jsonl(out: dict) -> None:
+328:    with open(JSONL, "a") as fh:
+329:        fcntl.flock(fh, fcntl.LOCK_EX)
+334:                "models": {"impl": "opencode-go/deepseek-v4.1-flash#high",
+350:                "notes": "x26_dualhead",
+354:            fcntl.flock(fh, fcntl.LOCK_UN)
+843:        f"{len(rows)} run records.",
+848:        fcntl.flock(fh, fcntl.LOCK_EX)
+854:            fcntl.flock(fh, fcntl.LOCK_UN)
+---
+def _append_jsonl(out: dict) -> None:
+    with open(JSONL, "a") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            fh.write(json.dumps({
+                "run_id": out["run_id"], "exp_id": EXP_ID,
+                "timestamp": out["timestamp"], "gpu": out["device"],
+                "models": {"impl": "opencode-go/deepseek-v4.1-flash#high",
+                           "review": None},
+                "params": {"dataset": out["dataset"], "order": out["order"],
+                           "seed": out["seed"],
+                           "n_kernels": out["n_kernels"], "p_bg": out["p_bg"],
+                           "m_br": out["m_br"]},
+                "metrics": {
+                    "A_T": {r: v["final_acc"]
+                            for r, v in out["rules"].items()},
+                    "B_G_A_T": (out["branches"]["B-G"] or {}).get(
+                        "final_acc"),
+                    "B_R_A_T": (out["branches"]["B-R"] or {}).get(
+                        "final_acc"),
+                },
+                "duration_sec": out["time_sec"],
+                "status": "ok",
+                "notes": "x26_dualhead",
+            }) + "\n")
+            fh.flush()
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+def _git_hash() -> str:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python - <<'EOF'
+import csv,json,glob,os
+rows=list(csv.DictReader(open('results/registry.csv')))
+for cond in ['C1','C2','C3']:
+    r=[x for x in rows if x['cond']==cond][0]
+    print(cond,{k:r[k] for k in ['run_id','dataset','order_idx','seed','lambda','final_acc','oracle_lambda','oracle_final_acc','d','time_total_sec','status']})
+n4run=set()
+for line in open('experiments/results.jsonl'):
+    try: o=json.loads(line)
+    except: continue
+    if o.get('exp_id')=='n4': n4run.add(o.get('run_id'))
+print('n4 ledger run_ids',len(n4run),sorted(n4run))
+files=glob.glob('results/raw_n4/*/metrics.json')
+miss=[]
+for f in files:
+    m=json.load(open(f))
+    if m['run_id'] not in n4run: miss.append((m['run_id'],f,m.get('status'),m.get('timestamp')))
+print('n4 files',len(files),'missing',len(miss))
+for x in sorted(miss): print(x)
+EOF
+C1 {'run_id': 'dry_uwave_C1_o0_s0', 'dataset': 'uwave', 'order_idx': '0', 'seed': '0', 'lambda': '3162.2776601683795', 'final_acc': '92.34977018486117', 'oracle_lambda': '316.2277660168379', 'oracle_final_acc': '95.15953681523553', 'd': '420', 'time_total_sec': '6.714', 'status': 'ok'}
+C2 {'run_id': 'dry_har_C2_o0_s0', 'dataset': 'har', 'order_idx': '0', 'seed': '0', 'lambda': '10.0', 'final_acc': '91.39280375301706', 'oracle_lambda': '100.0', 'oracle_final_acc': '92.75695257333454', 'd': '420', 'time_total_sec': '5.826', 'status': 'ok'}
+C3 {'run_id': 'dry_har_C3_o0_s0', 'dataset': 'har', 'order_idx': '0', 'seed': '0', 'lambda': '316.2277660168379', 'final_acc': '95.24427232255285', 'oracle_lambda': '31.622776601683793', 'oracle_final_acc': '95.69300049128783', 'd': '1000', 'time_total_sec': '20.21', 'status': 'ok'}
+n4 ledger run_ids 5 ['grabmyo_o0_s1', 'grabmyo_o0_s2', 'grabmyo_o0_s3', 'grabmyo_o1_s0', 'har_o1_s0']
+n4 files 10 missing 5
+('dailysports_o0_s0', 'results/raw_n4/dailysports_o0_s0/metrics.json', 'ok', '2026-11-27T14:51:27')
+('grabmyo_o0_s0', 'results/raw_n4/grabmyo_o0_s0/metrics.json', 'ok', '2026-11-27T15:50:03')
+('har_o0_s0', 'results/raw_n4/har_o0_s0/metrics.json', 'ok', '2026-11-27T14:50:02')
+('uwave_o0_s0', 'results/raw_n4/uwave_o0_s0/metrics.json', 'ok', '2026-11-27T14:49:52')
+('wisdm_o0_s0', 'results/raw_n4/wisdm_o0_s0/metrics.json', 'ok', '2026-11-27T14:52:38')
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python - <<'EOF'
+import json
+m=json.load(open('results/raw_n4/uwave_o0_s0/metrics.json'))
+print({k:(v if not isinstance(v,(dict,list)) else type(v).__name__) for k,v in m.items()})
+print(json.dumps({k:v for k,v in m.items() if k in ('rules','branches','time_sec','n_kernels','p_bg','m_br','dataset','order','seed','device','timestamp','run_id','status')}, indent=1)[:1500])
+EOF
+{'run_id': 'uwave_o0_s0', 'exp_id': 'n4', 'dataset': 'uwave', 'order': 0, 'seed': 0, 'dry': False, 'device': 'cuda:0', 'status': 'ok', 'git_hash': 'c35dca8ad3c4667a41e5526e47b3852303b8d0e1', 'timestamp': '2026-11-27T14:49:52', 'n_kernels': 10000, 'p_bg': 64, 'm_br': 40000, 'n_classes': 8, 'n_tasks': 4, 'class_order': 'list', 'tasks': 'list', 'n_test': 3582, 'val_rows': 22, 'val_seen': 'list', 'val_labels': 'list', 'selection': 'dict', 'tau': 0.5000009212752904, 'rules': 'dict', 'branches': 'dict', 'time_sec': 74.66484760120511, 'n4': 'dict', 'source': 'x26_reuse', 'reused_from': 'results/raw_x26/uwave_o0_s0', 'reused_note': 'existing x26 order-0 seed-0 run, copied as-is (PREREG_N4: exploration runs are included)'}
+{
+ "run_id": "uwave_o0_s0",
+ "dataset": "uwave",
+ "order": 0,
+ "seed": 0,
+ "device": "cuda:0",
+ "status": "ok",
+ "timestamp": "2026-11-27T14:49:52",
+ "n_kernels": 10000,
+ "p_bg": 64,
+ "m_br": 40000,
+ "rules": {
+  "R0a": {
+   "final_acc": 94.31437857873664,
+   "avg_inc_acc": 97.25949144242884,
+   "forgetting": 1.5904005514584796,
+   "per_task_final": [
+    96.35761589403974,
+    94.68325791855203,
+    94.89795918367348,
+    91.31868131868131
+   ],
+   "acc_matrix": [
+    [
+     99.8896247240618,
+     NaN,
+     NaN,
+     NaN
+    ],
+    [
+     99.77924944812362,
+     96.83257918552036,
+     NaN,
+     NaN
+    ],
+    [
+     97.7924944812362,
+     96.15384615384616,
+     95.578231292517,
+     NaN
+    ],
+    [
+     96.35761589403974,
+     94.68325791855203,
+     94.89795918367348,
+     91.31868131868131
+    ]
+   ],
+   "pooled_steps": [
+    99.8896247240618,
+    98.32402234636871,
+    96.51946107784431,
+    94.30485762144055
+   ],
+   "retained_mib": 1.3964996337890625,
+   "note": "B-G only"
+  },
+  "R0b": {
+   "final_acc": 97.8439845117874,
+   "avg_inc_acc": 98.78507468985649,
+   "forgetting": 0.38768691378741593,
+   "per_task_final": [
+    98.56512141280353,
+    99.6606334841629,
+    95.23809523809523,
+    97.91208791208791
+   ],
+   "acc_matrix": [
+    [
+     99.8896247240618,
+     NaN,
+     NaN,
+     NaN
+    ],
+    [
+     99.55849889624724,
+     99.8868778280543,
+     NaN,
+     NaN
+    ],
+    [
+     98.12362030905078,
+     99.6606334841629,
+     95.23809523809523,
+     NaN
+    ],
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python - <<'EOF'
+import json
+for line in open('experiments/results.jsonl'):
+    o=json.loads(line)
+    if o.get('exp_id')=='n4' and o['run_id']=='grabmyo_o1_s0':
+        print(json.dumps(o,indent=1)); break
+EOF
+{
+ "run_id": "grabmyo_o1_s0",
+ "exp_id": "n4",
+ "timestamp": "2026-11-27T23:38:45",
+ "gpu": "cuda:0",
+ "models": {
+  "impl": "opencode-go/deepseek-v4.1-flash#high",
+  "review": null
+ },
+ "params": {
+  "dataset": "grabmyo",
+  "order": 1,
+  "seed": 0,
+  "n_kernels": 10000,
+  "p_bg": 64,
+  "m_br": 40000
+ },
+ "metrics": {
+  "A_T": {
+   "R0a": 89.7844256485873,
+   "R0b": 76.31140848589338,
+   "R1": 89.7844256485873,
+   "R2": 86.74403893726242,
+   "R3": 90.78085530072872,
+   "R4": 82.74050586724988,
+   "R5": 90.19131421816328
+  },
+  "B_G_A_T": null,
+  "B_R_A_T": null
+ },
+ "duration_sec": 17777.0792619884,
+ "status": "ok",
+ "notes": "x26_dualhead"
+}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python - <<'EOF'
+import json,glob
+def rec(m):
+    return {
+      "run_id": m["run_id"], "exp_id":"n4", "timestamp": m["timestamp"],
+      "gpu": m["device"],
+      "models": {"impl":"opencode-go/deepseek-v4.1-flash#high","review":None},
+      "params": {"dataset": m["dataset"],"order":m["order"],"seed":m["seed"],
+                 "n_kernels":m["n_kernels"],"p_bg":m["p_bg"],"m_br":m["m_br"]},
+      "metrics": {"A_T":{r:v["final_acc"] for r,v in m["rules"].items()},
+                  "B_G_A_T":(m["branches"].get("B-G") or {}).get("final_acc"),
+                  "B_R_A_T":(m["branches"].get("B-R") or {}).get("final_acc")},
+      "duration_sec": m["time_sec"], "status":"ok", "notes":"x26_dualhead"}
+exist={}
+for line in open('experiments/results.jsonl'):
+    o=json.loads(line)
+    if o.get("exp_id")=="n4": exist[o["run_id"]]=o
+for rid,o in exist.items():
+    f=f'results/raw_n4/{rid}/metrics.json'
+    m=json.load(open(f)); new=rec(m)
+    diff=[k for k in o if o[k]!=new.get(k)]
+    print(rid, 'DIFF', diff if diff else 'none')
+    for k in diff: print('  ',k,'ledger=',o[k],'rebuilt=',new.get(k))
+EOF
+har_o1_s0 DIFF none
+grabmyo_o0_s2 DIFF none
+grabmyo_o0_s1 DIFF none
+grabmyo_o1_s0 DIFF none
+grabmyo_o0_s3 DIFF none
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python - <<'EOF'
+import json,glob,numpy as np
+accs=[]
+for f in sorted(glob.glob('results/raw_n3w/*/metrics.json')):
+    m=json.load(open(f)); accs.append(m['final_acc'])
+print(len(accs), np.mean(accs))
+import csv
+rows=[r for r in csv.DictReader(open('results/registry.csv')) if not r['run_id'].startswith('dry_')]
+c1=[r for r in rows if r['cond']=='C1']
+print(len(rows), np.mean([np.mean([float(r['final_acc']) for r in c1 if r['dataset']==ds]) for ds in ['har','uwave','dailysports','wisdm','grabmyo']]))
+print([ (r['run_id'],r['cond'],r['d'],r['status'],r['time_total_sec']) for r in rows if r['cond']=='C3'])
+EOF
+25 83.48348969522256
+255 82.27133884628716
+[('uwave_C3_o0_s0', 'C3', '20000', 'ok', '2670.635'), ('uwave_C3_o1_s0', 'C3', '20000', 'ok', '2658.333')]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python - <<'EOF'
+import json,csv,glob,fcntl,os,collections
+
+JSONL='experiments/results.jsonl'
+LOCK='experiments/results.jsonl.lock'
+lines_before=sum(1 for _ in open(JSONL))
+
+existing=collections.defaultdict(set)
+for line in open(JSONL):
+    line=line.strip()
+    if not line: continue
+    o=json.loads(line); existing[o.get('exp_id')].add(o.get('run_id'))
+
+MODELS={"impl":None,"review":None}
+new=[]; skipped=[]
+
+# ---- N1: one record per non-dry registry row
+for r in csv.DictReader(open('results/registry.csv')):
+    if r['run_id'].startswith('dry_'): continue
+    rec={"run_id":r['run_id'],"exp_id":"n1","timestamp":r['timestamp'],
+         "gpu":None,"models":dict(MODELS),
+         "params":{"dataset":r['dataset'],"cond":r['cond'],
+                   "order":int(r['order_idx']),"seed":int(r['seed'])},
+         "metrics":{"final_acc":float(r['final_acc']),"lambda":float(r['lambda']),
+                    "oracle_final_acc":float(r['oracle_final_acc']),
+                    "oracle_lambda":float(r['oracle_lambda']),"d":int(r['d'])},
+         "duration_sec":float(r['time_total_sec']),"status":r['status'],
+         "notes":"backfill"}
+    new.append(rec)
+
+# ---- N3W: one record per raw_n3w metrics.json
+for f in sorted(glob.glob('results/raw_n3w/*/metrics.json')):
+    m=json.load(open(f)); rid=m['run_id']
+    if rid in existing.get('n3w',set()): skipped.append(('n3w',rid)); continue
+    rec={"run_id":rid,"exp_id":"n3w","timestamp":m['timestamp'],
+         "gpu":m.get('gpu_ordinal',m.get('device')),
+         "models":dict(MODELS),
+         "params":{"dataset":m['dataset'],"feature":m['feature'],"head":m['head'],
+                   "K":m['K'],"m":m['m'],"d":m['d'],"d_raw":m['d_raw'],
+                   "n_kernels":m['n_kernels'],"order_idx":m['order_idx'],
+                   "seed":m['seed'],"threads":m.get('threads')},
+         "metrics":{"final_acc":m['final_acc'],"avg_inc_acc":m['avg_inc_acc'],
+                    "avg_forgetting":m['avg_forgetting'],"lambda_final":m['lambda_final'],
+                    "state_mib":m['memory_mib']['state']},
+         "duration_sec":m['time_sec']['total'],"status":"ok","notes":"backfill"}
+    new.append(rec)
+
+# ---- N4: finished runs missing an n4 ledger line
+def n4rec(m):
+    return {"run_id":m["run_id"],"exp_id":"n4","timestamp":m["timestamp"],
+            "gpu":m["device"],"models":{"impl":"opencode-go/deepseek-v4.1-flash#high","review":None},
+            "params":{"dataset":m["dataset"],"order":m["order"],"seed":m["seed"],
+                      "n_kernels":m["n_kernels"],"p_bg":m["p_bg"],"m_br":m["m_br"]},
+            "metrics":{"A_T":{r:v["final_acc"] for r,v in m["rules"].items()},
+                       "B_G_A_T":(m["branches"].get("B-G") or {}).get("final_acc"),
+                       "B_R_A_T":(m["branches"].get("B-R") or {}).get("final_acc")},
+            "duration_sec":m["time_sec"],"status":"ok","notes":"x26_dualhead"}
+n4add=0
+for f in sorted(glob.glob('results/raw_n4/*/metrics.json')):
+    m=json.load(open(f))
+    if m['run_id'] in existing.get('n4',set()): continue
+    new.append(n4rec(m)); n4add+=1
+
+counts=collections.Counter(r['exp_id'] for r in new)
+print('to append',dict(counts),'skipped',skipped,'existing n4',len(existing.get('n4',set())))
+
+with open(LOCK,'a') as lk:
+    fcntl.flock(lk,fcntl.LOCK_EX)
+    with open(JSONL,'a') as fh:
+        fcntl.flock(fh,fcntl.LOCK_EX)
+        try:
+            for r in new:
+                fh.write(json.dumps(r)+"\n")
+            fh.flush(); os.fsync(fh.fileno())
+        finally:
+            fcntl.flock(fh,fcntl.LOCK_UN)
+    fcntl.flock(lk,fcntl.LOCK_UN)
+
+lines_after=sum(1 for _ in open(JSONL))
+print('lines before/after',lines_before,lines_after)
+print('added n1',counts.get('n1',0),'n3w',counts.get('n3w',0),'n4',counts.get('n4',0))
+EOF
+to append {'n1': 255, 'n3w': 25, 'n4': 5} skipped [] existing n4 5
+lines before/after 968 1253
+added n1 255 n3w 25 n4 5
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python - <<'EOF'
+import json,collections,numpy as np
+recs=[]
+for i,line in enumerate(open('experiments/results.jsonl'),1):
+    try: o=json.loads(line)
+    except Exception as e: print('BAD LINE',i,e); continue
+    recs.append(o)
+print('total parsed',len(recs))
+c=collections.Counter(r.get('exp_id') for r in recs)
+print('n1',c['n1'],'n3w',c['n3w'],'n4',c['n4'])
+c1=[r for r in recs if r['exp_id']=='n1' and r['params']['cond']=='C1']
+ds_means={ds:np.mean([r['metrics']['final_acc'] for r in c1 if r['params']['dataset']==ds]) for ds in ['har','uwave','dailysports','wisdm','grabmyo']}
+print('C1 per-dataset',{k:round(v,4) for k,v in ds_means.items()})
+print('C1 mean',round(np.mean(list(ds_means.values())),4))
+n3=[r for r in recs if r['exp_id']=='n3w']
+print('n3w n',len(n3),'mean',round(np.mean([r['metrics']['final_acc'] for r in n3]),4))
+print('n1 statuses',collections.Counter(r['status'] for r in recs if r['exp_id']=='n1'))
+EOF
+total parsed 1253
+n1 255 n3w 25 n4 10
+C1 per-dataset {'har': np.float64(95.8736), 'uwave': np.float64(94.9315), 'dailysports': np.float64(98.5759), 'wisdm': np.float64(65.7665), 'grabmyo': np.float64(56.2093)}
+C1 mean 82.2713
+n3w n 25 mean 83.4835
+n1 statuses Counter({'ok': 255})
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && date '+%Y-%m-%d %H:%M' && tail -c 200 experiments/AGENT_STATUS.md | od -c | tail -3
+2026-11-28 00:25
+0000260       i   n       1   0       r   u   n   s       |       N   E
+0000300   X   T       n   o   n   e  \n
+0000310
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && printf '%s\n' '2026-11-28 00:25 | JOB 2 | STATUS ok | ledger backfill: n1 +255, n3w +25, n4 +5 records | checks N1 C1 mean 82.2713 (target 82.27+-0.01) PASS, N3 WISDM mean 83.4835 (target 83.48+-0.01) PASS | NEXT none' >> experiments/AGENT_STATUS.md && tail -2 experiments/AGENT_STATUS.md && wc -l experiments/results.jsonl experiments/AGENT_STATUS.md
+2026-11-28 00:24 | JOB 3 | STATUS ok | n4_selection_diag.md written for 10 runs; branch R task-0 VAL acc < 60% in 10 runs | NEXT none
+2026-11-28 00:25 | JOB 2 | STATUS ok | ledger backfill: n1 +255, n3w +25, n4 +5 records | checks N1 C1 mean 82.2713 (target 82.27+-0.01) PASS, N3 WISDM mean 83.4835 (target 83.48+-0.01) PASS | NEXT none
+  1253 experiments/results.jsonl
+     3 experiments/AGENT_STATUS.md
+  1256 total
+> build · deepseek-v4.1-flash
+JOB 2 complete.
+
+- `results.jsonl`: 968 → 1253 lines (+285 total)
+- Records added: **n1 +255**, **n3w +25**, **n4 +5**
+  - n1: every non-`dry_` row of `results/registry.csv` (128 C1, 125 C2, 2 C3), `exp_id: n1`, notes `backfill`
+  - n3w: every `results/raw_n3w/*/metrics.json` (25), `exp_id: n3w`, notes `backfill`
+  - n4: only finished runs missing an `exp_id: n4` line (dailysports_o0_s0, grabmyo_o0_s0, har_o0_s0, uwave_o0_s0, wisdm_o0_s0); existing 5 n4 lines untouched
+- Schema: matched existing ledger records; N4 records verified byte-equivalent to dispatcher-written n4 lines before appending. n1/n3w follow the same top-level schema, with `models.impl: null` / `gpu: null` where the source files carry no such field.
+- Appends done under `flock experiments/results.jsonl.lock` (plus an exclusive `flock` on the jsonl itself to serialize with the N4 dispatcher); no existing lines edited/deleted; all 1253 lines re-parse as valid JSON.
+- Check N1 C1 mean = **82.2713** (target 82.27 ± 0.01) → **PASS**
+- Check N3 WISDM mean = **83.4835** (target 83.48 ± 0.01) → **PASS**
+- Unparseable rows/files: none.
+- Note: registry contains 3 duplicated C1 rows (uwave/har/grabmyo `o0_s0`, identical values); recorded once per row as instructed, which does not change either check.
+- `experiments/AGENT_STATUS.md`: one line appended, `STATUS ok`.

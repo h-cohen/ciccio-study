@@ -1,0 +1,16 @@
+{
+  "run_id": "grabmyo_M20000_identity_s0",
+  "dataset": "grabmyo",
+  "input_norm": "identity",
+  "m": 20000,
+  "seed": 0,
+  "step": 2,
+  "dry_run": false,
+  "threads": 16,
+  "n_kernels": 10000,
+  "n_fit": 28888,
+  "n_val": 3632,
+  "n_test": 12040,
+  "solver_rule": "primal iff M <= n_fit, else dual",
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes"
+}

@@ -1,0 +1,81 @@
+{
+  "run_id": "har_A_o3_s1",
+  "exp_id": "n2",
+  "dataset": "har",
+  "variant": "A",
+  "order": 3,
+  "seed": 1,
+  "n_kernels": 10000,
+  "p": 64,
+  "K_fixed": 32,
+  "K_grid": [
+    4,
+    8,
+    16,
+    32,
+    64
+  ],
+  "cap_div": 10,
+  "d_raw": 1260,
+  "n_classes": 6,
+  "n_fit": 5291,
+  "n_tst": 2947,
+  "n_task0_fit": 2004,
+  "class_order": [
+    5,
+    4,
+    2,
+    0,
+    1,
+    3
+  ],
+  "task_classes": [
+    [
+      5,
+      4
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      1,
+      3
+    ]
+  ],
+  "final_acc": 87.07074483112979,
+  "avg_inc_acc": 92.4784092939331,
+  "pooled_acc": 87.54665761791652,
+  "forgetting": 1.3253962742526966,
+  "per_task_final": [
+    96.81945743685687,
+    79.25764192139738,
+    85.13513513513513
+  ],
+  "per_task_best": [
+    99.15809167446211,
+    80.89519650655022,
+    85.13513513513513
+  ],
+  "K_per_class": {
+    "0": 32,
+    "1": 32,
+    "2": 32,
+    "3": 32,
+    "4": 32,
+    "5": 32
+  },
+  "K_selection": "fixed_cap",
+  "K_mean": 32.0,
+  "bic": {},
+  "retained_mib": 3.364837646484375,
+  "time_feat_sec": 31.654832050204277,
+  "time_head_sec": 79.44935036450624,
+  "time_sec": 111.8631336800754,
+  "device": "cuda:0",
+  "git_hash": "b4c2d50a56a25575fb5655c59a3db8a947b00765",
+  "timestamp": "2026-11-27T04:06:32",
+  "exploration_seen": false,
+  "status": "ok",
+  "dry": false
+}

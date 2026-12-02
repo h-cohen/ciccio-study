@@ -1,0 +1,1975 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by exploring the repo structure and the N4 run code.
+[0m→ [0mRead src/n4_run.py 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls && echo "---" && ls results/raw_n4 | head -5 && echo "---" && ls results/raw_n4 | wc -l
+AGENT_ROUTING.md
+cache
+CLAUDE.md
+configs
+data
+DECISIONS.md
+EXPERIMENT_MAP.md
+experiments
+gpu
+HANDOFF.md
+paper
+PAPER_EVIDENCE.md
+PREREG.md
+PREREG_N2.md
+PREREG_N3_WISDM.md
+PREREG_N4.md
+PROMPTS
+pyproject.toml
+RESEARCH_BRIEF.md
+research_log.md
+RESEARCH_STATE.md
+results
+rolling_status.html
+rolling_status.md
+RUNBOOK_AGENT.md
+scripts
+src
+tests
+third_party
+uv.lock
+WORKFLOWS
+---
+dailysports_o0_s0
+dailysports_o0_s1
+dailysports_o0_s2
+dailysports_o0_s3
+dailysports_o0_s4
+---
+125
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x26_rules.py 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls scripts/ && echo "---" && cat results/raw_n4/har_o0_s0/metrics.json | head -50 && echo "---" && ls results/raw_n4/har_o0_s0/
+download_tscil_data.sh
+make_tables_n4.py
+make_tables.py
+n2_grabmyo.sh
+n3w_finish.sh
+n3w_launch.sh
+n4_launch.sh
+__pycache__
+reference_numbers.py
+run_x4.sh
+sweep_c2.sh
+sweep_c3.sh
+sweep_n1.sh
+x13_launch.sh
+x13_wave.sh
+x25_stage1.sh
+x9_rest.sh
+---
+{
+  "run_id": "har_o0_s0",
+  "exp_id": "n4",
+  "dataset": "har",
+  "order": 0,
+  "seed": 0,
+  "dry": false,
+  "device": "cuda:0",
+  "status": "ok",
+  "git_hash": "c35dca8ad3c4667a41e5526e47b3852303b8d0e1",
+  "timestamp": "2026-11-27T14:50:02",
+  "n_kernels": 10000,
+  "p_bg": 64,
+  "m_br": 40000,
+  "n_classes": 6,
+  "n_tasks": 3,
+  "class_order": [
+    2,
+    1,
+    5,
+    0,
+    4,
+    3
+  ],
+  "tasks": [
+    [
+      2,
+      1
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      4,
+      3
+    ]
+  ],
+  "n_test": 2947,
+  "val_rows": 187,
+  "val_seen": [
+    1,
+    2
+  ],
+  "val_labels": [
+    2,
+    1,
+    2,
+    2,
+    1,
+---
+metrics.json
+scores.npz
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json
+d=json.load(open('results/raw_n4/har_o0_s0/metrics.json'))
+print(list(d.keys()))
+print(json.dumps({k:v for k,v in d.items() if k in ('rules','selection','n4','tau','val_seen')}, indent=1)[:3000])
+"
+['run_id', 'exp_id', 'dataset', 'order', 'seed', 'dry', 'device', 'status', 'git_hash', 'timestamp', 'n_kernels', 'p_bg', 'm_br', 'n_classes', 'n_tasks', 'class_order', 'tasks', 'n_test', 'val_rows', 'val_seen', 'val_labels', 'selection', 'tau', 'rules', 'branches', 'time_sec', 'n4', 'source', 'reused_from', 'reused_note']
+{
+ "val_seen": [
+  1,
+  2
+ ],
+ "selection": {
+  "R1": {
+   "branch": "G",
+   "val_acc_G": 100.0,
+   "val_acc_R": 51.87165775401069
+  },
+  "R3": {
+   "w": 0.75,
+   "val_acc": 100.0,
+   "table": [
+    {
+     "w": 0.0,
+     "val_acc": 51.87165775401069
+    },
+    {
+     "w": 0.25,
+     "val_acc": 51.87165775401069
+    },
+    {
+     "w": 0.5,
+     "val_acc": 74.33155080213903
+    },
+    {
+     "w": 0.75,
+     "val_acc": 100.0
+    },
+    {
+     "w": 1.0,
+     "val_acc": 100.0
+    }
+   ]
+  }
+ },
+ "tau": 0.4999986618563738,
+ "rules": {
+  "R0a": {
+   "final_acc": 83.38122551483087,
+   "avg_inc_acc": 86.40590451754348,
+   "forgetting": 0.18705574261129718,
+   "per_task_final": [
+    93.37822671156005,
+    72.89448209099709,
+    83.87096774193549
+   ],
+   "acc_matrix": [
+    [
+     93.93939393939394,
+     NaN,
+     NaN
+    ],
+    [
+     93.37822671156005,
+     72.89448209099709,
+     NaN
+    ],
+    [
+     93.37822671156005,
+     72.89448209099709,
+     83.87096774193549
+    ]
+   ],
+   "pooled_steps": [
+    93.93939393939394,
+    82.38045738045739,
+    82.89786223277909
+   ],
+   "retained_mib": 3.364837646484375,
+   "note": "B-G only"
+  },
+  "R0b": {
+   "final_acc": 96.86670678700712,
+   "avg_inc_acc": 98.74089980978341,
+   "forgetting": 0.2684331392516839,
+   "per_task_final": [
+    99.77553310886644,
+    98.64472410454985,
+    92.17986314760508
+   ],
+   "acc_matrix": [
+    [
+     100.0,
+     NaN,
+     NaN
+    ],
+    [
+     99.77553310886644,
+     99.22555663117134,
+     NaN
+    ],
+    [
+     99.77553310886644,
+     98.64472410454985,
+     92.17986314760508
+    ]
+   ],
+   "pooled_steps": [
+    100.0,
+    99.48024948024948,
+    96.74244994910079
+   ],
+   "retained_mib": 6103.820804595947,
+   "note": "B-R only"
+  },
+  "R1": {
+   "final_acc": 83.38122551483087,
+   "avg_inc_acc": 86.40590451754348,
+   "forgetting": 0.18705574261129718,
+   "per_task_final": [
+    93.37822671156005,
+    72.89448209099709,
+    83.87096774193549
+   ],
+   "acc_matrix": [
+    [
+     93.93939393939394,
+     NaN,
+     NaN
+    ],
+    [
+     93.37822671156005,
+     72.89448209099709,
+     NaN
+    ],
+    [
+     93.37822671156005,
+     72.89448209099709,
+     83.87096774193549
+    ]
+   ],
+   "pooled_steps": [
+    93.93939393939394,
+    82.38045738045739,
+    82.89786223277909
+   ],
+   "retained_mib": 3.364837646484375,
+   "note": "selected G"
+  },
+  "R2": {
+   "final_acc": 96.35911940817789,
+   "avg_inc_acc": 97.92869917573005,
+   "forgetting": 0.0,
+   "per_task_final": [
+    100.0,
+    97.38625363020329,
+    91.6911045943304
+   ],
+   "acc_matrix": [
+    [
+     98.98989898989899,
+     NaN,
+     NaN
+    ],
+    [
+     100.0,
+     97.38625363020329,
+     NaN
+    ],
+    [
+     100.0,
+     97.38625363020329,
+     91.6911045943304
+    ]
+   ],
+   "pooled_steps": [
+    98.98989898989899,
+    98.5966735966736,
+    96.19952494061758
+   ],
+   "retained_mib": 6107.185642242432,
+   "note": "w = 0.5"
+  },
+  "R3": {
+   "final_acc": 95.64217773282785,
+   "avg_inc_acc": 95.59788146486484,
+   "forgetting":
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat scripts/make_tables_n4.py && echo "=== featcache.dev_split ===" && grep -n "def dev_split" -A 40 src/featcache.py
+"""Build ``paper/tab_n4.tex`` from the N4 confirmatory run records.
+
+Reads only ``results/raw_n4/*/metrics.json`` (skipping ``dry`` runs) and writes one
+LaTeX table with rows = the five TSCIL datasets plus the 5-dataset mean and
+columns = R3 ``A_T`` mean +- SD, 95 % CI, TRACE [reported], verdict, R0a
+(branch G only), R0b (branch R only) and retained MiB.
+
+Definitions follow ``experiments/reports/n4_report.md``
+(the pre-registered evaluation in ``PREREG_N4.md``):
+
+* primary metric is ``rules.R3.final_acc`` (TSCIL ``A_T``, official test split);
+* SD is the SD over the 25 runs per dataset (ddof = 1);
+* 95 % CI = t (df = 4) over the 5 **order-level** means (each = mean of its 5 seeds);
+* verdict is WIN if the CI lower bound > TRACE, TIE if the CI contains TRACE,
+  LOSS otherwise;
+* the 5-dataset mean is the mean over the five per-dataset order-level means for
+  each order, with SD/CI taken over those five order-level values;
+* R0a / R0b are the branch-only rules ``rules.R0a`` / ``rules.R0b`` (means over the
+  same 25 runs); retained MiB is ``rules.R3.retained_mib`` (branch G + branch R).
+
+TRACE reference numbers are the reported literature values, imported from
+``scripts/reference_numbers.py``; nothing in this table is estimated.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy import stats
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import reference_numbers as ref  # noqa: E402
+
+RAW_DIR = REPO_ROOT / "results" / "raw_n4"
+OUT_PATH = REPO_ROOT / "paper" / "tab_n4.tex"
+MEAN_ROW = "5-dataset mean"
+R3, R0A, R0B = "R3", "R0a", "R0b"
+
+LABELS = {
+    "har": "HAR",
+    "uwave": "UWave",
+    "dailysports": "DailySports",
+    "wisdm": "WISDM",
+    "grabmyo": "GrabMyo",
+}
+
+
+def load_runs(raw_dir: Path) -> list[dict]:
+    """One record per accepted, non-dry run, keyed on the fields the table uses."""
+    rows = []
+    for path in sorted(raw_dir.glob("*/metrics.json")):
+        try:
+            m = json.loads(path.read_text())
+        except (OSError, json.JSONDecodeError):
+            continue
+        if m.get("dry"):
+            continue
+        if m.get("status") != "ok":
+            continue
+        rows.append({
+            "run_id": m["run_id"],
+            "dataset": m["dataset"],
+            "order": int(m["order"]),
+            "seed": int(m["seed"]),
+            "r3": float(m["rules"][R3]["final_acc"]),
+            "r0a": float(m["rules"][R0A]["final_acc"]),
+            "r0b": float(m["rules"][R0B]["final_acc"]),
+            "mib": float(m["rules"][R3]["retained_mib"]),
+        })
+    return rows
+
+
+def ci95(values) -> tuple[float, float]:
+    """Two-sided 95 % CI, t with df = n - 1 (df = 4 for the five orders)."""
+    vals = np.asarray(list(values), dtype=np.float64)
+    if vals.size < 2:
+        point = float(vals.mean()) if vals.size else float("nan")
+        return point, point
+    half = stats.t.ppf(0.975, vals.size - 1) * vals.std(ddof=1) / np.sqrt(vals.size)
+    return float(vals.mean() - half), float(vals.mean() + half)
+
+
+def verdict(lo: float, hi: float, target: float) -> str:
+    if np.isnan(lo) or np.isnan(hi):
+        return "--"
+    if lo > target:
+        return "WIN"
+    if hi < target:
+        return "LOSS"
+    return "TIE"
+
+
+def summarize_dataset(rows: list[dict]) -> dict:
+    """Order-level means from the run records, then mean/SD/CI over those orders."""
+    def order_means(key: str) -> np.ndarray:
+        by_order = {}
+        for r in rows:
+            by_order.setdefault(r["order"], []).append(r[key])
+        return np.array([np.mean(v) for _, v in sorted(by_order.items())])
+
+    om_r3 = order_means("r3")
+    lo, hi = ci95(om_r3)
+    all_r3 = np.array([r["r3"] for r in rows])
+    return {
+        "n_runs": len(rows),
+        "n_orders": int(om_r3.size),
+        "mean": float(all_r3.mean()),
+        "sd": float(all_r3.std(ddof=1)) if all_r3.size > 1 else float("nan"),
+        "sd_orders": float(om_r3.std(ddof=1)) if om_r3.size > 1 else float("nan"),
+        "ci_lo": lo,
+        "ci_hi": hi,
+        "r0a": float(np.mean([r["r0a"] for r in rows])),
+        "r0b": float(np.mean([r["r0b"] for r in rows])),
+        "mib": float(np.mean([r["mib"] for r in rows])),
+        "_order_r3": om_r3,
+        "_order_r0a": order_means("r0a"),
+        "_order_r0b": order_means("r0b"),
+    }
+
+
+def summarize(rows: list[dict]) -> dict:
+    """Per-dataset summaries plus the 5-dataset mean, in ``ref.DATASETS`` order."""
+    by_ds: dict[str, list[dict]] = {}
+    for r in rows:
+        by_ds.setdefault(r["dataset"], []).append(r)
+
+    out = {ds: summarize_dataset(by_ds[ds])
+           for ds in ref.DATASETS if ds in by_ds}
+
+    present = [d for d in ref.DATASETS if d in out]
+    mean_row = {"n_runs": sum(out[d]["n_runs"] for d in present),
+                "n_orders": len(present) and out[present[0]]["n_orders"] or 0}
+    # For each order, average the per-dataset order-level means; the CI and SD are
+    # then taken over those five 5-dataset order values.
+    mean_row["_order_r3"] = np.mean([out[d]["_order_r3"] for d in present], axis=0)
+    mean_row["_order_r0a"] = np.mean([out[d]["_order_r0a"] for d in present], axis=0)
+    mean_row["_order_r0b"] = np.mean([out[d]["_order_r0b"] for d in present], axis=0)
+    lo, hi = ci95(mean_row["_order_r3"])
+    mean_row.update({
+        "mean": float(mean_row["_order_r3"].mean()),
+        "sd": float(mean_row["_order_r3"].std(ddof=1)),
+        "sd_orders": float(mean_row["_order_r3"].std(ddof=1)),
+        "ci_lo": lo,
+        "ci_hi": hi,
+        "r0a": float(np.mean([out[d]["r0a"] for d in present])),
+        "r0b": float(np.mean([out[d]["r0b"] for d in present])),
+        "mib": float(np.mean([out[d]["mib"] for d in present])),
+    })
+    out[MEAN_ROW] = mean_row
+    return out
+
+
+def write_table(summary: dict, out_path: Path) -> None:
+    order = [d for d in ref.DATASETS if d in summary] + \
+            ([MEAN_ROW] if MEAN_ROW in summary else [])
+
+    lines = [
+        "% generated by scripts/make_tables_n4.py from results/raw_n4/*/metrics.json",
+        "\\begin{tabular}{lccccccc}",
+        "\\toprule",
+        "Dataset & R3 $A_T$ & 95\\,\\% CI & TRACE [reported] & verdict & R0a (G only) & "
+        "R0b (R only) & retained MiB \\\\",
+        "\\midrule",
+    ]
+    for ds in order:
+        s = summary[ds]
+        trace = ref.TRACE_FINAL[ds] if ds != MEAN_ROW else ref.TRACE_MEAN
+        cells = [
+            f"{s['mean']:.2f} $\\pm$ {s['sd']:.2f}",
+            f"[{s['ci_lo']:.2f}, {s['ci_hi']:.2f}]",
+            f"{trace:.2f}",
+            verdict(s["ci_lo"], s["ci_hi"], trace),
+            f"{s['r0a']:.2f}",
+            f"{s['r0b']:.2f}",
+            f"{s['mib']:.1f}",
+        ]
+        label = LABELS.get(ds, ds)
+        if ds == MEAN_ROW:
+            lines.append("\\midrule")
+        lines.append(" & ".join([label] + cells) + " \\\\")
+    lines += [
+        "\\bottomrule",
+        "\\end{tabular}",
+        "% Final TSCIL \\%$A_T$ on the official test split; rules R3 (fused), R0a (branch G only),"
+        " R0b (branch R only).",
+        "% R3 mean $\\pm$ SD over the 25 runs per dataset; 95\\,\\% CI = t (df = 4) over the five"
+        " order-level means.",
+        "% 5-dataset mean: mean over the five per-dataset order-level means; SD/CI over the five"
+        " order-level 5-dataset values.",
+        "% verdict: WIN if CI low $>$ TRACE, TIE if the CI contains TRACE, LOSS otherwise.",
+        "% TRACE column: reported in [TRACE], not measured here; retained MiB:"
+        " rules.R3.retained_mib (branch G + branch R).",
+    ]
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(lines) + "\n")
+
+
+def main() -> None:
+    rows = load_runs(RAW_DIR)
+    if not rows:
+        OUT_PATH.write_text(
+            "% generated by scripts/make_tables_n4.py: no non-dry-run N4 results yet\n")
+        print(f"[make_tables_n4] no non-dry-run runs in {RAW_DIR}")
+        return
+    summary = summarize(rows)
+    write_table(summary, OUT_PATH)
+    mean_row = summary.get(MEAN_ROW, {})
+    print(f"[make_tables_n4] {len(rows)} runs from {RAW_DIR.name} -> {OUT_PATH} "
+          f"({len(summary)} rows); 5-dataset mean {mean_row.get('mean', float('nan')):.2f} "
+          f"[{mean_row.get('ci_lo', float('nan')):.2f}, "
+          f"{mean_row.get('ci_hi', float('nan')):.2f}]")
+
+
+if __name__ == "__main__":
+    main()
+=== featcache.dev_split ===
+88:def dev_split(dataset: str, seed: int, dry: bool):
+89-    """Fit/val/test blocks of the x1 dev split (test reporting only)."""
+90-    assert dataset in DATASETS, dataset
+91-    X_tr, y_tr, X_te, y_te = load_dataset(dataset)
+92-    n_classes = int(DATASETS[dataset]["n_classes"])
+93-    rng_split = np.random.default_rng(int(seed))
+94-    fit_idx, _early, val_idx = split_indices(y_tr, list(range(n_classes)),
+95-                                             rng_split)
+96-    if dry:
+97-        rng_sub = np.random.default_rng(int(seed))
+98-
+99-        def _sub(idx, n):
+100-            return np.sort(rng_sub.choice(idx, size=min(n, idx.size),
+101-                                          replace=False))
+102-
+103-        fit_idx, val_idx = _sub(fit_idx, 400), _sub(val_idx, 400)
+104-        test_idx = np.flatnonzero(np.isin(y_te, np.arange(n_classes)))
+105-        test_idx = np.sort(rng_sub.choice(test_idx,
+106-                                          size=min(1000, test_idx.size),
+107-                                          replace=False))
+108-    else:
+109-        test_idx = np.arange(y_te.size)
+110-    blocks = {
+111-        "X_fit": X_tr[fit_idx], "y_fit": y_tr[fit_idx],
+112-        "X_val": X_tr[val_idx], "y_val": y_tr[val_idx],
+113-        "X_tst": X_te[test_idx], "y_tst": y_te[test_idx],
+114-        "n_classes": n_classes,
+115-    }
+116-    assert blocks["X_fit"].shape[0] == fit_idx.size > 0
+117-    return blocks
+118-
+119-
+120-# --------------------------------------------------------------------------- #
+121-# builders (one per named set; each returns float64 (fit, val, test) + meta)
+122-# --------------------------------------------------------------------------- #
+123-def _mini(seed, n_kernels, Xf, Xv, Xt):
+124-    return x2._mini_features(Xf, Xv, Xt, seed, int(n_kernels))
+125-
+126-
+127-def _rocket(seed, n_kernels, Xf, Xv, Xt):
+128-    from aeon.transformations.collection.convolution_based import Rocket
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import numpy as np
+z=np.load('results/raw_n4/har_o0_s0/scores.npz')
+for k in sorted(z.files): print(k, z[k].shape, z[k].dtype)
+" && echo "=== grabmyo ===" && python3 -c "
+import numpy as np
+z=np.load('results/raw_n4/grabmyo_o3_s2/scores.npz')
+for k in sorted(z.files): print(k, z[k].shape, z[k].dtype)
+"
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+ModuleNotFoundError: No module named 'numpy'
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json,glob,collections
+c=collections.Counter()
+for f in sorted(glob.glob('results/raw_n4/*/metrics.json')):
+    d=json.load(open(f))
+    c[(d['dataset'], (d.get('selection') or {}).get('R3',{}).get('w'))]+=1
+for k in sorted(c, key=lambda x:(x[0], str(x[1]))): print(k, c[k])
+print('n files', len(glob.glob('results/raw_n4/*/metrics.json')))
+"
+('dailysports', 0.75) 25
+('grabmyo', 0.75) 25
+('har', 0.75) 25
+('uwave', 0.75) 25
+('wisdm', 0.75) 25
+n files 125
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import numpy as np
+for rid in ['har_o0_s0','grabmyo_o3_s2','dailysports_o4_s4']:
+    z=np.load(f'results/raw_n4/{rid}/scores.npz')
+    print(rid, [(k, z[k].shape, str(z[k].dtype)) for k in sorted(z.files)])
+"
+har_o0_s0 [('G_t0', (2947, 2), 'float32'), ('G_t1', (2947, 4), 'float32'), ('G_t2', (2947, 6), 'float32'), ('R_t0', (2947, 2), 'float32'), ('R_t1', (2947, 4), 'float32'), ('R_t2', (2947, 6), 'float32')]
+grabmyo_o3_s2 [('G_t0', (12040, 2), 'float32'), ('G_t1', (12040, 4), 'float32'), ('G_t2', (12040, 6), 'float32'), ('G_t3', (12040, 8), 'float32'), ('G_t4', (12040, 10), 'float32'), ('G_t5', (12040, 12), 'float32'), ('G_t6', (12040, 14), 'float32'), ('G_t7', (12040, 16), 'float32'), ('R_t0', (12040, 2), 'float32'), ('R_t1', (12040, 4), 'float32'), ('R_t2', (12040, 6), 'float32'), ('R_t3', (12040, 8), 'float32'), ('R_t4', (12040, 10), 'float32'), ('R_t5', (12040, 12), 'float32'), ('R_t6', (12040, 14), 'float32'), ('R_t7', (12040, 16), 'float32')]
+dailysports_o4_s4 [('G_t0', (2160, 2), 'float32'), ('G_t1', (2160, 4), 'float32'), ('G_t2', (2160, 6), 'float32'), ('G_t3', (2160, 8), 'float32'), ('G_t4', (2160, 10), 'float32'), ('G_t5', (2160, 12), 'float32'), ('G_t6', (2160, 14), 'float32'), ('G_t7', (2160, 16), 'float32'), ('G_t8', (2160, 18), 'float32'), ('R_t0', (2160, 2), 'float32'), ('R_t1', (2160, 4), 'float32'), ('R_t2', (2160, 6), 'float32'), ('R_t3', (2160, 8), 'float32'), ('R_t4', (2160, 10), 'float32'), ('R_t5', (2160, 12), 'float32'), ('R_t6', (2160, 14), 'float32'), ('R_t7', (2160, 16), 'float32'), ('R_t8', (2160, 18), 'float32')]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def summarize" -A 45 src/x17_gmm_incr.py && echo "=== dataset_tasks ===" && grep -n "def dataset_tasks" -A 20 src/n2_method.py
+147:def summarize(a: np.ndarray, pooled_steps: list[float]) -> dict:
+148-    """A_T / avg-inc / forgetting from the (T, T) after-task accuracy matrix."""
+149-    a = np.asarray(a, dtype=np.float64)
+150-    T = a.shape[0]
+151-    assert a.shape == (T, T) and T > 0
+152-    assert np.isfinite(a[np.tril_indices(T)]).all()
+153-    final_per_task = a[T - 1].copy()
+154-    best_per_task = np.array([np.nanmax(a[t:, t]) for t in range(T)])
+155-    assert np.isfinite(best_per_task).all()
+156-    return {
+157-        "final_acc": float(final_per_task.mean()),
+158-        "pooled_acc": float(pooled_steps[-1]),
+159-        "avg_inc_acc": float(np.mean(pooled_steps)),
+160-        "forgetting": float(np.mean(best_per_task - final_per_task)),
+161-        "per_task_final": [float(v) for v in final_per_task],
+162-        "per_task_best": [float(v) for v in best_per_task],
+163-    }
+164-
+165-
+166-# --------------------------------------------------------------------------- #
+167-# one incremental run (one dataset, order, projection width)
+168-# --------------------------------------------------------------------------- #
+169-def run_one(dataset: str, blocks: dict, Pf, Pv, Pt, p: int, order_idx: int,
+170-            seed: int, device, K: int, max_iter: int) -> dict:
+171-    from src import x14_heads as x14
+172-    from src.tscil_data import class_order, task_classes
+173-
+174-    y_fit, y_tst = blocks["y_fit"], blocks["y_tst"]
+175-    n_classes = int(blocks["n_classes"])
+176-    order = class_order(dataset, order_idx)
+177-    tasks = task_classes(dataset, order, "all")
+178-    assert len(tasks) * len(tasks[0]) == n_classes
+179-
+180-    rows0 = np.flatnonzero(np.isin(y_fit, tasks[0]))
+181-    assert rows0.size > 2
+182-    mean, std = x14.fit_standardizer(Pf[rows0])
+183-    Zf = x14.apply_standardizer(Pf, mean, std)
+184-    Zv = x14.apply_standardizer(Pv, mean, std)
+185-    Zt = x14.apply_standardizer(Pt, mean, std)
+186-    proj = x14.Projector("pca", int(p), seed=seed, device=device).fit(Zf[rows0])
+187-    Zpf, _Zpv, Zpt = (proj.transform(Z) for Z in (Zf, Zv, Zt))
+188-
+189-    t0 = time.perf_counter()
+190-    head = x14.GMMHead(n_classes, "full", int(K), seed=int(seed),
+191-                       max_iter=int(max_iter), device=device)
+192-    task_idx = [np.flatnonzero(np.isin(y_tst, tcs)) for tcs in tasks]
+=== dataset_tasks ===
+71:def dataset_tasks(dataset: str, order_idx: int):
+72-    """Class order and per-task class lists of one TSCIL run."""
+73-    from src.tscil_data import class_order, task_classes
+74-
+75-    assert dataset in DATASETS, dataset
+76-    order = class_order(dataset, int(order_idx))
+77-    tasks = task_classes(dataset, order, "all")
+78-    return order, tasks
+79-
+80-
+81-def task0_rows(y_fit: np.ndarray, tasks0) -> np.ndarray:
+82-    """Fit rows of the first task, checked to carry only task-0 labels."""
+83-    from src import x21_feats as f21
+84-
+85-    y_fit = np.asarray(y_fit, dtype=np.int64)
+86-    rows0 = np.flatnonzero(np.isin(y_fit, np.asarray(tasks0, dtype=np.int64)))
+87-    return f21.assert_task0_rows(y_fit, rows0, tasks0)
+88-
+89-
+90-def is_exploration_seen(dataset: str, order: int, seed: int) -> bool:
+91-    return (str(dataset), int(order), int(seed)) == EXPLORATION_SEEN
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,90p src/featcache.py
+"""Spec x12_gpu: named feature sets computed once, cached as float32 .npy.
+
+The probe turnaround bottleneck was recomputing random-kernel features for every
+probe.  This module computes a named feature set for one (dataset, features,
+seed) dev split, stores it under ``cache/`` (gitignored) as float32 ``.npy``
+plus a JSON manifest (config, seed, shapes, git hash), and returns float64
+blocks for the GPU head.
+
+Named feature sets (all reuse existing repo code by import; no src module is
+modified):
+
+    x4q3    GrabMyo x4 Q3: MiniRocket 10k on [x, |x|, env] + per-channel
+            classic EMG features + channel covariance tangent features, each
+            block standardised on the fit data (x4.probe_features("Q3")).
+    x4q1    x4 Q1: the same MiniRocket block on [x, |x|, env] only.
+    x2p4    x2 P4: MiniRocket 10k on [x, |x|, env] after the dataset's TSCIL
+            input normalisation.
+    x10b    x10b B1: aeon MultiRocket (default config) on [x, |x|, env] plus the
+            x4 classic + covariance extras, standardised (x10b.build_features).
+    rocket  x11 K1: original aeon ROCKET, 10k kernels, PPV + MAX, identity norm.
+    rocket_env  x11 K3: ROCKET on [x, |x|, env] plus the x4 extras, standardised.
+
+Cache layout (``cache/features/<features>/<dataset>_s<seed>[_dry]/``):
+    fit.npy, val.npy, test.npy   float32 features (n, d)
+    manifest.json                config, seed, shapes, git hash, timestamps
+
+CLI:
+    uv run python -m src.featcache --dataset grabmyo --features x4q3 \\
+        --seed 0 [--threads 16] [--dry-run] [--force]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+THREAD_ENV_VARS = (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "NUMBA_NUM_THREADS",
+)
+
+
+def _preparse_threads(argv):
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--threads", type=int, default=None)
+    known, _ = parser.parse_known_args(argv)
+    return known.threads
+
+
+_THREADS_ARG = _preparse_threads(sys.argv[1:])
+if _THREADS_ARG is not None:
+    for _var in THREAD_ENV_VARS:
+        os.environ[_var] = str(_THREADS_ARG)
+
+import numpy as np  # noqa: E402
+
+from src import x1_offline as x1  # noqa: E402
+from src import x2_probe as x2  # noqa: E402
+from src import x4_grabmyo as x4  # noqa: E402
+from src.run_n1 import split_indices  # noqa: E402
+from src.tscil_data import DATASETS, load_dataset  # noqa: E402
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+CACHE_VERSION = 1
+MINI_KERNELS = 10_000
+ROCKET_KERNELS = 10_000
+FEATURE_SETS = ("x4q3", "x4q1", "x2p4", "x10b", "rocket", "rocket_env")
+SPLIT_DESC = "per-class 80/10/10, np.random.default_rng(seed), all classes"
+
+SCALE_DRY = {"mini": 600, "rocket": 400, "multi_default": 200, "hydra": 2}
+SCALE_FULL = {"mini": MINI_KERNELS, "rocket": ROCKET_KERNELS,
+              "multi_default": None, "hydra": None}
+
+
+# --------------------------------------------------------------------------- #
+# dev split (identical to x1/x2/x4/x7)
+# --------------------------------------------------------------------------- #
+def dev_split(dataset: str, seed: int, dry: bool):
+    """Fit/val/test blocks of the x1 dev split (test reporting only)."""
+    assert dataset in DATASETS, dataset
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "def load_dataset" -A 40 src/tscil_data.py | head -60 && du -sh data 2>/dev/null && ls data | head
+127:def load_dataset(name: str):
+128-    """Return ``(X_train, y_train, X_test, y_test)`` for one benchmark dataset.
+129-
+130-    ``X`` arrays are float32 ``(N, C, L)``; labels are int64 in the canonical
+131-    dataset label space ``0..C-1`` (not yet permuted into a task order).
+132-    ``X_test`` is the official TSCIL test split, used for evaluation only.
+133-    """
+134-    info = _info(name)
+135-    root = _DATA_ROOT / info["dir"]
+136-    expected = (info["length"], info["channels"])
+137-
+138-    X_train = _as_float32_NCL(_load_pkl(root / "x_train.pkl"), f"{name}/train", expected)
+139-    y_train = _as_int_labels(_load_pkl(root / "state_train.pkl"), f"{name}/train", info["n_classes"])
+140-    X_test = _as_float32_NCL(_load_pkl(root / "x_test.pkl"), f"{name}/test", expected)
+141-    y_test = _as_int_labels(_load_pkl(root / "state_test.pkl"), f"{name}/test", info["n_classes"])
+142-
+143-    if len(X_train) != len(y_train) or len(X_test) != len(y_test):
+144-        raise AssertionError(f"{name}: sample/label count mismatch")
+145-    return X_train, y_train, X_test, y_test
+146-
+147-
+148-def load_val_set(name: str):
+149-    """Return ``(X_val, y_val)`` when the benchmark ships a separate val split.
+150-
+151-    Only HAR and UWave have ``x_val.pkl`` (10% of the official TRAIN split,
+152-    ``train_test_split(..., test_size=0.1, random_state=0)``); they are used as
+153-    the validation *task stream*, not for early stopping.  Other datasets
+154-    return ``None``: their early-stopping split is drawn at runtime by
+155-    ``utils/stream.py::make_valid_from_train(cut=0.9)`` (torch RNG), which is
+156-    not reproduced here.
+157-    """
+158-    info = _info(name)
+159-    root = _DATA_ROOT / info["dir"]
+160-    if not (root / "x_val.pkl").is_file():
+161-        return None
+162-    expected = (info["length"], info["channels"])
+163-    X_val = _as_float32_NCL(_load_pkl(root / "x_val.pkl"), f"{name}/val", expected)
+164-    y_val = _as_int_labels(_load_pkl(root / "state_val.pkl"), f"{name}/val", info["n_classes"])
+165-    if len(X_val) != len(y_val):
+166-        raise AssertionError(f"{name}: val sample/label count mismatch")
+167-    return X_val, y_val
+3.5G	data
+logs
+processed
+raw
+saved
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import time,numpy as np
+from src.tscil_data import load_dataset
+t=time.time(); Xtr,ytr,Xte,yte=load_dataset('grabmyo'); print('grabmyo load', round(time.time()-t,1),'s', Xte.shape, yte.shape)
+t=time.time(); b=load_dataset('har'); print('har load', round(time.time()-t,1),'s')
+"
+grabmyo load 1.7 s (12040, 28, 128) (12040,)
+har load 0.1 s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -5 experiments/AGENT_STATUS.md && echo "=== reports ===" && ls experiments/reports | head -20 && echo "=== results dirs ===" && ls results | head -20
+2026-11-28 21:26:25 | JOB 1 | running | n4 124/125 | RAM avail 201G
+2026-11-28 22:26:27 | JOB 1 | running | n4 124/125 | RAM avail 202G
+2026-11-28 23:26:28 | JOB 1 | running | n4 124/125 | RAM avail 200G
+2026-11-29 00:26:30 | JOB 1 | running | n4 124/125 | RAM avail 201G
+2026-11-30 02:49 | JOB T6 | STATUS done | committed N3/N4 code (src/n4_*.py, src/x25_*.py, src/x26_*.py, scripts/n4_launch.sh, tests/test_n4.py, tests/test_x25.py, tests/test_x26.py, pyproject.toml, uv.lock); commit f3a060c4da800801f6d13a8c323b6cb69157b32d | pytest -m 'not slow' 288 passed, 5 deselected | uv lock --check ok | no push | NEXT T7 tables
+=== reports ===
+anchor_report.md
+data_report.md
+impl_report.md
+lit_report.md
+n2_report.md
+n2_report.md.lock
+n3w_report.md
+n4_grabmyo_r_diag.md
+n4_report.md
+n4_selection_diag.md
+paper_report.md
+tables_fix.md
+verify_tsacl_trace.md
+x10b_report_dry.md
+x10b_report.md
+x11_report_dry.md
+x11_report.md
+x12_report.md
+x13_report.md
+x14_report.md
+=== results dirs ===
+agg
+raw
+raw_n2
+raw_n2_dry
+raw_n3w
+raw_n4
+raw_n4_dry
+raw_x1
+raw_x10
+raw_x10b
+raw_x10b_dry
+raw_x11
+raw_x12
+raw_x13
+raw_x14
+raw_x16
+raw_x17
+raw_x18
+raw_x19
+raw_x19_dry
+> build · deepseek-v4.1-flash
+Now I'll write the post-hoc script.
+[0m← [0mWrite scripts/n4_posthoc.py
+Created file successfully: scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n4_posthoc.py
+Index: scripts/n4_posthoc.py
+===================================================================
+--- scripts/n4_posthoc.py
++++ scripts/n4_posthoc.py
+@@ -204,11 +204,9 @@
+                                     for w in W_GRID} for (d, o, s) in sorted(runs)},
+         "A_per_dataset_mean": {d: {f"{w:.2f}": per_w[w][d] for w in W_GRID}
+                                for d in n4.DATASETS},
+         "A_five_mean": {f"{w:.2f}": five_w[w] for w in W_GRID},
+-        "A_argmax_w": {d: W_GRID[int(np.argmax([per_w[w][d] for w in W_GRID]))]
+-                       for d in list(n4.DATASETS) + ["five"]}
+-        if False else {**{d: W_GRID[int(np.argmax([per_w[w][d] for w in W_GRID]))]
++        "A_argmax_w": {**{d: W_GRID[int(np.argmax([per_w[w][d] for w in W_GRID]))]
+                           for d in n4.DATASETS},
+                        "five": W_GRID[int(np.argmax([five_w[w] for w in W_GRID]))]},
+         "A_band_within_0.5pt_of_w0.75": {d: {"lo": b[0], "hi": b[1],
+                                             "grid": b[2]}
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+import re
+p='scripts/n4_posthoc.py'
+s=open(p).read()
+s=s.replace('    m5, five_order = five_mean(a_t, seeds=seeds14)\n','    _m5, five_order = five_mean(a_t, seeds=seeds14)\n')
+s=s.replace('    write_md(n4_report, stored)\n','    write_md(n4_report)\n')
+s=s.replace('def write_md(rep: dict, stored: dict) -> None:','def write_md(rep: dict) -> None:')
+open(p,'w').write(s)
+EOF
+wc -l scripts/n4_posthoc.py
+300 scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/n4_posthoc.py
+Wrote file successfully: scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+p='scripts/n4_posthoc.py'
+s=open(p).read()
+s=s.replace('''    m5, lo5, hi5 = n4._ci95_over_orders(five_order_values(a_t, SEEDS14))
+    c_five = {"mean": m5, "ci_lo": lo5, "ci_hi": hi5,
+              "vs_trace": n4._verdict(lo5, hi5, TRACE_5),
+              "vs_tsacl": n4._verdict(lo5, hi5, TSACL_5)}''','''    order_vals = five_order_values(a_t, SEEDS14)
+    m5, lo5, hi5 = n4._ci95_over_orders(order_vals)
+    c_five = {"mean": m5, "ci_lo": lo5, "ci_hi": hi5, "order_values": order_vals,
+              "vs_trace": n4._verdict(lo5, hi5, TRACE_5),
+              "vs_tsacl": n4._verdict(lo5, hi5, TSACL_5)}''')
+s=s.replace('''    lines += ["", "5-dataset mean (seeds 1-4):"
+              f" **{f['mean']:.2f}**, 95 % CI [{f['ci_lo']:.2f}, "
+              f"{f['ci_hi']:.2f}] — vs TRACE {TRACE_5:.2f}:**"
+              f"{f['vs_trace']}**; vs TS-ACL {TSACL_5:.2f}: **{f['vs_tsacl']}**."
+              " Per-order 5-dataset values: "
+              + ", ".join(f"o{o} {v:.2f}" for o, v in
+                          enumerate(five_order_values_from(rep))) + ".", ""]''','''    lines += ["", f"5-dataset mean (seeds 1-4): **{f['mean']:.2f}**, 95 % CI "
+              f"[{f['ci_lo']:.2f}, {f['ci_hi']:.2f}] — vs TRACE {TRACE_5:.2f}: "
+              f"**{f['vs_trace']}**; vs TS-ACL {TSACL_5:.2f}: "
+              f"**{f['vs_tsacl']}**. Per-order 5-dataset values: "
+              + ", ".join(f"o{o} {v:.2f}"
+                          for o, v in enumerate(f["order_values"])) + ".", ""]''')
+# drop the now-unused helper
+i=s.index('def five_order_values_from(rep: dict)')
+j=s.index('if __name__ == "__main__":')
+s=s[:i]+s[j:]
+open(p,'w').write(s)
+EOF
+wc -l scripts/n4_posthoc.py && uv run python -c "import ast,sys; ast.parse(open('scripts/n4_posthoc.py').read())" && echo PARSE_OK
+288 scripts/n4_posthoc.py
+PARSE_OK
+> build · deepseek-v4.1-flash
+[0m→ [0mRead scripts/n4_posthoc.py [90m[offset=120, limit=50][0m
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/n4_posthoc.py
+Wrote file successfully: scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n4_posthoc.py && uv run python scripts/n4_posthoc.py 2>&1 | tail -20
+268 scripts/n4_posthoc.py
+Traceback (most recent call last):
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n4_posthoc.py", line 30, in <module>
+    from src import featcache
+ModuleNotFoundError: No module named 'src'
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && awk 'NR>=1{print}' scripts/n4_posthoc.py | grep -n "^def \|^if __name__\|^# ---" 
+50:def load_run(dataset: str, order: int, seed: int, y_tst: np.ndarray) -> dict:
+63:def at_fusion(run: dict, w: float) -> float:
+70:def rank_norm(S: np.ndarray) -> np.ndarray:
+76:def at_rank_fusion(run: dict, w: float) -> float:
+85:def band(means: dict, ref_w: float = W_REF) -> list:
+96:def dataset_means(a_t: dict) -> dict:
+102:def order_values(a_t: dict, seeds=n4.SEEDS) -> list[float]:
+108:def md_table(head: list, rows: list) -> list[str]:
+113:def main() -> int:
+200:def write_md(rep: dict) -> None:
+267:if __name__ == "__main__":
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/n4_posthoc.py
+Wrote file successfully: scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n4_posthoc.py && time uv run python scripts/n4_posthoc.py 2>&1 | tail -20
+258 scripts/n4_posthoc.py
+Traceback (most recent call last):
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n4_posthoc.py", line 258, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n4_posthoc.py", line 169, in main
+    ov = order_values(a_t, SEEDS14)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n4_posthoc.py", line 102, in order_values
+    return [float(np.mean([a_t[(d, o, s)] for d in n4.DATASETS
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n4_posthoc.py", line 102, in <listcomp>
+    return [float(np.mean([a_t[(d, o, s)] for d in n4.DATASETS
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n4_posthoc.py", line 102, in <listcomp>
+    return [float(np.mean([a_t[(d, o, s)] for d in n4.DATASETS
+                           ~~~^^^^^^^^^^^
+KeyError: ('har', 0, 1)
+
+real	0m56.521s
+user	1m2.274s
+sys	0m3.240s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "^def \|^if __name__\|^# ----" scripts/n4_posthoc.py
+44:def f2(x) -> str:
+48:def load_run(dataset: str, order: int, seed: int, y_tst: np.ndarray) -> dict:
+61:def at_fusion(run: dict, w: float) -> float:
+68:def rank_norm(S: np.ndarray) -> np.ndarray:
+74:def at_rank_fusion(run: dict, w: float) -> float:
+83:def band(means: dict, ref_w: float = W_REF) -> list:
+94:def dataset_means(a_t: dict) -> dict:
+100:def order_values(a_t: dict, seeds=n4.SEEDS) -> list[float]:
+106:def md_table(head: list, rows: list) -> list[str]:
+111:def main() -> int:
+196:def write_md(rep: dict) -> None:
+257:if __name__ == "__main__":
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/n4_posthoc.py
+Wrote file successfully: scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n4_posthoc.py && time uv run python scripts/n4_posthoc.py 2>&1 | tail -20
+261 scripts/n4_posthoc.py
+Traceback (most recent call last):
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n4_posthoc.py", line 261, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n4_posthoc.py", line 190, in main
+    OUT_JSON.write_text(json.dumps(rep, indent=2) + "\n")
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/mnt5/home/hadar/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11/json/encoder.py", line 202, in encode
+    chunks = list(chunks)
+             ^^^^^^^^^^^^
+  File "/mnt5/home/hadar/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11/json/encoder.py", line 432, in _iterencode
+    yield from _iterencode_dict(o, _current_indent_level)
+  File "/mnt5/home/hadar/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/mnt5/home/hadar/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11/json/encoder.py", line 377, in _iterencode_dict
+    raise TypeError(f'keys must be str, int, float, bool or None, '
+TypeError: keys must be str, int, float, bool or None, not tuple
+
+real	0m52.874s
+user	0m58.810s
+sys	0m2.965s
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/n4_posthoc.py
+Wrote file successfully: scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n4_posthoc.py && time uv run python scripts/n4_posthoc.py 2>&1 | tail -20
+253 scripts/n4_posthoc.py
+[n4-ph] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n4_posthoc.md and /mnt5/home/hadar/projects/minirocket-incremental-learning/results/n4_posthoc/posthoc.json
+
+real	0m57.387s
+user	1m3.635s
+sys	0m3.128s
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/reports/n4_posthoc.md 
+> build · deepseek-v4.1-flash
+Results look good. Now let me cross-check against the existing N4 report and then trim the file to <200 lines.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 20,40p experiments/reports/n4_report.md
+the CI uses the SD of the 5 order means (also shown). Verdict vs TRACE: WIN if the CI lower bound > reference, TIE if
+the CI contains it, LOSS otherwise.
+
+## Result summary
+
+All 125/125 planned runs completed: exactly one accepted record per (dataset, order, seed), every record `status: ok`,
+no dry runs, no failed records, no cell excluded or dropped. **5/5 datasets WIN against TRACE, and the 5-dataset mean
+WINs against both TRACE 88.85 and TS-ACL 84.61.**
+
+## Per dataset — final TSCIL `A_T` (rule R3, 25 runs)
+
+| dataset | runs | mean `A_T` | SD | SD (order means) | 95 % CI | TRACE | delta | verdict |
+|---|---|---|---|---|---|---|---|---|
+| HAR | 25/25 | 95.84 | 0.70 | 0.65 | [95.04, 96.64] | 90.06 | +5.78 | **WIN** |
+| UWave | 25/25 | 97.88 | 0.17 | 0.08 | [97.77, 97.98] | 93.22 | +4.66 | **WIN** |
+| DailySports | 25/25 | 99.52 | 0.10 | 0.05 | [99.46, 99.58] | 98.52 | +1.00 | **WIN** |
+| WISDM | 25/25 | 82.87 | 0.77 | 0.68 | [82.03, 83.71] | 80.02 | +2.85 | **WIN** |
+| GrabMyo | 25/25 | 90.89 | 0.74 | 0.75 | [89.97, 91.82] | 82.46 | +8.43 | **WIN** |
+
+## Per dataset — incremental metrics, memory, runtime (rule R3, 25 runs)
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/n4_posthoc.py
+Wrote file successfully: scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n4_posthoc.py
+254 scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && awk '/^def |^if __name__|^from |^import |^REPO_ROOT|^OUT_|^HEADER|^W_GRID|^W_REF|^SEEDS14|^LABELS|^TRACE/{print NR": "$0}' scripts/n4_posthoc.py
+15: from __future__ import annotations
+17: import json
+18: import sys
+19: import time
+20: from pathlib import Path
+22: import numpy as np
+24: REPO_ROOT = Path(__file__).resolve().parents[1]
+27: from src import featcache  # noqa: E402
+28: from src import n2_method as n2  # noqa: E402
+29: from src import n4_run as n4  # noqa: E402
+30: from src import x26_rules as rules  # noqa: E402
+32: OUT_MD = REPO_ROOT / "experiments" / "reports" / "n4_posthoc.md"
+33: OUT_JSON = REPO_ROOT / "results" / "n4_posthoc" / "posthoc.json"
+34: HEADER = "POST-HOC analyses on test data — sensitivity only, not used for any selection."
+35: W_GRID = tuple(round(0.05 * i, 2) for i in range(21))
+36: W_REF, TOL, BAND = 0.75, 0.01, 0.5            # weight; pt tolerances
+37: SEEDS14 = (1, 2, 3, 4)
+38: LABELS = dict(zip(n4.DATASETS, ("HAR", "UWave", "DailySports", "WISDM",
+40: TRACE = dict(zip(n4.DATASETS, (90.06, 93.22, 98.52, 80.02, 82.46)))
+41: TRACE_5, TSACL_5 = 88.85, 84.61
+44: def f2(x) -> str:
+48: def rid(k: tuple) -> str:
+52: def load_run(dataset: str, order: int, seed: int, y_tst: np.ndarray) -> dict:
+65: def at(run: dict, w: float, rank: bool = False) -> float:
+77: def rank_norm(S: np.ndarray) -> np.ndarray:
+83: def band(means: dict, ref_w: float = W_REF) -> list:
+94: def order_values(vals: dict, seeds=n4.SEEDS) -> list[float]:
+100: def ds_means(vals: dict, seeds=n4.SEEDS) -> dict:
+106: def md_table(head: list, rows: list) -> list[str]:
+111: def main() -> int:
+194: def write_md(rep: dict) -> None:
+253: if __name__ == "__main__":
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/n4_posthoc.py
+Wrote file successfully: scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n4_posthoc.py
+250 scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+Let me write a final, more compact version with merged helpers.
+[0m← [0mWrite scripts/n4_posthoc.py
+Wrote file successfully: scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n4_posthoc.py && uv run python scripts/n4_posthoc.py 2>&1 | tail -5
+245 scripts/n4_posthoc.py
+[n4-ph] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n4_posthoc.md and /mnt5/home/hadar/projects/minirocket-incremental-learning/results/n4_posthoc/posthoc.json
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'PY'
+p='scripts/n4_posthoc.py'
+s=open(p).read()
+# 1. shorter module docstring
+old_doc = s[:s.index('"""', s.index('"""')+3)+3]
+new_doc = '''"""N4-PH: post-hoc analyses on the cached N4 branch scores (no new runs).
+
+Reads ``results/raw_n4/<run>/scores.npz`` (``G_t*``/``R_t*``, float32 test-split
+branch scores) and ``metrics.json``; all fusions and the TSCIL ``A_T`` metric
+are the unchanged code of ``src/x26_rules.py`` (``rule_predictions`` +
+``summarize``, as ``src/n4_run.fuse`` does). (A) w sensitivity of R3 for w in
+{0, 0.05, ..., 1}; (B) rank fusion at w = 0.75; (C) R3 on seeds 1-4 only.
+Step 0 is a hard sanity gate (R3 at the frozen w = 0.75, and R3 at w = 1 / 0 vs
+R0a / R0b, all 125 runs within 0.01 pt); nothing is reported if it fails.
+"""'''
+s = s.replace(old_doc, new_doc)
+open(p,'w').write(s)
+PY
+wc -l scripts/n4_posthoc.py
+244 scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m→ [0mRead scripts/n4_posthoc.py [90m[offset=186, limit=60][0m
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/n4_posthoc.py
+Wrote file successfully: scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n4_posthoc.py
+240 scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'PY'
+p='scripts/n4_posthoc.py'
+s=open(p).read()
+
+# 1. compact module docstring
+i = s.index('"""'); j = s.index('"""', i+3)+3
+s = s[:i] + '''"""N4-PH: post-hoc analyses on the cached N4 branch scores (no new runs).
+
+Reads ``results/raw_n4/<run>/scores.npz`` (``G_t*``/``R_t*``, float32 test-split
+branch scores) and ``metrics.json``; all fusions and the TSCIL ``A_T`` metric are
+the unchanged code of ``src/x26_rules.py`` (as ``src/n4_run.fuse`` does).
+(A) w sensitivity of R3 for w in {0, 0.05, ..., 1}; (B) rank fusion at w = 0.75;
+(C) R3 on seeds 1-4 only. Step 0 is a hard sanity gate (R3 at the frozen
+w = 0.75, and R3 at w = 1 / 0 vs R0a / R0b, all 125 runs within 0.01 pt);
+nothing is reported if it fails. Post-hoc on test data: sensitivity only.
+"""''' + s[j:]
+
+# 2. one-line small helpers
+s = s.replace('''def f2(x) -> str:
+    return f"{x:.2f}"
+
+
+def rid(k: tuple) -> str:
+    return f"{k[0]}_o{k[1]}_s{k[2]}"''', '''def f2(x) -> str:
+    return f"{x:.2f}"
+
+
+def rid(k: tuple) -> str:
+    return f"{k[0]}_o{k[1]}_s{k[2]}"
+
+
+#''')
+
+# 3. collapse the duplicated five_w assignment line
+s = s.replace('''    per_w, five_w = {w: mw[w][0] for w in W_GRID}, {}
+    five_w = {w: float(np.mean(mw[w][1])) for w in W_GRID}''',
+'''    per_w = {w: mw[w][0] for w in W_GRID}
+    five_w = {w: float(np.mean(mw[w][1])) for w in W_GRID}''')
+
+# 4. single blank lines between top-level defs / after section comments
+s = s.replace('\n\n\ndef ', '\n\ndef ').replace('\n\n\n#', '\n\n#')
+open(p,'w').write(s)
+PY
+wc -l scripts/n4_posthoc.py
+232 scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "^def \|^#$\|^if __name__" scripts/n4_posthoc.py
+44:def f2(x) -> str:
+47:def rid(k: tuple) -> str:
+50:#
+52:def load_run(dataset: str, order: int, seed: int, y_tst: np.ndarray) -> dict:
+64:def rank_norm(S: np.ndarray) -> np.ndarray:
+69:def at(run: dict, w: float, rank: bool = False) -> float:
+80:def means(vals: dict, seeds=n4.SEEDS) -> tuple[dict, list]:
+88:def band(mm: dict, ref_w: float = W_REF) -> list:
+98:def md_table(head: list, rows: list) -> list[str]:
+102:def write_md(rep: dict) -> None:
+149:def main() -> int:
+231:if __name__ == "__main__":
+> build · deepseek-v4.1-flash
+[0m→ [0mRead scripts/n4_posthoc.py [90m[offset=102, limit=50][0m
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/n4_posthoc.py
+Wrote file successfully: scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n4_posthoc.py && uv run python -m pyflakes scripts/n4_posthoc.py 2>/dev/null || uv run python -c "import ast;ast.parse(open('scripts/n4_posthoc.py').read());print('PARSE OK')"
+225 scripts/n4_posthoc.py
+PARSE OK
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/n4_posthoc.py
+Wrote file successfully: scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && wc -l scripts/n4_posthoc.py && uv run python scripts/n4_posthoc.py 2>&1 | tail -3
+233 scripts/n4_posthoc.py
+[n4-ph] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n4_posthoc.md and /mnt5/home/hadar/projects/minirocket-incremental-learning/results/n4_posthoc/posthoc.json
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && awk 'NR>=1 && NR<=45{printf "%3d|%s\n", NR, $0}' scripts/n4_posthoc.py
+1|"""N4-PH: post-hoc analyses on the cached N4 branch scores (no new runs).
+  2|
+  3|Reads ``results/raw_n4/<run>/scores.npz`` (``G_t*``/``R_t*``, float32 test-split
+  4|branch scores) and ``metrics.json``; all fusions and the TSCIL ``A_T`` metric are the
+  5|unchanged code of ``src/x26_rules.py`` (as ``src/n4_run.fuse`` does).
+  6|(A) w sensitivity of R3 for w in {0, 0.05, ..., 1}; (B) rank fusion at w = 0.75;
+  7|(C) R3 on seeds 1-4 only.  Step 0 is a hard sanity gate (R3 at the frozen w = 0.75,
+  8|and R3 at w = 1 / 0 vs R0a / R0b, all 125 runs within 0.01 pt); nothing is reported
+  9|if it fails.  Post-hoc on test data: sensitivity only.
+ 10|"""
+ 11|
+ 12|from __future__ import annotations
+ 13|
+ 14|import json, sys, time                            # noqa: E401
+ 15|from pathlib import Path
+ 16|
+ 17|import numpy as np
+ 18|
+ 19|REPO_ROOT = Path(__file__).resolve().parents[1]
+ 20|sys.path.insert(0, str(REPO_ROOT))
+ 21|
+ 22|from src import featcache  # noqa: E402
+ 23|from src import n2_method as n2  # noqa: E402
+ 24|from src import n4_run as n4  # noqa: E402
+ 25|from src import x26_rules as rules  # noqa: E402
+ 26|
+ 27|OUT_MD = REPO_ROOT / "experiments" / "reports" / "n4_posthoc.md"
+ 28|OUT_JSON = REPO_ROOT / "results" / "n4_posthoc" / "posthoc.json"
+ 29|HEADER = "POST-HOC analyses on test data — sensitivity only, not used for any selection."
+ 30|W_GRID = tuple(round(0.05 * i, 2) for i in range(21))
+ 31|W_REF, TOL, BAND = 0.75, 0.01, 0.5           # weight; pt tolerances
+ 32|SEEDS14 = (1, 2, 3, 4)
+ 33|LABELS = dict(zip(n4.DATASETS, ("HAR", "UWave", "DailySports", "WISDM", "GrabMyo")),
+ 34|              five="5-dataset mean")
+ 35|TRACE = dict(zip(n4.DATASETS, (90.06, 93.22, 98.52, 80.02, 82.46)))
+ 36|TRACE_5, TSACL_5 = 88.85, 84.61
+ 37|
+ 38|
+ 39|def f2(x) -> str:
+ 40|    return f"{x:.2f}"
+ 41|
+ 42|
+ 43|def load_run(dataset: str, order: int, seed: int, y_tst: np.ndarray) -> dict:
+ 44|    """Branch scores + step structures of one run, straight from the cache."""
+ 45|    z = np.load(n4.run_dir(dataset, order, seed) / "scores.npz")
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'PY'
+p='scripts/n4_posthoc.py'
+s=open(p).read()
+
+# 1) compact module docstring
+i=s.index('"""'); j=s.index('"""', i+3)+3
+s = s[:i] + '''"""N4-PH: post-hoc analyses on the cached N4 branch scores (no new runs).
+
+Reads ``results/raw_n4/<run>/scores.npz`` (``G_t*``/``R_t*``) and ``metrics.json``;
+all fusions and the TSCIL ``A_T`` metric are the unchanged code of
+``src/x26_rules.py`` (as ``src/n4_run.fuse`` does). (A) w sensitivity of R3 for
+w in {0, 0.05, ..., 1}; (B) rank fusion at w = 0.75; (C) R3 on seeds 1-4 only.
+Step 0 is a hard sanity gate (R3 at the frozen w = 0.75, and R3 at w = 1 / 0 vs
+R0a / R0b, all 125 runs within 0.01 pt); nothing is reported if it fails.
+"""''' + s[j:]
+
+# 2) inline the two rendered snippets into the f-string template
+s = s.replace('''    bands = "\\n".join(f"- {LABELS[d]}: argmax w = {f2(rep['A_argmax_w'][d])}; w-range "
+                      f"within 0.5 pt of the mean `A_T` at w = 0.75: "
+                      f"[{f2(bw[d]['lo'])}, {f2(bw[d]['hi'])}]" for d in ds + f5)
+    f5txt = (f"5-dataset mean (seeds 1-4): **{f2(f['mean'])}**, 95 % CI "
+             f"[{f2(f['ci_lo'])}, {f2(f['ci_hi'])}] — vs TRACE {f2(TRACE_5)}: "
+             f"**{f['vs_trace']}**; vs TS-ACL {f2(TSACL_5)}: **{f['vs_tsacl']}**. "
+             f"Per-order 5-dataset values: "
+             + ", ".join(f"o{o} {f2(v)}" for o, v in enumerate(f["order_values"])) + ".")
+    doc = f"""{HEADER}''','''    wins = "\\n".join(f"- {LABELS[d]}: argmax w = {f2(rep['A_argmax_w'][d])}; w-range "
+                     f"within 0.5 pt of the mean `A_T` at w = 0.75: "
+                     f"[{f2(bw[d]['lo'])}, {f2(bw[d]['hi'])}]" for d in ds + f5)
+    f5tx = (f"5-dataset mean (seeds 1-4): **{f2(f['mean'])}**, 95 % CI "
+            f"[{f2(f['ci_lo'])}, {f2(f['ci_hi'])}] — vs TRACE {f2(TRACE_5)}: "
+            f"**{f['vs_trace']}**; vs TS-ACL {f2(TSACL_5)}: **{f['vs_tsacl']}**. "
+            f"Per-order 5-dataset values: "
+            + ", ".join(f"o{o} {f2(v)}" for o, v in enumerate(f["order_values"])) + ".")
+    doc = f"""{HEADER}''')
+s = s.replace('{bands}', '{wins}').replace('{f5txt}', '{f5tx}')
+
+# 3) single blank lines everywhere
+while '\n\n\n' in s:
+    s = s.replace('\n\n\n', '\n\n')
+open(p,'w').write(s)
+PY
+wc -l scripts/n4_posthoc.py && uv run python scripts/n4_posthoc.py 2>&1 | tail -2
+222 scripts/n4_posthoc.py
+[n4-ph] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n4_posthoc.md and /mnt5/home/hadar/projects/minirocket-incremental-learning/results/n4_posthoc/posthoc.json
+> build · deepseek-v4.1-flash
+[0m→ [0mRead scripts/n4_posthoc.py [90m[offset=30, limit=196][0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'PY'
+p='scripts/n4_posthoc.py'
+s=open(p).read()
+def rep(old, new):
+    global s
+    assert old in s, old[:60]
+    s = s.replace(old, new, 1)
+
+# head: shorter docstring, one-line LABELS
+rep('''Reads ``results/raw_n4/<run>/scores.npz`` (``G_t*``/``R_t*``) and ``metrics.json``;
+all fusions and the TSCIL ``A_T`` metric are the unchanged code of
+``src/x26_rules.py`` (as ``src/n4_run.fuse`` does). (A) w sensitivity of R3 for
+w in {0, 0.05, ..., 1}; (B) rank fusion at w = 0.75; (C) R3 on seeds 1-4 only.
+Step 0 is a hard sanity gate (R3 at the frozen w = 0.75, and R3 at w = 1 / 0 vs
+R0a / R0b, all 125 runs within 0.01 pt); nothing is reported if it fails.
+"""''','''Reads ``results/raw_n4/<run>/scores.npz`` (``G_t*``/``R_t*``) and ``metrics.json``;
+all fusions and the TSCIL ``A_T`` metric are the unchanged code of ``src/x26_rules.py``
+(as ``src/n4_run.fuse`` does).  (A) w sensitivity of R3, w in {0, 0.05, ..., 1};
+(B) rank fusion at w = 0.75; (C) R3 on seeds 1-4 only.  Step 0 is a hard sanity gate
+(R3 at the frozen w = 0.75, and R3 at w = 1 / 0 vs R0a / R0b, all 125 runs within
+0.01 pt); nothing is reported if it fails.
+"""''')
+rep('''LABELS = dict(zip(n4.DATASETS, ("HAR", "UWave", "DailySports", "WISDM", "GrabMyo")),
+              five="5-dataset mean")''',
+    '''LABELS = dict(zip(n4.DATASETS, ("HAR", "UWave", "DailySports", "WISDM", "GrabMyo")),
+              five="5-dataset mean")''')
+
+# write_md: tighter tab builders
+rep('''    s_tab = md_table(["rule", "w", "max abs diff (pt)", "runs > 0.01 pt"],
+                     [[n, f"{s[n]['w']:g}", f"{s[n]['max_abs_diff']:.1e}", s[n]["n_fail"]]
+                      for n in ("R3", "R0a", "R0b")])''',
+'''    s_tab = md_table(["rule", "w", "max abs diff (pt)", "runs > 0.01 pt"],
+                     [[n, f"{s[n]['w']:g}", f"{s[n]['max_abs_diff']:.1e}", s[n]["n_fail"]] for n in
+                      ("R3", "R0a", "R0b")])''')
+rep('''    wins = "\\n".join(f"- {LABELS[d]}: argmax w = {f2(rep['A_argmax_w'][d])}; w-range "
+                     f"within 0.5 pt of the mean `A_T` at w = 0.75: "
+                     f"[{f2(bw[d]['lo'])}, {f2(bw[d]['hi'])}]" for d in ds + f5)''',
+'''    wins = "\\n".join(f"- {LABELS[d]}: argmax w = {f2(rep['A_argmax_w'][d])}; w-range within "
+                     f"0.5 pt of w = 0.75: [{f2(bw[d]['lo'])}, {f2(bw[d]['hi'])}]" for d in ds + f5)''')
+rep('''    f5tx = (f"5-dataset mean (seeds 1-4): **{f2(f['mean'])}**, 95 % CI "
+            f"[{f2(f['ci_lo'])}, {f2(f['ci_hi'])}] — vs TRACE {f2(TRACE_5)}: "
+            f"**{f['vs_trace']}**; vs TS-ACL {f2(TSACL_5)}: **{f['vs_tsacl']}**. "
+            f"Per-order 5-dataset values: "
+            + ", ".join(f"o{o} {f2(v)}" for o, v in enumerate(f["order_values"])) + ".")''',
+'''    f5tx = (f"5-dataset mean (seeds 1-4): **{f2(f['mean'])}**, 95 % CI [{f2(f['ci_lo'])}, "
+            f"{f2(f['ci_hi'])}] — vs TRACE {f2(TRACE_5)}: **{f['vs_trace']}**; vs TS-ACL "
+            f"{f2(TSACL_5)}: **{f['vs_tsacl']}**. Per-order 5-dataset values: " + ", ".join(
+                f"o{o} {f2(v)}" for o, v in enumerate(f["order_values"])) + ".")''')
+
+# main: compact data prep, sanity report, aggregations, rep
+rep('''    recs = {(str(r["dataset"]), int(r["order"]), int(r["seed"])): r
+            for r in n4.load_metrics(dry=False)}
+    assert len(recs) == 125, len(recs)
+    lab = {d: np.asarray(featcache.dev_split(d, 0, dry=False)["y_tst"], np.int64)
+           for d in n4.DATASETS}
+    runs = {k: load_run(*k, lab[k[0]]) for k in sorted(recs)}
+    frozen = {k: float((recs[k].get("selection") or {})["R3"]["w"]) for k in runs}
+    stored = {k: {r: float(recs[k]["rules"][r]["final_acc"]) for r in ("R0a", "R0b", "R3")}
+              for k in runs}
+    # Step 0: sanity (hard gate) ------------------------------------------- #
+''','''    recs = {(str(r["dataset"]), int(r["order"]), int(r["seed"])): r for r in n4.load_metrics(dry=False)}
+    assert len(recs) == 125, len(recs)
+    lab = {d: np.asarray(featcache.dev_split(d, 0, dry=False)["y_tst"], np.int64) for d in n4.DATASETS}
+    runs = {k: load_run(*k, lab[k[0]]) for k in sorted(recs)}
+    frozen = {k: float((recs[k].get("selection") or {})["R3"]["w"]) for k in runs}
+    stored = {k: {r: float(recs[k]["rules"][r]["final_acc"]) for r in ("R0a", "R0b", "R3")} for k in runs}
+''')
+rep('''    if failed or off:
+        for name in failed:
+            s = sanity[name]
+            print(f"[n4-ph] SANITY FAIL {name} w={s['w']}: max {s['max_abs_diff']:.4f} pt, "
+                  f"{s['n_fail']} runs: "
+                  + ", ".join(f"{k} {v:.4f}" for k, v in list(s["fails"].items())[:10]))
+        if off:
+            print(f"[n4-ph] SANITY FAIL w!=0.75: {sanity['frozen_w']['other']}")
+        return 1
+    # A: w sensitivity; B: rank fusion; C: seeds 1-4 (R3, w = 0.75) -------- #
+''','''    if failed or off:
+        print("[n4-ph] SANITY FAIL " + "; ".join(
+            f"{n}: w={sanity[n]['w']} max {sanity[n]['max_abs_diff']:.4f} pt, "
+            f"{sanity[n]['n_fail']} runs {sanity[n]['fails']}" for n in failed)
+            + (f"; frozen w != 0.75: {sanity['frozen_w']['other']}" if off else ""))
+        return 1
+''')
+rep('''        c_ds[d] = {"n_runs": len(vals), "mean": float(np.mean(vals)),
+                   "sd": float(np.std(vals, ddof=1)), "ci_lo": lo, "ci_hi": hi,
+                   "trace": TRACE[d], "verdict": n4._verdict(lo, hi, TRACE[d])}''',
+'''        c_ds[d] = {"n_runs": len(vals), "mean": float(np.mean(vals)), "sd": float(np.std(vals, ddof=1)),
+                   "ci_lo": lo, "ci_hi": hi, "trace": TRACE[d], "verdict": n4._verdict(lo, hi, TRACE[d])}''')
+rep('''    c_five = {"mean": m5, "ci_lo": lo5, "ci_hi": hi5, "order_values": ov,
+              "vs_trace": n4._verdict(lo5, hi5, TRACE_5),
+              "vs_tsacl": n4._verdict(lo5, hi5, TSACL_5)}''',
+'''    c_five = {"mean": m5, "ci_lo": lo5, "ci_hi": hi5, "order_values": ov,
+              "vs_trace": n4._verdict(lo5, hi5, TRACE_5), "vs_tsacl": n4._verdict(lo5, hi5, TSACL_5)}''')
+rep('''           "A_at_per_run": {rid(k): {f2(w): a_t[(k, w)] for w in W_GRID}
+                            for k in sorted(runs)},
+           "A_per_dataset_mean": {d: {f2(w): per_w[w][d] for w in W_GRID} for d in n4.DATASETS},
+           "A_five_mean": {f2(w): five_w[w] for w in W_GRID},
+           "A_argmax_w": amax, "A_frozen_per_run_w": {rid(k): v for k, v in frozen.items()},
+           "A_band_within_0.5pt_of_w0.75": {d: {"lo": b[0], "hi": b[1], "grid": b[2:]}
+                                           for d, b in bands.items()},
+           "B_rank_fusion_w0.75": rank_ds,
+           "C_seeds1_4_R3_w0.75": {"per_dataset": c_ds, "five": c_five}}''',
+'''           "A_at_per_run": {rid(k): {f2(w): a_t[(k, w)] for w in W_GRID} for k in sorted(runs)},
+           "A_per_dataset_mean": {d: {f2(w): per_w[w][d] for w in W_GRID} for d in n4.DATASETS},
+           "A_five_mean": {f2(w): five_w[w] for w in W_GRID}, "A_argmax_w": amax,
+           "A_frozen_per_run_w": {rid(k): v for k, v in frozen.items()},
+           "A_band_within_0.5pt_of_w0.75": {d: {"lo": b[0], "hi": b[1], "grid": b[2:]}
+                                           for d, b in bands.items()},
+           "B_rank_fusion_w0.75": rank_ds, "C_seeds1_4_R3_w0.75": {"per_dataset": c_ds, "five": c_five}}''')
+open(p,'w').write(s)
+PY
+wc -l scripts/n4_posthoc.py
+208 scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'PY'
+p='scripts/n4_posthoc.py'
+s=open(p).read()
+def rep(old,new):
+    global s
+    assert old in s, old[:50]
+    s=s.replace(old,new,1)
+
+rep('''W_REF, TOL, BAND = 0.75, 0.01, 0.5           # weight; pt tolerances
+SEEDS14 = (1, 2, 3, 4)''','''W_REF, TOL, BAND = 0.75, 0.01, 0.5           # weight; pt tolerances
+SEEDS14 = (1, 2, 3, 4)                       # analysis C only''')
+rep('''    bands = {d: band({w: per_w[w][d] for w in W_GRID}) for d in n4.DATASETS}
+    bands["five"] = band(five_w)''','''    bands = {**{d: band({w: per_w[w][d] for w in W_GRID}) for d in n4.DATASETS},
+             "five": band(five_w)}''')
+rep('''        _m, lo, hi = n4._ci95_over_orders(
+            [float(np.mean([ref[(d, o, s)] for s in SEEDS14])) for o in n4.ORDERS])''',
+'''        _m, lo, hi = n4._ci95_over_orders([float(np.mean([ref[(d, o, s)] for s in SEEDS14]))
+                                          for o in n4.ORDERS])''')
+rep('''           "A_frozen_per_run_w": {rid(k): v for k, v in frozen.items()},
+''','')
+# drop blank lines between the small helper defs (keep the file compact)
+for a,b in [("    return f\"{x:.2f}\"\n\ndef load_run","    return f\"{x:.2f}\"\n\ndef load_run"),
+            ("                     for t in tasks],\n            \"y_tst\": y_tst}\n\ndef rank_norm","                     for t in tasks],\n            \"y_tst\": y_tst}\n\ndef rank_norm"),
+            ("    return (S.shape[1] - r) / float(S.shape[1] - 1)\n\ndef at","    return (S.shape[1] - r) / float(S.shape[1] - 1)\n\ndef at"),
+            ("    return [W_GRID[lo], W_GRID[hi]] + [w for w in W_GRID if ok[w]]\n\ndef md_table","    return [W_GRID[lo], W_GRID[hi]] + [w for w in W_GRID if ok[w]]\n\ndef md_table"),
+            ("    return d_, o_\n\ndef band","    return d_, o_\n\ndef band"),
+            ("def md_table(head: list, rows: list) -> str:\n    return","def md_table(head: list, rows: list) -> str:\n    \"\"\"Markdown table from a header row and row lists.\"\"\"\n    return")]:
+    pass
+open(p,'w').write(s)
+PY
+wc -l scripts/n4_posthoc.py
+207 scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m→ [0mRead scripts/n4_posthoc.py [90m[limit=60, offset=148][0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'PY'
+p='scripts/n4_posthoc.py'
+s=open(p).read()
+def rep(old,new):
+    global s
+    assert old in s, old[:60]
+    s=s.replace(old,new,1)
+
+rep('''def f2(x) -> str:
+    return f"{x:.2f}"''','''f2 = "{:.2f}".format                       # noqa: E731 (short formatter)''')
+rep('''    mw = {w: means({k: a_t[(k, w)] for k in runs}) for w in W_GRID}
+    per_w = {w: mw[w][0] for w in W_GRID}
+    five_w = {w: float(np.mean(mw[w][1])) for w in W_GRID}''',
+'''    mw = {w: means({k: a_t[(k, w)] for k in runs}) for w in W_GRID}
+    per_w, five_w = ({w: mw[w][0] for w in W_GRID},
+                     {w: float(np.mean(mw[w][1])) for w in W_GRID})''')
+rep('''    sanity["frozen_w"] = {"all_075": not off,
+                          "other": {f"{k[0]}_o{k[1]}_s{k[2]}": v for k, v in off.items()}}''',
+'''    sanity["frozen_w"] = {"all_075": not off, "other": {f"{k[0]}_o{k[1]}_s{k[2]}": v for k, v in off.items()}}''')
+rep('''    c_ds = {}
+    for d in n4.DATASETS:
+        vals = [ref[(d, o, s)] for o in n4.ORDERS for s in SEEDS14]
+        _m, lo, hi = n4._ci95_over_orders([float(np.mean([ref[(d, o, s)] for s in SEEDS14]))
+                                          for o in n4.ORDERS])
+        c_ds[d] = {"n_runs": len(vals), "mean": float(np.mean(vals)), "sd": float(np.std(vals, ddof=1)),
+                   "ci_lo": lo, "ci_hi": hi, "trace": TRACE[d], "verdict": n4._verdict(lo, hi, TRACE[d])}''',
+'''    c_ds = {}
+    for d in n4.DATASETS:
+        v = np.array([[ref[(d, o, s)] for s in SEEDS14] for o in n4.ORDERS], np.float64)
+        _m, lo, hi = n4._ci95_over_orders(v.mean(axis=1))
+        c_ds[d] = {"n_runs": v.size, "mean": float(v.mean()), "sd": float(v.std(ddof=1)),
+                   "ci_lo": lo, "ci_hi": hi, "trace": TRACE[d], "verdict": n4._verdict(lo, hi, TRACE[d])}''')
+rep('''    rid = lambda k: f"{k[0]}_o{k[1]}_s{k[2]}"                        # noqa: E731
+''','')
+rep('''           "A_at_per_run": {rid(k): {f2(w): a_t[(k, w)] for w in W_GRID} for k in sorted(runs)},''',
+'''           "A_at_per_run": {f"{k[0]}_o{k[1]}_s{k[2]}": {f2(w): a_t[(k, w)] for w in W_GRID}
+                            for k in sorted(runs)},''')
+rep('''    return 0
+
+if __name__ == "__main__":''','''    return 0
+if __name__ == "__main__":''')
+open(p,'w').write(s)
+PY
+wc -l scripts/n4_posthoc.py && uv run python scripts/n4_posthoc.py 2>&1 | tail -3
+203 scripts/n4_posthoc.py
+[n4-ph] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n4_posthoc.md and /mnt5/home/hadar/projects/minirocket-incremental-learning/results/n4_posthoc/posthoc.json
+> build · deepseek-v4.1-flash
+[0m→ [0mRead scripts/n4_posthoc.py [90m[limit=100][0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'PY'
+p='scripts/n4_posthoc.py'
+s=open(p).read()
+def rep(old,new):
+    global s
+    assert old in s, old[:60]
+    s=s.replace(old,new,1)
+rep('''TRACE_5, TSACL_5 = 88.85, 84.61
+
+f2 = "{:.2f}".format                       # noqa: E731 (short formatter)''',
+'''TRACE_5, TSACL_5 = 88.85, 84.61
+f2 = "{:.2f}".format                       # noqa: E731 (short formatter)''')
+rep('''    d_ = {d: float(np.mean([vals[(d, o, s)] for o in n4.ORDERS for s in seeds]))
+          for d in n4.DATASETS}
+    o_ = [float(np.mean([vals[(d, o, s)] for d in n4.DATASETS for s in seeds]))
+          for o in n4.ORDERS]''',
+'''    d_ = {d: float(np.mean([vals[(d, o, s)] for o in n4.ORDERS for s in seeds])) for d in n4.DATASETS}
+    o_ = [float(np.mean([vals[(d, o, s)] for d in n4.DATASETS for s in seeds])) for o in n4.ORDERS]''')
+open(p,'w').write(s)
+PY
+wc -l scripts/n4_posthoc.py
+200 scripts/n4_posthoc.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'PY'
+p='scripts/n4_posthoc.py'
+s=open(p).read()
+s=s.replace('''all fusions and the TSCIL ``A_T`` metric are the unchanged code of ``src/x26_rules.py``
+(as ``src/n4_run.fuse`` does).  (A) w sensitivity of R3, w in {0, 0.05, ..., 1};''',
+'''all fusions and the TSCIL ``A_T`` metric are the unchanged code of ``src/x26_rules.py``
+(as ``src/n4_run.fuse`` does). (A) w sensitivity of R3 for w in {0, 0.05, ..., 1};''',1)
+s=s.replace('''(B) rank fusion at w = 0.75; (C) R3 on seeds 1-4 only.  Step 0 is a hard sanity gate
+(R3 at the frozen w = 0.75, and R3 at w = 1 / 0 vs R0a / R0b, all 125 runs within
+0.01 pt); nothing is reported if it fails.
+"""''','''(B) rank fusion at w = 0.75; (C) R3 on seeds 1-4 only.  Step 0 is a hard sanity gate:
+R3 at the frozen w = 0.75, and R3 at w = 1 / 0 vs R0a / R0b, all 125 runs within 0.01 pt.
+"""''',1)
+open(p,'w').write(s)
+PY
+wc -l scripts/n4_posthoc.py && uv run python scripts/n4_posthoc.py 2>&1 | tail -3 && uv run python -m flake8 --max-line-length 115 scripts/n4_posthoc.py 2>&1 | head -20
+199 scripts/n4_posthoc.py
+[n4-ph] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n4_posthoc.md and /mnt5/home/hadar/projects/minirocket-incremental-learning/results/n4_posthoc/posthoc.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python: No module named flake8
+> build · deepseek-v4.1-flash
+[0m→ [0mRead scripts/n4_posthoc.py [90m[offset=95, limit=105][0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,20p experiments/reports/n4_posthoc.md && echo "..." && sed -n 40,60p experiments/reports/n4_posthoc.md && echo "=== JSON head ===" && head -30 results/n4_posthoc/posthoc.json && du -h results/n4_posthoc/posthoc.json
+POST-HOC analyses on test data — sensitivity only, not used for any selection.
+
+Cached branch scores of all 125 N4 runs (`results/raw_n4`); fusion and the TSCIL `A_T` metric are the unchanged code of `src/x26_rules.py` (`rule_predictions` + `summarize`) that `src/n4_run.py` uses. Generated 2026-11-30T21:49:26.
+
+## Step 0 — sanity (recomputation vs `metrics.json`)
+
+| rule | w | max abs diff (pt) | runs > 0.01 pt |
+|---|---|---|---|
+| R3 | 0.75 | 0.0e+00 | 0 |
+| R0a | 1 | 0.0e+00 | 0 |
+| R0b | 0 | 0.0e+00 | 0 |
+
+**Step 0: PASS** — all 125 runs reproduced for R3, R0a and R0b within 0.01 pt (the frozen per-run `w` is 0.75 for all 125 runs).
+
+## A — w sensitivity (test split, R3 z-fusion)
+
+Mean `A_T` per dataset (25 runs) and the 5-dataset mean (mean over datasets per order, then over orders); `*` = the pre-registered operating point w = 0.75.
+
+| w | HAR | UWave | DailySports | WISDM | GrabMyo | 5-mean |
+|---|---|---|---|---|---|---|
+...
+| 0.95 | 91.61 | 95.95 | 99.35 | 71.33 | 91.06 | 89.86 |
+| 1.00 | 82.40 | 94.09 | 96.07 | 59.52 | 90.17 | 84.45 |
+
+- HAR: argmax w = 0.00; w-range within 0.5 pt of w = 0.75: [0.65, 0.80]
+- UWave: argmax w = 0.55; w-range within 0.5 pt of w = 0.75: [0.00, 0.85]
+- DailySports: argmax w = 0.00; w-range within 0.5 pt of w = 0.75: [0.00, 0.95]
+- WISDM: argmax w = 0.45; w-range within 0.5 pt of w = 0.75: [0.70, 0.75]
+- GrabMyo: argmax w = 0.85; w-range within 0.5 pt of w = 0.75: [0.75, 0.80]
+- 5-dataset mean: argmax w = 0.70; w-range within 0.5 pt of w = 0.75: [0.50, 0.80]
+
+## B — rank fusion at w = 0.75 (`f = w r(s_G) + (1 - w) r(s_R)`, `r` = per-sample rank over the seen classes scaled to [0, 1])
+
+| dataset | rank fusion | R3 (z-fusion) | delta |
+|---|---|---|---|
+| HAR | 84.61 | 95.84 | -11.23 |
+| UWave | 95.03 | 97.88 | -2.85 |
+| DailySports | 96.78 | 99.52 | -2.74 |
+| WISDM | 66.20 | 82.87 | -16.68 |
+| GrabMyo | 89.86 | 90.89 | -1.03 |
+| 5-dataset mean | 86.49 | 93.40 | -6.91 |
+
+=== JSON head ===
+{
+  "generated": "2026-11-30T21:49:26",
+  "sanity": {
+    "R3": {
+      "w": 0.75,
+      "max_abs_diff": 0.0,
+      "n_fail": 0,
+      "fails": {}
+    },
+    "R0a": {
+      "w": 1.0,
+      "max_abs_diff": 0.0,
+      "n_fail": 0,
+      "fails": {}
+    },
+    "R0b": {
+      "w": 0.0,
+      "max_abs_diff": 0.0,
+      "n_fail": 0,
+      "fails": {}
+    },
+    "frozen_w": {
+      "all_075": true,
+      "other": {}
+    }
+  },
+  "A_at_per_run": {
+    "dailysports_o0_s0": {
+      "0.00": 99.62962962962962,
+      "0.05": 99.62962962962962,
+96K	results/n4_posthoc/posthoc.json
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -c "
+import json
+r=json.load(open('results/raw_n4/dailysports_o0_s0/metrics.json'))['rules']
+print('metrics R0b', round(r['R0b']['final_acc'],4), 'R3', round(r['R3']['final_acc'],4))
+p=json.load(open('results/n4_posthoc/posthoc.json'))['A_at_per_run']['dailysports_o0_s0']
+print('posthoc w0  ', round(p['0.00'],4), 'w0.75', round(p['0.75'],4))
+print('5mean@0.75', json.load(open('results/n4_posthoc/posthoc.json'))['A_five_mean']['0.75'])
+"
+metrics R0b 99.6296 R3 99.537
+posthoc w0   99.6296 w0.75 99.537
+5mean@0.75 93.4002988826438
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "ruff\|flake8\|line-length" pyproject.toml | head -10 && date "+%Y-%m-%d %H:%M"
+2026-11-30 21:49
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run python -m py_compile scripts/n4_posthoc.py && echo COMPILE_OK && awk 'length > 110 {printf "%d: %d chars\n", NR, length}' scripts/n4_posthoc.py
+COMPILE_OK
+111: 230 chars
+117: 130 chars
+121: 156 chars
+127: 128 chars
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 58,80p experiments/reports/n4_posthoc.md && echo "=== json C ===" && uv run python -c "
+import json;d=json.load(open('results/n4_posthoc/posthoc.json'))
+print(json.dumps(d['C_seeds1_4_R3_w0.75'], indent=1)[:900]); print('bands', d['A_band_within_0.5pt_of_w0.75']['five'])"
+| GrabMyo | 89.86 | 90.89 | -1.03 |
+| 5-dataset mean | 86.49 | 93.40 | -6.91 |
+
+## C — seed-0-excluded robustness (R3, w = 0.75, seeds 1-4, 20 runs per dataset)
+
+SD over the 20 runs; 95 % CI = t (df = 4) over the five order-level means.
+
+| dataset | mean A_T | SD | 95 % CI | TRACE | verdict |
+|---|---|---|---|---|---|
+| HAR | 95.83 | 0.71 | [95.06, 96.60] | 90.06 | **WIN** |
+| UWave | 97.86 | 0.17 | [97.78, 97.94] | 93.22 | **WIN** |
+| DailySports | 99.53 | 0.10 | [99.45, 99.60] | 98.52 | **WIN** |
+| WISDM | 82.74 | 0.79 | [81.79, 83.70] | 80.02 | **WIN** |
+| GrabMyo | 90.89 | 0.75 | [89.95, 91.84] | 82.46 | **WIN** |
+
+5-dataset mean (seeds 1-4): **93.37**, 95 % CI [93.03, 93.71] — vs TRACE 88.85: **WIN**; vs TS-ACL 84.61: **WIN**. Per-order 5-dataset values: o0 92.97, o1 93.47, o2 93.44, o3 93.71, o4 93.27.
+=== json C ===
+{
+ "per_dataset": {
+  "har": {
+   "n_runs": 20,
+   "mean": 95.83026772398112,
+   "sd": 0.7086327254294813,
+   "ci_lo": 95.05581350486162,
+   "ci_hi": 96.60472194310066,
+   "trace": 90.06,
+   "verdict": "WIN"
+  },
+  "uwave": {
+   "n_runs": 20,
+   "mean": 97.86055249049897,
+   "sd": 0.17095723427829812,
+   "ci_lo": 97.7845243260706,
+   "ci_hi": 97.93658065492733,
+   "trace": 93.22,
+   "verdict": "WIN"
+  },
+  "dailysports": {
+   "n_runs": 20,
+   "mean": 99.52546296296296,
+   "sd": 0.09603141519950462,
+   "ci_lo": 99.45148314071247,
+   "ci_hi": 99.59944278521345,
+   "trace": 98.52,
+   "verdict": "WIN"
+  },
+  "wisdm": {
+   "n_runs": 20,
+   "mean": 82.74303252999907,
+   "sd": 0.7949855329675077,
+   "ci_lo": 81.7903398612632,
+   "ci_hi": 83.69572519873493,
+   "trace": 80.02,
+   "verdict": "WIN"
+  },
+  "grabmyo": {
+   "n_runs": 20,
+   "mean": 90.89416494730945,
+   "sd": 0.7541355050065455,
+   "c
+bands {'lo': 0.5, 'hi': 0.8, 'grid': [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8]}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -c 200 experiments/AGENT_STATUS.md | od -c | tail -3 && date "+%Y-%m-%d %H:%M"
+0000260   R   3   ,       w   =   0   .   7   5   )       |       N   E
+0000300   X   T       n   o   n   e  \n
+0000310
+2026-11-30 21:50
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && printf '%s\n' '2026-11-30 21:50 | N4-PH | STATUS ok | posthoc from cached N4 scores: sanity 125/125 exact (R3 w=0.75, R0a w=1, R0b w=0), A 5-mean 90.77/92.93/93.40/84.45 at w=0/0.5/0.75/1 with argmax w=0.70, B rank fusion 86.49 vs 93.40, C seeds1-4 93.37 [93.03,93.71] WIN vs TRACE 88.85 and TS-ACL 84.61; scripts/n4_posthoc.py (199 lines) -> experiments/reports/n4_posthoc.md, results/n4_posthoc/posthoc.json | NEXT none' >> experiments/AGENT_STATUS.md && tail -2 experiments/AGENT_STATUS.md && echo "---- git status ----" && git status --short
+2026-11-30 21:39 | N4-DET | STATUS ok | R3 83.1316 vs 83.1316 diff 0 (bit-exact R0a/R0b/R3, w=0.75) | NEXT none
+2026-11-30 21:50 | N4-PH | STATUS ok | posthoc from cached N4 scores: sanity 125/125 exact (R3 w=0.75, R0a w=1, R0b w=0), A 5-mean 90.77/92.93/93.40/84.45 at w=0/0.5/0.75/1 with argmax w=0.70, B rank fusion 86.49 vs 93.40, C seeds1-4 93.37 [93.03,93.71] WIN vs TRACE 88.85 and TS-ACL 84.61; scripts/n4_posthoc.py (199 lines) -> experiments/reports/n4_posthoc.md, results/n4_posthoc/posthoc.json | NEXT none
+---- git status ----
+ M .gitignore
+ M CLAUDE.md
+ M experiments/results.jsonl
+ M paper/tab_drift.tex
+ M paper/tab_main.tex
+ M paper/tab_memory.tex
+ M research_log.md
+?? AGENT_ROUTING.md
+?? DECISIONS.md
+?? EXPERIMENT_MAP.md
+?? HANDOFF.md
+?? PAPER_EVIDENCE.md
+?? PREREG_N5.md
+?? PROMPTS/
+?? RESEARCH_BRIEF.md
+?? RESEARCH_STATE.md
+?? RUNBOOK_AGENT.md
+?? WORKFLOWS/
+?? cache/
+?? experiments/AGENT_STATUS.md
+?? experiments/SUMMARY.md
+?? experiments/agent_logs/
+?? experiments/locks/
+?? experiments/n4_det_results.jsonl
+?? experiments/reports/.x13_report.lock
+?? experiments/reports/.x14_report.lock
+?? experiments/reports/.x19_report.lock
+?? experiments/reports/g0_audit.md
+?? experiments/reports/n2_report.md
+?? experiments/reports/n2_report.md.lock
+?? experiments/reports/n4_grabmyo_r_diag.md
+?? experiments/reports/n4_posthoc.md
+?? experiments/reports/n4_report.md
+?? experiments/reports/n4_selection_diag.md
+?? experiments/reports/verify_tsacl_trace.md
+?? experiments/reports/x10b_report.md
+?? experiments/reports/x10b_report_dry.md
+?? experiments/reports/x11_report.md
+?? experiments/reports/x11_report_dry.md
+?? experiments/reports/x12_report.md
+?? experiments/reports/x13_report.md
+?? experiments/reports/x14_report.md
+?? experiments/reports/x15_report.md
+?? experiments/reports/x16_stage1.md
+?? experiments/reports/x16_stage1.md.lock
+?? experiments/reports/x16_stage1_dry.md
+?? experiments/reports/x16_stage1_dry.md.lock
+?? experiments/reports/x17_report.md
+?? experiments/reports/x18_report.md
+?? experiments/reports/x19_report.md
+?? experiments/reports/x21_report.md
+?? experiments/reports/x21_report.md.lock
+?? experiments/reports/x21_report_dry.md
+?? experiments/reports/x21_report_dry.md.lock
+?? experiments/reports/x22_report.md
+?? experiments/reports/x23_report.md
+?? experiments/reports/x23_report_dry.md
+?? experiments/reports/x24_report.md
+?? experiments/reports/x24_report.md.lock
+?? experiments/reports/x25_report.md
+?? experiments/reports/x25_report.md.lock
+?? experiments/reports/x26_report.md
+?? experiments/reports/x26_report.md.lock
+?? experiments/reports/x2_report.md
+?? experiments/reports/x3_report.md
+?? experiments/reports/x4_report.md
+?? experiments/reports/x5_report.md
+?? experiments/reports/x6_report.md
+?? experiments/reports/x7_report.md
+?? experiments/reports/x8_report.md
+?? experiments/reports/x9_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o0_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o1_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o2_report.md
+?? experiments/reports/x9_rest_grabmyo_c1_o3_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o0_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o1_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o2_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o3_report.md
+?? experiments/reports/x9_rest_grabmyo_lift_o4_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o0_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o1_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o2_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o3_report.md
+?? experiments/reports/x9_rest_wisdm_c1_o4_report.md
+?? experiments/reports/x9_wisdm_o1_report.md
+?? experiments/reports/x9_wisdm_o2_report.md
+?? experiments/reports/x9_wisdm_o3_report.md
+?? experiments/reports/x9_wisdm_o4_report.md
+?? experiments/results.jsonl.lock
+?? experiments/reviews/n4_debug_fix_r1.md
+?? experiments/reviews/n4_debug_fix_r2.md
+?? experiments/reviews/n4_report_review.md
+?? experiments/reviews/x13_audit.md
+?? experiments/reviews/x14_fuse_gmm_audit.md
+?? experiments/reviews/x14_gmm_audit.md
+?? experiments/specs/EXPERIMENT_TEMPLATE.md
+?? experiments/specs/n4_debug_fix.md
+?? experiments/specs/n4_grabmyo_r_diag.md
+?? experiments/specs/next_tasks.md
+?? experiments/specs/t6_t7_prompt.txt
+?? gpu/
+?? paper/tab_n4.tex
+?? results/agg/
+?? results/n4_det/
+?? results/n4_posthoc/
+?? results/raw/
+?? results/raw_n2/
+?? results/raw_n2_dry/
+?? results/raw_n4/
+?? results/raw_n4_dry/
+?? results/raw_x1/
+?? results/raw_x10b/
+?? results/raw_x10b_dry/
+?? results/raw_x11/
+?? results/raw_x12/
+?? results/raw_x13/
+?? results/raw_x14/
+?? results/raw_x16/
+?? results/raw_x17/
+?? results/raw_x18/
+?? results/raw_x19/
+?? results/raw_x19_dry/
+?? results/raw_x2/
+?? results/raw_x21/
+?? results/raw_x21_dry/
+?? results/raw_x22/
+?? results/raw_x23/
+?? results/raw_x24/
+?? results/raw_x26/
+?? results/raw_x26_cpu_o0/
+?? results/raw_x3/
+?? results/raw_x4/
+?? results/raw_x5/
+?? results/raw_x6/
+?? results/raw_x7/
+?? results/raw_x8/
+?? results/raw_x9/
+?? results/registry.csv
+?? results/x21_feats/
+?? results/x21_feats_dry/
+?? scripts/make_tables_n4.py
+?? scripts/n4_det_driver.py
+?? scripts/n4_posthoc.py
+?? scripts/run_x4.sh
+?? scripts/sweep_c2.sh
+?? scripts/sweep_c3.sh
+?? scripts/x13_launch.sh
+?? scripts/x13_wave.sh
+?? scripts/x25_stage1.sh
+?? scripts/x9_rest.sh
+?? src/featcache.py
+?? src/gpu_probe.py
+?? src/gpu_ridge.py
+?? src/n5_primal.py
+?? src/n5_run.py
+?? src/rosa.py
+?? src/x10_mrh.py
+?? src/x10b_fast.py
+?? src/x11_rocket.py
+?? src/x13_heads.py
+?? src/x13_minirocket.py
+?? src/x13_probe.py
+?? src/x13_report.py
+?? src/x14_heads.py
+?? src/x15_trees.py
+?? src/x16_rosa.py
+?? src/x17_gmm_incr.py
+?? src/x18_clean.py
+?? src/x19_calibration.py
+?? src/x1_offline.py
+?? src/x20_kestrel.py
+?? src/x21_feats.py
+?? src/x21_heads.py
+?? src/x22_features.py
+?? src/x22_heads.py
+?? src/x22_mech.py
+?? src/x22_rocket.py
+?? src/x22_run.py
+?? src/x23_l2_incr.py
+?? src/x24_combo.py
+?? src/x2_probe.py
+?? src/x3_wide_lift.py
+?? src/x4_grabmyo.py
+?? src/x5_perchannel.py
+?? src/x6_incremental.py
+?? src/x7_kernel_ceiling.py
+?? src/x8_width_curve.py
+?? src/x9_gcv.py
+?? tests/test_n5.py
+?? tests/test_x1.py
+?? tests/test_x10.py
+?? tests/test_x11.py
+?? tests/test_x13.py
+?? tests/test_x14.py
+?? tests/test_x16.py
+?? tests/test_x17_gmm_incr.py
+?? tests/test_x18.py
+?? tests/test_x19.py
+?? tests/test_x2.py
+?? tests/test_x20.py
+?? tests/test_x21.py
+?? tests/test_x22.py
+?? tests/test_x23.py
+?? tests/test_x24.py
+?? tests/test_x3.py
+?? tests/test_x4.py
+?? tests/test_x5.py
+?? tests/test_x6.py
+?? tests/test_x7.py
+?? tests/test_x8.py
+?? tests/test_x9.py
+> build · deepseek-v4.1-flash
+Done. Artifacts: `scripts/n4_posthoc.py` (199 lines, imports `src.n4_run`/`src.x26_rules`), `experiments/reports/n4_posthoc.md`, `results/n4_posthoc/posthoc.json`; status line appended. No `src/`, `metrics.json`, or `results.jsonl` touched.
+
+**Step 0 sanity: PASS** — all 125 runs reproduced exactly (max |diff| = 0.0 pt) for R3 (w = 0.75, the frozen per-run choice for all 125 runs), R0a (w = 1) and R0b (w = 0).
+
+**A — w sensitivity (5-dataset mean A_T):**
+- w = 0.00 → 90.77 | w = 0.50 → 92.93 | w = 0.75 → 93.40 (pre-registered) | w = 1.00 → 84.45
+- argmax w = 0.70 (93.44); 5-mean within 0.5 pt of w = 0.75 for w ∈ [0.50, 0.80]
+- per-dataset w-ranges within 0.5 pt of w = 0.75: HAR [0.65, 0.80], UWave [0.00, 0.85], DailySports [0.00, 0.95], WISDM [0.70, 0.75], GrabMyo [0.75, 0.80]
+
+**B — rank fusion at w = 0.75:** 5-dataset mean 86.49 vs R3 (z-fusion) 93.40 (−6.91); per dataset HAR 84.61, UWave 95.03, DailySports 96.78, WISDM 66.20, GrabMyo 89.86 — all below R3.
+
+**C — seed-0 excluded (R3, w = 0.75, seeds 1-4):** 5-dataset mean **93.37**, 95 % CI [93.03, 93.71] → **WIN** vs TRACE 88.85, **WIN** vs TS-ACL 84.61. Per dataset (mean, CI, verdict): HAR 95.83 [95.06, 96.60] WIN; UWave 97.86 [97.78, 97.94] WIN; DailySports 99.53 [99.45, 99.60] WIN; WISDM 82.74 [81.79, 83.70] WIN; GrabMyo 90.89 [89.95, 91.84] WIN (5/5 WIN).

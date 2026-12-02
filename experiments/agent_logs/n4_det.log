@@ -1,0 +1,334 @@
+[0m
+> build · glm-5.3-flash
+[0m$ [0mcat scripts/n4_launch.sh
+#!/usr/bin/env bash
+# N4 confirmatory launch: rule R3 of src/x26_* on all five datasets,
+# 5 orders x 5 seeds = 125 runs (5 reused from results/raw_x26).
+#
+# Detached, per project rules: the dispatcher writes its own PID to
+# experiments/pids/n4.pid and every worker log goes to experiments/logs/.
+# Branch R runs on a GPU (UUID-mapped, < 500 MiB used, one run per GPU);
+# branch G is computed in the same worker process. Nothing is ever killed.
+#
+# The dispatcher itself is supervised here: if it dies (a stray signal, a
+# reaped process group, a driver hiccup) it is restarted after a short pause
+# and skips every (dataset, order, seed) whose result already exists. Per-run
+# flock files under experiments/locks/ stop a restart from duplicating a
+# worker that is still in flight.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+N4_RESTART_MAX="${N4_RESTART_MAX:-20}"
+N4_RESTART_SLEEP="${N4_RESTART_SLEEP:-30}"
+
+mkdir -p experiments/logs experiments/pids results/raw_n4 experiments/locks
+
+(
+    for attempt in $(seq 1 "$N4_RESTART_MAX"); do
+        echo "[n4] dispatcher attempt $attempt/$N4_RESTART_MAX"
+        if uv run python -m src.n4_run --stage run --verbose; then
+            echo "[n4] dispatcher finished cleanly"
+            exit 0
+        else
+            rc=$?
+        fi
+        if [ "$rc" -eq 75 ]; then
+            echo "[n4] another dispatcher already owns the lock; supervisor exits"
+            exit 0
+        fi
+        echo "[n4] WARNING dispatcher exited $rc; restarting in ${N4_RESTART_SLEEP}s" >&2
+        sleep "$N4_RESTART_SLEEP"
+    done
+    echo "[n4] ERROR dispatcher restarts exhausted" >&2
+    exit 1
+) > experiments/logs/n4_launch.log 2>&1 &
+echo "launcher pid $!"
+[0m$ [0msed -n 1,80p src/n4_run.py
+"""N4 confirmatory driver: rule R3 of ``src/x26_*`` on all five datasets.
+
+Protocol (``PREREG_N4.md``, commit d6bd50c): HAR, UWave, DailySports, WISDM,
+GrabMyo x class orders 0-4 (``RandomState(1234 + o)``) x seeds 0-4 = 125 runs.
+Rule R3 is the dual-head fusion of the two x26 branches
+
+    f(c) = w * z(s_G)(c) + (1 - w) * z(s_R)(c),
+
+with ``w`` in {0, 0.25, 0.5, 0.75, 1} chosen once per run on the task-0 VAL
+rows and frozen.  Nothing about the branches or the rules is changed here: this
+module only schedules jobs, calls the unchanged ``src.x26_run.run_job`` (which
+computes each branch's score matrix exactly once and evaluates every rule from
+those scores) and writes the per-run records under ``results/raw_n4``.
+
+The five existing order-0 seed-0 x26 runs are reused as-is (copied from
+``results/raw_x26`` and marked as reused, seed 0), per PREREG_N4 (the
+exploration runs are regular runs of the fixed method and are included).
+
+Branch R runs on a GPU, mapped by UUID, only on a device with < 500 MiB used
+and 0 % utilisation, one run per GPU (per-device ``nvidia-smi -i`` probe,
+``free_gpus_n4``; the global ``nvidia-smi`` query fails on this host).  Branch
+G is computed in the same process (on the same GPU); it may run on CPU, so
+nothing depends on GPU availability for it.  A failed run is retried once on a
+free GPU, then once on CPU, and every failure is reported; nothing is ever
+killed.
+
+Every run saves its branch score matrices (``scores.npz``, float32
+``G_t*`` / ``R_t*``) so that all rules can be recomputed later without
+re-running either branch: ``--stage fuse`` does exactly that from the cache
+plus ``metrics.json`` and checks the recomputation against the stored numbers.
+
+    uv run python -m src.n4_run --dry-run          # tiny-data plumbing check
+    bash scripts/n4_launch.sh                        # 120 runs, nohup
+    uv run python -m src.n4_run --stage report
+
+A relaunch skips every (dataset, order, seed) whose ``metrics.json`` already
+holds a finite R3 result, so it computes only the missing runs; an in-flight
+worker keeps a per-run flock under ``experiments/locks/`` and is not
+launched twice.
+"""
+
+from __future__ import annotations
+
+import argparse
+import fcntl
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+import numpy as np
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+EXP_ID = "n4"
+N4_DIR = REPO_ROOT / "results" / "raw_n4"
+N4_DRY_DIR = REPO_ROOT / "results" / "raw_n4_dry"
+X26_DIR = REPO_ROOT / "results" / "raw_x26"
+JSONL = REPO_ROOT / "experiments" / "results.jsonl"
+REPORT = REPO_ROOT / "experiments" / "reports" / "n4_report.md"
+LOG_DIR = REPO_ROOT / "experiments" / "logs"
+PID_DIR = REPO_ROOT / "experiments" / "pids"
+PIDFILE = PID_DIR / "n4.pid"
+LOCK_DIR = REPO_ROOT / "experiments" / "locks"
+
+DATASETS = ("har", "uwave", "dailysports", "wisdm", "grabmyo")
+ORDERS = tuple(range(5))
+SEEDS = tuple(range(5))
+RULES = ("R0a", "R0b", "R1", "R2", "R3", "R4", "R5")
+RULE = "R3"
+GPU_MAX_USED_MIB = 500
+GPU_PYTHON = REPO_ROOT / "gpu" / ".venv" / "bin" / "python"
+THREADS = 8
+ATTEMPTS = 3
+T_CRIT_DF4 = 2.7764451051977987          # two-sided 95 %, df = 4
+> build · glm-5.3-flash
+[0m$ [0mgrep -n "N4_DIR\|argparse\|add_argument\|def main\|run_job(" src/n4_run.py | head -40
+44:import argparse
+60:N4_DIR = REPO_ROOT / "results" / "raw_n4"
+104:    root = N4_DRY_DIR if dry else N4_DIR
+118:    root = N4_DRY_DIR if dry else N4_DIR
+221:    x26.RESULTS_DIR = N4_DIR
+231:    out = x26.run_job(payload, verbose=verbose)
+787:def main(argv=None) -> int:
+788:    ap = argparse.ArgumentParser(description="N4 confirmatory driver (R3)")
+789:    ap.add_argument("--stage", default="run",
+791:    ap.add_argument("--dry-run", action="store_true",
+793:    ap.add_argument("--job-file", default="")
+794:    ap.add_argument("--verbose", action="store_true")
+> build · glm-5.3-flash
+[0m$ [0msed -n 95,135p src/n4_run.py; sed -n 195,260p src/n4_run.py
+# --------------------------------------------------------------------------- #
+# paths / records
+# --------------------------------------------------------------------------- #
+def run_id(dataset: str, order: int, seed: int, dry: bool = False) -> str:
+    return f"{dataset}_o{int(order)}_s{int(seed)}" + ("_dry" if dry else "")
+
+
+def run_dir(dataset: str, order: int, seed: int, dry: bool = False) -> Path:
+    root = N4_DRY_DIR if dry else N4_DIR
+    return root / run_id(dataset, order, seed, dry)
+
+
+def all_jobs(dry: bool = False) -> list[dict]:
+    if dry:
+        return [{"dataset": "har", "order": 0, "seed": 0, "dry": True,
+                 "rules": list(RULES), "branches": ["G", "R"]}]
+    return [{"dataset": d, "order": o, "seed": s, "dry": False,
+             "rules": list(RULES), "branches": ["G", "R"]}
+            for d in DATASETS for o in ORDERS for s in SEEDS]
+
+
+def load_metrics(dry: bool = False) -> list[dict]:
+    root = N4_DRY_DIR if dry else N4_DIR
+    rows = []
+    if not root.is_dir():
+        return rows
+    for f in sorted(root.glob("*/metrics.json")):
+        try:
+            r = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        if r.get("status", "ok") == "ok" and bool(r.get("dry")) == bool(dry):
+            rows.append(r)
+    return rows
+
+
+def _n4_block(out: dict) -> dict:
+    r3 = out["rules"][RULE]
+    sel = (out.get("selection") or {}).get(RULE) or {}
+    return {
+            print(f"[n4] reuse {run_id(dataset, 0, 0)} from {src}", flush=True)
+    return n
+
+
+# --------------------------------------------------------------------------- #
+# one job (worker process)
+# --------------------------------------------------------------------------- #
+def run_job_n4(job: dict, verbose: bool = True) -> dict:
+    """Run one (dataset, order, seed) cell with the unchanged x26 driver."""
+    from src import x26_run as x26
+
+    dry = bool(job.get("dry"))
+    dataset, order, seed = str(job["dataset"]), int(job["order"]), int(job["seed"])
+    device = os.environ.get("X26_DEVICE", "cpu")
+
+    # GrabMyo B-R: the unchanged x25 solve needs ~13 GiB of video memory
+    # (phi + test_phi + K + eigh workspace + U.double()); swap in the
+    # memory-safe solve of src/n4_gpu.py, which returns identical quantities.
+    if dataset == "grabmyo" and str(device).startswith("cuda"):
+        from src import n4_gpu
+        n4_gpu.install_memory_safe_solve()
+        print(f"[n4] GrabMyo B-R: memory-safe solve installed "
+              f"({device})", flush=True)
+
+    # Redirect the x26 driver's outputs to the N4 tree; nothing else changes.
+    x26.EXP_ID = EXP_ID
+    x26.RESULTS_DIR = N4_DIR
+    x26.DRY_RESULTS_DIR = N4_DRY_DIR
+    x26.JSONL = JSONL
+
+    payload = {"dataset": dataset, "order": order, "seed": seed,
+               "dry": dry, "rules": list(job.get("rules") or RULES),
+               "branches": list(job.get("branches") or ("G", "R"))}
+    if verbose:
+        print(f"[n4] start {run_id(dataset, order, seed, dry)} on {device}",
+              flush=True)
+    out = x26.run_job(payload, verbose=verbose)
+    assert out["status"] == "ok" and RULE in out["rules"], out["status"]
+    path = run_dir(dataset, order, seed, dry) / "metrics.json"
+    out = _rewrite_with_n4(path, out)
+    if verbose:
+        b = out["n4"]
+        print(f"[n4] done {out['run_id']}: A_T={b['final_A_T']:.2f} "
+              f"w={b['chosen_w']:g} time={b['time_sec']:.0f}s", flush=True)
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# scheduler (GPU by UUID, one run per GPU)
+# --------------------------------------------------------------------------- #
+def _lock_path(key: str) -> Path:
+    LOCK_DIR.mkdir(parents=True, exist_ok=True)
+    return LOCK_DIR / f"n4_{key}.lock"
+
+
+def _try_lock(key: str):
+    """Non-blocking exclusive flock; None when another process holds it.
+
+    The fd is inherited by the worker (``pass_fds``), so a restarted
+    dispatcher sees an orphaned in-flight run as locked and does not launch a
+    duplicate; the lock frees when the worker exits.
+    """
+    fh = open(_lock_path(key), "a+")
+    try:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+> build · glm-5.3-flash
+[0m$ [0mgrep -n "environ\|getenv" src/n4_run.py src/x26_run.py | head -30
+src/n4_run.py:208:    device = os.environ.get("X26_DEVICE", "cpu")
+src/n4_run.py:311:        env = dict(os.environ)
+src/n4_run.py:818:        if "X26_DEVICE" not in os.environ:
+src/n4_run.py:820:            os.environ["X26_DEVICE"] = ("cuda:0" if torch.cuda.is_available()
+src/x26_run.py:143:    torch.set_num_threads(int(os.environ.get("X26_THREADS", THREADS)))
+src/x26_run.py:147:    device = os.environ.get("X26_DEVICE", "cpu")
+src/x26_run.py:383:    env = dict(os.environ)
+src/x26_run.py:393:        gpu_py = Path(os.environ.get("X26_GPU_PYTHON",
+> build · glm-5.3-flash
+[0m$ [0msed -n 787,860p src/n4_run.py
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="N4 confirmatory driver (R3)")
+    ap.add_argument("--stage", default="run",
+                    choices=["run", "smoke", "reuse", "fuse", "report"])
+    ap.add_argument("--dry-run", action="store_true",
+                    help="tiny-data smoke run (same as --stage smoke)")
+    ap.add_argument("--job-file", default="")
+    ap.add_argument("--verbose", action="store_true")
+    args = ap.parse_args(argv)
+    if args.dry_run:
+        args.stage = "smoke"
+
+    if args.job_file:
+        run_job_n4(json.loads(Path(args.job_file).read_text()))
+        return 0
+
+    if args.stage == "report":
+        print(f"[n4] report -> {build_report()}", flush=True)
+        return 0
+    if args.stage == "fuse":
+        fuse(verify=True)
+        return 0
+    if args.stage == "reuse":
+        print(f"[n4] reused {prepare_reuse()} runs", flush=True)
+        return 0
+
+    dry = args.stage == "smoke"
+    jobs = all_jobs(dry=dry)
+    if dry:
+        # one smoke job of the full (tiny) pipeline; GPU only if this
+        # interpreter has working CUDA, else CPU
+        if "X26_DEVICE" not in os.environ:
+            import torch
+            os.environ["X26_DEVICE"] = ("cuda:0" if torch.cuda.is_available()
+                                        else "cpu")
+        run_job_n4(jobs[0], verbose=True)
+        print("[n4] dry-run ok ->", run_dir("har", 0, 0, True) / "metrics.json",
+              flush=True)
+        return 0
+
+    prepare_reuse(verbose=True)
+    PID_DIR.mkdir(parents=True, exist_ok=True)
+    PIDFILE.write_text(f"{os.getpid()}\n")
+    _install_signal_handlers(verbose=True)
+    rc = 0
+    try:
+        rc = dispatch(jobs, verbose=True)
+    finally:
+        build_report()
+        print(f"[n4] report -> {REPORT}", flush=True)
+    return int(rc)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+> build · glm-5.3-flash
+I have to stop at step 1 and report, per the task's explicit condition.
+
+## N4-DET — STOPPED: output redirection not possible without editing code
+
+**What I verified** (`src/n4_run.py`, no edits made):
+
+1. **No CLI flag or env var selects the output directory.** The only relevant CLI surface is `--stage` / `--dry-run` / `--job-file` / `--verbose`; the only env vars are `X26_DEVICE`, `X26_THREADS`, `X26_GPU_PYTHON` — none touch paths.
+2. The output directory is a **hardcoded module constant**: `N4_DIR = REPO_ROOT / "results" / "raw_n4"` (line 60). `run_dir()` (line 104) and `run_job_n4()` (line 221: `x26.RESULTS_DIR = N4_DIR`) both write there. A `--job-file` only selects dataset/order/seed/rules — it cannot change the destination.
+3. `--dry-run` writes elsewhere (`results/raw_n4_dry/`), but it runs the tiny-data smoke job, not the real WISDM config — so it is not a valid detour.
+4. Consequence: running the exact command would **overwrite `results/raw_n4/wisdm_o0_s0/metrics.json`**, which the task forbids.
+
+**Nothing was run, nothing written** — no PID file, no log, no results.jsonl/AGENT_STATUS.md lines.
+
+**Options awaiting your authorization** (both avoid editing any file in `src/`):
+
+- **A (minimal, no repo files):** a one-off driver script outside `src/` (e.g. `/tmp/opencode/n4_det_driver.py`) that does `import src.n4_run` and monkeypatches `n4_run.N4_DIR = Path("results/n4_det/wisdm_o0_s0")` before calling `n4_run.run_job_n4(job)`. Same unchanged code path otherwise; ~7 min GPU.
+- **B:** skip the rerun and instead recompute R0a/R0b/R3 from the already-saved `scores.npz` in `results/raw_n4/wisdm_o0_s0/` via the existing `--stage fuse` path — but note that does **not** test determinism of a fresh run, so it does not answer the x26 83.91 vs 83.13 question.
+
+Which option (if either) do you authorize?

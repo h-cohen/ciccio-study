@@ -1,0 +1,689 @@
+[0m
+> build · glm-5.3-flash
+I'll start by reading the relevant code to understand the run structure and verify the amendment's assumptions.
+[0m→ [0mRead src/n4_run.py 
+[0m$ [0mcat scripts/n4_launch.sh
+#!/usr/bin/env bash
+# N4 confirmatory launch: rule R3 of src/x26_* on all five datasets,
+# 5 orders x 5 seeds = 125 runs (5 reused from results/raw_x26).
+#
+# Detached, per project rules: the dispatcher writes its own PID to
+# experiments/pids/n4.pid and every worker log goes to experiments/logs/.
+# Branch R runs on a GPU (UUID-mapped, < 500 MiB used, one run per GPU);
+# branch G is computed in the same worker process. Nothing is ever killed.
+#
+# The dispatcher itself is supervised here: if it dies (a stray signal, a
+# reaped process group, a driver hiccup) it is restarted after a short pause
+# and skips every (dataset, order, seed) whose result already exists. Per-run
+# flock files under experiments/locks/ stop a restart from duplicating a
+# worker that is still in flight.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+N4_RESTART_MAX="${N4_RESTART_MAX:-20}"
+N4_RESTART_SLEEP="${N4_RESTART_SLEEP:-30}"
+
+mkdir -p experiments/logs experiments/pids results/raw_n4 experiments/locks
+
+(
+    for attempt in $(seq 1 "$N4_RESTART_MAX"); do
+        echo "[n4] dispatcher attempt $attempt/$N4_RESTART_MAX"
+        if uv run python -m src.n4_run --stage run --verbose; then
+            echo "[n4] dispatcher finished cleanly"
+            exit 0
+        else
+            rc=$?
+        fi
+        if [ "$rc" -eq 75 ]; then
+            echo "[n4] another dispatcher already owns the lock; supervisor exits"
+            exit 0
+        fi
+        echo "[n4] WARNING dispatcher exited $rc; restarting in ${N4_RESTART_SLEEP}s" >&2
+        sleep "$N4_RESTART_SLEEP"
+    done
+    echo "[n4] ERROR dispatcher restarts exhausted" >&2
+    exit 1
+) > experiments/logs/n4_launch.log 2>&1 &
+echo "launcher pid $!"
+> build · glm-5.3-flash
+Now let me check `x26_run` for other write paths (JSONL, RESULTS_DIR) as the amendment requires:
+[0m$ [0mgrep -n "JSONL\|RESULTS_DIR\|DRY_RESULTS_DIR\|def run_job\b\|def run_job(" src/x26_run.py | head -40
+40:RESULTS_DIR = REPO_ROOT / "results" / "raw_x26"
+41:DRY_RESULTS_DIR = REPO_ROOT / "results" / "raw_x26_dry"
+42:JSONL = REPO_ROOT / "experiments" / "results.jsonl"
+77:    root = DRY_RESULTS_DIR if dry else RESULTS_DIR
+82:    root = DRY_RESULTS_DIR if dry else RESULTS_DIR
+132:def run_job(job: dict, verbose: bool = True) -> dict:
+328:    with open(JSONL, "a") as fh:
+[0m$ [0mls results/raw_n4/wisdm_o0_s0/ && cat results/raw_n4/wisdm_o0_s0/metrics.json | head -30 && head -1 experiments/results.jsonl | python3 -m json.tool | head -40
+metrics.json
+scores.npz
+{
+  "run_id": "wisdm_o0_s0",
+  "exp_id": "n4",
+  "dataset": "wisdm",
+  "order": 0,
+  "seed": 0,
+  "dry": false,
+  "device": "cuda:0",
+  "status": "ok",
+  "git_hash": "c35dca8ad3c4667a41e5526e47b3852303b8d0e1",
+  "timestamp": "2026-11-27T14:52:38",
+  "n_kernels": 10000,
+  "p_bg": 64,
+  "m_br": 40000,
+  "n_classes": 18,
+  "n_tasks": 9,
+  "class_order": [
+    11,
+    3,
+    17,
+    10,
+    13,
+    14,
+    0,
+    2,
+    16,
+    7,
+    1,
+    9,
+    8,
+{
+    "run_id": "wisdm_F1_s0_dry",
+    "exp_id": "x1_offline",
+    "timestamp": "2026-11-26T04:22:33",
+    "gpu": null,
+    "models": {
+        "impl": "opencode-go/deepseek-v4.1-flash#high",
+        "review": null
+    },
+    "params": {
+        "dataset": "wisdm",
+        "feat": "F1",
+        "seed": 0,
+        "d": 420,
+        "n_kernels": {
+            "mini": 500,
+            "multi": null,
+            "hydra_k": 2,
+            "hydra_g": 8
+        },
+        "threads": 8
+    },
+    "metrics": {
+        "acc_std": 32.6,
+        "acc_ext": 32.6,
+        "macro_std": 32.386159471716965,
+        "macro_ext": 32.386159471716965,
+        "lambda_std": 31.622776601683793,
+        "lambda_ext": 31.622776601683793
+    },
+    "duration_sec": 7.49497826397419,
+    "status": "ok",
+    "notes": "dry_run"
+}
+> build · glm-5.3-flash
+The plan checks out. `run_job_n4` sets `x26.RESULTS_DIR = N4_DIR` (module attribute at call time, so patching `n4_run.N4_DIR` propagates), `x26.EXP_ID`, `x26.JSONL`, and `x26.DRY_RESULTS_DIR` — all module-level. The only side effect outside the new tree is the raw x26 record appended to `experiments/results.jsonl` with `exp_id: n4` (x26_run.py line 328); I'll redirect `n4_run.JSONL` to a scratch file in the driver so the pre-registered jsonl gets only my one `n4_det` line.
+
+Let me check the record of reference and GPU state:
+[0m$ [0mpython3 -c "
+import json
+r=json.load(open('results/raw_n4/wisdm_o0_s0/metrics.json'))
+print(r['n4'])
+print(json.dumps(r['rules'],indent=0)[:800])
+print('selection', r.get('selection'))
+print('jsonl_wrote? check keys:', list(r.keys()))
+"
+{'rule': 'R3', 'final_A_T': 83.1316468199531, 'chosen_w': 0.75, 'val_acc_w': 79.70297029702971, 'avg_inc_acc': 85.34736014353146, 'forgetting': 4.073615380897469, 'retained_mib': 6113.3443031311035, 'time_sec': 240.47410245239735, 'device': 'cuda:0'}
+{
+"R0a": {
+"final_acc": 60.05308417253874,
+"avg_inc_acc": 69.00659294367269,
+"forgetting": 11.047897975548125,
+"per_task_final": [
+45.52238805970149,
+50.07194244604316,
+64.77438136826783,
+92.88888888888889,
+44.85294117647059,
+60.85626911314985,
+56.71641791044776,
+72.54901960784314,
+52.24550898203593
+],
+"acc_matrix": [
+[
+83.43283582089552,
+NaN,
+NaN,
+NaN,
+NaN,
+NaN,
+NaN,
+NaN,
+NaN
+],
+[
+67.01492537313433,
+72.23021582733813,
+NaN,
+NaN,
+NaN,
+NaN,
+NaN,
+NaN,
+NaN
+],
+[
+65.97014925373135,
+68.77697841726619,
+75.10917030567686,
+NaN,
+NaN,
+NaN,
+NaN,
+NaN,
+NaN
+],
+[
+65.97014925373135,
+68.77697841726619,
+72.0524017467249,
+94.07407407407408,
+NaN,
+NaN,
+NaN,
+NaN,
+NaN
+],
+[
+56.865671641791046,
+60.0,
+71.90684133915575,
+94.07407407407408,
+59.85294117647059,
+NaN,
+NaN,
+NaN,
+NaN
+],
+[
+56.26865671641791,
+59.28057553956834
+selection {'R1': {'branch': 'G', 'val_acc_G': 79.70297029702971, 'val_acc_R': 48.01980198019802}, 'R3': {'w': 0.75, 'val_acc': 79.70297029702971, 'table': [{'w': 0.0, 'val_acc': 48.01980198019802}, {'w': 0.25, 'val_acc': 48.01980198019802}, {'w': 0.5, 'val_acc': 64.85148514851485}, {'w': 0.75, 'val_acc': 79.70297029702971}, {'w': 1.0, 'val_acc': 79.70297029702971}]}}
+jsonl_wrote? check keys: ['run_id', 'exp_id', 'dataset', 'order', 'seed', 'dry', 'device', 'status', 'git_hash', 'timestamp', 'n_kernels', 'p_bg', 'm_br', 'n_classes', 'n_tasks', 'class_order', 'tasks', 'n_test', 'val_rows', 'val_seen', 'val_labels', 'selection', 'tau', 'rules', 'branches', 'time_sec', 'n4', 'source', 'reused_from', 'reused_note']
+[0m$ [0mfor i in 0 1 2 3 4 5 6 7; do nvidia-smi -i $i --query-gpu=uuid,memory.used,utilization.gpu --format=csv,noheader 2>/dev/null; done; ls -la experiments/pids/; tail -3 experiments/AGENT_STATUS.md
+GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1, 1 MiB, 0 %
+GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798, 1 MiB, 0 %
+GPU-a867db5d-e391-4ccc-825a-8443e68b59a3, 1 MiB, 0 %
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248, 1 MiB, 0 %
+Unable to determine the device handle for GPU0000:B2:00.0: Unknown Error
+GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57, 1 MiB, 0 %
+GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4, 1 MiB, 0 %
+total 936
+drwxrwxr-x  2 hadar hadar 12288 Nov 28 12:49 .
+drwxrwxr-x 10 hadar hadar  4096 Nov 28 00:25 ..
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:39 anchor_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:44 anchor_uwave.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:24 data.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:22 exec_loop.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:39 impl.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:24 job1_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:24 job2_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:24 job3_agent.pid
+-rw-rw-r--  1 hadar hadar   320 Nov 25 19:42 _launch.py
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:24 lit.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:56 n2_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:35 n2dbg_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 05:33 n2g_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 05:43 n2_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:06 n2_har_o1_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:27 n3w_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 n3w.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:51 n4_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 18:05 n4dbg_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 18:18 n4fin_agent.pid
+-rw-rw-r--  1 hadar hadar    58 Nov 28 14:48 n4_frozen.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:24 n4.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:45 n4_reg_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 18:42 n4_reg_wisdm.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:25 n4_supervisor.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:25 n4_watchdog.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 21:47 paper.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 20:31 review_r1.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 00:27 sweep_c2.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 03:05 sweep_c3.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 20:43 sweep_n1.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 20:45 tables_fix.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:13 wisdm_F1_H1_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:58 wisdm_F1_H2K4_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:58 wisdm_F1_H2K8_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:55 wisdm_F1_H3_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:55 wisdm_F2_H1_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:58 wisdm_F2_H2K4_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:58 wisdm_F2_H2K8_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:23 wisdm_F2_H2K8_o1_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:14 wisdm_F2_H2K8_o2_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:23 wisdm_F2_H2K8_o3_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:14 wisdm_F2_H2K8_o4_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 wisdm_F2_H3_o0_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:41 wisdm_F2_H3_o0_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:45 wisdm_F2_H3_o0_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:49 wisdm_F2_H3_o0_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:23 wisdm_F2_H3_o1_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 wisdm_F2_H3_o1_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:41 wisdm_F2_H3_o1_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:45 wisdm_F2_H3_o1_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:51 wisdm_F2_H3_o1_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:14 wisdm_F2_H3_o2_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 wisdm_F2_H3_o2_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:41 wisdm_F2_H3_o2_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:49 wisdm_F2_H3_o2_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:51 wisdm_F2_H3_o2_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:14 wisdm_F2_H3_o3_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 wisdm_F2_H3_o3_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:45 wisdm_F2_H3_o3_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:49 wisdm_F2_H3_o3_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:51 wisdm_F2_H3_o3_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:23 wisdm_F2_H3_o4_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:41 wisdm_F2_H3_o4_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:45 wisdm_F2_H3_o4_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:49 wisdm_F2_H3_o4_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:51 wisdm_F2_H3_o4_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:06 wisdm_F3_H1_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:06 wisdm_F3_H2K4_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:06 wisdm_F3_H2K8_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:06 wisdm_F3_H3_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 13:50 x10_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 16:09 x10b_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 16:20 x10b.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 16:07 x10.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:11 x11_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:17 x11.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:12 x12_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:17 x12_arccos.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:25 x12_featcache.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:04 x12_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:35 x12_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:01 x13_agent.pid
+-rw-rw-r--  1 hadar hadar     5 Nov 26 21:51 x13_audit.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:44 x13_build_all_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:31 x13_build_base_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:15 x13_build_base_wisdm.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:15 x13_build_desc_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:15 x13_build_desc_wisdm.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:44 x13_build_spat_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:31 x13_build_spec_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:05 x13fix.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:34 x13_n1_all4_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:51 x13_n1_all4_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:34 x13_n1_ppv_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:34 x13_n1_ppvmax_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:54 x13_n1_ppvmax_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:34 x13_n1_ppvmpv_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:54 x13_n1_ppvmpv_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:34 x13_n1_ppv_ridge.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:05 x13_n2_spec_lift.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:07 x13_n2_spec_lift_rerun.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:57 x13_n2_spec_ridge.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:05 x13_n3_spat_lift.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:12 x13_n3_spat_lift_rerun.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:57 x13_n3_spat_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:40 x13_n4_ens2.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:40 x13_n4_ens4.pid
+-rw-rw-r--  1 hadar hadar     5 Nov 26 21:54 x13_n4_ens8.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:59 x13_n4_width160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:59 x13_n4_width40k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:59 x13_n4_width80k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_lda1024.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_lda256.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_lda512.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_qda1024.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_qda256.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_qda512.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:40 x13_n6_bestpool_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:43 x13_n6_fbbp_w160k.pid
+-rw-rw-r--  1 hadar hadar     5 Nov 26 21:51 x13_n6_fb_lift20k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:21 x13_n6_fb_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:40 x13_wisdm_base_ens8.pid
+-rw-rw-r--  1 hadar hadar     5 Nov 26 21:54 x13_wisdm_base_ppvmpv_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:50 x13_wisdm_base_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:15 x13_wisdm_desc_fbbp_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:50 x13_wisdm_desc_fb_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:43 x13_wisdm_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:08 x14_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:15 x14_audit.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:12 x14_build_wisdm_x13base.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:12 x14_build_wisdm_x4q3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 22:58 x14_gmyo_inc_pca.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 22:58 x14_gmyo_inc_rnd.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:53 x14_gmyo_x13base_pca_h5.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:42 x14_gmyo_x13base_pca.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:42 x14_gmyo_x13base_rnd.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:49 x14_gmyo_x4q3_pca_h5.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:42 x14_gmyo_x4q3_pca.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:53 x14_gmyo_x4q3_rnd_h5.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:46 x14_gmyo_x4q3_rnd.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_inc_pca.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_inc_rnd.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:43 x14_wisdm_x13base_pca.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_x13base_rnd_h5.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:43 x14_wisdm_x13base_rnd.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_x4q3_pca_h5.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:45 x14_wisdm_x4q3_pca.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_x4q3_rnd_h5.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:43 x14_wisdm_x4q3_rnd.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:10 x15_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:57 x15.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:00 x16_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:20 x16_build_grabmyo_fm.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:20 x16_build_grabmyo_fr.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:26 x16_build_wisdm_fm.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:26 x16_build_wisdm_fr.pid
+-rw-rw-r--  1 hadar hadar    12 Nov 26 21:15 x16_dry.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 00:10 x16_fb1_p256.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:21 x16_fb1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 00:10 x16_fb2_p256.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:21 x16_fb2.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:13 x16_sweep_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:37 x16_sweep_grabmyo_refine.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:45 x16_sweep_wisdm.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:39 x17_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:17 x18_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:31 x18_clean.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 00:43 x19_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 04:14 x1_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 04:30 x1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:09 x20_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:16 x21_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_A.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_B.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_C.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_D.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_E.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 04:11 x21_F.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:44 x21_gmmrest.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:26 x21_ridge_AB.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:26 x21_ridge_CD.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:26 x21_ridge_E.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:23 x22_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:52 x22_gate.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:42 x22_grabmyo_o0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:32 x22_heads_gpu2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:00 x22_heads_gpu.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:13 x22_hg_cpu2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:51 x22_hg_cpu.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:53 x22_hr_gpu.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:33 x22_mech.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:48 x22_wisdm_blocks.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:51 x22_wisdm_heads.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:54 x23_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:13 x23_gmm_o0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:14 x23_h3_o0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:29 x24_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:09 x24_gate.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:49 x24_order0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:32 x25_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 13:43 x26_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_grabmyo_o1_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_grabmyo_o2_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_grabmyo_o3_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_grabmyo_o4_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 14:48 x26_order0_gpu.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 14:24 x26_order0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_orders14.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 04:45 x2_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 04:52 x2.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 05:44 x3_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 05:49 x3.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 06:23 x4_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 06:28 x4.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 06:45 x5_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 06:50 x5.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 07:39 x6_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:35 x6.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 07:59 x7_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 08:10 x7.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 09:00 x8_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 09:10 x8.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 09:30 x9_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:05 x9.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 13:32 x9_rest.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:34 x9_wisdm_o1.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:34 x9_wisdm_o2.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:34 x9_wisdm_o3.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:34 x9_wisdm_o4.pid
+2026-11-28 23:26:28 | JOB 1 | running | n4 124/125 | RAM avail 200G
+2026-11-29 00:26:30 | JOB 1 | running | n4 124/125 | RAM avail 201G
+2026-11-30 02:49 | JOB T6 | STATUS done | committed N3/N4 code (src/n4_*.py, src/x25_*.py, src/x26_*.py, scripts/n4_launch.sh, tests/test_n4.py, tests/test_x25.py, tests/test_x26.py, pyproject.toml, uv.lock); commit f3a060c4da800801f6d13a8c323b6cb69157b32d | pytest -m 'not slow' 288 passed, 5 deselected | uv lock --check ok | no push | NEXT T7 tables
+> build · glm-5.3-flash
+One N4 job seems still pending (124/125). Let me check for active N4 processes to avoid interference:
+[0m$ [0mps -p $(cat experiments/pids/n4.pid) -o pid,etime,stat,cmd 2>/dev/null; ps -p $(cat experiments/pids/n4_frozen.pid | cut -d' ' -f1) -o pid,etime,stat,cmd 2>/dev/null; ps -p $(cat experiments/pids/n4_supervisor.pid) -o pid,etime,stat,cmd 2>/dev/null; ps -p $(cat experiments/pids/n4_watchdog.pid) -o pid,etime,stat,cmd 2>/dev/null; echo ---; ls experiments/locks/ 2>/dev/null; echo ---; grep -c '"exp_id": "n4"' experiments/results.jsonl; tail -c 2000 experiments/results.jsonl | grep '"run_id"' | tail -2
+PID     ELAPSED STAT CMD
+    PID     ELAPSED STAT CMD
+    PID     ELAPSED STAT CMD
+---
+n4_dailysports_o0_s1.lock
+n4_dailysports_o0_s2.lock
+n4_dailysports_o0_s3.lock
+n4_dailysports_o0_s4.lock
+n4_dailysports_o1_s0.lock
+n4_dailysports_o1_s1.lock
+n4_dailysports_o1_s2.lock
+n4_dailysports_o1_s3.lock
+n4_dailysports_o1_s4.lock
+n4_dailysports_o2_s0.lock
+n4_dailysports_o2_s1.lock
+n4_dailysports_o2_s2.lock
+n4_dailysports_o2_s3.lock
+n4_dailysports_o2_s4.lock
+n4_dailysports_o3_s0.lock
+n4_dailysports_o3_s1.lock
+n4_dailysports_o3_s2.lock
+n4_dailysports_o3_s3.lock
+n4_dailysports_o3_s4.lock
+n4_dailysports_o4_s0.lock
+n4_dailysports_o4_s1.lock
+n4_dailysports_o4_s2.lock
+n4_dailysports_o4_s3.lock
+n4_dailysports_o4_s4.lock
+n4_dispatcher.lock
+n4_grabmyo_o0_s1.lock
+n4_grabmyo_o0_s2.lock
+n4_grabmyo_o0_s3.lock
+n4_grabmyo_o0_s4.lock
+n4_grabmyo_o1_s0.lock
+n4_grabmyo_o1_s1.lock
+n4_grabmyo_o1_s2.lock
+n4_grabmyo_o1_s3.lock
+n4_grabmyo_o1_s4.lock
+n4_grabmyo_o2_s0.lock
+n4_grabmyo_o2_s1.lock
+n4_grabmyo_o2_s2.lock
+n4_grabmyo_o2_s3.lock
+n4_grabmyo_o2_s4.lock
+n4_grabmyo_o3_s0.lock
+n4_grabmyo_o3_s1.lock
+n4_grabmyo_o3_s2.lock
+n4_grabmyo_o3_s3.lock
+n4_grabmyo_o3_s4.lock
+n4_grabmyo_o4_s0.lock
+n4_grabmyo_o4_s1.lock
+n4_grabmyo_o4_s2.lock
+n4_grabmyo_o4_s3.lock
+n4_grabmyo_o4_s4.lock
+n4_har_o0_s1.lock
+n4_har_o0_s2.lock
+n4_har_o0_s3.lock
+n4_har_o0_s4.lock
+n4_har_o1_s1.lock
+n4_har_o1_s2.lock
+n4_har_o1_s3.lock
+n4_har_o1_s4.lock
+n4_har_o2_s0.lock
+n4_har_o2_s1.lock
+n4_har_o2_s2.lock
+n4_har_o2_s3.lock
+n4_har_o2_s4.lock
+n4_har_o3_s0.lock
+n4_har_o3_s1.lock
+n4_har_o3_s2.lock
+n4_har_o3_s3.lock
+n4_har_o3_s4.lock
+n4_har_o4_s0.lock
+n4_har_o4_s1.lock
+n4_har_o4_s2.lock
+n4_har_o4_s3.lock
+n4_har_o4_s4.lock
+n4_uwave_o0_s1.lock
+n4_uwave_o0_s2.lock
+n4_uwave_o0_s3.lock
+n4_uwave_o0_s4.lock
+n4_uwave_o1_s0.lock
+n4_uwave_o1_s1.lock
+n4_uwave_o1_s2.lock
+n4_uwave_o1_s3.lock
+n4_uwave_o1_s4.lock
+n4_uwave_o2_s0.lock
+n4_uwave_o2_s1.lock
+n4_uwave_o2_s2.lock
+n4_uwave_o2_s3.lock
+n4_uwave_o2_s4.lock
+n4_uwave_o3_s0.lock
+n4_uwave_o3_s1.lock
+n4_uwave_o3_s2.lock
+n4_uwave_o3_s3.lock
+n4_uwave_o3_s4.lock
+n4_uwave_o4_s0.lock
+n4_uwave_o4_s1.lock
+n4_uwave_o4_s2.lock
+n4_uwave_o4_s3.lock
+n4_uwave_o4_s4.lock
+n4_wisdm_o0_s1.lock
+n4_wisdm_o0_s2.lock
+n4_wisdm_o0_s3.lock
+n4_wisdm_o0_s4.lock
+n4_wisdm_o1_s0.lock
+n4_wisdm_o1_s1.lock
+n4_wisdm_o1_s2.lock
+n4_wisdm_o1_s3.lock
+n4_wisdm_o1_s4.lock
+n4_wisdm_o2_s0.lock
+n4_wisdm_o2_s1.lock
+n4_wisdm_o2_s2.lock
+n4_wisdm_o2_s3.lock
+n4_wisdm_o2_s4.lock
+n4_wisdm_o3_s0.lock
+n4_wisdm_o3_s1.lock
+n4_wisdm_o3_s2.lock
+n4_wisdm_o3_s3.lock
+n4_wisdm_o3_s4.lock
+n4_wisdm_o4_s0.lock
+n4_wisdm_o4_s1.lock
+n4_wisdm_o4_s2.lock
+n4_wisdm_o4_s3.lock
+n4_wisdm_o4_s4.lock
+---
+125
+{"run_id": "grabmyo_o4_s0", "exp_id": "n4", "timestamp": "2026-11-28T16:24:36", "gpu": "cpu", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "order": 4, "seed": 0, "n_kernels": 10000, "p_bg": 64, "m_br": 40000}, "metrics": {"A_T": {"R0a": 90.86425896253584, "R0b": 77.27626445515034, "R1": 90.86425896253584, "R2": 87.35916401897886, "R3": 91.29595408685935, "R4": 83.13184735287778, "R5": 91.17157357234899}, "B_G_A_T": null, "B_R_A_T": null}, "duration_sec": 17618.611469265074, "status": "ok", "notes": "x26_dualhead"}
+{"run_id": "grabmyo_o2_s0", "exp_id": "n4", "timestamp": "2026-11-29T01:07:46", "gpu": "cuda:0", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "order": 2, "seed": 0, "n_kernels": 10000, "p_bg": 64, "m_br": 40000}, "metrics": {"A_T": {"R0a": 91.28742875421102, "R0b": 75.70593032842592, "R1": 91.28742875421102, "R2": 86.51991382682085, "R3": 91.52829247558199, "R4": 82.75744903330062, "R5": 91.66116642792417}, "B_G_A_T": null, "B_R_A_T": null}, "duration_sec": 23721.778522267938, "status": "ok", "notes": "x26_dualhead"}
+> build · glm-5.3-flash
+No active N4 processes; all 125 N4 records exist; dispatcher lock is free. Quick final check that nothing else in `x26_run` writes to `raw_n4`, then create the driver:
+[0m$ [0mgrep -rn "raw_n4" src/ | grep -v n4_ ; echo "exit $?"; ls gpu/.venv/bin/python
+grep: src/__pycache__/n4_run.cpython-311.pyc: binary file matches
+exit 1
+gpu/.venv/bin/python
+> build · glm-5.3-flash
+Clean — only `n4_run.py` itself references `raw_n4`. Creating the driver:
+[0m← [0mWrite scripts/n4_det_driver.py
+Created file successfully: scripts/n4_det_driver.py
+> build · glm-5.3-flash
+[0m$ [0mmkdir -p results/n4_det && stat -c '%Y %y' results/raw_n4/wisdm_o0_s0/metrics.json && UUID=GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1 && CUDA_VISIBLE_DEVICES=$UUID X26_DEVICE=cuda:0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 X26_THREADS=8 PYTHONPATH=$PWD nohup gpu/.venv/bin/python scripts/n4_det_driver.py > experiments/logs/n4_det_wisdm_o0_s0.log 2>&1 & echo $! > experiments/pids/n4_det.pid; cat experiments/pids/n4_det.pid; date '+%F %H:%M'
+2617710
+2026-11-30 21:33
+1795791865 2026-11-27 17:04:25.938585075 +0200
+> build · glm-5.3-flash
+[0m$ [0msleep 60; ps -p 2617710 -o pid,etime,stat 2>/dev/null || echo NOT-RUNNING; tail -5 experiments/logs/n4_det_wisdm_o0_s0.log
+PID     ELAPSED STAT
+2617710       01:06 S
+[x26-bg] wisdm o0 s0 t4/9 scores (6062, 8)
+[x26-bg] wisdm o0 s0 t5/9 scores (6062, 10)
+[x26-bg] wisdm o0 s0 t6/9 scores (6062, 12)
+[x26-bg] wisdm o0 s0 t7/9 scores (6062, 14)
+[x26-bg] wisdm o0 s0 t8/9 scores (6062, 16)
+> build · glm-5.3-flash
+Running well, branch G nearly done. Polling:
+[0m$ [0msleep 120; ps -p 2617710 -o pid,etime,stat 2>/dev/null || echo NOT-RUNNING; tail -3 experiments/logs/n4_det_wisdm_o0_s0.log
+PID     ELAPSED STAT
+2617710       03:11 S
+[x26-br] wisdm o0 s0 t5/9: lambda=562.3 n=8171 (47s)
+[x26-br] wisdm o0 s0 t6/9: lambda=1000 n=9740 (58s)
+[x26-br] wisdm o0 s0 t7/9: lambda=1000 n=11347 (72s)
+> build · glm-5.3-flash
+[0m$ [0msleep 150; ps -p 2617710 -o pid,etime,stat 2>/dev/null || echo NOT-RUNNING; tail -4 experiments/logs/n4_det_wisdm_o0_s0.log
+PID     ELAPSED STAT
+NOT-RUNNING
+[x26] wisdm o0 s0 R4: A_T=76.26 inc=83.06 forget=8.03 mib=6113.3
+[x26] wisdm o0 s0 R5: A_T=61.16 inc=69.95 forget=10.88 mib=6113.3
+[n4] done wisdm_o0_s0: A_T=83.13 w=0.75 time=214s
+[n4_det] DONE R3_A_T=83.1316468200 raw_n4_mtime_unchanged=True
+> build · glm-5.3-flash
+Run complete, ~4 min. Comparing to the run of record:
+[0m$ [0mpython3 - <<'EOF'
+import json
+old=json.load(open('results/raw_n4/wisdm_o0_s0/metrics.json'))
+new=json.load(open('results/n4_det/wisdm_o0_s0/metrics.json'))
+print('device new:', new['device'], 'time', new['n4']['time_sec'])
+for rule in ('R0a','R0b','R3'):
+    o,n=old['rules'][rule],new['rules'][rule]
+    print(f"{rule}: old {o['final_acc']:.6f} new {n['final_acc']:.6f} diff {abs(o['final_acc']-n['final_acc']):.3g}")
+    md=max(abs(a-b) for a,b in zip(o['per_task_final'],n['per_task_final']))
+    print(f"  max per-task |diff| = {md:.3g}")
+print('w old/new:', old['n4']['chosen_w'], new['n4']['chosen_w'])
+EOF
+stat -c '%y' results/raw_n4/wisdm_o0_s0/metrics.json; cat experiments/n4_det_results.jsonl | head -c 600
+device new: cuda:0 time 214.3104494139552
+R0a: old 60.053084 new 60.053084 diff 0
+  max per-task |diff| = 0
+R0b: old 82.569406 new 82.569406 diff 0
+  max per-task |diff| = 0
+R3: old 83.131647 new 83.131647 diff 0
+  max per-task |diff| = 0
+w old/new: 0.75 0.75
+2026-11-27 17:04:25.938585075 +0200
+{"run_id": "wisdm_o0_s0", "exp_id": "n4", "timestamp": "2026-11-30T21:37:19", "gpu": "cuda:0", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "order": 0, "seed": 0, "n_kernels": 10000, "p_bg": 64, "m_br": 40000}, "metrics": {"A_T": {"R0a": 60.05308417253874, "R0b": 82.56940558048771, "R1": 60.05308417253874, "R2": 83.39461122959302, "R3": 83.1316468199531, "R4": 76.26371347983073, "R5": 61.16067750085884}, "B_G_A_T": null, "B_R_A_T": null}, "duration_sec": 214.3104494139552, "status": "ok", "notes": "x26_dualhead"}
+> build · glm-5.3-flash
+Bit-exact reproduction. Now appending the `n4_det` record to `experiments/results.jsonl` (copying the existing `n4` record schema) and updating `AGENT_STATUS.md`:
+[0m$ [0mpython3 - <<'EOF'
+import json
+rec = json.load(open('experiments/n4_det_results.jsonl'))
+rec['exp_id'] = 'n4_det'
+rec['run_id'] = 'wisdm_o0_s0_det'
+rec['models'] = None
+rec['notes'] = 'n4_det determinism rerun; output results/n4_det/wisdm_o0_s0; bit-exact vs results/raw_n4/wisdm_o0_s0 (R3 83.1316, diff 0)'
+with open('experiments/results.jsonl', 'a') as fh:
+    fh.write(json.dumps(rec) + '\n')
+print('appended')
+EOF
+tail -1 experiments/results.jsonl | cut -c1-150
+appended
+{"run_id": "wisdm_o0_s0_det", "exp_id": "n4_det", "timestamp": "2026-11-30T21:37:19", "gpu": "cuda:0", "models": null, "params": {"dataset": "wisdm",
+> build · glm-5.3-flash
+[0m$ [0mprintf '%s | N4-DET | STATUS ok | R3 83.1316 vs 83.1316 diff 0 (bit-exact R0a/R0b/R3, w=0.75) | NEXT none\n' "$(date '+%Y-%m-%d %H:%M')" >> experiments/AGENT_STATUS.md; tail -1 experiments/AGENT_STATUS.md
+2026-11-30 21:39 | N4-DET | STATUS ok | R3 83.1316 vs 83.1316 diff 0 (bit-exact R0a/R0b/R3, w=0.75) | NEXT none
+> build · glm-5.3-flash
+**N4-DET complete — the N4 method is deterministic.**
+
+- **Device:** GPU `GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1` (CUDA, ~4 min; record run was also cuda:0)
+- **Driver:** `scripts/n4_det_driver.py` created per authorized Option A; patched `n4_run.N4_DIR` → `results/n4_det` and `n4_run.JSONL` → scratch file (`experiments/n4_det_results.jsonl`) so the pre-registered jsonl got no stray `n4` line. Verified by code read: no other path writes under `results/raw_n4` (only `n4_run.py` itself references it).
+- **Results vs run of record:**
+  - R3: 83.1316468200 vs 83.1316468199531 → **diff 0** (bit-exact)
+  - R0a: 60.0531 → diff **0**; R0b: 82.5694 → diff **0**
+  - Max per-task |diff| (all 9 tasks, R0a/R0b/R3): **0**
+  - Chosen `w` = 0.75 in both runs
+- **`results/raw_n4/wisdm_o0_s0/metrics.json` mtime unchanged** (asserted by driver: `raw_n4_mtime_unchanged=True`)
+- **records:** one `exp_id: n4_det` line appended to `experiments/results.jsonl`; `AGENT_STATUS.md` updated (`N4-DET | STATUS ok | ... | NEXT none`)
+- New outputs in `results/n4_det/wisdm_o0_s0/`; log at `experiments/logs/n4_det_wisdm_o0_s0.log`; PID file `experiments/pids/n4_det.pid` (2617710, finished)
+
+The earlier 83.91 (x26 first run) vs 83.13 discrepancy is therefore not run-to-run nondeterminism of the method — same code path, same device class reproduces to float-exact precision.

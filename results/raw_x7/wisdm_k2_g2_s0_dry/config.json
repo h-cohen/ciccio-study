@@ -1,0 +1,15 @@
+{
+  "run_id": "wisdm_k2_g2_s0_dry",
+  "dataset": "wisdm",
+  "kernel": "k2",
+  "g": 2.0,
+  "gamma": 0.0022043817935751635,
+  "seed": 0,
+  "dry_run": true,
+  "threads": 16,
+  "d": 588,
+  "feature_source": "x2 P4",
+  "lambda_grid": "logspace(-3, 7, 21)",
+  "split": "per-class 80/10/10, np.random.default_rng(seed), all classes",
+  "solvers": "dual kernel ridge, one eigendecomposition of K on fit data"
+}

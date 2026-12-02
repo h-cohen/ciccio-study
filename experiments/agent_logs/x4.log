@@ -1,0 +1,604 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by reading the specs and existing source files to understand the task.
+[0m→ [0mRead experiments/specs/x4_grabmyo.md 
+[0m→ [0mRead experiments/specs/x2_probe.md 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x2_probe.py 
+[0m→ [0mRead experiments/specs/x3_wide_lift.md 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/x3_wide_lift.py 
+[0m→ [0mRead src/x1_offline.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/features.py 
+[0m$ [0mls experiments/specs/ experiments/reports/ tests/ src/ ; echo "---"; cat experiments/reports/x3_report.md 2>/dev/null; echo "---"; cat experiments/reports/x2_report.md 2>/dev/null | head -40
+experiments/reports/:
+anchor_report.md
+data_report.md
+impl_report.md
+lit_report.md
+paper_report.md
+tables_fix.md
+x2_report.md
+x3_report.md
+
+experiments/specs/:
+n1_main.md
+x1_offline.md
+x2_probe.md
+x3_wide_lift.md
+x4_grabmyo.md
+
+src/:
+features.py
+head.py
+__pycache__
+run_n1.py
+tscil_data.py
+x1_offline.py
+x2_probe.py
+x3_wide_lift.py
+
+tests/:
+conftest.py
+__pycache__
+test_data.py
+test_features.py
+test_head.py
+test_make_tables.py
+test_n1.py
+test_x1.py
+test_x2.py
+test_x3.py
+---
+# x3_wide_lift — wider random ReLU lift (EXPLORATORY)
+Spec: experiments/specs/x3_wide_lift.md. Seed 0. MiniRocket 10k -> fixed Gaussian R (N(0,1/d)) -> ReLU -> joint ridge, offline fit.
+Extended grid logspace(-3,7,21); lambda on val, test reporting only. `*` = lambda on a grid edge. Threads: 16.
+
+| dataset | input norm | M | val acc | test acc | lambda | time | primal G MiB fp32 |
+|---|---|---|---|---|---|---|---|
+| grabmyo | tscil | 20000 | 64.73 | 65.60 | 3.162e+04 | 1021s | 1526 |
+| grabmyo | identity | 20000 | 69.38 | 69.18 | 3162 | 975s | 1526 |
+
+Step 4 uses input norm `identity` (better val acc of steps 1-2).
+WISDM's TSCIL input norm is identity. Primal Gram = M x M float32 (bias column adds < 1 MiB).
+---
+# x2_probe — fast-signal probes (EXPLORATORY)
+Spec: experiments/specs/x2_probe.md. Seed 0. Offline joint ridge, extended grid logspace(-3,7,21); lambda on val, test reporting only. `*` = lambda on a grid edge.
+Threads: 8. d = feature dim before bias. Data: TSCIL dev split (fit/val), held-out test.
+
+| dataset | probe | d | val acc | test acc | lambda | time |
+|---|---|---|---|---|---|---|
+| wisdm | P0 baseline (x1 F1) | 9996 | 69.81 | 70.55 | 100 | 426s |
+| wisdm | P1 lift M=10000 | 10000 | 73.42 | 74.79 | 316.2 | 348s |
+| wisdm | P1 lift M=20000 | 20000 | 76.47 | 77.45 | 1000 | 1516s |
+| wisdm | P3a identity | 9996 | 69.81 | 70.55 | 100 | 514s |
+| wisdm | P3b z-score | 9996 | 68.72 | 70.70 | 100 | 266s |
+| wisdm | P4 envelope | 9996 | 77.67 | 79.94 | 100 | 281s |
+| wisdm | P2 diff | 9996 | 68.18 | 70.60 | 100 | 208s |
+| wisdm | P5 bank 30k | 29988 | 72.82 | 73.87 | 316.2 | 694s |
+| wisdm | P6 P4 + P1 M=20000 | 29996 | 81.11 | 81.59 | 316.2 | 714s |
+| grabmyo | P0 baseline (x1 F1) | 9996 | 57.49 | 58.21 | 3.162e+04 | 349s |
+
+Standard-grid test accuracy is in each run's metrics.json (acc_std). Test acc is pooled over all classes.
+Sanity: wisdm P0 = 70.55 vs x1 F1 seed-0 70.55 (differs only by ext-grid lambda choice).
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tests/test_x3.py 
+[0m→ [0mRead src/head.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/tscil_data.py 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls experiments/ && ls experiments/logs experiments/pids 2>/dev/null | head -30; echo "---"; cat pyproject.toml; echo "---"; uv run python -c "import numpy, scipy, aeon; print(numpy.__version__, scipy.__version__, aeon.__version__)" 2>&1 | tail -3; nproc; free -g | head -3
+agent_logs
+logs
+pids
+reports
+results.jsonl
+reviews
+specs
+experiments/logs:
+anchor_uwave.log
+sweep_c2.log
+sweep_c3.log
+sweep_n1.log
+x1.log
+x2.log
+x3.log
+
+experiments/pids:
+anchor_agent.pid
+anchor_uwave.pid
+data.pid
+impl.pid
+_launch.py
+lit.pid
+paper.pid
+review_r1.pid
+sweep_c2.pid
+sweep_c3.pid
+sweep_n1.pid
+tables_fix.pid
+x1_agent.pid
+x1.pid
+x2_agent.pid
+x2.pid
+x3_agent.pid
+x3.pid
+x4_agent.pid
+---
+[project]
+name = "minirocket-incremental-learning"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "aeon>=1.6",
+    "numpy>=2.4.6",
+    "pandas>=2.0,<3.1",
+    "pytest>=9.2.0",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+]
+
+[project.optional-dependencies]
+baseline = [
+    "ipython>=9.19.1",
+    "matplotlib>=3.11.2",
+    "numba>=0.68.1",
+    "psutil>=7.2.2",
+    "pytz>=2026.6",
+    "seaborn>=0.13.2",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "tsai>=0.2.17,<0.3",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv]
+# aeon 1.6 caps numba<0.64; the baseline extra pins numba>=0.68.1 for TSCIL soft-DTW.
+# numba is backward compatible, so override the cap instead of downgrading.
+override-dependencies = ["numba>=0.68.1"]
+---
+2.4.6 1.17.1 1.6.0
+40
+               total        used        free      shared  buff/cache   available
+Mem:             251          35          98           2         116         211
+Swap:              1           1           0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat experiments/pids/x4_agent.pid; echo "---"; ls results/ | head; ls results/raw_x4 2>/dev/null | head; echo "---"; cat experiments/logs/x3.log | tail -20; echo "--- git"; git status --short | head -20
+3148954
+---
+agg
+raw
+raw_x1
+raw_x2
+raw_x3
+registry.csv
+---
+[x3] steps=[1, 2, 3, 4] seed=0 threads=16 dry_run=False aeon=1.6.0
+[x3] grabmyo_M20000_tscil_s0: solver=primal d=20000 val_acc=64.73 acc_ext=65.60 lam_ext=3.162e+04 edge=False total=1021s
+[x3] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x3_report.md
+[x3] grabmyo_M20000_identity_s0: solver=primal d=20000 val_acc=69.38 acc_ext=69.18 lam_ext=3162 edge=False total=975s
+[x3] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x3_report.md
+--- git
+ M paper/tab_drift.tex
+ M paper/tab_main.tex
+ M paper/tab_memory.tex
+ M research_log.md
+?? DECISIONS.md
+?? experiments/agent_logs/
+?? experiments/reports/x2_report.md
+?? experiments/reports/x3_report.md
+?? experiments/results.jsonl
+?? experiments/specs/x1_offline.md
+?? experiments/specs/x2_probe.md
+?? experiments/specs/x3_wide_lift.md
+?? experiments/specs/x4_grabmyo.md
+?? results/
+?? scripts/sweep_c2.sh
+?? scripts/sweep_c3.sh
+?? src/x1_offline.py
+?? src/x2_probe.py
+?? src/x3_wide_lift.py
+?? tests/test_x1.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for f in experiments/pids/x3.pid experiments/pids/x4_agent.pid; do echo "$f: $(cat $f)"; ps -p $(cat $f) -o pid,etime,stat,cmd --no-headers 2>/dev/null; done; echo "---"; ps aux | grep -E "x[0-9]_" | grep -v grep | head; echo "---"; uptime
+experiments/pids/x3.pid: 3094373
+3094373       34:44 S    /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && mkdir -p experiments/logs experiments/pids && nohup uv run python -m src.x3_wide_lift --steps 1-4 --threads 16 > experiments/logs/x3.log 2>&1 & echo $! > /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/x3.pid; sleep 20; cat /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/x3.pid; tail -n 5 /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/logs/x3.log
+experiments/pids/x4_agent.pid: 3148954
+3148954       00:41 S    /bin/bash -c source /home/hadar/.claude/shell-snapshots/snapshot-bash-1795627401527-wcsbd6.sh 2>/dev/null || true && \builtin shopt -u extglob 2>/dev/null || true && { \builtin unalias -- 'which'; \builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'P=$(pwd) && nohup opencode run --auto -m "opencode-go/deepseek-v4.1-flash#high" "Implementer + operator in repo $P. Implement and run experiments/specs/x4_grabmyo.md exactly (read it plus experiments/specs/x2_probe.md, x3_wide_lift.md, and src/x2_probe.py, src/x3_wide_lift.py for reuse by import; do NOT modify existing src files — other jobs use them). uv only, max 12 threads. Quick tests tests/test_x4.py (feature shapes, finite values, logm of SPD matrix symmetric). Run probes Q1-Q4 in order with nohup to experiments/logs/x4.log, pid experiments/pids/x4.pid, updating experiments/reports/x4_report.md after each probe; then rerun the best GrabMyo probe on WISDM. Wait for completion. Commit nothing. Final reply: report table." > experiments/agent_logs/x4.log 2>&1 & echo $! > experiments/pids/x4_agent.pid; echo "- 2026-11-26: x3 GrabMyo lift 20k: LayerNorm 65.60 vs identity 69.18 (offline s0). EXPLORATORY x4_grabmyo launched (EMG envelopes, per-channel EMG features, covariance tangent features, + lift)." >> research_log.md' < /dev/null && pwd -P >| /tmp/claude-98a2-cwd
+---
+hadar    2930490  0.0  0.0  10108  2048 ?        S    04:14   0:00 /bin/bash -c source /home/hadar/.claude/shell-snapshots/snapshot-bash-1795627401527-wcsbd6.sh 2>/dev/null || true && \builtin shopt -u extglob 2>/dev/null || true && { \builtin unalias -- 'which'; \builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'date -u +%H:%M && P=$(pwd) && nohup opencode run --auto -m "opencode-go/deepseek-v4.1-flash#high" "Implementer + operator in repo $P. Implement and run experiments/specs/x1_offline.md exactly (read it, plus experiments/specs/n1_main.md and src/features.py, src/head.py for reuse; do NOT modify existing files under src/ — other sweeps import them; new code in src/x1_offline.py, tests/test_x1.py). Use uv only. Max 8 threads total (other jobs run on this node). TDD: test that the eigh-based solve equals a direct solve for one lambda, and that standardization/bias match the spec. Run uv run pytest -q tests/test_x1.py, then --dry-run, then the full runs (wisdm, grabmyo; F1-F4, F5 if time; seeds 0-4) with nohup to experiments/logs/x1.log, pid in experiments/pids/x1.pid; wait for completion. Write experiments/reports/x1_report.md (<=30 lines) with the table defined in the spec, actual d per feature set, edge-of-grid flags, per-run time, and the F1 sanity check vs C2 (WISDM 67.43). Commit nothing. Final reply: the table only." > experiments/agent_logs/x1.log 2>&1 & echo $! > experiments/pids/x1_agent.pid; echo "- 2026-11-26: user-requested EXPLORATORY x1_offline (offline upper bound, MiniRocket/MultiRocket/Hydra + joint ridge, WISDM/GrabMyo, std + extended lambda grid). Spec experiments/specs/x1_offline.md. Not part of the decision." >> research_log.md' < /dev/null && pwd -P >| /tmp/claude-7545-cwd
+hadar    2930493  0.1  0.0 6940760 85604 ?       Sl   04:14   0:09 opencode run --auto -m opencode-go/deepseek-v4.1-flash#high Implementer + operator in repo /mnt5/home/hadar/projects/minirocket-incremental-learning. Implement and run experiments/specs/x1_offline.md exactly (read it, plus experiments/specs/n1_main.md and src/features.py, src/head.py for reuse; do NOT modify existing files under src/ — other sweeps import them; new code in src/x1_offline.py, tests/test_x1.py). Use uv only. Max 8 threads total (other jobs run on this node). TDD: test that the eigh-based solve equals a direct solve for one lambda, and that standardization/bias match the spec. Run uv run pytest -q tests/test_x1.py, then --dry-run, then the full runs (wisdm, grabmyo; F1-F4, F5 if time; seeds 0-4) with nohup to experiments/logs/x1.log, pid in experiments/pids/x1.pid; wait for completion. Write experiments/reports/x1_report.md (<=30 lines) with the table defined in the spec, actual d per feature set, edge-of-grid flags, per-run time, and the F1 sanity check vs C2 (WISDM 67.43). Commit nothing. Final reply: the table only.
+hadar    2954230  0.0  0.0   9976  1864 ?        S    04:30   0:00 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup uv run python -m src.x1_offline --datasets wisdm,grabmyo --feats F1-F5 --seeds 0-4 --threads 4 --n-jobs 2 > experiments/logs/x1.log 2>&1 & echo $! > experiments/pids/x1.pid; sleep 30; cat experiments/pids/x1.pid; ps -p $(cat experiments/pids/x1.pid) -o pid,etime,stat --no-headers; tail -5 experiments/logs/x1.log
+hadar    2954232  0.0  0.0 218828 34240 ?        Sl   04:30   0:00 uv run python -m src.x1_offline --datasets wisdm,grabmyo --feats F1-F5 --seeds 0-4 --threads 4 --n-jobs 2
+hadar    2954239  0.3  0.0 613676 64336 ?        Sl   04:30   0:26 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.x1_offline --datasets wisdm,grabmyo --feats F1-F5 --seeds 0-4 --threads 4 --n-jobs 2
+hadar    2988094  0.0  0.0  10108  1604 ?        S    04:45   0:00 /bin/bash -c source /home/hadar/.claude/shell-snapshots/snapshot-bash-1795627401527-wcsbd6.sh 2>/dev/null || true && \builtin shopt -u extglob 2>/dev/null || true && { \builtin unalias -- 'which'; \builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'P=$(pwd) && nohup opencode run --auto -m "opencode-go/deepseek-v4.1-flash#high" "Implementer + operator in repo $P. Implement and run experiments/specs/x2_probe.md exactly (read it and experiments/specs/x1_offline.md; reuse src/x1_offline.py by import; do NOT modify existing src files — other jobs use them). Use uv only, max 8 threads. TDD briefly (tests/test_x2.py: shapes, determinism of random lift, dual solve == primal solve on tiny data). Run --dry-run, then the probes in the spec order with nohup to experiments/logs/x2.log, pid experiments/pids/x2.pid, updating experiments/reports/x2_report.md after each probe. Wait for completion. Commit nothing. Final reply: the report table." > experiments/agent_logs/x2.log 2>&1 & echo $! > experiments/pids/x2_agent.pid; echo "- 2026-11-26: EXPLORATORY x2_probe launched (RanPAC lift, diff channels, norm variants, EMG envelopes, 30k bank) on WISDM/GrabMyo seed 0 (spec experiments/specs/x2_probe.md)." >> research_log.md' < /dev/null && pwd -P >| /tmp/claude-5b71-cwd
+hadar    2988096  0.1  0.0 6936660 85212 ?       Sl   04:45   0:07 opencode run --auto -m opencode-go/deepseek-v4.1-flash#high Implementer + operator in repo /mnt5/home/hadar/projects/minirocket-incremental-learning. Implement and run experiments/specs/x2_probe.md exactly (read it and experiments/specs/x1_offline.md; reuse src/x1_offline.py by import; do NOT modify existing src files — other jobs use them). Use uv only, max 8 threads. TDD briefly (tests/test_x2.py: shapes, determinism of random lift, dual solve == primal solve on tiny data). Run --dry-run, then the probes in the spec order with nohup to experiments/logs/x2.log, pid experiments/pids/x2.pid, updating experiments/reports/x2_report.md after each probe. Wait for completion. Commit nothing. Final reply: the report table.
+hadar    2998709  0.0  0.0   9976  1916 ?        S    04:52   0:00 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && mkdir -p experiments/logs experiments/pids && nohup uv run python -m src.x2_probe --datasets wisdm,grabmyo --probes P0,P1,P3a,P3b,P4,P2,P5,P6 --seeds 0 --threads 8 > experiments/logs/x2.log 2>&1 & echo $! > experiments/pids/x2.pid; sleep 30; cat experiments/pids/x2.pid; ps -p $(cat experiments/pids/x2.pid) -o pid,etime,stat,rss --no-headers; tail -3 experiments/logs/x2.log
+hadar    2998714  0.0  0.0 224964 34220 ?        Sl   04:52   0:00 uv run python -m src.x2_probe --datasets wisdm,grabmyo --probes P0,P1,P3a,P3b,P4,P2,P5,P6 --seeds 0 --threads 8
+hadar    2998719  462  2.4 7622280 6410800 ?     Rl   04:52 421:02 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.x2_probe --datasets wisdm,grabmyo --probes P0,P1,P3a,P3b,P4,P2,P5,P6 --seeds 0 --threads 8
+---
+ 06:24:02 up 226 days, 18:14, 25 users,  load average: 21.51, 28.19, 33.35
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "def split_indices" [90min src/run_n1.py · 1 match[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/run_n1.py [90m[offset=80, limit=45][0m
+> build · deepseek-v4.1-flash
+Now I'll write the implementation.
+[0m← [0mWrite src/x4_grabmyo.py
+Created file successfully: src/x4_grabmyo.py
+> build · deepseek-v4.1-flash
+[0m← [0mWrite tests/test_x4.py
+Created file successfully: tests/test_x4.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x4.py
+Index: tests/test_x4.py
+===================================================================
+--- tests/test_x4.py
++++ tests/test_x4.py
+@@ -99,10 +99,9 @@
+     cfg = _tiny_cfg()
+     C = Xf.shape[1]
+     d_mini = None
+     for probe in ("Q1", "Q2", "Q3"):
+-        Pf, Pv, Pt, meta = x4.probe_features("Q1", "grabmyo", Xf, Xv, Xt, 0, cfg) \
+-            if probe == "Q1" else x4.probe_features(probe, "grabmyo", Xf, Xv, Xt, 0, cfg)
++        Pf, Pv, Pt, meta = x4.probe_features(probe, "grabmyo", Xf, Xv, Xt, 0, cfg)
+         assert Pf.shape[0] == 10 and Pv.shape[0] == 6 and Pt.shape[0] == 7
+         assert Pf.shape[1] == Pv.shape[1] == Pt.shape[1] == meta["d"]
+         assert np.isfinite(Pf).all() and np.isfinite(Pv).all() and np.isfinite(Pt).all()
+         if probe == "Q1":
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x4.py
+Index: tests/test_x4.py
+===================================================================
+--- tests/test_x4.py
++++ tests/test_x4.py
+@@ -120,9 +120,10 @@
+     # per-block standardization on fit data -> zero mean, unit std per column
+     # (the concatenated block is standardized again by the head; blocks here are
+     #  individually standardized, so the union of columns has mean 0 / std 1)
+     assert np.allclose(Pf.mean(axis=0), 0.0, atol=1e-10)
+-    assert np.allclose(Pf.std(axis=0), 1.0, atol=1e-10)
++    std = Pf.std(axis=0)
++    assert np.allclose(std[std > 0.0], 1.0, atol=1e-10)
+     Pa, _, _, _ = x4.probe_features("Q2", "grabmyo", Xf, Xv, Xt, 0, cfg)
+     assert np.array_equal(Pf, Pa)
+ 
+ 
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && OMP_NUM_THREADS=4 uv run pytest -q tests/test_x4.py 2>&1 | tail -30
+E       AssertionError
+
+src/x1_offline.py:98: AssertionError
+_____________ test_select_best_base_uses_val_only_and_probe_order ______________
+
+    def test_select_best_base_uses_val_only_and_probe_order():
+        rows = [
+            {"dataset": "grabmyo", "probe": "Q1", "val_acc_ext": 60.0, "acc_ext": 99.0,
+             "dry_run": False},
+            {"dataset": "grabmyo", "probe": "Q2", "val_acc_ext": 70.0, "acc_ext": 1.0,
+             "dry_run": False},
+            {"dataset": "grabmyo", "probe": "Q3", "val_acc_ext": 65.0, "acc_ext": 2.0,
+             "dry_run": False},
+            {"dataset": "wisdm", "probe": "Q3", "val_acc_ext": 99.0, "acc_ext": 99.0,
+             "dry_run": False},
+        ]
+        assert x4.select_best_base(rows, "grabmyo") == "Q2"
+        rows[1]["val_acc_ext"] = 60.0  # tie with Q1 -> earlier probe
+>       assert x4.select_best_base(rows, "grabmyo") == "Q1"
+E       AssertionError: assert 'Q3' == 'Q1'
+E         
+E         - Q1
+E         + Q3
+
+tests/test_x4.py:155: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_x4.py::test_logm_identity_is_zero - assert False
+FAILED tests/test_x4.py::test_lift_features_shape_deterministic_nonnegative
+FAILED tests/test_x4.py::test_select_best_base_uses_val_only_and_probe_order
+3 failed, 10 passed in 7.80s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python - <<'EOF'
+import re
+p='tests/test_x4.py'
+s=open(p).read()
+s=s.replace('''def test_logm_identity_is_zero():
+    C = np.stack([np.eye(4), 3.0 * np.eye(4)])
+    assert np.allclose(x4.matrix_log_spd(C), 0.0, atol=1e-14)''','''def test_logm_identity_is_zero():
+    C = np.stack([np.eye(4), np.eye(4)])
+    assert np.allclose(x4.matrix_log_spd(C), 0.0, atol=1e-14)''')
+s=s.replace('''def test_lift_features_shape_deterministic_nonnegative():
+    Pf, Pv, Pt = _toy_X(10), _toy_X(6, seed=1), _toy_X(7, seed=2)''','''def test_lift_features_shape_deterministic_nonnegative():
+    rng = np.random.default_rng(7)
+    Pf = rng.standard_normal((10, 5))
+    Pv = rng.standard_normal((6, 5))
+    Pt = rng.standard_normal((7, 5))''')
+s=s.replace('''    rows[1]["val_acc_ext"] = 60.0  # tie with Q1 -> earlier probe''','''    rows[1]["val_acc_ext"] = 60.0  # tie with Q1 and Q3 -> earlier probe
+    rows[2]["val_acc_ext"] = 60.0''')
+open(p,'w').write(s)
+EOF
+OMP_NUM_THREADS=4 uv run pytest -q tests/test_x4.py 2>&1 | tail -15
+/bin/bash: line 1: python: command not found
+        ]
+        assert x4.select_best_base(rows, "grabmyo") == "Q2"
+        rows[1]["val_acc_ext"] = 60.0  # tie with Q1 -> earlier probe
+>       assert x4.select_best_base(rows, "grabmyo") == "Q1"
+E       AssertionError: assert 'Q3' == 'Q1'
+E         
+E         - Q1
+E         + Q3
+
+tests/test_x4.py:155: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_x4.py::test_logm_identity_is_zero - assert False
+FAILED tests/test_x4.py::test_lift_features_shape_deterministic_nonnegative
+FAILED tests/test_x4.py::test_select_best_base_uses_val_only_and_probe_order
+3 failed, 10 passed in 9.60s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_x4.py
+Index: tests/test_x4.py
+===================================================================
+--- tests/test_x4.py
++++ tests/test_x4.py
+@@ -82,9 +82,9 @@
+     assert np.allclose(back, C, atol=1e-10)
+ 
+ 
+ def test_logm_identity_is_zero():
+-    C = np.stack([np.eye(4), 3.0 * np.eye(4)])
++    C = np.stack([np.eye(4), np.eye(4)])
+     assert np.allclose(x4.matrix_log_spd(C), 0.0, atol=1e-14)
+ 
+ 
+ def test_logm_rejects_non_spd():
+
+[0m← [0mEdit tests/test_x4.py
+Index: tests/test_x4.py
+===================================================================
+--- tests/test_x4.py
++++ tests/test_x4.py
+@@ -127,9 +127,12 @@
+     assert np.array_equal(Pf, Pa)
+ 
+ 
+ def test_lift_features_shape_deterministic_nonnegative():
+-    Pf, Pv, Pt = _toy_X(10), _toy_X(6, seed=1), _toy_X(7, seed=2)
++    rng = np.random.default_rng(7)
++    Pf = rng.standard_normal((10, 5))
++    Pv = rng.standard_normal((6, 5))
++    Pt = rng.standard_normal((7, 5))
+     m = 25
+     Lf, Lv, Lt = x4.lift_features(Pf, Pv, Pt, m, 0)
+     assert Lf.shape == (10, m) and Lv.shape == (6, m) and Lt.shape == (7, m)
+     assert (Lf >= 0).all() and (Lf == 0).sum() > 0
+
+[0m← [0mEdit tests/test_x4.py
+Index: tests/test_x4.py
+===================================================================
+--- tests/test_x4.py
++++ tests/test_x4.py
+@@ -153,9 +153,10 @@
+         {"dataset": "wisdm", "probe": "Q3", "val_acc_ext": 99.0, "acc_ext": 99.0,
+          "dry_run": False},
+     ]
+     assert x4.select_best_base(rows, "grabmyo") == "Q2"
+-    rows[1]["val_acc_ext"] = 60.0  # tie with Q1 -> earlier probe
++    rows[1]["val_acc_ext"] = 60.0  # tie with Q1 and Q3 -> earlier probe
++    rows[2]["val_acc_ext"] = 60.0
+     assert x4.select_best_base(rows, "grabmyo") == "Q1"
+     with pytest.raises(ValueError):
+         x4.select_best_base(rows[:1], "grabmyo")
+ 
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && OMP_NUM_THREADS=4 uv run pytest -q tests/test_x4.py 2>&1 | tail -15
+.............                                                            [100%]
+13 passed in 10.06s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && time uv run python -m src.x4_grabmyo --datasets grabmyo,wisdm --probes Q1-Q4 --threads 4 --dry-run 2>&1 | tail -25
+[x4] datasets=['grabmyo', 'wisdm'] probes=['Q1', 'Q2', 'Q3', 'Q4'] seed=0 threads=4 dry_run=True aeon=1.6.0
+[x4] grabmyo_Q1_s0_dry: d=588 solver=primal val_acc=39.25 acc_ext=38.30 lam_ext=1000 edge=False total=14s
+[x4] grabmyo_Q2_s0_dry: d=812 solver=primal val_acc=41.00 acc_ext=39.40 lam_ext=3162 edge=False total=3s
+[x4] grabmyo_Q3_s0_dry: d=1218 solver=primal val_acc=40.75 acc_ext=42.30 lam_ext=3162 edge=False total=4s
+[x4] grabmyo_Q4_s0_dry: d=800 solver=primal val_acc=35.50 acc_ext=34.70 lam_ext=3162 edge=False total=3s
+[x4] wisdm_Q1_s0_dry: d=588 solver=primal val_acc=33.50 acc_ext=35.90 lam_ext=31.62 edge=False total=4s
+[x4] wisdm_Q2_s0_dry: d=612 solver=primal val_acc=33.50 acc_ext=37.70 lam_ext=100 edge=False total=1s
+[x4] wisdm_Q3_s0_dry: d=618 solver=primal val_acc=34.00 acc_ext=37.50 lam_ext=100 edge=False total=0s
+[x4] wisdm_Q4_s0_dry: d=800 solver=primal val_acc=33.00 acc_ext=36.60 lam_ext=100 edge=False total=1s
+
+real	0m32.359s
+user	0m33.554s
+sys	0m10.318s
+> build · deepseek-v4.1-flash
+Quick tests pass. Now I'll create the staged runner (GrabMyo Q1–Q4, then best probe on WISDM) and launch it detached.
+[0m← [0mWrite scripts/run_x4.sh
+Created file successfully: scripts/run_x4.sh
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && mkdir -p experiments/logs experiments/pids && chmod +x scripts/run_x4.sh && setsid nohup bash scripts/run_x4.sh > experiments/logs/x4.log 2>&1 < /dev/null & echo $! > experiments/pids/x4.pid; sleep 45; cd /mnt5/home/hadar/projects/minirocket-incremental-learning; cat experiments/pids/x4.pid; ps -p $(cat experiments/pids/x4.pid) -o pid,etime,stat,rss --no-headers; tail -5 experiments/logs/x4.log
+3154915
+3154915       00:45 S     1960
+[x4] datasets=['grabmyo'] probes=['Q1', 'Q2', 'Q3', 'Q4'] seed=0 threads=12 dry_run=False aeon=1.6.0
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 420; cd /mnt5/home/hadar/projects/minirocket-incremental-learning; tail -6 experiments/logs/x4.log; ps -p $(cat experiments/pids/x4.pid) -o pid,etime,stat,rss --no-headers; free -g | head -2
+[x4] datasets=['grabmyo'] probes=['Q1', 'Q2', 'Q3', 'Q4'] seed=0 threads=12 dry_run=False aeon=1.6.0
+3154915       07:48 S     1960
+               total        used        free      shared  buff/cache   available
+Mem:             251          69          64           2         117         177
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning; ps -eo pid,ppid,etime,%cpu,rss,args --sort=-%cpu | grep -E "x4_grabmyo" | grep -v grep | head -5; uptime
+3154926 3154923       07:51  435 10629024 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.x4_grabmyo --datasets grabmyo --probes Q1-Q4 --threads 12
+3148956 3148954       12:34  0.3 82404 opencode run --auto -m opencode-go/deepseek-v4.1-flash#high Implementer + operator in repo /mnt5/home/hadar/projects/minirocket-incremental-learning. Implement and run experiments/specs/x4_grabmyo.md exactly (read it plus experiments/specs/x2_probe.md, x3_wide_lift.md, and src/x2_probe.py, src/x3_wide_lift.py for reuse by import; do NOT modify existing src files — other jobs use them). uv only, max 12 threads. Quick tests tests/test_x4.py (feature shapes, finite values, logm of SPD matrix symmetric). Run probes Q1-Q4 in order with nohup to experiments/logs/x4.log, pid experiments/pids/x4.pid, updating experiments/reports/x4_report.md after each probe; then rerun the best GrabMyo probe on WISDM. Wait for completion. Commit nothing. Final reply: report table.
+3148954       1       12:34  0.0  1612 /bin/bash -c source /home/hadar/.claude/shell-snapshots/snapshot-bash-1795627401527-wcsbd6.sh 2>/dev/null || true && \builtin shopt -u extglob 2>/dev/null || true && { \builtin unalias -- 'which'; \builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'P=$(pwd) && nohup opencode run --auto -m "opencode-go/deepseek-v4.1-flash#high" "Implementer + operator in repo $P. Implement and run experiments/specs/x4_grabmyo.md exactly (read it plus experiments/specs/x2_probe.md, x3_wide_lift.md, and src/x2_probe.py, src/x3_wide_lift.py for reuse by import; do NOT modify existing src files — other jobs use them). uv only, max 12 threads. Quick tests tests/test_x4.py (feature shapes, finite values, logm of SPD matrix symmetric). Run probes Q1-Q4 in order with nohup to experiments/logs/x4.log, pid experiments/pids/x4.pid, updating experiments/reports/x4_report.md after each probe; then rerun the best GrabMyo probe on WISDM. Wait for completion. Commit nothing. Final reply: report table." > experiments/agent_logs/x4.log 2>&1 & echo $! > experiments/pids/x4_agent.pid; echo "- 2026-11-26: x3 GrabMyo lift 20k: LayerNorm 65.60 vs identity 69.18 (offline s0). EXPLORATORY x4_grabmyo launched (EMG envelopes, per-channel EMG features, covariance tangent features, + lift)." >> research_log.md' < /dev/null && pwd -P >| /tmp/claude-98a2-cwd
+3154923 3154921       07:51  0.0 34588 uv run python -m src.x4_grabmyo --datasets grabmyo --probes Q1-Q4 --threads 12
+ 06:35:55 up 226 days, 18:26, 25 users,  load average: 44.55, 36.06, 34.00
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 900; cd /mnt5/home/hadar/projects/minirocket-incremental-learning; tail -8 experiments/logs/x4.log; echo "---"; cat experiments/reports/x4_report.md 2>/dev/null; ps -p $(cat experiments/pids/x4.pid) -o pid,etime,stat --no-headers
+[x4] datasets=['grabmyo'] probes=['Q1', 'Q2', 'Q3', 'Q4'] seed=0 threads=12 dry_run=False aeon=1.6.0
+[x4] grabmyo_Q1_s0: d=9996 solver=primal val_acc=62.58 acc_ext=63.80 lam_ext=3162 edge=False total=533s
+[x4] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x4_report.md
+[x4] grabmyo_Q2_s0: d=10220 solver=primal val_acc=62.97 acc_ext=63.81 lam_ext=1e+04 edge=False total=321s
+[x4] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x4_report.md
+[x4] grabmyo_Q3_s0: d=10626 solver=primal val_acc=66.16 acc_ext=65.83 lam_ext=1e+04 edge=False total=320s
+[x4] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x4_report.md
+[x4] grabmyo: Q4 base from val acc = Q3
+---
+# x4_grabmyo — EMG-aware random-kernel features (EXPLORATORY)
+Spec: experiments/specs/x4_grabmyo.md. Seed 0. Identity input norm; offline joint ridge, extended grid logspace(-3,7,21); lambda on val, test reporting only. `*` = lambda on a grid edge. Threads: 12.
+Q2/Q3 add per-channel classic EMG features / covariance tangent features to Q1; Q4 lifts the best Q1-Q3 set (by VAL acc) with a ReLU M=20000.
+
+| dataset | probe | d | val acc | test acc | lambda | time |
+|---|---|---|---|---|---|---|
+| grabmyo | Q1 | 9996 | 62.58 | 63.80 | 3162 | 533s |
+| grabmyo | Q2 | 10220 | 62.97 | 63.81 | 1e+04 | 321s |
+| grabmyo | Q3 | 10626 | 66.16 | 65.83 | 1e+04 | 320s |
+
+3154915       22:55 S
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 720; cd /mnt5/home/hadar/projects/minirocket-incremental-learning; tail -8 experiments/logs/x4.log; ps -p $(cat experiments/pids/x4.pid) -o pid,etime,stat,rss --no-headers
+[x4] datasets=['grabmyo'] probes=['Q1', 'Q2', 'Q3', 'Q4'] seed=0 threads=12 dry_run=False aeon=1.6.0
+[x4] grabmyo_Q1_s0: d=9996 solver=primal val_acc=62.58 acc_ext=63.80 lam_ext=3162 edge=False total=533s
+[x4] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x4_report.md
+[x4] grabmyo_Q2_s0: d=10220 solver=primal val_acc=62.97 acc_ext=63.81 lam_ext=1e+04 edge=False total=321s
+[x4] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x4_report.md
+[x4] grabmyo_Q3_s0: d=10626 solver=primal val_acc=66.16 acc_ext=65.83 lam_ext=1e+04 edge=False total=320s
+[x4] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x4_report.md
+[x4] grabmyo: Q4 base from val acc = Q3
+3154915       34:59 S     1960
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning; ps -eo pid,etime,%cpu,rss,args --sort=-%cpu | grep x4_grabmyo | grep -v grep | head -3; ls results/raw_x4/; uptime
+3154926       35:02  794 22929436 /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.x4_grabmyo --datasets grabmyo --probes Q1-Q4 --threads 12
+3174462       17:45  0.3 83640 opencode run --auto -m opencode-go/deepseek-v4.1-flash#high Implementer + operator in repo /mnt5/home/hadar/projects/minirocket-incremental-learning. Implement and run experiments/specs/x5_perchannel.md exactly (read it plus experiments/specs/x4_grabmyo.md and src/x2_probe.py, src/x3_wide_lift.py, src/x4_grabmyo.py for reuse by import; do NOT modify existing src files). uv only, max 16 threads. Quick test tests/test_x5.py (per-channel feature shape = C * per-channel d; deterministic with seed). Run R1-R4 in order with nohup to experiments/logs/x5.log, pid experiments/pids/x5.pid, updating experiments/reports/x5_report.md after each probe. Wait for completion. Commit nothing. Final reply: report table.
+3148956       39:45  0.2 84016 opencode run --auto -m opencode-go/deepseek-v4.1-flash#high Implementer + operator in repo /mnt5/home/hadar/projects/minirocket-incremental-learning. Implement and run experiments/specs/x4_grabmyo.md exactly (read it plus experiments/specs/x2_probe.md, x3_wide_lift.md, and src/x2_probe.py, src/x3_wide_lift.py for reuse by import; do NOT modify existing src files — other jobs use them). uv only, max 12 threads. Quick tests tests/test_x4.py (feature shapes, finite values, logm of SPD matrix symmetric). Run probes Q1-Q4 in order with nohup to experiments/logs/x4.log, pid experiments/pids/x4.pid, updating experiments/reports/x4_report.md after each probe; then rerun the best GrabMyo probe on WISDM. Wait for completion. Commit nothing. Final reply: report table.
+grabmyo_Q1_s0
+grabmyo_Q1_s0_dry
+grabmyo_Q2_s0
+grabmyo_Q2_s0_dry
+grabmyo_Q3_s0
+grabmyo_Q3_s0_dry
+grabmyo_Q4_s0
+grabmyo_Q4_s0_dry
+wisdm_Q1_s0_dry
+wisdm_Q2_s0_dry
+wisdm_Q3_s0_dry
+wisdm_Q4_s0_dry
+ 07:03:05 up 226 days, 18:53, 25 users,  load average: 57.65, 50.96, 42.47
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 900; cd /mnt5/home/hadar/projects/minirocket-incremental-learning; tail -6 experiments/logs/x4.log; ps -p $(cat experiments/pids/x4.pid) -o pid,etime,stat --no-headers
+[x4] best GrabMyo probe by val acc: Q4
+[x4] datasets=['wisdm'] probes=['Q1', 'Q2', 'Q3', 'Q4'] seed=0 threads=12 dry_run=False aeon=1.6.0
+[x4] wisdm_Q1_s0: d=9996 solver=primal val_acc=77.67 acc_ext=79.94 lam_ext=100 edge=False total=354s
+[x4] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x4_report.md
+[x4] wisdm_Q2_s0: d=10020 solver=primal val_acc=77.67 acc_ext=80.35 lam_ext=100 edge=False total=182s
+[x4] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x4_report.md
+3154915       50:06 S
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning; cat experiments/reports/x4_report.md
+# x4_grabmyo — EMG-aware random-kernel features (EXPLORATORY)
+Spec: experiments/specs/x4_grabmyo.md. Seed 0. Identity input norm; offline joint ridge, extended grid logspace(-3,7,21); lambda on val, test reporting only. `*` = lambda on a grid edge. Threads: 12.
+Q2/Q3 add per-channel classic EMG features / covariance tangent features to Q1; Q4 lifts the best Q1-Q3 set (by VAL acc) with a ReLU M=20000.
+
+| dataset | probe | d | val acc | test acc | lambda | time |
+|---|---|---|---|---|---|---|
+| grabmyo | Q1 | 9996 | 62.58 | 63.80 | 3162 | 533s |
+| grabmyo | Q2 | 10220 | 62.97 | 63.81 | 1e+04 | 321s |
+| grabmyo | Q3 | 10626 | 66.16 | 65.83 | 1e+04 | 320s |
+| grabmyo | Q4 lift M=20000 on Q3 | 20000 | 72.77 | 73.11 | 1e+04 | 1224s |
+| wisdm | Q1 | 9996 | 77.67 | 79.94 | 100 | 354s |
+| wisdm | Q2 | 10020 | 77.67 | 80.35 | 100 | 182s |
+
+WISDM repeats the best GrabMyo probe; Q4 there re-selects its base on WISDM val.
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 780; cd /mnt5/home/hadar/projects/minirocket-incremental-learning; tail -6 experiments/logs/x4.log; ps -p $(cat experiments/pids/x4.pid) -o pid,etime,stat --no-headers
+[x4] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x4_report.md
+[x4] wisdm_Q2_s0: d=10020 solver=primal val_acc=77.67 acc_ext=80.35 lam_ext=100 edge=False total=182s
+[x4] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x4_report.md
+[x4] wisdm_Q3_s0: d=10026 solver=primal val_acc=77.73 acc_ext=80.29 lam_ext=100 edge=False total=188s
+[x4] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x4_report.md
+[x4] wisdm: Q4 base from val acc = Q3
+3154915    01:03:14 S
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 840; cd /mnt5/home/hadar/projects/minirocket-incremental-learning; tail -4 experiments/logs/x4.log; ps -p $(cat experiments/pids/x4.pid) -o pid,etime,stat --no-headers
+[x4] wisdm: Q4 base from val acc = Q3
+[x4] wisdm_Q4_s0: d=20000 solver=primal val_acc=80.19 acc_ext=81.23 lam_ext=1000 edge=False total=1111s
+[x4] wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x4_report.md
+[x4] all done
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning; cat experiments/reports/x4_report.md; echo "---"; wc -l experiments/reports/x4_report.md; echo "---"; grep -c "\[x4\]" experiments/logs/x4.log; grep -iE "error|traceback|warning: " experiments/logs/x4.log | head; echo "--- jsonl"; grep -c "x4_grabmyo" experiments/results.jsonl; ls results/raw_x4/
+# x4_grabmyo — EMG-aware random-kernel features (EXPLORATORY)
+Spec: experiments/specs/x4_grabmyo.md. Seed 0. Identity input norm; offline joint ridge, extended grid logspace(-3,7,21); lambda on val, test reporting only. `*` = lambda on a grid edge. Threads: 12.
+Q2/Q3 add per-channel classic EMG features / covariance tangent features to Q1; Q4 lifts the best Q1-Q3 set (by VAL acc) with a ReLU M=20000.
+
+| dataset | probe | d | val acc | test acc | lambda | time |
+|---|---|---|---|---|---|---|
+| grabmyo | Q1 | 9996 | 62.58 | 63.80 | 3162 | 533s |
+| grabmyo | Q2 | 10220 | 62.97 | 63.81 | 1e+04 | 321s |
+| grabmyo | Q3 | 10626 | 66.16 | 65.83 | 1e+04 | 320s |
+| grabmyo | Q4 lift M=20000 on Q3 | 20000 | 72.77 | 73.11 | 1e+04 | 1224s |
+| wisdm | Q1 | 9996 | 77.67 | 79.94 | 100 | 354s |
+| wisdm | Q2 | 10020 | 77.67 | 80.35 | 100 | 182s |
+| wisdm | Q3 | 10026 | 77.73 | 80.29 | 100 | 188s |
+| wisdm | Q4 lift M=20000 on Q3 | 20000 | 80.19 | 81.23 | 1000 | 1111s |
+
+WISDM repeats the best GrabMyo probe; Q4 there re-selects its base on WISDM val.
+---
+16 experiments/reports/x4_report.md
+---
+22
+--- jsonl
+16
+grabmyo_Q1_s0
+grabmyo_Q1_s0_dry
+grabmyo_Q2_s0
+grabmyo_Q2_s0_dry
+grabmyo_Q3_s0
+grabmyo_Q3_s0_dry
+grabmyo_Q4_s0
+grabmyo_Q4_s0_dry
+wisdm_Q1_s0
+wisdm_Q1_s0_dry
+wisdm_Q2_s0
+wisdm_Q2_s0_dry
+wisdm_Q3_s0
+wisdm_Q3_s0_dry
+wisdm_Q4_s0
+wisdm_Q4_s0_dry
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && OMP_NUM_THREADS=4 uv run pytest -q tests/test_x4.py 2>&1 | tail -3; echo "--- git"; git status --short | grep -E "x4|run_x4" ; echo "--- check existing src untouched (mtime)"; ls -l --time-style=+%H:%M src/x1_offline.py src/x2_probe.py src/x3_wide_lift.py src/features.py
+.............                                                            [100%]
+13 passed in 8.97s
+--- git
+?? experiments/reports/x4_report.md
+?? experiments/specs/x4_grabmyo.md
+?? scripts/run_x4.sh
+?? src/x4_grabmyo.py
+?? tests/test_x4.py
+--- check existing src untouched (mtime)
+-rw-rw-r-- 1 hadar hadar  4421 19:44 src/features.py
+-rw-rw-r-- 1 hadar hadar 24987 04:29 src/x1_offline.py
+-rw-rw-r-- 1 hadar hadar 26838 04:49 src/x2_probe.py
+-rw-rw-r-- 1 hadar hadar 21874 05:48 src/x3_wide_lift.py
+> build · deepseek-v4.1-flash
+Done. All four GrabMyo probes ran in order (report updated after each), then the best probe (Q4, by val acc) was rerun on WISDM; WISDM Q4 re-selected its base on WISDM val. Tests: 13 passed. Log: `experiments/logs/x4.log`, pid: `experiments/pids/x4.pid`. Nothing committed.
+
+| dataset | probe | d | val acc | test acc | lambda (edge) | time |
+|---|---|---|---|---|---|---|
+| grabmyo | Q1 `[x,\|x\|,env]` MiniRocket 10k | 9996 | 62.58 | 63.80 | 3162 | 533s |
+| grabmyo | Q2 Q1 + classic EMG (8/ch) | 10220 | 62.97 | 63.81 | 1e+04 | 321s |
+| grabmyo | Q3 Q2 + cov tangent (406) | 10626 | 66.16 | 65.83 | 1e+04 | 320s |
+| grabmyo | Q4 lift M=20000 on Q3 | 20000 | 72.77 | 73.11 | 1e+04 | 1224s |
+| wisdm | Q1 `[x,\|x\|,env]` MiniRocket 10k | 9996 | 77.67 | 79.94 | 100 | 354s |
+| wisdm | Q2 Q1 + classic EMG (8/ch) | 10020 | 77.67 | 80.35 | 100 | 182s |
+| wisdm | Q3 Q2 + cov tangent (6) | 10026 | 77.73 | 80.29 | 100 | 188s |
+| wisdm | Q4 lift M=20000 on Q3 | 20000 | 80.19 | 81.23 | 1000 | 1111s |
+
+Notes: no lambda sat on a grid edge. GrabMyo: Q4 73.11 test beats the x3 identity lift (69.18) and Q1 alone (63.80) but stays below TRACE 82.46 / CNN 87.73. WISDM: Q4 81.23 is the best offline number so far (x2 P6 81.59 remains slightly higher); Q2's classic EMG features add ~0.4 over Q1 there.

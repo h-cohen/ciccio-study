@@ -1,0 +1,2110 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by orienting in the repo and reading the required context files.
+[0m→ [0mRead experiments/reviews/n5_code_review.md 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && pwd && ls
+/mnt5/home/hadar/projects/minirocket-incremental-learning
+AGENT_ROUTING.md
+cache
+CLAUDE.md
+configs
+data
+DECISIONS.md
+EXPERIMENT_MAP.md
+experiments
+gpu
+HANDOFF.md
+paper
+PAPER_EVIDENCE.md
+pitch
+PREREG.md
+PREREG_N2.md
+PREREG_N3_WISDM.md
+PREREG_N4.md
+PREREG_N5.md
+PREREG_N6.md
+PREREG_N7.md
+PROMPTS
+pyproject.toml
+RESEARCH_BRIEF.md
+research_log.md
+RESEARCH_STATE.md
+results
+rolling_status.html
+rolling_status.md
+RUNBOOK_AGENT.md
+scripts
+src
+tests
+third_party
+uv.lock
+WORKFLOWS
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/n5_primal.py 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -n 60 experiments/agent_logs/n5_rfix.log; echo "---"; wc -l src/n5_primal.py src/n5_run.py tests/test_n5.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat >> experiments/AGENT_STATUS.md <<'EOF'
+2026-12-01 16:03 | N5-RFIX | STATUS ok | review r1 fixes applied: BLOCKER-1 rss0 identity now keyed on Sp.size==n (else x9 stable form), rss0_mode per task in metrics; MINOR-2 --out-dir verbatim in all 4 modes (no doubled m<M>); MINOR-3 log/pid tag += g_input; MINOR-4 scores.npz (tmp+rename) before metrics.json; MINOR-5 device_requested + cpu_fallback per run (dispatcher flags CPU retries); MINOR-6 launcher comments fixed; 304 fast tests pass (16 in test_n5), --dry-run ok A_T 93.22; wisdm o0s0 M=10000 primal --g-input n4 -> results/raw_n5_rfix/wisdm_o0_s0 A_T 78.629175 == e1b (diff 0.000000), modes t1-5 zero-identity / t6-9 x9-stable; t6 rank 9711 < n 9740 (fp32 loss, n<=d) flips to x9 form -> lambda 1000 -> 1e-3, t6 row 41-55% vs 75-97%, avg-inc 83.01 -> 78.69, A_T unchanged; other 4 E1b cells: 0 flips predicted from retained diags | NEXT review r2
+EOF
+tail -2 experiments/AGENT_STATUS.md | cut -c1-160
+2026-12-01 15:18 | N5-AB | STATUS ok | src/n5_run.py --g-input {n4,AB} default AB (propagated to job dicts/job-lists, g_input + B-G n_ch recorded in metrics.jso
+2026-12-01 16:03 | N5-RFIX | STATUS ok | review r1 fixes applied: BLOCKER-1 rss0 identity now keyed on Sp.size==n (else x9 stable form), rss0_mode per task in m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run pytest tests/test_n5.py -q 2>&1 | tail -3; echo ---; ls -l --time-style=+%H:%M results/raw_n5_e1b/*/metrics.json results/raw_n5_dry/m400/har_o0_s0_dry/metrics.json; echo ---; git status --short | grep -E "raw_n4|results.jsonl|PREREG|HANDOFF|RESEARCH|DECISIONS" ; echo ---; ls experiments/pids/ | tail -5; ls -t experiments/logs | head -5
+................                                                         [100%]
+16 passed in 9.00s
+---
+-rw-rw-r-- 1 hadar hadar  4882 15:46 results/raw_n5_dry/m400/har_o0_s0_dry/metrics.json
+-rw-rw-r-- 1 hadar hadar  9865 02:59 results/raw_n5_e1b/dailysports_o0_s0/metrics.json
+-rw-rw-r-- 1 hadar hadar  9433 03:15 results/raw_n5_e1b/grabmyo_o0_s0/metrics.json
+-rw-rw-r-- 1 hadar hadar  4846 02:30 results/raw_n5_e1b/har_o0_s0/metrics.json
+-rw-rw-r-- 1 hadar hadar  5566 02:36 results/raw_n5_e1b/uwave_o0_s0/metrics.json
+-rw-rw-r-- 1 hadar hadar 10395 02:56 results/raw_n5_e1b/wisdm_o0_s0/metrics.json
+---
+ M experiments/results.jsonl
+?? DECISIONS.md
+?? HANDOFF.md
+?? PREREG_N5.md
+?? RESEARCH_BRIEF.md
+?? RESEARCH_STATE.md
+?? experiments/n4_det_results.jsonl
+?? experiments/results.jsonl.lock
+?? results/raw_n4/
+?? results/raw_n4_dry/
+---
+x9_rest.pid
+x9_wisdm_o1.pid
+x9_wisdm_o2.pid
+x9_wisdm_o3.pid
+x9_wisdm_o4.pid
+n5_rfix_wisdm_o0_s0_m10000_primal_gn4.log
+n5_abcheck.log
+n5_fix_e2_launch.log
+n5_wisdm_o0_s0_m40000_primal.log
+n7_main.log
+> build · deepseek-v4.1-flash
+All fixes are in, the suite passes, and the mandated re-run is done. Report:
+
+**N5-RFIX report (2026-12-01 16:03)**
+
+1. **BLOCKER-1 fixed** (`src/n5_primal.py`): `rss0 := 0` now only when `Sp.size == n` (retained numerical rank); otherwise `_curves_from_spectrum` (x9 stable form). `curves["rss0_mode"]` drives `gcv_diags[*].rss0_mode` (asserted consistent with `rss0 is None`).
+2. **New BLOCKER test**: `n=40 < d=61` from 5 inputs × 8 bit-identical copies with alternating labels (rank 24–34, true residual `rss0 = n/2 = 20`) → mode `x9-stable`, `rss0` None, lambda **equals** the production dual route's, weights rel ≤ 1e-5; plus a deterministic unit test that `rss0_mode` follows rank and that the fallback is bit-identical to `_curves_from_spectrum`.
+3. **MINOR-2 fixed + tested**: new `resolve_out_dir()` used by all four modes — explicit `--out-dir` verbatim (no doubled `m<M>`), default `<root>/m<M>` once, per-job `out_dir` still wins; matches `n5_launch.sh` and the docstrings.
+4. **MINOR-3**: log/pid tag is now `n5_<run_id>_m<M>_<solver>_g<g_input>` (test covers n4 vs AB on the same run id).
+5. **MINOR-4**: `scores.npz` written to `scores.tmp.npz` + rename **before** `metrics.json` (both atomic; tested that metrics.json is absent when scores are being saved).
+6. **MINOR-5**: every `metrics.json` carries `device`, `device_requested`, `cpu_fallback`; the dispatcher sets it on a CPU retry, asserts GPU-requested-but-unavailable runs say so, and warns which runs were CPU fallbacks in the summary. Numerics untouched (tested: rules/lambdas/memory/gcv_diags identical).
+7. **MINOR-6**: launcher comments corrected (free card = < 500 MiB used and 0 % util; RAM guard = launcher 28 GiB flat wait + supervisor 24/40 GiB per spawn).
+8. **Checks**: `uv run pytest -m 'not slow' -q` → **304 passed**, 5 deselected (16 in `test_n5.py`); `--dry-run` ok, A_T 93.22.
+9. **WISDM re-run** (`results/raw_n5_rfix/wisdm_o0_s0`, M=10000, primal, `--g-input n4`, cuda:0): **A_T 78.629175 == e1b, diff 0.000000** (all 9 per-task final accuracies identical to 1e-3).
+10. **Per-task `rss0_mode`**: t1–t5 `zero-identity` (rank = n = 1605/3270/4920/6541/8171); **t6 `x9-stable`** (rank 9711 < n 9740); t7–t9 `x9-stable` (n > d).
+11. **Finding for r2**: at t6 the fp32 state lost 29 of 9740 directions (n ≤ d, not a real conflict), so the strict rule falls back and takes the old grid-edge lambda (1000 → 1e-3, gcv_min 0.500 → 0.0048); t6 row accuracy 75/78/82/97/79/82 → 41/42/55/50/41/31 %, avg-inc 83.01 → 78.69, forgetting 6.02 → 5.92; A_T unaffected (dual reference picks 562.3, A_T 78.698). Retained diags of the other four E1b cells predict **0 flips** (rank == n in every identity-regime task), consistent with not re-running them.
+12. **Residual limitation**: the existing rank cap means a genuine deficiency hidden under a dense fp32 noise floor (d ≫ n ⇒ ≥ n positive noise eigenvalues) still gets `zero-identity` (demonstrated: same duplicate construction at m=200 → rank 40 of 40 by the cap, lambda 1e-3 vs dual 1778). Not changed — the review prescribed `Sp.size == n`; needs an orchestrator decision (tolerance vs dimension key).
+
+Status line appended to `experiments/AGENT_STATUS.md`:
+`2026-12-01 16:03 | N5-RFIX | STATUS ok | ... | NEXT review r2`
+---
+  584 src/n5_primal.py
+  752 src/n5_run.py
+  739 tests/test_n5.py
+ 2075 total
+> build · deepseek-v4.1-flash
+[0m→ [0mRead src/n5_run.py 
+[0m→ [0mRead tests/test_n5.py 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,160p src/x26_br.py
+"""Spec x26_dualhead, branch B-R: PREREG_N3_WISDM (F2 + H3) with scores.
+
+Exactly the pre-registered N3 recipe (``PREREG_N3_WISDM.md``), reusing
+``src/x25_feats`` / ``src/x25_heads`` / ``src/x25_run`` by import and changing
+nothing about them:
+
+    input      TSCIL preprocessing (identity for WISDM/GrabMyo), channels
+               ``[x, |x|, MA(|x|, 8)]``;
+    features   F2 = MiniRocket 10k PPV + MPV with the parameters (channel
+               combinations, dilations, quantile biases) fitted on the task-0
+               fit rows only, plus the x4 classic EMG and channel-covariance
+               tangent blocks; per-feature standardiser from the task-0 fit
+               rows, frozen;
+    head       H3: one fixed Gaussian ReLU lift, M = 40 000 (seeded), exact
+               recursive ridge on the lift (G, C sufficient statistics, label
+               expansion), lambda re-chosen after every task by exact GCV from
+               the fit statistics only (logspace(-3, 7, 41)); score
+               ``s_R(c) = ridge output``.
+
+The implementation repeats ``x25_heads.EnsembleLiftRidge.run`` step by step
+(same member, same seeds, same order of lift / add_task / solve / score) so
+the A_T of WISDM order 0 seed 0 is the N3 value 82.57 (checked in
+``tests/test_x26.py``), but it returns the per-sample score matrix of every
+task step instead of only accuracies, plus the shared task-0 VAL scores and
+``tau`` (the SD of s_R over the task-0 fit rows) for rule R5.
+
+Feature blocks are read from the x25 cache when present and otherwise built in
+memory without writing to disk (the machine's disks are nearly full); the
+recipe is unchanged.
+"""
+
+from __future__ import annotations
+
+import time
+
+import numpy as np
+
+from src import x4_grabmyo as x4
+from src import x13_minirocket as mr
+from src import x22_features as xf22
+from src import x25_feats as xf
+from src import x25_heads as xh
+from src import x25_run as xr
+from src.head import standardize_fit
+from src.tscil_data import load_dataset
+
+DATASETS = ("har", "uwave", "dailysports", "wisdm", "grabmyo")
+BRANCH_M = xh.LIFT_M_WIDE          # H3: 40 000
+BRANCH_K = 1
+FEATURE = "F2"
+
+
+def _arrival_labels(split_idx, pos, y_tr, tasks) -> list[np.ndarray]:
+    """Arrival-position labels of every task block (as x25_run.run_cell)."""
+    out = []
+    for t, idx in enumerate(split_idx):
+        idx = np.asarray(idx, dtype=np.int64)
+        lab = np.asarray(pos, dtype=np.int64)[np.asarray(y_tr)[idx]]
+        assert np.isin(lab, np.arange(int(np.sum(
+            [len(x) for x in tasks[:t + 1]])))).all()
+        out.append(lab)
+    return out
+
+
+def _standardize_pair(raw_fit, raw_tst, rows0):
+    mean, std = standardize_fit(np.asarray(raw_fit[rows0], dtype=np.float64))
+    assert mean.shape == std.shape == (raw_fit.shape[1],)
+    Z_fit = xr._apply_chunked(raw_fit, mean, std)
+    Z_tst = xr._apply_chunked(raw_tst, mean, std)
+    return Z_fit, Z_tst, mean, std
+
+
+def _f2_block(Xn: np.ndarray, A: np.ndarray, params, device,
+              batch: int) -> np.ndarray:
+    """F2 = [PPV, classic EMG, covariance tangent, MPV] (x25 column order)."""
+    from src import x26_rocket as xrocket
+
+    assert A.shape == (Xn.shape[0], 3 * Xn.shape[1], Xn.shape[2])
+    pools = xrocket.ppv_mpv(A, params, device=device, batch=batch)
+    classic = x4.classic_emg_features(Xn)
+    cov = x4.cov_tangent_features(Xn)
+    blk = np.hstack([pools["ppv"], classic, cov, pools["mpv"]])
+    blk = np.ascontiguousarray(blk, dtype=np.float32)
+    assert blk.shape == (Xn.shape[0], int(params.n_features) * 2
+                         + classic.shape[1] + cov.shape[1])
+    assert np.isfinite(blk).all()
+    return blk
+
+
+def features(dataset: str, order: int, seed: int, n_kernels: int,
+             cache_root, device: str, batch: int, val_rows,
+             verbose: bool = True) -> dict:
+    """F2 fit/test blocks (cache or in-memory) + optional shared VAL block."""
+    dataset = str(dataset)
+    t0 = time.perf_counter()
+    X_tr, y_tr, X_te, y_te = load_dataset(dataset)
+    sp = xf.splits(dataset, int(order), int(seed), y_tr=y_tr, y_te=y_te)
+    cdir = xf.cache_dir(dataset, int(order), int(seed), int(n_kernels),
+                        cache_root)
+    have = (xf.load_meta(dataset, int(order), int(seed), int(n_kernels),
+                         cache_root) is not None
+            and (cdir / "split.json").is_file()
+            and all((cdir / f"{FEATURE}_{s}.npy").is_file()
+                    for s in ("fit", "test"))
+            and (cdir / "params.npz").is_file())
+    rows0 = np.asarray(sp["fit_idx"][0], dtype=np.int64)
+    if have:
+        raw_fit = xf.load_block(FEATURE, "fit", dataset, int(order), int(seed),
+                                int(n_kernels), cache_root)
+        raw_tst = xf.load_block(FEATURE, "test", dataset, int(order), int(seed),
+                                int(n_kernels), cache_root)
+        params = mr.Params.load(cdir / "params.npz")
+        cached = xf.load_split(dataset, int(order), int(seed), int(n_kernels),
+                              cache_root)
+        for key in ("fit_idx", "test_idx"):
+            assert len(cached[key]) == len(sp[key])
+            for a, b in zip(cached[key], sp[key]):
+                assert np.array_equal(np.asarray(a), np.asarray(b)), key
+        assert cached["tasks"] == sp["tasks"]
+        Z_fit, Z_tst, mean, std = _standardize_pair(raw_fit, raw_tst, rows0)
+        del raw_fit, raw_tst
+        if verbose:
+            print(f"[x26-br] cache hit {cdir}", flush=True)
+    else:
+        Xn_fit = xf22.input_norm(X_tr, dataset)
+        Xn_tst = xf22.input_norm(X_te, dataset)
+        A_fit = x4.emg_channels(Xn_fit)
+        A_tst = x4.emg_channels(Xn_tst)
+        params = mr.fit_params(A_fit[rows0], n_kernels=int(n_kernels),
+                               seed=int(seed))
+        blk_fit = _f2_block(Xn_fit, A_fit, params, device, batch)
+        blk_tst = _f2_block(Xn_tst, A_tst, params, device, batch)
+        Z_fit, Z_tst, mean, std = _standardize_pair(blk_fit, blk_tst, rows0)
+        del blk_fit, blk_tst, A_fit, A_tst, Xn_fit, Xn_tst
+        if verbose:
+            print(f"[x26-br] built {FEATURE} in memory "
+                  f"({time.perf_counter() - t0:.0f}s)", flush=True)
+
+    Z_val = None
+    if val_rows is not None and len(val_rows):
+        vr = np.asarray(val_rows, dtype=np.int64)
+        Xn = xf22.input_norm(np.asarray(X_tr[vr]), dataset)
+        A = x4.emg_channels(Xn)
+        blk = _f2_block(Xn, A, params, device, batch)
+        Z_val = xr._apply_chunked(blk, mean, std)
+        del Xn, A, blk
+    del X_tr, X_te
+    assert Z_fit.shape[0] == int(y_tr.size), (Z_fit.shape, y_tr.size)
+    assert Z_tst.shape[0] == int(y_te.size), (Z_tst.shape, y_te.size)
+    return {"Z_fit": Z_fit, "Z_tst": Z_tst, "Z_val": Z_val, "sp": sp,
+            "params": params, "mean": mean, "std": std, "y_tr": y_tr,
+            "y_te": y_te, "n_train_rows": int(y_tr.size),
+            "sec_feat": float(time.perf_counter() - t0),
+            "cache_hit": bool(have), "cache_dir": str(cdir)}
+
+
+def _add_task(mem: xh.MemberLiftRidge, a: int, b: int, labels,
+              n_seen_after: int, accumulate_g: bool = True,
+              chunk: int = 4096) -> None:
+    """One task's rows into the member: labels + (optionally) the fp32 Gram.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,80p src/x25_feats.py; echo ---; ls cache | head; du -sh cache 2>/dev/null
+"""Spec x25_wisdm Stage 1: feature blocks F1 / F2 / F3 (WISDM).
+
+All three blocks start from the x9 recipe input: the WISDM TSCIL normalisation
+(identity, ``src.features.NORM_BY_DATASET``) -> ``[x, |x|, env(8)]`` EMG channel
+stack -> MiniRocket 10k **fitted on the task-0 fit rows only** (aeon's exact
+routine, ``src.x13_minirocket.fit_params``).
+
+    F1  x9 recipe: MiniRocket PPV (aeon layout, task-0 biases) + classic EMG
+        features (8 per raw channel) + channel-covariance tangent features
+        (``src.x4_grabmyo``), d = 10 026 for WISDM.
+    F2  F1 + MPV pooled at the same task-0 biases
+        (``src.x13_minirocket.transform_poolings``), ~ 20k columns.
+    F3  F1 + bias-free MPV0 on the same 84 fixed kernels and dilations
+        (``src.x22_rocket.k1_conv_biasfree`` / ``pool_sets["p1"]``: threshold 0,
+        mean of the positive convolution values over the whole window, one
+        column per (kernel, dilation), 84 * n_dilations columns).
+
+Nothing here is fitted on val, test or non-task-0 fit rows: MiniRocket
+parameters (channel combinations, dilations, quantile biases) are fitted on the
+task-0 fit rows only, and the per-feature standardiser used downstream is fitted
+on those same rows (``src.x25_run``).  F1's classic/covariance blocks and F3's
+pooling have no fitted state at all.
+
+Blocks are cached per (dataset, order, seed, n_kernels) as float32 ``.npy``
+under ``$X25_CACHE_ROOT`` (default ``/tmp/opencode/x25_cache``) so that several
+runs of the same order share one feature build; the split row indices and the
+fitted MiniRocket parameters are stored with them.
+
+CLI (build one order's cache, e.g. before a parallel batch):
+    uv run --project gpu python -m src.x25_feats --orders 0 --features F1,F2,F3
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import time
+from pathlib import Path
+
+import numpy as np
+
+from src import x4_grabmyo as x4
+from src import x13_minirocket as mr
+from src.run_n1 import split_indices
+from src.tscil_data import DATASETS, class_order, load_dataset, task_classes
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+EXP_ID = "x25_wisdm"
+DATASET = "wisdm"
+SEED = 0
+MINI_KERNELS = 10_000
+FEATURES = ("F1", "F2", "F3")
+N_KERNELS_DRY = 600
+DRY_MAX_ROWS = 600
+CACHE_ROOT = Path(os.environ.get("X25_CACHE_ROOT", "/tmp/opencode/x25_cache"))
+
+
+# --------------------------------------------------------------------------- #
+# split (identical rng consumption to n1_main / x6 / x9)
+# --------------------------------------------------------------------------- #
+def class_positions(dataset: str, order_idx: int) -> np.ndarray:
+    """``pos_of_class``: position of every class in the arrival order."""
+    order = class_order(dataset, int(order_idx))
+    n_classes = int(DATASETS[dataset]["n_classes"])
+    pos = np.full(n_classes, -1, dtype=np.int64)
+    for i, c in enumerate(order):
+        pos[c] = i
+    assert (pos >= 0).all() and sorted(pos.tolist()) == list(range(n_classes))
+    return pos
+
+
+def splits(dataset: str = DATASET, order_idx: int = 0, seed: int = SEED,
+           y_tr: np.ndarray | None = None, y_te: np.ndarray | None = None) -> dict:
+    """Per-task stratified 80/10/10 split + per-task test rows, as x6/x9."""
+    if y_tr is None or y_te is None:
+        X_tr, y_tr, X_te, y_te, = load_dataset(dataset)[:4]
+        del X_tr, X_te
+    info = DATASETS[dataset]
+    n_classes = int(info["n_classes"])
+---
+features
+x16
+x19
+80G	cache
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && echo "X25_CACHE_ROOT=${X25_CACHE_ROOT:-unset}"; ls cache/features 2>/dev/null | head; du -sh cache/features 2>/dev/null; ls /tmp/opencode/x25_cache 2>/dev/null | head; du -sh /tmp/opencode/x25_cache 2>/dev/null; grep -rn "CACHE_ROOT" src/x25_feats.py | head
+X25_CACHE_ROOT=unset
+rocket
+rocket_env
+x10b
+x13_all
+x13_base
+x13_desc
+x13_spat
+x13_spec
+x16_fm
+x16_fr
+50G	cache/features
+wisdm_o0_s0_dry_600
+wisdm_o0_s0_full_10000
+wisdm_o0_s1_full_10000
+wisdm_o0_s2_full_10000
+wisdm_o0_s3_full_10000
+wisdm_o0_s4_full_10000
+wisdm_o1_s0_full_10000
+wisdm_o1_s1_full_10000
+wisdm_o1_s2_full_10000
+wisdm_o1_s3_full_10000
+70G	/tmp/opencode/x25_cache
+25:under ``$X25_CACHE_ROOT`` (default ``/tmp/opencode/x25_cache``) so that several
+56:CACHE_ROOT = Path(os.environ.get("X25_CACHE_ROOT", "/tmp/opencode/x25_cache"))
+118:    return Path(root if root is not None else CACHE_ROOT) / \
+305:    p.add_argument("--cache-root", default=str(CACHE_ROOT))
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nvidia-smi --query-gpu=index,uuid,name,memory.used,utilization.gpu --format=csv; echo ---; free -g | head -2; df -h /tmp /mnt5 | tail -3
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+---
+               total        used        free      shared  buff/cache   available
+Mem:             251           7         144           2          99         240
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2       219G  196G   13G  95% /
+/dev/nvme0n1     14T   14T   48G 100% /mnt5
+> build · deepseek-v4.1-flash
+[0m$ [0mls /tmp/opencode/x25_cache | grep -c . ; ls /tmp/opencode/x25_cache | sed 's/_o[0-9]_s[0-9]_.*//' | sort | uniq -c; ls /tmp/opencode/x25_cache | grep wisdm_o0_s0
+26
+     26 wisdm
+wisdm_o0_s0_dry_600
+wisdm_o0_s0_full_10000
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for i in 0 1 2 3 4 5 6 7; do echo -n "gpu$i: "; timeout 10 nvidia-smi -i $i --query-gpu=uuid,memory.used,utilization.gpu --format=csv,noheader 2>&1 | head -1; done
+gpu0: GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1, 1 MiB, 0 %
+gpu1: GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798, 1 MiB, 0 %
+gpu2: GPU-a867db5d-e391-4ccc-825a-8443e68b59a3, 1 MiB, 0 %
+gpu3: Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+gpu4: GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248, 1 MiB, 0 %
+gpu5: Unable to determine the device handle for GPU0000:B2:00.0: Unknown Error
+gpu6: GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57, 1 MiB, 0 %
+gpu7: GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4, 1 MiB, 0 %
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && du -sh cache/* | sort -h | tail -12; echo ---; find cache -maxdepth 2 -type d | head -40
+1.2G	cache/x16
+30G	cache/x19
+50G	cache/features
+---
+cache
+cache/features
+cache/features/x10b
+cache/features/x13_all
+cache/features/x16_fr
+cache/features/x13_spat
+cache/features/x13_desc
+cache/features/x2p4
+cache/features/x13_spec
+cache/features/x4q1
+cache/features/x13_base
+cache/features/x16_fm
+cache/features/rocket
+cache/features/x4q3
+cache/features/rocket_env
+cache/x16
+cache/x16/z
+cache/x19
+cache/x19/C1_grabmyo_s0
+cache/x19/C4_grabmyo_s0
+cache/x19/C2_grabmyo_s0
+cache/x19/L1_grabmyo_s0
+cache/x19/C3_grabmyo_s0
+cache/x19/C5_grabmyo_s0_dry
+cache/x19/C5_grabmyo_s0
+cache/x19/C2_grabmyo_s0_o4
+cache/x19/C2_grabmyo_s0_o1
+cache/x19/C2_grabmyo_s0_o2
+cache/x19/C4_grabmyo_s0_dry
+cache/x19/C2_grabmyo_s0_dry
+cache/x19/C3_grabmyo_s0_dry
+cache/x19/L1_grabmyo_s0_dry
+cache/x19/C2_grabmyo_s0_o3
+cache/x19/C1_grabmyo_s0_dry
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls /tmp/opencode/x25_cache/wisdm_o0_s0_full_10000; echo ---; python3 - <<'EOF'
+import json,os
+p='/tmp/opencode/x25_cache/wisdm_o0_s0_full_10000'
+print({f:os.path.getsize(os.path.join(p,f))//2**20 for f in os.listdir(p)})
+EOF
+F1_fit.npy
+F1_test.npy
+F2_fit.npy
+F2_test.npy
+F3_fit.npy
+F3_test.npy
+meta.json
+params.npz
+split.json
+y_fit.npy
+y_test.npy
+---
+{'meta.json': 0, 'F1_test.npy': 231, 'F2_test.npy': 463, 'split.json': 0, 'F2_fit.npy': 1388, 'y_fit.npy': 0, 'F3_test.npy': 266, 'F3_fit.npy': 800, 'params.npz': 0, 'F1_fit.npy': 695, 'y_test.npy': 0}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+import json,glob
+for f in sorted(glob.glob('results/raw_n5_e1b/*/metrics.json')):
+    r=json.load(open(f))
+    br=r['branches']['B-R']; bg=r['branches']['B-G']
+    print(f.split('/')[-2], 'n_fit',r['n_fit'],'d_raw',r['d_raw'],'feat_s %.0f'%br['time_feat_sec'],'head_s %.0f'%br['time_head_sec'],'cache',br['cache_hit'],'device',r['device'],'m',r['m'],'solver',r['solver'])
+EOF
+dailysports_o0_s0 n_fit 5184 d_raw 21387 feat_s 35 head_s 2321 cache False device cuda:0 m 10000 solver primal
+grabmyo_o0_s0 n_fit 28888 d_raw 20622 feat_s 1296 head_s 1784 cache False device cuda:0 m 10000 solver primal
+har_o0_s0 n_fit 5291 d_raw 20109 feat_s 12 head_s 629 cache False device cuda:0 m 10000 solver primal
+uwave_o0_s0 n_fit 641 d_raw 20022 feat_s 6 head_s 980 cache False device cuda:0 m 10000 solver primal
+wisdm_o0_s0 n_fit 14542 d_raw 20022 feat_s 53 head_s 2056 cache True device cuda:0 m 10000 solver primal
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls cache/x16 cache/x16/z 2>/dev/null | head -20; echo ---; du -sh cache/x16 cache/x19; echo ---; ls cache/x19 | head -5; echo ---; ls cache/features/rocket cache/features/x16_fm 2>/dev/null | head -20
+cache/x16:
+z
+
+cache/x16/z:
+fm_grabmyo_s0_a_p1024
+fm_grabmyo_s0_a_p256
+fm_grabmyo_s0_a_p32_dry
+fm_grabmyo_s0_a_p512
+fm_grabmyo_s0_b_p256
+fm_wisdm_s0_a_p1024
+fm_wisdm_s0_a_p512
+fm_wisdm_s0_b_p1024
+fm_wisdm_s0_b_p256
+fm_wisdm_s0_b_p512
+fr_grabmyo_s0_a_p1024
+fr_grabmyo_s0_a_p256
+fr_grabmyo_s0_a_p32_dry
+fr_grabmyo_s0_a_p512
+fr_grabmyo_s0_b_p256
+fr_grabmyo_s0_b_p32_dry
+---
+1.2G	cache/x16
+30G	cache/x19
+---
+C1_grabmyo_s0
+C1_grabmyo_s0_dry
+C2_grabmyo_s0
+C2_grabmyo_s0_dry
+C2_grabmyo_s0_o1
+---
+cache/features/rocket:
+grabmyo_s0_dry
+
+cache/features/x16_fm:
+grabmyo_s0
+grabmyo_s0_dry
+wisdm_s0
+> build · deepseek-v4.1-flash
+Now I'll implement the rule change in `src/n5_primal.py`. First the module docstring's RSS_0 paragraph:
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -35,25 +35,41 @@
+        The eigendecomposition of the (M+1)^2 state uses float64 scipy
+        ``evr`` on the host (the route of ``src/n4_gpu.py:86-117``), so the
+        selected lambda does not depend on the GPU eigensolver.
+ 
+-       RSS_0, two regimes (N5-FIX / N5-RFIX).  The regime is keyed on the
+-       **rank of the retained state**, not on the dimension: the interpolating
+-       identity ``RSS_0 := 0`` is used only when the retained positive spectrum
+-       has numerical rank ``n`` (``Sp.size == n`` after
+-       :func:`signal_directions`), i.e. when the state can interpolate its own
+-       rows and the exact least-squares residual is zero.  The difference form
+-       ``RSS_0 = n - sum_ik B_ik^2/s_i`` is ill-conditioned on the fp32 state at
+-       ``n ~ d`` (cond ~1e14): on the reproduced wisdm o0 s0 task-6 state it
+-       produced a spurious 95x GCV dip at the grid edge (lambda 1e-3 picked
+-       instead of the dual route's 562.3).  Whenever ``rank < n`` -- ``n > d``,
+-       or a genuinely rank-deficient lift (two bit-identical windows carrying
+-       conflicting labels, plausible for flat-line sensor segments) -- the
+-       residual is real and the x9 stable form
+-       (:func:`src.x9_gcv._curves_from_spectrum`) is kept unchanged.
++       RSS_0, final rule (N5-RANK).  The interpolating identity
++       ``RSS_0 := 0`` is imposed iff
++
++           n <= d  AND  no rank-deficiency evidence from the data guard,
++
++       and the x9 stable form (:func:`src.x9_gcv._curves_from_spectrum`) is
++       used otherwise (``n > d`` unchanged).  ``d = M + 1`` is the dimension of
++       the lift, ``n`` the number of fit rows folded in so far.
++
++       Why the numerical rank is not the key (both directions of failure): at
++       ``n ~ d`` the fp32 Gram loses a few directions to round-off (wisdm o0 s0
++       task 6: rank 9711 of n = 9740 with ``n <= d``), so a ``rank == n`` key
++       falls back on a *full-row-rank* state and takes the grid-edge lambda
++       (1000 -> 1e-3); for ``d >> n`` the fp32 noise floor shows ~n positive
++       eigenvalues even when the lift is genuinely deficient, so the same key
++       silently declares "interpolating".  The rank test is therefore
++       unreliable in both regimes, and it is also the wrong question:
++       **random Gaussian ReLU features of pairwise distinct, non-proportional
++       inputs have full row rank almost surely when n <= d; duplicates or
++       positive-proportional rows are the only data-driven way the lift of a
++       task can be rank deficient.**  Hence the data guard: at fold-in of task
++       t, on that task's pre-lift standardised rows, count exact duplicate
++       rows, positive multiples of an earlier row (rows normalised to unit
++       norm, rounded to 1e-6, hashed) and all-zero rows; any hit sets a sticky
++       boolean ``rank_deficient_evidence`` for the rest of the run.  Only the
++       boolean and a per-task count are retained -- never rows or hashes.
++       The difference form is ill-conditioned on the fp32 state at ``n ~ d``
++       (cond ~1e14): on the reproduced wisdm o0 s0 task-6 state it produced a
++       spurious 95x GCV dip at the grid edge (lambda 1e-3 picked instead of the
++       dual route's 562.3), which is why the full-rank case uses the identity.
+        Directions the fp32 state lost below zero still count through the
+-       ``n - rank`` term of ``n - df``.  ``rss0_mode`` in every per-task GCV
+-       diagnostic records the path that actually ran.
++       ``n - rank`` term of ``n - df``.  ``rss0_mode`` and ``dup_rows_in_task``
++       in every per-task GCV diagnostic record the path that actually ran.
+ 
+ Label expansion.  The targets are plain 0/1 one-hot in arrival order
+ (``src/x6_incremental.one_hot``, asserted here), so a class that arrives at
+ task t has no older rows: its column of ``C`` is filled by task t's rows and
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -171,40 +171,96 @@
+     assert int(pos.sum()) <= n
+     return pos
+ 
+ 
+-def gcv_curves_primal(S: np.ndarray, B: np.ndarray, n: int, grid) -> dict:
++def duplicate_row_count(Z: np.ndarray, chunk: int = 4096) -> int:
++    """Rows of ``Z`` that add no new direction: duplicates, multiples, zeros.
++
++    Stateless data guard of the N5-RANK rule (no state survives the call):
++    every row is normalised to unit norm, rounded to ``1e-6`` and hashed
++    (blake2b, 16 bytes); a row whose hash was already seen inside this block
++    is an exact duplicate or a positive multiple of an earlier row.  Rows that
++    are exactly zero contribute no direction either and are counted.  Rows
++    with negative multiples are *not* flagged (``-2z`` lifts to ``relu(-2zR)``
++    which is not proportional to ``relu(zR)``).
++
++    Returns the count of such rows (0 for distinct, non-proportional rows).
++    Only this integer is kept by the caller -- never rows or hashes.
++    """
++    import hashlib
++
++    Z = np.asarray(Z)
++    assert Z.ndim == 2 and Z.shape[0] > 0, Z.shape
++    assert np.isfinite(Z).all()
++    n_rows = int(Z.shape[0])
++    chunk = max(1, int(chunk))
++    nrm = np.empty(n_rows, dtype=np.float64)
++    for i0 in range(0, n_rows, chunk):
++        i1 = min(i0 + chunk, n_rows)
++        blk = Z[i0:i1].astype(np.float64)
++        nrm[i0:i1] = np.sqrt(np.einsum("ij,ij->i", blk, blk))
++    zero = ~(nrm > 0.0)
++    n_dup = int(zero.sum())                  # a zero row adds no direction
++    seen: set[bytes] = set()
++    for i0 in range(0, n_rows, chunk):
++        i1 = min(i0 + chunk, n_rows)
++        sel = np.flatnonzero(~zero[i0:i1]) + i0
++        if sel.size == 0:
++            continue
++        U = Z[sel].astype(np.float64) / nrm[sel][:, None]
++        U = np.round(U, 6) + 0.0             # +0.0 folds -0.0 into 0.0
++        for row in U:
++            key = hashlib.blake2b(np.ascontiguousarray(row).tobytes(),
++                                  digest_size=16).digest()
++            if key in seen:
++                n_dup += 1
++            else:
++                seen.add(key)
++    assert 0 <= n_dup <= n_rows, (n_dup, n_rows)
++    return n_dup
++
++
++def gcv_curves_primal(S: np.ndarray, B: np.ndarray, n: int, grid,
++                      rank_deficient_evidence: bool = False) -> dict:
+     """Exact GCV from the primal eigensystem (same algebra as the dual one).
+ 
+     ``S`` are the eigenvalues of ``G`` and ``B = U^T C``; see the module
+     docstring.  Only the impossible excess of directions (more positive
+     eigenvalues than samples) is dropped, by :func:`signal_directions`.
+-    ``RSS_0`` has two regimes (N5-RFIX), keyed on the retained rank:
++    ``RSS_0`` follows the final N5-RANK rule:
+ 
+-    * ``Sp.size == n`` (numerical rank ``n``): the state interpolates its own
+-      rows, so ``RSS_0 := 0`` is imposed as the exact identity
+-      (:func:`_curves_interpolating`) instead of the ill-conditioned
+-      difference ``n - sum B^2/s`` of the fp32 state.
+-    * ``Sp.size < n`` (rank < n): the residual outside the span is real, and
+-      the x9 stable form (:func:`src.x9_gcv._curves_from_spectrum`) is kept
+-      unchanged (identical to the pre-fix behaviour; ``n > d`` tasks and the
+-      rank-deficient cells of the E1 runs are bit-for-bit unaffected).
++    * ``n <= d`` (``d = S.size``) and ``not rank_deficient_evidence``: the
++      lift is full row rank almost surely (random Gaussian ReLU features of
++      pairwise distinct, non-proportional inputs), so ``RSS_0 := 0`` is
++      imposed as the exact identity (:func:`_curves_interpolating`) instead of
++      the ill-conditioned difference ``n - sum B^2/s`` of the fp32 state.
++      This holds whatever the *numerical* rank of the fp32 state: a few lost
++      directions below zero are round-off, not a real residual.
++    * ``n > d``, or the data guard found duplicates / positive-proportional /
++      zero rows in some task (sticky ``rank_deficient_evidence``): the
++      residual outside the span is real and the x9 stable form
++      (:func:`src.x9_gcv._curves_from_spectrum`) is kept unchanged.
+ 
+     The returned dict carries ``rss0_mode`` = ``"zero-identity"`` or
+-    ``"x9-stable"`` so the per-task diagnostics report the path that ran.
++    ``"x9-stable"`` plus its reason (``rss0_reason``) so the per-task
++    diagnostics report the path that ran.
+     """
+     S = np.asarray(S, dtype=np.float64).reshape(-1)
+     B = np.asarray(B, dtype=np.float64)
+     assert S.size == B.shape[0] and n > 1
+     assert (S >= 0.0).all()
+-    pos = signal_directions(S, int(n))
++    n = int(n)
++    d = int(S.size)
++    pos = signal_directions(S, n)
+     Sp, Bp = S[pos], B[pos]
+-    if int(Sp.size) == int(n):
+-        curves = _curves_interpolating(Sp, Bp, int(n), grid)
++    if n <= d and not bool(rank_deficient_evidence):
++        curves = _curves_interpolating(Sp, Bp, n, grid)
+         curves["rss0_mode"] = "zero-identity"
++        curves["rss0_reason"] = "n<=d, no-dup-evidence"
+         return curves
+-    curves = _curves_from_spectrum(Sp, Bp, int(n), grid)
++    curves = _curves_from_spectrum(Sp, Bp, n, grid)
+     curves["rss0_mode"] = "x9-stable"
++    curves["rss0_reason"] = ("n>d" if n > d else "dup-evidence")
+     return curves
+ 
+ 
+ def _curves_interpolating(S: np.ndarray, B: np.ndarray, n: int,
+
+> build · deepseek-v4.1-flash
+Now the `_curves_interpolating` docstring, `add_task` guard, and `solve` wiring:
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -269,11 +269,13 @@
+ 
+     Per-direction terms, ``n - df`` accounting and asserts mirror
+     :func:`src.x9_gcv._curves_from_spectrum` (kept set = the positive
+     directions, capped at ``n``); only ``RSS_0`` differs -- it is the
+-    full-row-rank identity instead of the difference ``n - sum B^2/s``.
+-    Callers must pass a spectrum with ``S.size == n`` (:func:`gcv_curves_primal`
+-    does); with fewer directions the residual is real and the x9 form is used.
++    interpolating identity instead of the difference ``n - sum B^2/s``.
++    Callers must pass the kept spectrum and ``n <= d`` with no data-guard hit
++    (:func:`gcv_curves_primal` does); ``Sp.size`` may be *below* ``n`` there,
++    because the fp32 state can lose directions to round-off while the lift is
++    still full row rank -- that lost mass is carried by the ``n - rank`` term.
+     The algebra is duplicated here (rather than parameterised in x9)
+     because x9_gcv is frozen, referenced N4 code and this task may only
+     edit ``src/n5_primal.py`` / ``src/n5_run.py`` / ``tests/test_n5.py``.
+     """
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -404,8 +404,11 @@
+         self.C = np.zeros((self.d, self.n_classes), dtype=np.float64)
+         self.class_counts = np.zeros(self.n_classes, dtype=np.int64)
+         self.n_samples = 0
+         self.n_seen = 0
++        # N5-RANK data guard: sticky boolean + one count per task, nothing else
++        self.rank_deficient_evidence = False
++        self.dup_rows: list[int] = []
+         self.lambdas: list[float] = []
+         self.gcv_diags: list[dict] = []
+         self.sec = {"lift": 0.0, "gram": 0.0, "solve": 0.0}
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -439,8 +439,15 @@
+         protocol guarantees; the assertion below states the assumption that
+         makes the zero old-row block of ``C`` exact.  ``return_rows=True`` is
+         only for the task-0 ``tau`` computation; the caller must free the
+         returned tensor.
++
++        Before the rows are lifted, the N5-RANK data guard
++        (:func:`duplicate_row_count`) counts the task's pre-lift standardised
++        rows that are exact duplicates, positive multiples of an earlier row
++        or all-zero; a non-zero count sets the sticky
++        ``rank_deficient_evidence`` flag that makes :meth:`solve` fall back to
++        the x9 stable GCV form.  Only the count is kept for this task.
+         """
+         labels = np.asarray(labels, dtype=np.int64).reshape(-1)
+         n_seen_after = int(n_seen_after)
+         n_prev = self.n_seen
+@@ -449,8 +456,13 @@
+         assert labels.min() >= n_prev, (
+             "a task re-used an already seen class: the new columns of C for the "
+             "older rows would have to be derived from the bias row of G")
+         assert labels.max() < n_seen_after, (labels.max(), n_seen_after)
++        assert Z.shape[0] == labels.size, (Z.shape, labels.size)
++        dup = duplicate_row_count(Z)
++        self.dup_rows.append(int(dup))
++        if dup > 0:
++            self.rank_deficient_evidence = True
+         t0 = time.perf_counter()
+         Phi = self.lift(Z)
+         self.sec["lift"] += time.perf_counter() - t0
+         n_t = int(Phi.shape[0])
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -522,16 +522,19 @@
+         S = np.clip(S, 0.0, None)
+         assert float(S.max()) > 0.0, "Gram state has no positive eigenvalue"
+         C = np.ascontiguousarray(self.C[:, :self.n_seen])
+         B = U.T @ C
+-        curves = gcv_curves_primal(S, B, n, grid)
++        curves = gcv_curves_primal(
++            S, B, n, grid,
++            rank_deficient_evidence=bool(self.rank_deficient_evidence))
+         idx = int(np.argmin(curves["gcv"]))
+         lam = float(grid[idx])
+         pos = signal_directions(S, n)
+         rss0_mode = str(curves["rss0_mode"])
+         rss0 = curves.get("rss0")
+         assert (rss0_mode == "zero-identity") == (rss0 is not None), (
+             rss0_mode, rss0)
++        assert len(self.dup_rows) > 0
+         inv = np.zeros_like(S)
+         inv[pos] = 1.0 / (S[pos] + lam)
+         W = U @ (B * inv[:, None])
+         W = np.ascontiguousarray(W, dtype=np.float64)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -543,8 +543,11 @@
+             "gcv_min": float(curves["gcv"][idx]),
+             "rss": float(curves["rss"][idx]), "df": float(curves["df"][idx]),
+             "rss0": (None if rss0 is None else float(rss0)),
+             "rss0_mode": rss0_mode,
++            "rss0_reason": str(curves.get("rss0_reason", "")),
++            "dup_rows_in_task": int(self.dup_rows[-1]),
++            "rank_deficient_evidence": bool(self.rank_deficient_evidence),
+             "n": n, "n_seen": int(self.n_seen),
+             "rank": int(pos.sum()),
+             "eigenvalues": int(S.size),
+             "estimator": "primal", "eigh_dtype": "float64",
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -663,8 +663,11 @@
+         "n_classes": n_classes, "n_fit": int(sum(f.size for f in fit_idx)),
+         "n_tst": n_test, "n_task0_fit": int(fit_idx[0].size),
+         "retained_mib": mem.state_mib(), "state_bytes": mem.state_bytes(),
+         "lambdas": lambdas, "gcv_diags": mem.gcv_diags, "tau": tau,
++        "rank_deficient_evidence": bool(mem.rank_deficient_evidence),
++        "dup_rows": [int(v) for v in mem.dup_rows],
++        "rss0_modes": [str(d["rss0_mode"]) for d in mem.gcv_diags],
+         "scores": scores,
+         "seen_steps": [list(map(int, s)) for s in seen_steps],
+         "val_scores": None, "val_seen": sorted(int(c) for c in tasks[0]),
+         "val_labels": [],
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -339,8 +339,16 @@
+                 "retained_mib": float(br["retained_mib"]),
+                 "state_bytes": int(br["state_bytes"]),
+                 "d_raw": int(br["d_raw"]), "tau": br["tau"],
+                 "lambdas": [float(v) for v in br["lambdas"]],
++                # N5-RANK: path of the rss0 term per task + the data guard
++                "rss0_modes": (None if gcv_diags is None else
++                               [str(d["rss0_mode"]) for d in gcv_diags]),
++                "dup_rows": (None if gcv_diags is None else
++                             [int(d["dup_rows_in_task"]) for d in gcv_diags]),
++                "rank_deficient_evidence": (None if gcv_diags is None else
++                                            bool(br.get(
++                                                "rank_deficient_evidence"))),
+                 "n_fit": int(br["n_fit"]), "n_tst": int(br["n_tst"]),
+                 "cache_hit": bool(br["cache_hit"]),
+                 "g_accumulated": bool(br["g_accumulated"]),
+                 "time_feat_sec": float(br["time_feat_sec"]),
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_n5.py
+Index: tests/test_n5.py
+===================================================================
+--- tests/test_n5.py
++++ tests/test_n5.py
+@@ -656,31 +656,44 @@
+     assert lam_new == lam_dual, (lam_new, lam_dual)
+ 
+ 
+ # --------------------------------------------------------------------------- #
+-# N5-RFIX BLOCKER: the rss0 identity is keyed on rank == n, not on n <= d
++# N5-RANK: the rss0 key is the dimension + the data guard, not the rank
+ # --------------------------------------------------------------------------- #
+-def test_gcv_curves_primal_mode_follows_rank():
+-    """``zero-identity`` iff the kept spectrum holds exactly ``n`` directions."""
++def test_gcv_curves_primal_mode_follows_dimension_and_guard():
++    """``zero-identity`` iff ``n <= d`` and the data guard saw no deficiency."""
+     from src.x9_gcv import _curves_from_spectrum
+ 
+     rng = np.random.default_rng(0)
+     n, d = 6, 9
+     B = rng.standard_normal((d, 2))
+     big = np.linspace(10.0, 1.0, n)
+-    # full row rank: n positive directions -> identity, exact residual 0
++    # n <= d, no evidence: identity, exact residual 0
+     cur = n5p.gcv_curves_primal(np.concatenate([big, np.zeros(d - n)]), B,
+                                 n, xh.GCV_GRID)
+     assert cur["rss0_mode"] == "zero-identity" and cur["rss0"] == 0.0
+-    # one direction short -> rank < n -> the x9 stable form, unchanged
++    assert cur["rss0_reason"] == "n<=d, no-dup-evidence"
++    # n <= d and the fp32 state lost a direction to round-off: the rank is
++    # unreliable, the dimension key keeps the identity (N5-RANK)
+     S_def = np.concatenate([big[:-1], np.zeros(d - n + 1)])
+-    pos = n5p.signal_directions(S_def, n)
+     cur = n5p.gcv_curves_primal(S_def, B, n, xh.GCV_GRID)
++    assert cur["rss0_mode"] == "zero-identity" and cur["rss0"] == 0.0
++    # the same state with a data-guard hit: x9 stable form, bit-for-bit
++    cur = n5p.gcv_curves_primal(S_def, B, n, xh.GCV_GRID,
++                                rank_deficient_evidence=True)
+     assert cur["rss0_mode"] == "x9-stable" and "rss0" not in cur
++    assert cur["rss0_reason"] == "dup-evidence"
++    pos = n5p.signal_directions(S_def, n)
+     ref = _curves_from_spectrum(S_def[pos], B[pos], n, xh.GCV_GRID)
+     np.testing.assert_array_equal(cur["gcv"], ref["gcv"])
+     np.testing.assert_array_equal(cur["rss"] + 0.0, ref["rss"])
+     np.testing.assert_array_equal(cur["df"], ref["df"])
++    # n > d stays on the x9 stable form whatever the guard says
++    n2, d2 = 12, 9
++    S2 = np.linspace(10.0, 1.0, d2)
++    cur = n5p.gcv_curves_primal(S2, rng.standard_normal((d2, 2)), n2,
++                                xh.GCV_GRID)
++    assert cur["rss0_mode"] == "x9-stable" and cur["rss0_reason"] == "n>d"
+ 
+ 
+ def _duplicate_conflicting_rows(n_distinct=5, reps=8, in_dim=8, seed=3):
+     """``n_distinct * reps`` lifted rows; copies of one row alternate labels."""
+@@ -692,22 +705,23 @@
+     return Z, y
+ 
+ 
+ def test_rank_below_n_takes_x9_fallback_and_matches_dual():
+-    """N5-RFIX BLOCKER: n <= d but rank < n must use the x9 stable form.
++    """N5-RANK: duplicate rows are caught by the data guard, not by the rank.
+ 
+     ``n = 40`` rows lifted to ``d = 61`` but built from only 5 distinct inputs,
+     each duplicated 8 times with alternating labels: the lift is bit-identical
+     for the copies (flat sensor windows), so ``rank(Phi) <= 5 < n`` and the
+     least-squares residual is real -- exactly ``n / 2 = 20``, since half of every
+     duplicate pair carries the other class.  The interpolating identity
+-    ``rss0 := 0`` (the old ``n <= d`` rule) is wrong here; the primal route must
+-    fall back to the x9 form and select the production dual route's lambda.
++    ``rss0 := 0`` would be wrong here; the guard trips (35 duplicate rows in the
++    task) and the primal route takes the x9 form, selecting the production dual
++    route's lambda.
+     """
+     seed, m, in_dim = 3, 60, 8
+     Z, y = _duplicate_conflicting_rows(seed=seed)
+     n = int(y.size)
+-    assert n < m + 1                       # n <= d: the old, dimension-keyed rule
++    assert n < m + 1                       # n <= d: the dimension key holds
+ 
+     dual = xh.MemberLiftRidge(in_dim, 2, m, seed, n_fit_max=n,
+                               grid=xh.GCV_GRID, device="cpu")
+     dual.lift_into(Z, 0)
+@@ -718,11 +732,15 @@
+                                  device="cpu")      # production fp32 state
+     primal.add_task(Z, y, 2)
+     lam_p, W_p, diag_p = primal.solve()
+ 
+-    # rank < n, so the fallback is the path that ran
++    # the guard is what selects the fallback (rank < n here as well)
++    assert primal.rank_deficient_evidence is True
++    assert primal.dup_rows == [n - 5]
+     assert diag_p["rank"] < n
+     assert diag_p["rss0_mode"] == "x9-stable" and diag_p["rss0"] is None
++    assert diag_p["dup_rows_in_task"] == n - 5
++    assert diag_p["rss0_reason"] == "dup-evidence"
+ 
+     # the residual the identity would have discarded is real and recovered
+     S, U = n5p.eigh_primal(primal.G)
+     S = np.clip(S, 0.0, None)
+
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tests/test_n5.py [90m[offset=725][0m
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_n5.py
+Index: tests/test_n5.py
+===================================================================
+--- tests/test_n5.py
++++ tests/test_n5.py
+@@ -754,4 +754,58 @@
+     # same lambda, same weights as the dual route on the same rows
+     assert lam_p == lam_d, (lam_p, lam_d)
+     scale = max(float(np.abs(W_d).max()), 1e-12)
+     assert float(np.abs(W_d - W_p).max()) / scale <= 1e-5
++
++
++# --------------------------------------------------------------------------- #
++# N5-RANK data guard: proportional / zero rows trip the fallback
++# --------------------------------------------------------------------------- #
++def test_data_guard_counts_and_proportional_rows():
++    """The guard counts duplicates, positive multiples and zero rows only.
++
++    A negative multiple is not flagged: ``relu(-a z R)`` is not proportional
++    to ``relu(z R)``, so it cannot produce a rank-deficient lift by that route.
++    """
++    rng = np.random.default_rng(5)
++    Z = rng.standard_normal((24, 6)).astype(np.float32)
++    assert n5p.duplicate_row_count(Z) == 0
++
++    Zp = Z.copy()
++    Zp[7] = np.float32(2.5) * Zp[3]          # positive multiple, not a copy
++    assert not np.array_equal(Zp[7], Zp[3])
++    assert n5p.duplicate_row_count(Zp) == 1
++
++    Zd = Z.copy()
++    Zd[9] = Zd[2]                            # exact duplicate
++    assert n5p.duplicate_row_count(Zd) == 1
++
++    Zn = Z.copy()
++    Zn[5] = np.float32(-3.0) * Zn[1]         # negative multiple: not flagged
++    assert n5p.duplicate_row_count(Zn) == 0
++
++    Zz = Z.copy()
++    Zz[4] = 0.0                              # all-zero row adds no direction
++    assert n5p.duplicate_row_count(Zz) == 1
++
++    # the flag is sticky and drives the rss0 regime of the solver
++    y = (np.arange(24) % 2).astype(np.int64)
++    primal = n5p.PrimalLiftRidge(6, 2, 40, 5, grid=xh.GCV_GRID, device="cpu")
++    primal.add_task(Zp, y, 2)
++    _lam, _W, diag = primal.solve()
++    assert primal.rank_deficient_evidence is True and primal.dup_rows == [1]
++    assert diag["rss0_mode"] == "x9-stable"
++    assert diag["rss0_reason"] == "dup-evidence"
++    assert diag["dup_rows_in_task"] == 1
++    # the next task is clean, but the evidence is sticky
++    primal.add_task(Z, y + 2, 4)
++    _lam2, _W2, diag2 = primal.solve()
++    assert diag2["rss0_mode"] == "x9-stable" and diag2["dup_rows_in_task"] == 0
++
++    # a clean block keeps the interpolating identity (n <= d, no evidence)
++    clean = n5p.PrimalLiftRidge(6, 2, 40, 5, grid=xh.GCV_GRID, device="cpu")
++    clean.add_task(Z, y, 2)
++    _lam3, _W3, diag3 = clean.solve()
++    assert clean.rank_deficient_evidence is False and clean.dup_rows == [0]
++    assert diag3["rss0_mode"] == "zero-identity"
++    assert diag3["dup_rows_in_task"] == 0 and diag3["rss0"] == 0.0
++
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run pytest tests/test_n5.py -q 2>&1 | tail -25
+assert Phi.shape == (labels.size, self.d), Phi.shape
+    
+        Y = x6.one_hot(labels, n_seen_after)
+        assert Y.shape == (n_t, n_seen_after)
+        assert np.array_equal(Y.sum(axis=1), np.ones(n_t))       # plain 0/1
+        assert np.array_equal(Y, (Y > 0).astype(np.float64))
+    
+        t0 = time.perf_counter()
+        d = self.d
+        Yt = torch.from_numpy(Y).to(self.device)
+        C_blk = np.empty((d, n_seen_after), dtype=np.float64)
+        for i0 in range(0, d, int(chunk)):
+            i1 = min(i0 + int(chunk), d)
+            C_blk[i0:i1] = (Phi[:, i0:i1].double().T @ Yt).cpu().numpy()
+        if n_prev > 0:
+            # No older row contributes to a class that arrives at this task.
+            assert not C_blk[:, :n_prev].any(), \
+                "non-zero old-row block in C: targets are not 0/1 one-hot"
+>       self.C[:, :n_seen_after] += C_blk
+E       ValueError: operands could not be broadcast together with shapes (41,2) (41,4) (41,2)
+
+src/n5_primal.py:487: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_n5.py::test_data_guard_counts_and_proportional_rows - Value...
+1 failed, 16 passed in 3.39s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+import re,pathlib
+p=pathlib.Path('tests/test_n5.py'); s=p.read_text()
+s=s.replace('    primal = n5p.PrimalLiftRidge(6, 2, 40, 5, grid=xh.GCV_GRID, device="cpu")\n    primal.add_task(Zp, y, 2)',
+            '    primal = n5p.PrimalLiftRidge(6, 4, 40, 5, grid=xh.GCV_GRID, device="cpu")\n    primal.add_task(Zp, y, 2)')
+p.write_text(s)
+EOF
+timeout 900 uv run pytest tests/test_n5.py -q 2>&1 | tail -6
+.................                                                        [100%]
+17 passed in 9.23s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 1800 uv run python -m src.n5_run --dry-run --out-dir /tmp/opencode/n5_rank_dry 2>&1 | tail -8
+[n5-ab] t3/3 scores (2947, 6)
+[n5-ab] har o0 s0: feat=12s head=6s mib=0.84
+[x26-br] built F2 in memory (8s)
+[n5-br] har o0 s0 t1/3: lambda=100 n=1487 (8s)
+[n5-br] har o0 s0 t2/3: lambda=5.623 n=3387 (16s)
+[n5-br] har o0 s0 t3/3: lambda=10 n=5291 (18s)
+[n5] done har_o0_s0_dry m=400 primal: A_T=93.22 inc=92.74 forget=0.71 state=0.7+0.8 MiB peak_rss=955 MiB (45s)
+[n5] dry-run ok -> /tmp/opencode/n5_rank_dry/har_o0_s0_dry/metrics.json
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 3000 uv run pytest -m 'not slow' -q 2>&1 | tail -6
+tests/test_x26.py:275
+  /mnt5/home/hadar/projects/minirocket-incremental-learning/tests/test_x26.py:275: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+305 passed, 5 deselected, 5 warnings in 83.91s (0:01:23)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+import json
+r=json.load(open('/tmp/opencode/n5_rank_dry/har_o0_s0_dry/metrics.json'))
+for d in r['gcv_diags']:
+    print({k:d[k] for k in ('n','rank','rss0_mode','rss0_reason','dup_rows_in_task','rank_deficient_evidence','lambda')})
+print(r['branches']['B-R']['rss0_modes'], r['branches']['B-R']['dup_rows'])
+EOF
+echo ---; head -6 experiments/logs/n5_rfix_wisdm_o0_s0_m10000_primal_gn4.log
+{'n': 1487, 'rank': 401, 'rss0_mode': 'x9-stable', 'rss0_reason': 'n>d', 'dup_rows_in_task': 0, 'rank_deficient_evidence': False, 'lambda': 100.0}
+{'n': 3387, 'rank': 401, 'rss0_mode': 'x9-stable', 'rss0_reason': 'n>d', 'dup_rows_in_task': 0, 'rank_deficient_evidence': False, 'lambda': 5.62341325190349}
+{'n': 5291, 'rank': 401, 'rss0_mode': 'x9-stable', 'rss0_reason': 'n>d', 'dup_rows_in_task': 0, 'rank_deficient_evidence': False, 'lambda': 10.0}
+['x9-stable', 'x9-stable', 'x9-stable'] [0, 0, 0]
+---
+[n5] start wisdm_o0_s0 m=10000 solver=primal g_input=n4 device=cuda:0 -> results/raw_n5_rfix/wisdm_o0_s0
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[x26-bg] features wisdm: d_raw=1512 n_dilations=18 5s
+[x26-bg] wisdm o0 s0 t1/9 scores (6062, 2)
+[x26-bg] wisdm o0 s0 t2/9 scores (6062, 4)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls gpu/.venv/bin/python && mkdir -p results/raw_n5_rank experiments/logs experiments/pids && CUDA_VISIBLE_DEVICES=GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1 X26_DEVICE=cuda:0 X26_THREADS=8 nohup gpu/.venv/bin/python -m src.n5_run --m 10000 --solver primal --g-input n4 --dataset wisdm --order 0 --seed 0 --out-dir results/raw_n5_rank > experiments/logs/n5_rank_wisdm_o0_s0_m10000_primal_gn4.log 2>&1 & echo "pid=$!" | tee experiments/pids/n5_rank_wisdm_o0_s0_m10000_primal_gn4.pid
+pid=4127529
+gpu/.venv/bin/python
+> build · deepseek-v4.1-flash
+Now the audit script:
+[0m← [0mWrite scripts/n5_dup_audit.py
+Created file successfully: scripts/n5_dup_audit.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run python - <<'EOF' 2>&1 | tail -20
+import importlib.util, sys, json
+spec = importlib.util.spec_from_file_location("dup_audit", "scripts/n5_dup_audit.py")
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+r = m._worker({"dataset": "har", "order": 0, "seed": 0, "uuid": None})
+print(json.dumps(r, indent=2))
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n5_dup_audit.py", line 147, in _worker
+    assert int(sum(i.size for i in fit_idx)) == int(y.size) == Z.shape[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n5_dup_audit.py
+Index: scripts/n5_dup_audit.py
+===================================================================
+--- scripts/n5_dup_audit.py
++++ scripts/n5_dup_audit.py
+@@ -143,12 +143,17 @@
+     Z = feats["Z_fit"]
+     y = np.asarray(feats["y_tr"], dtype=np.int64)
+     fit_idx = [np.asarray(i, dtype=np.int64) for i in feats["sp"]["fit_idx"]]
+     tasks = feats["sp"]["tasks"]
+-    assert int(sum(i.size for i in fit_idx)) == int(y.size) == Z.shape[0]
++    assert Z.shape[0] == int(y.size)
++    # the FULL fit set = the union of the per-task fit rows (80 % of train);
++    # the early-stop/val rows of the TSCIL split are never folded in
++    rows = np.concatenate(fit_idx)
++    assert np.unique(rows).size == rows.size
++    Zf, yf = Z[rows], y[rows]
+ 
+     t0 = time.perf_counter()
+-    rec = _scan(Z, y)
++    rec = _scan(Zf, yf)
+     # production guard, task by task (what actually trips the sticky flag)
+     guard = [int(n5p.duplicate_row_count(Z[idx])) for idx in fit_idx]
+     rec.update({
+         "dataset": dataset, "order": order, "seed": seed,
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n5_dup_audit.py
+Index: scripts/n5_dup_audit.py
+===================================================================
+--- scripts/n5_dup_audit.py
++++ scripts/n5_dup_audit.py
+@@ -163,9 +163,9 @@
+         "guard_dup_rows_total": int(sum(guard)),
+         "sec_feat": round(float(t_feat), 1),
+         "sec_scan": round(float(time.perf_counter() - t0), 1),
+     })
+-    del Z, y, feats
++    del Z, y, Zf, yf, feats
+     out = JSON_DIR / f"{dataset}_o{order}_s{seed}.json"
+     out.write_text(json.dumps(rec, indent=2) + "\n")
+     return rec
+ 
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run python - <<'EOF' 2>&1 | tail -30
+import importlib.util, json
+spec = importlib.util.spec_from_file_location("dup_audit", "scripts/n5_dup_audit.py")
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+r = m._worker({"dataset": "har", "order": 0, "seed": 0, "uuid": None})
+print(json.dumps(r, indent=2))
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n5_dup_audit.py", line 169, in _worker
+    out.write_text(json.dumps(rec, indent=2) + "\n")
+  File "/mnt5/home/hadar/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1078, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_rank/dup_audit/har_o0_s0.json'
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n5_dup_audit.py
+Index: scripts/n5_dup_audit.py
+===================================================================
+--- scripts/n5_dup_audit.py
++++ scripts/n5_dup_audit.py
+@@ -165,8 +165,9 @@
+         "sec_scan": round(float(time.perf_counter() - t0), 1),
+     })
+     del Z, y, Zf, yf, feats
+     out = JSON_DIR / f"{dataset}_o{order}_s{seed}.json"
++    out.parent.mkdir(parents=True, exist_ok=True)
+     out.write_text(json.dumps(rec, indent=2) + "\n")
+     return rec
+ 
+ 
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 900 uv run python - <<'EOF' 2>&1 | tail -30
+import importlib.util, json
+spec = importlib.util.spec_from_file_location("dup_audit", "scripts/n5_dup_audit.py")
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+r = m._worker({"dataset": "har", "order": 0, "seed": 0, "uuid": None})
+print(json.dumps(r, indent=2))
+EOF
+{
+  "n_rows": 5291,
+  "d_raw": 20109,
+  "exact_dup_rows": 0,
+  "exact_dup_groups": 0,
+  "exact_conflict_groups": 0,
+  "prop_dup_rows": 0,
+  "prop_dup_groups": 0,
+  "prop_conflict_groups": 0,
+  "zero_rows": 0,
+  "n_distinct_rows": 5291,
+  "dataset": "har",
+  "order": 0,
+  "seed": 0,
+  "cache_hit": false,
+  "device": "cpu",
+  "n_tasks": 3,
+  "guard_dup_rows_per_task": [
+    0,
+    0,
+    0
+  ],
+  "guard_fires": false,
+  "guard_dup_rows_total": 0,
+  "sec_feat": 149.8,
+  "sec_scan": 11.3
+}
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/n5_dup_audit.py
+Index: scripts/n5_dup_audit.py
+===================================================================
+--- scripts/n5_dup_audit.py
++++ scripts/n5_dup_audit.py
+@@ -208,9 +208,13 @@
+                   f"guard={rec['guard_dup_rows_total']} "
+                   f"({rec['sec_feat']:.0f}+{rec['sec_scan']:.0f}s, "
+                   f"{time.perf_counter() - t0:.0f}s)", flush=True)
+     else:
+-        with ProcessPoolExecutor(max_workers=int(max_parallel)) as pool:
++        import multiprocessing as mp
++
++        ctx = mp.get_context("spawn")       # fresh interpreter: CUDA env per worker
++        with ProcessPoolExecutor(max_workers=int(max_parallel),
++                                 mp_context=ctx) as pool:
+             futs = {pool.submit(_worker, cell): cell for cell in todo}
+             for fut in as_completed(futs):
+                 rec = fut.result()
+                 out.append(rec)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && rm -f results/raw_n5_rank/dup_audit/har_o0_s0.json && nohup uv run python scripts/n5_dup_audit.py > experiments/logs/n5_rank_dup_audit.log 2>&1 & echo "pid=$!" | tee experiments/pids/n5_rank_dup_audit.pid
+pid=4151549
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 90; tail -5 experiments/logs/n5_rank_dup_audit.log; echo "--- wisdm:"; tail -3 experiments/logs/n5_rank_wisdm_o0_s0_m10000_primal_gn4.log
+return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+AssertionError: Torch not compiled with CUDA enabled
+--- wisdm:
+[n5-br] wisdm o0 s0 t2/9: lambda=56.23 n=3270 (718s)
+[n5-br] wisdm o0 s0 t3/9: lambda=100 n=4920 (1046s)
+[n5-br] wisdm o0 s0 t4/9: lambda=316.2 n=6541 (1394s)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/raw_n5_rank/dup_audit/ 2>/dev/null | head; head -3 experiments/logs/n5_rank_dup_audit.log; gpu/.venv/bin/python -c "import torch,numpy;print('torch',torch.__version__,'cuda',torch.cuda.is_available(),'np',numpy.__version__)"
+[dup-audit] har: 25 cells, 5 worker(s), 5 gpu(s)
+concurrent.futures.process._RemoteTraceback: 
+"""
+torch 2.5.1+cu121 cuda True np 2.4.6
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && nohup gpu/.venv/bin/python scripts/n5_dup_audit.py > experiments/logs/n5_rank_dup_audit.log 2>&1 & echo "pid=$!" | tee experiments/pids/n5_rank_dup_audit.pid; sleep 120; tail -8 experiments/logs/n5_rank_dup_audit.log
+pid=4153883
+[dup-audit] har o3 s2: n=5291 exact=0 prop=0 zero=0 guard=0 (10+9s, 96s)
+[dup-audit] har o3 s1: n=5291 exact=0 prop=0 zero=0 guard=0 (10+9s, 96s)
+[dup-audit] har o3 s4: n=5291 exact=0 prop=0 zero=0 guard=0 (9+10s, 96s)
+[dup-audit] har o3 s3: n=5291 exact=0 prop=0 zero=0 guard=0 (10+9s, 97s)
+[dup-audit] har o4 s1: n=5291 exact=0 prop=0 zero=0 guard=0 (11+11s, 118s)
+[dup-audit] har o4 s0: n=5291 exact=0 prop=0 zero=0 guard=0 (12+11s, 118s)
+[dup-audit] har o4 s2: n=5291 exact=0 prop=0 zero=0 guard=0 (11+11s, 118s)
+[dup-audit] har o4 s4: n=5291 exact=0 prop=0 zero=0 guard=0 (11+11s, 119s)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+import json
+r=json.load(open('results/raw_n5_e1b/wisdm_o0_s0/metrics.json'))
+print('e1b m',r['m'],r['solver'],r['g_input'],'A_T %.6f'%r['rules']['R3']['final_acc'],'inc %.4f'%r['rules']['R3']['avg_inc_acc'],'forget %.4f'%r['rules']['R3']['forgetting'])
+print('per_task_final', [round(v,4) for v in r['rules']['R3']['per_task_final']])
+for d in r['gcv_diags']:
+    print({k:d[k] for k in ('n','rank','rss0_mode','lambda','gcv_min')})
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+KeyError: 'g_input'
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+import json
+r=json.load(open('results/raw_n5_e1b/wisdm_o0_s0/metrics.json'))
+print({k:r.get(k) for k in ('run_id','m','solver','g_input','device')})
+print('A_T %.6f'%r['rules']['R3']['final_acc'],'inc %.4f'%r['rules']['R3']['avg_inc_acc'],'forget %.4f'%r['rules']['R3']['forgetting'])
+print('per_task_final', [round(v,4) for v in r['rules']['R3']['per_task_final']])
+for d in r['gcv_diags']:
+    print({k:d.get(k) for k in ('n','rank','rss0_mode','lambda','gcv_min')})
+EOF
+{'run_id': 'wisdm_o0_s0', 'm': 10000, 'solver': 'primal', 'g_input': None, 'device': 'cuda:0'}
+A_T 78.629175 inc 83.0085 forget 6.0238
+per_task_final [68.5075, 73.8129, 77.2926, 95.4074, 75.4412, 78.8991, 72.0896, 85.9729, 80.2395]
+{'n': 1605, 'rank': 1605, 'rss0_mode': 'zero-identity', 'lambda': 0.001, 'gcv_min': 0.11455201126419165}
+{'n': 3270, 'rank': 3270, 'rss0_mode': 'zero-identity', 'lambda': 56.23413251903491, 'gcv_min': 0.2373556559600599}
+{'n': 4920, 'rank': 4920, 'rss0_mode': 'zero-identity', 'lambda': 100.0, 'gcv_min': 0.3177043024764684}
+{'n': 6541, 'rank': 6541, 'rss0_mode': 'zero-identity', 'lambda': 316.2277660168379, 'gcv_min': 0.33827911556284956}
+{'n': 8171, 'rank': 8171, 'rss0_mode': 'zero-identity', 'lambda': 316.2277660168379, 'gcv_min': 0.39589235712769516}
+{'n': 9740, 'rank': 9711, 'rss0_mode': 'zero-identity', 'lambda': 1000.0, 'gcv_min': 0.5001290940205751}
+{'n': 11347, 'rank': 10001, 'rss0_mode': 'x9-stable', 'lambda': 562.341325190349, 'gcv_min': 0.4970655657777126}
+{'n': 12938, 'rank': 10001, 'rss0_mode': 'x9-stable', 'lambda': 562.341325190349, 'gcv_min': 0.5195655147355125}
+{'n': 14542, 'rank': 10001, 'rss0_mode': 'x9-stable', 'lambda': 562.341325190349, 'gcv_min': 0.5376403111945446}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 240; tail -6 experiments/logs/n5_rank_dup_audit.log; echo "--- wisdm rerun:"; tail -2 experiments/logs/n5_rank_wisdm_o0_s0_m10000_primal_gn4.log
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+--- wisdm rerun:
+[n5-br] wisdm o0 s0 t4/9: lambda=316.2 n=6541 (1394s)
+[n5-br] wisdm o0 s0 t5/9: lambda=316.2 n=8171 (1727s)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -c "dup-audit" experiments/logs/n5_rank_dup_audit.log; grep "dup-audit" experiments/logs/n5_rank_dup_audit.log | tail -6; ps -p $(cat experiments/pids/n5_rank_dup_audit.pid) -o pid,etime,stat
+55
+[dup-audit] uwave o4 s1: n=641 exact=0 prop=0 zero=0 guard=0 (8+1s, 83s)
+[dup-audit] uwave o4 s2: n=641 exact=0 prop=0 zero=0 guard=0 (11+1s, 92s)
+[dup-audit] uwave o4 s4: n=641 exact=0 prop=0 zero=0 guard=0 (11+1s, 92s)
+[dup-audit] uwave o4 s3: n=641 exact=0 prop=0 zero=0 guard=0 (11+1s, 92s)
+[dup-audit] report -> /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n5_dup_audit.md
+[dup-audit] dailysports: 25 cells, 5 worker(s), 4 gpu(s)
+error: process ID list syntax error
+
+Usage:
+ ps [options]
+
+ Try 'ps --help <simple|list|output|threads|misc|all>'
+  or 'ps --help <s|l|o|t|m|a>'
+ for additional help text.
+
+For more details see ps(1).
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -i 's/^pid=//' experiments/pids/n5_rank_wisdm_o0_s0_m10000_primal_gn4.pid experiments/pids/n5_rank_dup_audit.pid && cat experiments/pids/n5_rank_wisdm_o0_s0_m10000_primal_gn4.pid experiments/pids/n5_rank_dup_audit.pid && ps -p $(cat experiments/pids/n5_rank_dup_audit.pid) -o pid,etime,stat && ps -p $(cat experiments/pids/n5_rank_wisdm_o0_s0_m10000_primal_gn4.pid) -o pid,etime,stat
+4127529
+4153883
+    PID     ELAPSED STAT
+4153883       06:29 S
+    PID     ELAPSED STAT
+4127529       32:49 S
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 300; grep "dup-audit" experiments/logs/n5_rank_dup_audit.log | tail -4; echo "--- wisdm:"; tail -2 experiments/logs/n5_rank_wisdm_o0_s0_m10000_primal_gn4.log; free -g | head -2
+[dup-audit] uwave o4 s4: n=641 exact=0 prop=0 zero=0 guard=0 (11+1s, 92s)
+[dup-audit] uwave o4 s3: n=641 exact=0 prop=0 zero=0 guard=0 (11+1s, 92s)
+[dup-audit] report -> /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n5_dup_audit.md
+[dup-audit] dailysports: 25 cells, 5 worker(s), 4 gpu(s)
+--- wisdm:
+[n5-br] wisdm o0 s0 t4/9: lambda=316.2 n=6541 (1394s)
+[n5-br] wisdm o0 s0 t5/9: lambda=316.2 n=8171 (1727s)
+               total        used        free      shared  buff/cache   available
+Mem:             251          25         126           2         100         221
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ps -o pid,ppid,etime,pcpu,rss,stat,cmd -C python 2>/dev/null | grep -E "n5_dup_audit|PID" | head -12; echo ---; ls results/raw_n5_rank/dup_audit/ | wc -l; for i in 0 1 2 4 6 7; do echo -n "gpu$i "; timeout 10 nvidia-smi -i $i --query-gpu=memory.used,utilization.gpu --format=csv,noheader 2>&1|head -1; done
+PID    PPID     ELAPSED %CPU   RSS STAT CMD
+4153889 4153883       11:44  0.2 37708 Sl   gpu/.venv/bin/python scripts/n5_dup_audit.py
+---
+50
+gpu0 1574 MiB, 0 %
+gpu1 720 MiB, 0 %
+gpu2 362 MiB, 0 %
+gpu4 362 MiB, 0 %
+gpu6 1 MiB, 0 %
+gpu7 362 MiB, 0 %
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ps -eo pid,ppid,etime,pcpu,rss,stat,cmd --sort=-pcpu | head -12 | cut -c1-160
+PID    PPID     ELAPSED %CPU   RSS STAT CMD
+4127536 4127529       38:14 2478 5759960 Rl gpu/.venv/bin/python -m src.n5_run --m 10000 --solver primal --g-input n4 --dataset wisdm --order 0 --seed 0 --out-d
+4158462 4153889       08:12  729 3025208 Rl /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -c from multiprocessing.spawn import 
+4158461 4153889       08:12  684 3025704 Rl /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -c from multiprocessing.spawn import 
+4158459 4153889       08:12  669 3023920 Rl /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -c from multiprocessing.spawn import 
+4158460 4153889       08:12  603 3023888 Rl /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -c from multiprocessing.spawn import 
+4158456 4153889       08:12  582 3024868 Rl /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -c from multiprocessing.spawn import 
+   1528       1 232-04:39:22 87.7 10984 Rs  avahi-daemon: running [Geoffrey.local]
+   1405    1402 232-04:39:23 7.9 1690640 Sl falcon-sensor-bpf
+ 238292 1631735 17-21:38:42  2.5 487176 Sl+ claude --resume
+2075211 2075045  5-21:26:26  2.3 488648 Sl+ claude --remote-control
+2245381  847425 20-03:08:02  1.8 460604 Sl+ claude --resume
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 300; grep "dup-audit" experiments/logs/n5_rank_dup_audit.log | tail -3; ls results/raw_n5_rank/dup_audit/ | wc -l; echo "--- wisdm:"; tail -2 experiments/logs/n5_rank_wisdm_o0_s0_m10000_primal_gn4.log
+[dup-audit] uwave o4 s3: n=641 exact=0 prop=0 zero=0 guard=0 (11+1s, 92s)
+[dup-audit] report -> /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n5_dup_audit.md
+[dup-audit] dailysports: 25 cells, 5 worker(s), 4 gpu(s)
+50
+--- wisdm:
+[n5-br] wisdm o0 s0 t4/9: lambda=316.2 n=6541 (1394s)
+[n5-br] wisdm o0 s0 t5/9: lambda=316.2 n=8171 (1727s)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for p in 4158456 4158459; do echo "== $p"; cat /proc/$p/io 2>/dev/null | head -4; ls -l /proc/$p/fd 2>/dev/null | tail -4; done
+== 4158456
+rchar: 451324277
+wchar: 366
+syscr: 7304
+syscw: 17
+l-wx------ 1 hadar hadar 64 Dec  1 16:41 6 -> pipe:[1288484862]
+lr-x------ 1 hadar hadar 64 Dec  1 16:41 7 -> pipe:[1288484863]
+l-wx------ 1 hadar hadar 64 Dec  1 16:41 8 -> pipe:[1288470098]
+l-wx------ 1 hadar hadar 64 Dec  1 16:41 9 -> pipe:[1288484863]
+== 4158459
+rchar: 451322533
+wchar: 366
+syscr: 7304
+syscw: 17
+l-wx------ 1 hadar hadar 64 Dec  1 16:41 6 -> pipe:[1288484862]
+lr-x------ 1 hadar hadar 64 Dec  1 16:41 7 -> pipe:[1288484863]
+l-wx------ 1 hadar hadar 64 Dec  1 16:41 8 -> pipe:[1288470098]
+l-wx------ 1 hadar hadar 64 Dec  1 16:41 9 -> pipe:[1288484863]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 300; grep "dup-audit" experiments/logs/n5_rank_dup_audit.log | tail -3; ls results/raw_n5_rank/dup_audit/ | wc -l; echo "--- wisdm:"; tail -2 experiments/logs/n5_rank_wisdm_o0_s0_m10000_primal_gn4.log
+[dup-audit] dailysports o0 s4: n=5184 exact=0 prop=0 zero=0 guard=0 (848+15s, 868s)
+[dup-audit] dailysports o0 s0: n=5184 exact=0 prop=0 zero=0 guard=0 (891+54s, 951s)
+[dup-audit] dailysports o0 s1: n=5184 exact=0 prop=0 zero=0 guard=0 (914+56s, 974s)
+55
+--- wisdm:
+[n5-br] wisdm o0 s0 t5/9: lambda=316.2 n=8171 (1727s)
+[n5-br] wisdm o0 s0 t6/9: lambda=1000 n=9740 (2730s)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && kill $(cat experiments/pids/n5_rank_dup_audit.pid) && sleep 5 && ps -p $(cat experiments/pids/n5_rank_dup_audit.pid) -o pid,stat || echo "audit stopped"; ls results/raw_n5_rank/dup_audit | sed 's/_o.*//' | sort | uniq -c
+PID STAT
+audit stopped
+      5 dailysports
+     25 har
+     25 uwave
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && pkill -f "multiprocessing.spawn" 2>/dev/null; sleep 2; ps -eo pid,pcpu,cmd | grep -c "multiprocessing.spawn" ; echo ok
+(no output)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ps -eo pid,ppid,etime,pcpu,cmd | grep "[m]ultiprocessing.spawn" | cut -c1-90; echo "---"; ps -p $(cat experiments/pids/n5_rank_wisdm_o0_s0_m10000_primal_gn4.pid) -o pid,etime,pcpu,stat
+---
+    PID     ELAPSED %CPU STAT
+4127529       50:03  0.0 S
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+import pathlib
+p = pathlib.Path('scripts/n5_dup_audit.py'); s = p.read_text()
+s = s.replace('''    os.environ.setdefault("X26_THREADS", "8")
+    os.environ.setdefault("OMP_NUM_THREADS", "8")
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "8")
+
+    import torch
+
+    torch.set_grad_enabled(False)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    torch.set_num_threads(8)''',
+'''    # few BLAS threads per worker: OpenBLAS spins, and several 8-thread
+    # workers on one host collapse (measured 25x on dailysports)
+    n_thr = str(int(os.environ.get("N5_AUDIT_THREADS", "4")))
+    for var in ("X26_THREADS", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS",
+                "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+        os.environ[var] = n_thr
+
+    import torch
+
+    torch.set_grad_enabled(False)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    torch.set_num_threads(int(n_thr))''')
+p.write_text(s)
+print("patched")
+EOF
+grep -n "N5_AUDIT_THREADS" scripts/n5_dup_audit.py
+patched
+125:    n_thr = str(int(os.environ.get("N5_AUDIT_THREADS", "4")))
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -2 experiments/logs/n5_rank_wisdm_o0_s0_m10000_primal_gn4.log; N5_AUDIT_THREADS=4 nohup gpu/.venv/bin/python scripts/n5_dup_audit.py --datasets dailysports wisdm grabmyo --max-parallel 3 >> experiments/logs/n5_rank_dup_audit.log 2>&1 & echo $! > experiments/pids/n5_rank_dup_audit.pid; sleep 5; cat experiments/pids/n5_rank_dup_audit.pid
+[n5-br] wisdm o0 s0 t5/9: lambda=316.2 n=8171 (1727s)
+[n5-br] wisdm o0 s0 t6/9: lambda=1000 n=9740 (2730s)
+4178545
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+import pathlib
+p = pathlib.Path('scripts/n5_dup_audit.py'); s = p.read_text()
+
+s = s.replace('''def write_report(records: dict[str, list[dict]], path: Path = REPORT) -> Path:''',
+'''def load_records() -> dict[str, list[dict]]:
+    """Every cell JSON written so far, grouped by dataset."""
+    records: dict[str, list[dict]] = {}
+    for ds in DATASETS:
+        recs = []
+        for order in ORDERS:
+            for seed in SEEDS:
+                p = JSON_DIR / f"{ds}_o{order}_s{seed}.json"
+                if p.is_file():
+                    recs.append(json.loads(p.read_text()))
+        if recs:
+            records[ds] = recs
+    return records
+
+
+def write_report(records: dict[str, list[dict]], path: Path = REPORT) -> Path:''')
+
+s = s.replace('''    ap.add_argument("--report", default=str(REPORT))
+    args = ap.parse_args(argv)
+
+    JSON_DIR.mkdir(parents=True, exist_ok=True)''',
+'''    ap.add_argument("--report", default=str(REPORT))
+    ap.add_argument("--report-only", action="store_true",
+                    help="regenerate the report from the cached cell JSONs")
+    args = ap.parse_args(argv)
+
+    JSON_DIR.mkdir(parents=True, exist_ok=True)
+    if args.report_only:
+        write_report(load_records(), Path(args.report))
+        print(f"[dup-audit] report -> {args.report}", flush=True)
+        return 0''')
+
+s = s.replace('''        records[dataset] = _run_dataset(dataset, int(par), not args.cpu,
+                                        bool(args.force))
+        write_report(records, Path(args.report))''',
+'''        _run_dataset(dataset, int(par), not args.cpu, bool(args.force))
+        write_report(load_records(), Path(args.report))''')
+p.write_text(s)
+print('patched')
+EOF
+grep -n "report-only\|load_records" scripts/n5_dup_audit.py | head
+patched
+291:def load_records() -> dict[str, list[dict]]:
+361:    ap.add_argument("--report-only", action="store_true",
+367:        write_report(load_records(), Path(args.report))
+376:        write_report(load_records(), Path(args.report))
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 180; grep "dup-audit" experiments/logs/n5_rank_dup_audit.log | tail -4; echo "--- wisdm:"; tail -2 experiments/logs/n5_rank_wisdm_o0_s0_m10000_primal_gn4.log
+[dup-audit] dailysports o0 s4: n=5184 exact=0 prop=0 zero=0 guard=0 (848+15s, 868s)
+[dup-audit] dailysports o0 s0: n=5184 exact=0 prop=0 zero=0 guard=0 (891+54s, 951s)
+[dup-audit] dailysports o0 s1: n=5184 exact=0 prop=0 zero=0 guard=0 (914+56s, 974s)
+[dup-audit] dailysports: 20 cells, 3 worker(s), 5 gpu(s)
+--- wisdm:
+[n5-br] wisdm o0 s0 t5/9: lambda=316.2 n=8171 (1727s)
+[n5-br] wisdm o0 s0 t6/9: lambda=1000 n=9740 (2730s)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 10 nvidia-smi -i 0 --query-gpu=memory.used,utilization.gpu --format=csv,noheader; ps -p $(cat experiments/pids/n5_rank_wisdm_o0_s0_m10000_primal_gn4.pid) -o pid,etime,pcpu,rss,stat; cat /proc/$(cat experiments/pids/n5_rank_wisdm_o0_s0_m10000_primal_gn4.pid)/status | grep -E "State|Threads"
+1574 MiB, 0 %
+    PID     ELAPSED %CPU   RSS STAT
+4127529       53:55  0.0  1664 S
+State:	S (sleeping)
+Threads:	1
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ps -eo pid,ppid,etime,pcpu,rss,stat,cmd | grep "[n]5_run" | cut -c1-140; ls -l --time-style=+%H:%M:%S experiments/logs/n5_rank_wisdm_o0_s0_m10000_primal_gn4.log
+4127529       1       54:03  0.0  1664 S    /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls gpu/.venv/bin/py
+4127536 4127529       54:03 1938 5759960 Rl gpu/.venv/bin/python -m src.n5_run --m 10000 --solver primal --g-input n4 --dataset wisdm --orde
+-rw-rw-r-- 1 hadar hadar 1185 16:57:58 experiments/logs/n5_rank_wisdm_o0_s0_m10000_primal_gn4.log
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 540; grep "dup-audit" experiments/logs/n5_rank_dup_audit.log | tail -3; echo "--- wisdm:"; tail -2 experiments/logs/n5_rank_wisdm_o0_s0_m10000_primal_gn4.log
+[dup-audit] dailysports o0 s0: n=5184 exact=0 prop=0 zero=0 guard=0 (891+54s, 951s)
+[dup-audit] dailysports o0 s1: n=5184 exact=0 prop=0 zero=0 guard=0 (914+56s, 974s)
+[dup-audit] dailysports: 20 cells, 3 worker(s), 5 gpu(s)
+--- wisdm:
+[n5-br] wisdm o0 s0 t6/9: lambda=1000 n=9740 (2730s)
+[n5-br] wisdm o0 s0 t7/9: lambda=562.3 n=11347 (3586s)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,80p src/tscil_data.py | grep -A30 "DATASETS = " | head -40
+DATASETS = {
+    "har": dict(
+        dir="HAR_inertial", n_classes=6, n_tasks=3, n_tasks_val=3,
+        length=128, channels=9, preset_order=list(range(6)),
+        official_test="UCI HAR fixed train/test split (test set untouched)",
+    ),
+    "uwave": dict(
+        dir="UWave", n_classes=8, n_tasks=4, n_tasks_val=4,
+        length=315, channels=3, preset_order=[0, 2, 1, 3, 4, 6, 5, 7],
+        official_test="UEA UWaveGestureLibraryAll fixed TRAIN/TEST split",
+    ),
+    "dailysports": dict(
+        dir="DailySports", n_classes=18, n_tasks=9, n_tasks_val=3,
+        length=125, channels=45, preset_order=list(range(18)),
+        official_test="no official split: 75/25 stratified (random_state=0)",
+    ),
+    "wisdm": dict(
+        dir="WISDM", n_classes=18, n_tasks=9, n_tasks_val=3,
+        length=200, channels=3, preset_order=list(range(18)),
+        official_test="no official split: 75/25 stratified (random_state=0)",
+    ),
+    "grabmyo": dict(
+        dir="GRABMyo", n_classes=16, n_tasks=8, n_tasks_val=3,
+        length=128, channels=28, preset_order=list(range(16)),
+        official_test="no official split: 75/25 stratified (random_state=0)",
+    ),
+}
+
+for _info in DATASETS.values():
+    _info["classes_per_task"] = _info["n_classes"] // _info["n_tasks"]
+    _info["n_tasks_exp"] = (
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat > /tmp/opencode/prof_ds.py <<'EOF'
+import os, time
+os.environ["CUDA_VISIBLE_DEVICES"]="GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798"
+for v in ("X26_THREADS","OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS"): os.environ[v]="4"
+import numpy as np, torch
+torch.set_num_threads(4)
+print("cuda", torch.cuda.is_available(), flush=True)
+from src import x4_grabmyo as x4, x13_minirocket as mr, x22_features as xf22, x25_feats as xf, x26_rocket as xr
+from src.tscil_data import load_dataset
+t0=time.perf_counter(); X_tr,y_tr,X_te,y_te = load_dataset("dailysports"); print("load %.1f"%(time.perf_counter()-t0), X_tr.shape, flush=True)
+t0=time.perf_counter(); Xn = xf22.input_norm(X_tr, "dailysports"); print("input_norm %.1f"%(time.perf_counter()-t0), Xn.shape, flush=True)
+t0=time.perf_counter(); A = x4.emg_channels(Xn); print("emg_channels %.1f"%(time.perf_counter()-t0), A.shape, flush=True)
+rows0 = np.arange(1036)
+t0=time.perf_counter(); params = mr.fit_params(A[rows0], n_kernels=10000, seed=0); print("fit_params %.1f"%(time.perf_counter()-t0), params.n_features, params.n_dilations, flush=True)
+t0=time.perf_counter(); pools = xr.ppv_mpv(A[:256], params, device="cuda:0", batch=64); print("ppv_mpv 256 rows %.1f"%(time.perf_counter()-t0), flush=True)
+t0=time.perf_counter(); classic = x4.classic_emg_features(Xn[:256]); print("classic 256 %.1f"%(time.perf_counter()-t0), classic.shape, flush=True)
+t0=time.perf_counter(); cov = x4.cov_tangent_features(Xn[:256]); print("cov 256 %.1f"%(time.perf_counter()-t0), cov.shape, flush=True)
+EOF
+timeout 1800 gpu/.venv/bin/python /tmp/opencode/prof_ds.py 2>&1 | grep -v NVML | grep -v warnings.warn
+cuda True
+Traceback (most recent call last):
+  File "/tmp/opencode/prof_ds.py", line 7, in <module>
+    from src import x4_grabmyo as x4, x13_minirocket as mr, x22_features as xf22, x25_feats as xf, x26_rocket as xr
+ModuleNotFoundError: No module named 'src'
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && PYTHONPATH=. timeout 1800 gpu/.venv/bin/python /tmp/opencode/prof_ds.py 2>&1 | grep -v NVML | grep -v warnings.warn
+cuda True
+load 0.5 (6480, 45, 125)
+input_norm 1.0 (6480, 45, 125)
+emg_channels 1.3 (6480, 135, 125)
+fit_params 3.8 9996 14
+ppv_mpv 256 rows 1.6
+classic 256 0.2 (256, 360)
+cov 256 7.0 (256, 1035)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 420; grep "dup-audit" experiments/logs/n5_rank_dup_audit.log | tail -3; echo "--- wisdm:"; tail -3 experiments/logs/n5_rank_wisdm_o0_s0_m10000_primal_gn4.log
+[dup-audit] dailysports o1 s0: n=5184 exact=0 prop=0 zero=0 guard=0 (777+12s, 793s)
+[dup-audit] dailysports o1 s1: n=5184 exact=0 prop=0 zero=0 guard=0 (784+13s, 801s)
+[dup-audit] dailysports o1 s2: n=5184 exact=0 prop=0 zero=0 guard=0 (789+14s, 808s)
+--- wisdm:
+[n5-br] wisdm o0 s0 t5/9: lambda=316.2 n=8171 (1727s)
+[n5-br] wisdm o0 s0 t6/9: lambda=1000 n=9740 (2730s)
+[n5-br] wisdm o0 s0 t7/9: lambda=562.3 n=11347 (3586s)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && git diff --stat && sed -n 175,250p src/n5_primal.py
+.gitignore        |  2 ++
+ DECISIONS.md      | 10 ++++++++++
+ HANDOFF.md        |  2 +-
+ PAPER_EVIDENCE.md |  8 +++++---
+ RESEARCH_STATE.md |  5 ++---
+ 5 files changed, 20 insertions(+), 7 deletions(-)
+def duplicate_row_count(Z: np.ndarray, chunk: int = 4096) -> int:
+    """Rows of ``Z`` that add no new direction: duplicates, multiples, zeros.
+
+    Stateless data guard of the N5-RANK rule (no state survives the call):
+    every row is normalised to unit norm, rounded to ``1e-6`` and hashed
+    (blake2b, 16 bytes); a row whose hash was already seen inside this block
+    is an exact duplicate or a positive multiple of an earlier row.  Rows that
+    are exactly zero contribute no direction either and are counted.  Rows
+    with negative multiples are *not* flagged (``-2z`` lifts to ``relu(-2zR)``
+    which is not proportional to ``relu(zR)``).
+
+    Returns the count of such rows (0 for distinct, non-proportional rows).
+    Only this integer is kept by the caller -- never rows or hashes.
+    """
+    import hashlib
+
+    Z = np.asarray(Z)
+    assert Z.ndim == 2 and Z.shape[0] > 0, Z.shape
+    assert np.isfinite(Z).all()
+    n_rows = int(Z.shape[0])
+    chunk = max(1, int(chunk))
+    nrm = np.empty(n_rows, dtype=np.float64)
+    for i0 in range(0, n_rows, chunk):
+        i1 = min(i0 + chunk, n_rows)
+        blk = Z[i0:i1].astype(np.float64)
+        nrm[i0:i1] = np.sqrt(np.einsum("ij,ij->i", blk, blk))
+    zero = ~(nrm > 0.0)
+    n_dup = int(zero.sum())                  # a zero row adds no direction
+    seen: set[bytes] = set()
+    for i0 in range(0, n_rows, chunk):
+        i1 = min(i0 + chunk, n_rows)
+        sel = np.flatnonzero(~zero[i0:i1]) + i0
+        if sel.size == 0:
+            continue
+        U = Z[sel].astype(np.float64) / nrm[sel][:, None]
+        U = np.round(U, 6) + 0.0             # +0.0 folds -0.0 into 0.0
+        for row in U:
+            key = hashlib.blake2b(np.ascontiguousarray(row).tobytes(),
+                                  digest_size=16).digest()
+            if key in seen:
+                n_dup += 1
+            else:
+                seen.add(key)
+    assert 0 <= n_dup <= n_rows, (n_dup, n_rows)
+    return n_dup
+
+
+def gcv_curves_primal(S: np.ndarray, B: np.ndarray, n: int, grid,
+                      rank_deficient_evidence: bool = False) -> dict:
+    """Exact GCV from the primal eigensystem (same algebra as the dual one).
+
+    ``S`` are the eigenvalues of ``G`` and ``B = U^T C``; see the module
+    docstring.  Only the impossible excess of directions (more positive
+    eigenvalues than samples) is dropped, by :func:`signal_directions`.
+    ``RSS_0`` follows the final N5-RANK rule:
+
+    * ``n <= d`` (``d = S.size``) and ``not rank_deficient_evidence``: the
+      lift is full row rank almost surely (random Gaussian ReLU features of
+      pairwise distinct, non-proportional inputs), so ``RSS_0 := 0`` is
+      imposed as the exact identity (:func:`_curves_interpolating`) instead of
+      the ill-conditioned difference ``n - sum B^2/s`` of the fp32 state.
+      This holds whatever the *numerical* rank of the fp32 state: a few lost
+      directions below zero are round-off, not a real residual.
+    * ``n > d``, or the data guard found duplicates / positive-proportional /
+      zero rows in some task (sticky ``rank_deficient_evidence``): the
+      residual outside the span is real and the x9 stable form
+      (:func:`src.x9_gcv._curves_from_spectrum`) is kept unchanged.
+
+    The returned dict carries ``rss0_mode`` = ``"zero-identity"`` or
+    ``"x9-stable"`` plus its reason (``rss0_reason``) so the per-task
+    diagnostics report the path that ran.
+    """
+    S = np.asarray(S, dtype=np.float64).reshape(-1)
+    B = np.asarray(B, dtype=np.float64)
+    assert S.size == B.shape[0] and n > 1
+    assert (S >= 0.0).all()
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && git status --short | grep -E "n5|scripts/" | head -20
+?? PROMPTS/n5_packed.md
+?? experiments/reports/n5_dup_audit.md
+?? results/raw_n5/
+?? results/raw_n5_abcheck/
+?? results/raw_n5_dry/
+?? results/raw_n5_e1b/
+?? results/raw_n5_e2/
+?? results/raw_n5_rank/
+?? results/raw_n5_rfix/
+?? scripts/make_tables_n4.py
+?? scripts/n5_dup_audit.py
+?? scripts/n5_launch.sh
+?? scripts/run_x4.sh
+?? scripts/sweep_c2.sh
+?? scripts/sweep_c3.sh
+?? scripts/x13_launch.sh
+?? scripts/x13_wave.sh
+?? scripts/x25_stage1.sh
+?? scripts/x9_rest.sh
+?? src/n5_abcheck.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 900; grep "dup-audit" experiments/logs/n5_rank_dup_audit.log | tail -3; echo "--- wisdm:"; tail -3 experiments/logs/n5_rank_wisdm_o0_s0_m10000_primal_gn4.log; ls results/raw_n5_rank/
+[dup-audit] dailysports o1 s4: n=5184 exact=0 prop=0 zero=0 guard=0 (701+12s, 1513s)
+[dup-audit] dailysports o1 s3: n=5184 exact=0 prop=0 zero=0 guard=0 (817+47s, 1657s)
+[dup-audit] dailysports o2 s0: n=5184 exact=0 prop=0 zero=0 guard=0 (862+41s, 1712s)
+--- wisdm:
+[n5-br] wisdm o0 s0 t6/9: lambda=1000 n=9740 (2730s)
+[n5-br] wisdm o0 s0 t7/9: lambda=562.3 n=11347 (3586s)
+[n5-br] wisdm o0 s0 t8/9: lambda=562.3 n=12938 (4546s)
+dup_audit
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 720; tail -3 experiments/logs/n5_rank_wisdm_o0_s0_m10000_primal_gn4.log; ls results/raw_n5_rank/wisdm_o0_s0/ 2>/dev/null; grep "dup-audit" experiments/logs/n5_rank_dup_audit.log | tail -2
+[n5-br] wisdm o0 s0 t8/9: lambda=562.3 n=12938 (4546s)
+[n5-br] wisdm o0 s0 t9/9: lambda=562.3 n=14542 (5539s)
+[n5] done wisdm_o0_s0 m=10000 primal: A_T=78.63 inc=83.01 forget=6.02 state=383.5+9.5 MiB peak_rss=6062 MiB (5622s)
+metrics.json
+scores.npz
+[dup-audit] dailysports o2 s3: n=5184 exact=0 prop=0 zero=0 guard=0 (910+26s, 2648s)
+[dup-audit] dailysports o2 s4: n=5184 exact=0 prop=0 zero=0 guard=0 (625+12s, 2831s)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+import json
+new=json.load(open('results/raw_n5_rank/wisdm_o0_s0/metrics.json'))
+old=json.load(open('results/raw_n5_e1b/wisdm_o0_s0/metrics.json'))
+for r,tag in ((old,'e1b'),(new,'rank')):
+    q=r['rules']['R3']
+    print(tag,'A_T %.6f'%q['final_acc'],'inc %.4f'%q['avg_inc_acc'],'forget %.4f'%q['forgetting'],
+          'per_task',[round(v,4) for v in q['per_task_final']],'m',r['m'],'solver',r['solver'],'g_input',r.get('g_input'),'device',r['device'])
+print()
+for i,(a,b) in enumerate(zip(old['gcv_diags'],new['gcv_diags']),1):
+    print(f"t{i} n={b['n']:5d} rank={b['rank']:5d} e1b={a['rss0_mode']:13s} new={b['rss0_mode']:13s} "
+          f"reason={b['rss0_reason']:19s} dup={b['dup_rows_in_task']} lam e1b={a['lambda']:.4g} new={b['lambda']:.4g}")
+print()
+print('lambdas equal:', old['lambdas']==new['lambdas'])
+print('new top-level flags:', new['branches']['B-R']['rss0_modes'], new['branches']['B-R']['dup_rows'], new['branches']['B-R']['rank_deficient_evidence'])
+print('git_dirty', new['git_dirty'], 'git', new['git_hash'][:8], 'device', new['device'], new['device_requested'], new['cpu_fallback'])
+print('state mib', new['memory']['mib_state_R'], new['memory']['mib_total_state'], 'rows_retained', new['memory']['mib_rows_retained'])
+EOF
+e1b A_T 78.629175 inc 83.0085 forget 6.0238 per_task [68.5075, 73.8129, 77.2926, 95.4074, 75.4412, 78.8991, 72.0896, 85.9729, 80.2395] m 10000 solver primal g_input None device cuda:0
+rank A_T 78.629175 inc 83.0085 forget 6.0238 per_task [68.5075, 73.8129, 77.2926, 95.4074, 75.4412, 78.8991, 72.0896, 85.9729, 80.2395] m 10000 solver primal g_input n4 device cuda:0
+
+t1 n= 1605 rank= 1605 e1b=zero-identity new=zero-identity reason=n<=d, no-dup-evidence dup=0 lam e1b=0.001 new=0.001
+t2 n= 3270 rank= 3270 e1b=zero-identity new=zero-identity reason=n<=d, no-dup-evidence dup=0 lam e1b=56.23 new=56.23
+t3 n= 4920 rank= 4920 e1b=zero-identity new=zero-identity reason=n<=d, no-dup-evidence dup=0 lam e1b=100 new=100
+t4 n= 6541 rank= 6541 e1b=zero-identity new=zero-identity reason=n<=d, no-dup-evidence dup=0 lam e1b=316.2 new=316.2
+t5 n= 8171 rank= 8171 e1b=zero-identity new=zero-identity reason=n<=d, no-dup-evidence dup=0 lam e1b=316.2 new=316.2
+t6 n= 9740 rank= 9711 e1b=zero-identity new=zero-identity reason=n<=d, no-dup-evidence dup=0 lam e1b=1000 new=1000
+t7 n=11347 rank=10001 e1b=x9-stable     new=x9-stable     reason=n>d                 dup=0 lam e1b=562.3 new=562.3
+t8 n=12938 rank=10001 e1b=x9-stable     new=x9-stable     reason=n>d                 dup=0 lam e1b=562.3 new=562.3
+t9 n=14542 rank=10001 e1b=x9-stable     new=x9-stable     reason=n>d                 dup=0 lam e1b=562.3 new=562.3
+
+lambdas equal: True
+new top-level flags: ['zero-identity', 'zero-identity', 'zero-identity', 'zero-identity', 'zero-identity', 'zero-identity', 'x9-stable', 'x9-stable', 'x9-stable'] [0, 0, 0, 0, 0, 0, 0, 0, 0] False
+git_dirty True git d9aeca2d device cuda:0 cuda:0 False
+state mib 383.4746971130371 392.99819564819336 rows_retained 0.0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 900; grep "dup-audit" experiments/logs/n5_rank_dup_audit.log | tail -3; ls results/raw_n5_rank/dup_audit | sed 's/_o.*//' | sort | uniq -c
+[dup-audit] dailysports o3 s0: n=5184 exact=0 prop=0 zero=0 guard=0 (717+28s, 3354s)
+[dup-audit] dailysports o3 s1: n=5184 exact=0 prop=0 zero=0 guard=0 (719+28s, 3395s)
+[dup-audit] dailysports o3 s2: n=5184 exact=0 prop=0 zero=0 guard=0 (576+11s, 3418s)
+     18 dailysports
+     25 har
+     25 uwave
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -3 experiments/AGENT_STATUS.md | cut -c1-200; echo "---"; wc -l experiments/AGENT_STATUS.md
+2026-12-01 15:12 | N5-FIX | STATUS ok | root cause confirmed bitwise (ill-conditioned rss0=n-sum B^2/s on fp32 Gram, wisdm o0s0 t6 95x spurious GCV edge dip, cond~1e14); fix = exact identity rss0:=0 w
+2026-12-01 15:18 | N5-AB | STATUS ok | src/n5_run.py --g-input {n4,AB} default AB (propagated to job dicts/job-lists, g_input + B-G n_ch recorded in metrics.json, is_done gated on it), new src/n5_ginp
+2026-12-01 16:03 | N5-RFIX | STATUS ok | review r1 fixes applied: BLOCKER-1 rss0 identity now keyed on Sp.size==n (else x9 stable form), rss0_mode per task in metrics; MINOR-2 --out-dir verbatim in al
+---
+45 experiments/AGENT_STATUS.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 900; grep "dup-audit" experiments/logs/n5_rank_dup_audit.log | tail -3; ls results/raw_n5_rank/dup_audit | sed 's/_o.*//' | sort | uniq -c
+[dup-audit] dailysports o3 s3: n=5184 exact=0 prop=0 zero=0 guard=0 (698+25s, 4078s)
+[dup-audit] dailysports o3 s4: n=5184 exact=0 prop=0 zero=0 guard=0 (710+29s, 4134s)
+[dup-audit] dailysports o4 s1: n=5184 exact=0 prop=0 zero=0 guard=0 (581+12s, 4628s)
+     22 dailysports
+     25 har
+     25 uwave
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/reports/n5_dup_audit.md 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 900; grep "dup-audit" experiments/logs/n5_rank_dup_audit.log | tail -4; ls results/raw_n5_rank/dup_audit | sed 's/_o.*//' | sort | uniq -c
+[dup-audit] wisdm o4 s2: n=14542 exact=5 prop=5 zero=0 guard=2 (20+24s, 351s)
+[dup-audit] wisdm o4 s3: n=14542 exact=5 prop=5 zero=0 guard=2 (23+23s, 355s)
+[dup-audit] report -> /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n5_dup_audit.md
+[dup-audit] grabmyo: 25 cells, 3 worker(s), 6 gpu(s)
+     25 dailysports
+     25 har
+     25 uwave
+     25 wisdm
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+import json,glob
+for f in sorted(glob.glob('results/raw_n5_rank/dup_audit/wisdm_*.json')):
+    r=json.load(open(f))
+    if r['exact_dup_rows'] or r['prop_dup_rows'] or r['zero_rows'] or r['guard_fires']:
+        print(f"{r['dataset']} o{r['order']} s{r['seed']}: n={r['n_rows']} exact={r['exact_dup_rows']} prop={r['prop_dup_rows']} zero={r['zero_rows']} conf(exact/prop)={r['exact_conflict_groups']}/{r['prop_conflict_groups']} guard={r['guard_dup_rows_per_task']}")
+print('--- summary wisdm cells:', len(glob.glob('results/raw_n5_rank/dup_audit/wisdm_*.json')))
+EOF
+wisdm o0 s0: n=14542 exact=2 prop=2 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 0, 0, 0, 0, 0, 0, 0]
+wisdm o0 s1: n=14542 exact=4 prop=4 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 0, 0, 0, 1, 0, 0, 0]
+wisdm o0 s2: n=14542 exact=4 prop=4 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 0, 0, 0, 1, 0, 1, 0]
+wisdm o0 s3: n=14542 exact=5 prop=5 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 0, 0, 0, 1, 0, 1, 0]
+wisdm o0 s4: n=14542 exact=3 prop=3 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 0, 0, 0, 1, 0, 1, 0]
+wisdm o1 s0: n=14542 exact=3 prop=3 zero=0 conf(exact/prop)=1/1 guard=[1, 1, 0, 0, 0, 0, 0, 0, 0]
+wisdm o1 s1: n=14542 exact=4 prop=4 zero=0 conf(exact/prop)=1/1 guard=[1, 0, 0, 0, 0, 0, 0, 0, 0]
+wisdm o1 s2: n=14542 exact=3 prop=3 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 0, 0, 0, 0, 0, 0, 0]
+wisdm o1 s3: n=14542 exact=5 prop=5 zero=0 conf(exact/prop)=1/1 guard=[1, 1, 0, 0, 0, 0, 0, 0, 0]
+wisdm o1 s4: n=14542 exact=4 prop=4 zero=0 conf(exact/prop)=1/1 guard=[1, 1, 0, 0, 0, 0, 0, 0, 0]
+wisdm o2 s0: n=14542 exact=3 prop=3 zero=0 conf(exact/prop)=1/1 guard=[1, 0, 0, 0, 0, 0, 0, 0, 0]
+wisdm o2 s1: n=14542 exact=5 prop=5 zero=0 conf(exact/prop)=1/1 guard=[1, 0, 0, 0, 0, 0, 0, 0, 0]
+wisdm o2 s2: n=14542 exact=2 prop=2 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 0, 0, 0, 0, 0, 0, 0]
+wisdm o2 s3: n=14542 exact=4 prop=4 zero=0 conf(exact/prop)=1/1 guard=[1, 0, 0, 0, 0, 0, 0, 0, 0]
+wisdm o2 s4: n=14542 exact=1 prop=1 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 0, 0, 0, 0, 0, 0, 0]
+wisdm o3 s0: n=14542 exact=3 prop=3 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 1, 0, 0, 0, 0, 0, 0]
+wisdm o3 s1: n=14542 exact=5 prop=5 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 2, 0, 0, 0, 0, 0, 0]
+wisdm o3 s2: n=14542 exact=4 prop=4 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 1, 0, 0, 0, 0, 0, 0]
+wisdm o3 s3: n=14542 exact=2 prop=2 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 1, 0, 0, 0, 0, 0, 0]
+wisdm o3 s4: n=14542 exact=4 prop=4 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 1, 0, 0, 0, 0, 0, 0]
+wisdm o4 s0: n=14542 exact=3 prop=3 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 0, 1, 0, 0, 0, 0, 0]
+wisdm o4 s1: n=14542 exact=4 prop=4 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 0, 0, 0, 0, 0, 1, 0]
+wisdm o4 s2: n=14542 exact=5 prop=5 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 0, 1, 0, 0, 0, 1, 0]
+wisdm o4 s3: n=14542 exact=5 prop=5 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 0, 1, 0, 0, 0, 1, 0]
+wisdm o4 s4: n=14542 exact=2 prop=2 zero=0 conf(exact/prop)=1/1 guard=[0, 0, 0, 0, 0, 0, 0, 1, 0]
+--- summary wisdm cells: 25
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+import pathlib
+p = pathlib.Path('scripts/n5_dup_audit.py'); s = p.read_text()
+old = '''    n_cells = sum(len(v) for v in records.values())
+    n_rows = sum(r["n_rows"] for v in records.values() for r in v)
+    n_hit = sum(1 for v in records.values() for r in v if r["guard_fires"])'''
+new = '''    n_cells = sum(len(v) for v in records.values())
+    n_rows = sum(r["n_rows"] for v in records.values() for r in v)
+    n_hit = sum(1 for v in records.values() for r in v if r["guard_fires"])
+    n_dup = sum(1 for v in records.values() for r in v
+                if r["exact_dup_rows"] or r["prop_dup_rows"] or r["zero_rows"])
+    n_missed = sum(1 for v in records.values() for r in v
+                   if (r["exact_dup_rows"] or r["prop_dup_rows"]
+                       or r["zero_rows"]) and not r["guard_fires"])'''
+assert old in s
+s = s.replace(old, new)
+
+old2 = '''        f"{n_hit} of {n_cells} cells would trip the N5-RANK data guard. "
+        "A cell that trips it",
+        "uses the x9 stable GCV form (`rss0` from the difference) from that task",
+        "on, i.e. the pre-N5-FIX lambda path for the rest of the run.",
+        "",'''
+new2 = '''        f"{n_dup} of {n_cells} cells contain duplicate/proportional rows; "
+        f"{n_hit} of them",
+        "trip the N5-RANK data guard, which is *within-task*: a cell whose",
+        "duplicates are always in different tasks keeps the interpolating",
+        f"identity ({n_missed} cell(s) here). A cell that trips the guard uses",
+        "the x9 stable GCV form (`rss0` from the difference) from that task on,",
+        "i.e. the pre-N5-FIX lambda path for the rest of the run.",
+        "",'''
+assert old2 in s
+s = s.replace(old2, new2)
+p.write_text(s)
+print('patched')
+EOF
+patched
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && gpu/.venv/bin/python scripts/n5_dup_audit.py --report-only 2>&1 | tail -2; sed -n 20,30p experiments/reports/n5_dup_audit.md
+[dup-audit] report -> /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n5_dup_audit.md
+| dataset | runs | fit rows | exact dup rows | proportional rows | zero rows | conflict groups (exact / prop) | runs w/ any dup | runs w/ guard hit | guard dup rows |
+|---|---|---|---|---|---|---|---|---|---|
+| har | 25 | 132275 | 0 | 0 | 0 | 0 / 0 | 0 | 0 | 0 |
+| uwave | 25 | 16025 | 0 | 0 | 0 | 0 / 0 | 0 | 0 | 0 |
+| dailysports | 25 | 129600 | 0 | 0 | 0 | 0 / 0 | 0 | 0 | 0 |
+| wisdm | 25 | 363550 | 89 | 89 | 0 | 25 / 25 | 25 | 21 | 30 |
+| grabmyo | not run | | | | | | | | |
+
+Total conflicting groups (full fit set, proportional key): **25**.
+
+## Cells with duplicates / proportional / zero rows
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json
+r=json.load(open('results/raw_n5_e1b/grabmyo_o0_s0/metrics.json'))
+print('peak_rss_mib', r['peak_rss_mib'], '=', round(r['peak_rss_mib']/1024,1),'GiB')
+" ; free -g | head -2; grep "dup-audit" experiments/logs/n5_rank_dup_audit.log | tail -2
+peak_rss_mib 15715.63671875 = 15.3 GiB
+               total        used        free      shared  buff/cache   available
+Mem:             251          30          82           2         138         216
+[dup-audit] report -> /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n5_dup_audit.md
+[dup-audit] grabmyo: 25 cells, 3 worker(s), 6 gpu(s)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+import pathlib
+p = pathlib.Path('scripts/n5_dup_audit.py'); s = p.read_text()
+s = s.replace('''def _run_dataset(dataset: str, max_parallel: int, use_gpu: bool,
+                 force: bool) -> list[dict]:
+    cells = [{"dataset": dataset, "order": o, "seed": s}
+             for o in ORDERS for s in SEEDS]''',
+'''def _run_dataset(dataset: str, max_parallel: int, use_gpu: bool,
+                 force: bool, orders=ORDERS, seeds=SEEDS) -> list[dict]:
+    cells = [{"dataset": dataset, "order": o, "seed": s}
+             for o in orders for s in seeds]''')
+s = s.replace('''    ap.add_argument("--report", default=str(REPORT))''',
+'''    ap.add_argument("--orders", nargs="+", type=int, default=list(ORDERS),
+                    help="orders to scan (default 0-4; split a long dataset "
+                         "over two processes)")
+    ap.add_argument("--seeds", nargs="+", type=int, default=list(SEEDS))
+    ap.add_argument("--report", default=str(REPORT))''')
+s = s.replace('''        _run_dataset(dataset, int(par), not args.cpu, bool(args.force))''',
+'''        _run_dataset(dataset, int(par), not args.cpu, bool(args.force),
+                     tuple(args.orders), tuple(args.seeds))''')
+p.write_text(s)
+print('patched')
+EOF
+grep -n "orders=ORDERS\|--orders" scripts/n5_dup_audit.py | head
+patched
+188:                 force: bool, orders=ORDERS, seeds=SEEDS) -> list[dict]:
+368:    ap.add_argument("--orders", nargs="+", type=int, default=list(ORDERS),
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && kill $(cat experiments/pids/n5_rank_dup_audit.pid) 2>/dev/null; sleep 8; ps -eo pid,etime,cmd | grep "[d]up_audit" | cut -c1-100; echo "---stopped"
+71601       00:08 /bin/bash -c cd /mnt5/home/hadar/projects/minirocket-incremental-learning && kil
+---stopped
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ps -eo pid,ppid,etime,pcpu,rss,cmd | grep "[s]pawn_main" | cut -c1-80; echo "---"; N5_AUDIT_THREADS=4 nohup gpu/.venv/bin/python scripts/n5_dup_audit.py --datasets grabmyo --orders 0 1 2 --max-parallel 3 > experiments/logs/n5_rank_dup_audit_g0.log 2>&1 & echo $! > experiments/pids/n5_rank_dup_audit_g0.pid; sleep 3; N5_AUDIT_THREADS=4 nohup gpu/.venv/bin/python scripts/n5_dup_audit.py --datasets grabmyo --orders 3 4 --max-parallel 3 > experiments/logs/n5_rank_dup_audit_g1.log 2>&1 & echo $! > experiments/pids/n5_rank_dup_audit_g1.pid; sleep 60; grep -h "dup-audit" experiments/logs/n5_rank_dup_audit_g0.log experiments/logs/n5_rank_dup_audit_g1.log | tail -4; free -g | head -2
+64216       1       07:56 1089 8519432 /mnt5/home/hadar/projects/minirocket-in
+  64219       1       07:56  902 8520084 /mnt5/home/hadar/projects/minirocket-in
+  64220       1       07:56 1601 8619088 /mnt5/home/hadar/projects/minirocket-in
+---
+[dup-audit] grabmyo: 15 cells, 3 worker(s), 6 gpu(s)
+[dup-audit] grabmyo: 10 cells, 3 worker(s), 6 gpu(s)
+               total        used        free      shared  buff/cache   available
+Mem:             251          77          35           2         138         169
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && kill 64216 64219 64220 2>/dev/null; sleep 5; ps -eo pid,ppid,etime,pcpu,rss,cmd | grep "[s]pawn_main" | cut -c1-70; echo "--- remaining (should be the 6 new workers)"; free -g | head -2
+71991   71938       01:24  257 8497480 /mnt5/home/hadar/projects/min
+  71994   71938       01:24  265 8497848 /mnt5/home/hadar/projects/min
+  71995   71938       01:24  294 8499568 /mnt5/home/hadar/projects/min
+  72192   72136       01:21  194 8497976 /mnt5/home/hadar/projects/min
+  72195   72136       01:21  149 8498056 /mnt5/home/hadar/projects/min
+  72196   72136       01:21  187 8497304 /mnt5/home/hadar/projects/min
+--- remaining (should be the 6 new workers)
+               total        used        free      shared  buff/cache   available
+Mem:             251          54          59           2         138         193
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && gpu/.venv/bin/python -c "import ast;ast.parse(open('scripts/n5_dup_audit.py').read());print('syntax ok')" && sleep 1500; grep -h "dup-audit" experiments/logs/n5_rank_dup_audit_g0.log experiments/logs/n5_rank_dup_audit_g1.log | tail -4; ls results/raw_n5_rank/dup_audit | sed 's/_o.*//' | sort | uniq -c
+syntax ok
+[dup-audit] grabmyo: 15 cells, 3 worker(s), 6 gpu(s)
+[dup-audit] grabmyo: 10 cells, 3 worker(s), 6 gpu(s)
+     25 dailysports
+     25 har
+     25 uwave
+     25 wisdm
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for i in 0 1 2 4 6 7; do echo -n "gpu$i "; timeout 10 nvidia-smi -i $i --query-gpu=memory.used,utilization.gpu --format=csv,noheader 2>&1|head -1; done
+gpu0 732 MiB, 0 %
+gpu1 732 MiB, 0 %
+gpu2 732 MiB, 0 %
+gpu4 1 MiB, 0 %
+gpu6 1 MiB, 0 %
+gpu7 1 MiB, 0 %
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 1500; grep -h "dup-audit" experiments/logs/n5_rank_dup_audit_g0.log experiments/logs/n5_rank_dup_audit_g1.log | tail -5; ls results/raw_n5_rank/dup_audit/grabmyo_* 2>/dev/null | wc -l
+[dup-audit] grabmyo: 15 cells, 3 worker(s), 6 gpu(s)
+[dup-audit] grabmyo: 10 cells, 3 worker(s), 6 gpu(s)
+0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 1200; grep -h "dup-audit" experiments/logs/n5_rank_dup_audit_g0.log experiments/logs/n5_rank_dup_audit_g1.log | tail -4; ps -eo pid,etime,pcpu,rss,cmd | grep "[s]pawn_main" | cut -c1-60
+[dup-audit] grabmyo: 15 cells, 3 worker(s), 6 gpu(s)
+[dup-audit] grabmyo: 10 cells, 3 worker(s), 6 gpu(s)
+[dup-audit] grabmyo o3 s0: n=28888 exact=0 prop=0 zero=0 guard=0 (3738+58s, 3801s)
+[dup-audit] grabmyo o3 s1: n=28888 exact=0 prop=0 zero=0 guard=0 (3753+64s, 3823s)
+  71991    01:12:13  477 8721072 /mnt5/home/hadar/projects/m
+  71994    01:12:13  575 8541960 /mnt5/home/hadar/projects/m
+  71995    01:12:13  493 8721900 /mnt5/home/hadar/projects/m
+  72192    01:12:10  916 8523632 /mnt5/home/hadar/projects/m
+  72195    01:12:10  905 8522356 /mnt5/home/hadar/projects/m
+  72196    01:12:10  472 8720972 /mnt5/home/hadar/projects/m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 1800; grep -h "dup-audit" experiments/logs/n5_rank_dup_audit_g0.log experiments/logs/n5_rank_dup_audit_g1.log | tail -3; ls results/raw_n5_rank/dup_audit/grabmyo_* 2>/dev/null | wc -l
+[dup-audit] grabmyo o3 s0: n=28888 exact=0 prop=0 zero=0 guard=0 (3738+58s, 3801s)
+[dup-audit] grabmyo o3 s1: n=28888 exact=0 prop=0 zero=0 guard=0 (3753+64s, 3823s)
+[dup-audit] grabmyo o3 s2: n=28888 exact=0 prop=0 zero=0 guard=0 (4674+292s, 4976s)
+6
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 2400; grep -h "dup-audit" experiments/logs/n5_rank_dup_audit_g0.log experiments/logs/n5_rank_dup_audit_g1.log | tail -3; ls results/raw_n5_rank/dup_audit/grabmyo_* 2>/dev/null | wc -l
+[dup-audit] grabmyo o3 s2: n=28888 exact=0 prop=0 zero=0 guard=0 (4674+292s, 4976s)
+[dup-audit] grabmyo o3 s3: n=28888 exact=0 prop=0 zero=0 guard=0 (4079+59s, 7940s)
+[dup-audit] grabmyo o3 s4: n=28888 exact=0 prop=0 zero=0 guard=0 (4289+82s, 8195s)
+9
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 2700; grep -h "dup-audit" experiments/logs/n5_rank_dup_audit_g0.log experiments/logs/n5_rank_dup_audit_g1.log | tail -3; ls results/raw_n5_rank/dup_audit/grabmyo_* 2>/dev/null | wc -l
+[dup-audit] grabmyo o3 s3: n=28888 exact=0 prop=0 zero=0 guard=0 (4079+59s, 7940s)
+[dup-audit] grabmyo o3 s4: n=28888 exact=0 prop=0 zero=0 guard=0 (4289+82s, 8195s)
+[dup-audit] grabmyo o4 s0: n=28888 exact=0 prop=0 zero=0 guard=0 (4594+90s, 9662s)
+12
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ps -eo pid,ppid,etime,pcpu,rss,cmd | grep -E "[s]pawn_main|[d]up_audit" | cut -c1-75; echo ---; grep -c "dup-audit" experiments/logs/n5_rank_dup_audit_g0.log experiments/logs/n5_rank_dup_audit_g1.log
+71938       1    03:08:10  0.0 36752 gpu/.venv/bin/python scripts/n5_dup_
+  71991   71938    03:08:09  634 8704004 /mnt5/home/hadar/projects/minirock
+  71994   71938    03:08:09  522 8644128 /mnt5/home/hadar/projects/minirock
+  71995   71938    03:08:09  713 8729028 /mnt5/home/hadar/projects/minirock
+  72136       1    03:08:07  0.0 36892 gpu/.venv/bin/python scripts/n5_dup_
+  72192   72136    03:08:06  750 8730156 /mnt5/home/hadar/projects/minirock
+  72195   72136    03:08:06  745 8645740 /mnt5/home/hadar/projects/minirock
+  72196   72136    03:08:06  501 8627528 /mnt5/home/hadar/projects/minirock
+ 240469   43763       00:00  0.0  3452 /bin/bash -c cd /mnt5/home/hadar/pro
+---
+experiments/logs/n5_rank_dup_audit_g0.log:7
+experiments/logs/n5_rank_dup_audit_g1.log:7
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep "dup-audit" experiments/logs/n5_rank_dup_audit_g0.log; echo "=== g1"; grep "dup-audit" experiments/logs/n5_rank_dup_audit_g1.log; echo "=== errors"; grep -c Traceback experiments/logs/n5_rank_dup_audit_g0.log
+[dup-audit] grabmyo: 15 cells, 3 worker(s), 6 gpu(s)
+[dup-audit] grabmyo o0 s2: n=28888 exact=0 prop=0 zero=0 guard=0 (4317+70s, 4393s)
+[dup-audit] grabmyo o0 s1: n=28888 exact=0 prop=0 zero=0 guard=0 (4497+101s, 4603s)
+[dup-audit] grabmyo o0 s0: n=28888 exact=0 prop=0 zero=0 guard=0 (4584+107s, 4696s)
+[dup-audit] grabmyo o0 s4: n=28888 exact=0 prop=0 zero=0 guard=0 (3217+102s, 7923s)
+[dup-audit] grabmyo o0 s3: n=28888 exact=0 prop=0 zero=0 guard=0 (4614+139s, 9149s)
+[dup-audit] grabmyo o1 s0: n=28888 exact=0 prop=0 zero=0 guard=0 (4691+159s, 9551s)
+=== g1
+[dup-audit] grabmyo: 10 cells, 3 worker(s), 6 gpu(s)
+[dup-audit] grabmyo o3 s0: n=28888 exact=0 prop=0 zero=0 guard=0 (3738+58s, 3801s)
+[dup-audit] grabmyo o3 s1: n=28888 exact=0 prop=0 zero=0 guard=0 (3753+64s, 3823s)
+[dup-audit] grabmyo o3 s2: n=28888 exact=0 prop=0 zero=0 guard=0 (4674+292s, 4976s)
+[dup-audit] grabmyo o3 s3: n=28888 exact=0 prop=0 zero=0 guard=0 (4079+59s, 7940s)
+[dup-audit] grabmyo o3 s4: n=28888 exact=0 prop=0 zero=0 guard=0 (4289+82s, 8195s)
+[dup-audit] grabmyo o4 s0: n=28888 exact=0 prop=0 zero=0 guard=0 (4594+90s, 9662s)
+=== errors
+0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sleep 2700; ls results/raw_n5_rank/dup_audit/grabmyo_* | wc -l; grep -h "dup-audit" experiments/logs/n5_rank_dup_audit_g0.log experiments/logs/n5_rank_dup_audit_g1.log | tail -2
+18
+[dup-audit] grabmyo o4 s1: n=28888 exact=0 prop=0 zero=0 guard=0 (4452+198s, 12595s)
+[dup-audit] grabmyo o4 s3: n=28888 exact=0 prop=0 zero=0 guard=0 (4185+76s, 13924s)
+> build · deepseek-v4.1-flash

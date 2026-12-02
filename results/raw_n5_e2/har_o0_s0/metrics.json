@@ -1,0 +1,213 @@
+{
+  "run_id": "har_o0_s0",
+  "exp_id": "n5",
+  "dataset": "har",
+  "order": 0,
+  "seed": 0,
+  "dry": false,
+  "status": "ok",
+  "device": "cuda:0",
+  "m": 40000,
+  "solver": "primal",
+  "rule": "R3",
+  "w": 0.75,
+  "git_hash": "f3a060c4da800801f6d13a8c323b6cb69157b32d",
+  "git_dirty": true,
+  "timestamp": "2026-12-01T07:23:56",
+  "n_kernels": 10000,
+  "p_bg": 64,
+  "feature": "F2",
+  "d_raw": 20109,
+  "n_classes": 6,
+  "n_tasks": 3,
+  "class_order": [
+    2,
+    1,
+    5,
+    0,
+    4,
+    3
+  ],
+  "tasks": [
+    [
+      2,
+      1
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      4,
+      3
+    ]
+  ],
+  "n_test": 2947,
+  "n_fit": 5291,
+  "n_task0_fit": 1487,
+  "tau": 0.4999999945479181,
+  "lambdas": [
+    0.001,
+    0.001,
+    3162.2776601683795
+  ],
+  "gcv_diags": [
+    {
+      "lambda": 0.001,
+      "lambda_idx": 0,
+      "gcv_min": 0.011464398305862537,
+      "rss": 9.397157921253936e-13,
+      "df": 1486.999650877279,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "n": 1487,
+      "n_seen": 2,
+      "rank": 1487,
+      "eigenvalues": 40001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 6103.820804595947
+    },
+    {
+      "lambda": 0.001,
+      "lambda_idx": 0,
+      "gcv_min": 0.0019867560371729298,
+      "rss": 5.595585553831613e-12,
+      "df": 3386.996911425384,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "n": 3387,
+      "n_seen": 4,
+      "rank": 3387,
+      "eigenvalues": 40001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 6103.820804595947
+    },
+    {
+      "lambda": 3162.2776601683795,
+      "lambda_idx": 26,
+      "gcv_min": 0.04110884827907728,
+      "rss": 76.46050236922335,
+      "df": 2153.9618551372123,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "n": 5291,
+      "n_seen": 6,
+      "rank": 5291,
+      "eigenvalues": 40001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 6103.820804595947
+    }
+  ],
+  "rules": {
+    "R3": {
+      "final_acc": 95.64217773282785,
+      "avg_inc_acc": 95.61520648218986,
+      "forgetting": 0.0,
+      "per_task_final": [
+        99.88776655443323,
+        95.93417231364957,
+        91.10459433040077
+      ],
+      "acc_matrix": [
+        [
+          93.93939393939394,
+          NaN,
+          NaN
+        ],
+        [
+          99.43883277216611,
+          95.7405614714424,
+          NaN
+        ],
+        [
+          99.88776655443323,
+          95.93417231364957,
+          91.10459433040077
+        ]
+      ],
+      "pooled_steps": [
+        93.93939393939394,
+        97.45322245322245,
+        95.45300305395318
+      ],
+      "retained_mib": 6109.5424728393555,
+      "note": "w = 0.75 fixed (no VAL selection)"
+    }
+  },
+  "branches": {
+    "B-G": {
+      "branch": "B-G",
+      "retained_mib": 3.364837646484375,
+      "d_raw": 1260,
+      "n_kernels": 10000,
+      "K_mean": 32.0,
+      "n_fit": 5291,
+      "n_tst": 2947,
+      "time_feat_sec": 5.7205942161381245,
+      "time_head_sec": 9.686733968555927,
+      "time_sec": 15.859391905367374
+    },
+    "B-R": {
+      "branch": "B-R",
+      "solver": "primal",
+      "m": 40000,
+      "retained_mib": 6105.651950836182,
+      "state_bytes": 6402240100,
+      "d_raw": 20109,
+      "tau": 0.4999999945479181,
+      "lambdas": [
+        0.001,
+        0.001,
+        3162.2776601683795
+      ],
+      "n_fit": 5291,
+      "n_tst": 2947,
+      "cache_hit": false,
+      "g_accumulated": true,
+      "time_feat_sec": 11.469961516559124,
+      "time_head_sec": 18200.46656275913,
+      "time_sec": 18244.27060412243
+    }
+  },
+  "memory": {
+    "solver": "primal",
+    "mib_G": 6103.820804595947,
+    "mib_C": 1.8311004638671875,
+    "mib_standardizer": 0.3068389892578125,
+    "mib_minirocket": 0.21857070922851562,
+    "mib_labels_counts": 0.0003204345703125,
+    "mib_state_R": 6106.177635192871,
+    "mib_state_R_complete": true,
+    "standardizer_source": "measured",
+    "minirocket_source": "measured (fitted Params)",
+    "mib_lift_weights": 3068.389892578125,
+    "mib_G_branch": 3.364837646484375,
+    "mib_total_state": 6109.5424728393555,
+    "mib_total_deployment": 9177.93236541748,
+    "mib_rows_retained": 0.0,
+    "state_mib": 6103.820804595947,
+    "d": 40001,
+    "n_classes": 6,
+    "d_raw": 20109
+  },
+  "state_mib": 6103.820804595947,
+  "peak_rss_mib": 44933.44140625,
+  "time_sec": {
+    "branch_G": 15.859963562339544,
+    "branch_R": 18255.760045535862,
+    "fuse": 0.013762760907411575,
+    "total": 18271.637475896627
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "run_id": "P1_L2_gmm-pca128_s0",
+  "part": "P1",
+  "dataset": "grabmyo",
+  "variant": "L2",
+  "features": "L2",
+  "calibration": "data_free_b",
+  "head": "gmm-full-K16",
+  "order": 0,
+  "seed": 0,
+  "val_acc": 70.181718061674,
+  "test_acc": 69.41029900332227,
+  "final_acc": null,
+  "retained_mib": 21.286422729492188,
+  "time_sec": 76.76152117550373,
+  "n_kernels": 10000,
+  "d": 128,
+  "gpu": {
+    "device": "cuda:0",
+    "uuid": "GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248"
+  },
+  "timestamp": "2026-11-27T02:12:10"
+}
