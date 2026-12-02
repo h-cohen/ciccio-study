@@ -144,3 +144,25 @@ Format: date — decision; alternatives; rationale/evidence; implications. (U) =
   K=32 with whitened [x_w, |x|, MA(|x|,8)] input), 93.40 [93.07, 93.73], WIN 5/5.** N7-AB (92.93, cleared the
   92.90 adoption threshold only on the point estimate, CI lower 92.70) is demoted to an ablation; the N7 ADOPT
   outcome is recorded but overridden by user ruling. N5 uses branch G = N4 input (`--g-input n4`).
+- **D22** 2026-12-01 — (U) Solver route (dual vs state-only primal) is a code glitch, not a scientific issue: the
+  N4 numbers stand, no rerun, no mention in the paper. Released/forward code = state-only primal solver
+  (`src/n5_primal.py`; `--solver dual` kept for exact reproduction of N4 runs). (U) Gram stored as packed
+  symmetric upper triangle fp32 ((M+1)(M+2)/2 entries; ~3.05 GiB at M=40k, ~191 MiB at M=10k), unpacked
+  transiently for eigh; memory reported on the packed size. (U) Paper draft by a Claude Sonnet 5.5 sub-agent
+  (overrides opencode routing for this task).
+- **D23** 2026-12-01 — (U) N5 confirmatory point changed to **M = 15 000** (packed Gram 429.2 MiB, memory-matched to
+  TS-ACL ~525 MiB, chosen a priori by memory budget, not by test). Projection from the M=10k o0s0 dev run: 5-mean
+  likely WIN vs TRACE and TS-ACL; WISDM ~80-81 vs TRACE 80.02 is uncertain. Curve points {2.5k, 5k, 10k, 20k} x 25.
+  Pre-launch check uses `--solver dual --m 40000` to reproduce N4 WISDM o0s0 83.13.
+- **D24** 2026-12-01 — (U) N8 pilot authorized (`experiments/specs/n8_sketch.md`): Frequent Directions / Robust FD
+  sketch of the branch-R Gram at M=40k, l in {256, 512, 1024, 2048}, WISDM + GrabMyo, orders 0-4, seed 0
+  (exploratory). Adopt rule fixed before runs: l=1024 (156 MiB) must beat plain M=10k (191 MiB, N5 curve) by
+  >= 0.3 pt on both datasets. (U) Framing: **not a novelty claim** — a complementary result that answers the memory
+  critique (accuracy-memory curve + error bound/certified agreement); headline stays N4. Implementation queued after
+  N5-PACK; new files only, N5 modules imported, not edited.
+- **D25** 2026-12-02 — Review r2: N5 science APPROVED; the only blocker was launcher plumbing (`--g-input` not
+  forwarded). It is fixed as a routine technical fix, with no third review round. Launch order: M=10k WISDM/GrabMyo orders 0-4 seed 0 first (N8
+  comparator), then the M=15k confirmatory, then the curve. N8: the sketch-GCV was degenerate (FD lambda pinned at 1e7, R-only
+  35.3 vs exact 82.6, WISDM o0s0). Orchestrator rule: full-space GCV with n = samples seen and the complement modelled by
+  its exact trace T_perp = trace(G) - ||B||_F^2 (scalar state). Solve unchanged. Exact arm dropped from the pilot
+  (`--no-exact`; N4 = exact). The hung N8 smoke exact arm (11.5 h projected) was killed (waste).
