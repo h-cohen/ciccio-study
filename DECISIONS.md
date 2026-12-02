@@ -166,3 +166,16 @@ Format: date — decision; alternatives; rationale/evidence; implications. (U) =
   35.3 vs exact 82.6, WISDM o0s0). Orchestrator rule: full-space GCV with n = samples seen and the complement modelled by
   its exact trace T_perp = trace(G) - ||B||_F^2 (scalar state). Solve unchanged. Exact arm dropped from the pilot
   (`--no-exact`; N4 = exact). The hung N8 smoke exact arm (11.5 h projected) was killed (waste).
+- **D26** 2026-12-02 17:10 — N5 launched (commit f56a12d; `scripts/n5_launch.sh --g-input n4 --grid`, 225 jobs,
+  M=10k WISDM/GrabMyo o0-4 s0 first) + pipeline check (dual, M=40k, WISDM o0s0, `results/raw_n5_check`). The launch came
+  ~11 h after N5-LFIX (06:12) because the orchestrator did not poll. N8-FIX full-space GCV still
+  over-regularises (fd1024 fused 59.98, rfd1024 58.53 vs exact 83.13). Next: oracle-lambda diagnostic (N8-DIAG,
+  diagnostic only) to decide if the sketch is capable at l <= 2048 at all. If the oracle is also far below exact, drop
+  the sketch; the N5 M-curve is the accuracy-memory result.
+- **D27** 2026-12-02 18:55 — **N8 sketch dropped (pre-fixed stop rule, `experiments/specs/n8_sketch.md`).** WISDM o0s0
+  M=40k diagnostic (`experiments/reports/n8_diag.md`): even with the test-oracle lambda (diagnostic only), fused A_T is
+  fd1024 74.05 / rfd1024 72.57 at 162 MiB and fd2048 79.37 / rfd2048 78.45 at 319 MiB, vs exact 83.13. Plain M=10k
+  (N5, 192 MiB, GCV, no oracle) gives 78.63 on the same cell. The sketch is no better than a smaller M at equal memory, even
+  before the lambda-selection problem, so the adopt rule fails. The rest of the pilot is cancelled. The accuracy-memory result is the N5
+  M-curve (packed Gram). Paper: FD/RFD can appear only as a one-line negative ("sketching a large-M Gram does not beat a smaller
+  M at equal memory"), or be omitted.

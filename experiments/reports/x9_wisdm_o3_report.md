@@ -1,0 +1,16 @@
+# x9_gcv — exemplar-free lambda re-selection by exact GCV (EXPLORATORY)
+Spec: experiments/specs/x9_gcv.md. Protocol and features identical to x6 (EnvCov-Lift: MiniRocket 10k + classic EMG + cov-tangent -> task-0 standardisation -> Gaussian ReLU lift M=20000 -> exact recursive ridge); `lift` re-chooses lambda after every task by GCV from the fit sufficient statistics only (logspace(-3,7,41), no val/test). `c1` = n1_main C1 MiniRocket head with the same GCV schedule (informational). Seed 0, orders 0-4, 8 threads, 1 run at a time.
+
+| dataset | method | order | per-task lambdas | final acc | avg inc acc | forgetting |
+|---|---|---|---|---|---|---|
+| wisdm | lift | 0 | 0.01, 17.78, 177.8, 316.2, 562.3, 562.3, 1000, 1000, 1000 | 79.56 | 84.67 | 7.16 |
+| wisdm | lift | 1 | 562.3, 100, 31.62, 17.78, 56.23, 177.8, 177.8, 177.8, 316.2 | 81.67 | 89.43 | 7.28 |
+| wisdm | lift | 2 | 0.001, 177.8, 100, 100, 100, 177.8, 177.8, 316.2, 316.2 | 81.19 | 89.70 | 7.56 |
+| wisdm | lift | 3 | 0.01, 10, 0.001, 0.001, 177.8, 177.8, 316.2, 316.2, 316.2 | 81.03 | 87.75 | 7.95 |
+| wisdm | lift | 4 | 0.001, 0.03162, 100, 177.8, 316.2, 562.3, 562.3, 562.3, 1000 | 80.33 | 87.33 | 8.10 |
+
+| dataset | method | mean final acc | SD (orders) | x6 | C1 (n1_main) | TRACE |
+|---|---|---|---|---|---|---|
+| wisdm | lift | 80.76 | 0.82 | 77.43 (n=5) | 65.77 | 80.02 |
+
+x6 = mean over finished raw_x6 runs (seed 0, orders 0-4) at report time; C1 from results/agg/main.csv (25 runs); TRACE = reported in [TRACE]. Test set used for reporting only; ORACLE lambda (x6 grid, val of all tasks under the final head) is in metrics.json.

@@ -25,7 +25,7 @@
 | N6: G with K=1 | 88.28 [87.89, 88.67] LOSS (GrabMyo 67.38) -> mixture is essential | `experiments/reports/n6_report.md` |
 | N7: G input simplified | AB [x] 92.93; A no-whitening 93.13; B [x_w] 93.02; all WIN 5/5 vs TRACE; -0.27..-0.47 vs N4 | `experiments/reports/n7_report.md` |
 | Memory (N4) | branch-R Gram 6103.8 MiB + G 1.4-9.5 MiB; data-free lift weights 3148 MiB (regenerable from seed, reported separately) | `experiments/reports/g0_audit.md` |
-| Exemplar-free in code | N4 code (dual route) keeps lifted past rows during a run; estimator is a function of (G, C) only. State-only primal re-implementation: M=40k HAR 95.64 = N4; WISDM 83.81 vs 83.13 (GCV lambda one grid step) | D11, D19 |
+| Exemplar-free | retained state = per-class GMM params + (G packed fp32, C, counts); solver route is an implementation detail (D22) | D11, D22 |
 
 ## Decisions / rulings this period
 D10 (w wording, x26 closed), D11 (G0), D12 (determinism), D13 (post-hoc), D14 (N5 impl), D15/D16 (N6 KEEP K=32),
@@ -35,8 +35,7 @@ D17/D18 (N7 AB), D19 (N5-FIX accepted), D20 (rank rule), **D21 (main method = N4
 1. **N5-RANK** (running at pause): final rss0 rule (n <= d + stateless duplicate guard) + duplicate audit
    (`experiments/reports/n5_dup_audit.md`). Then review r2 (last round, mimo-v2.6-pro), commit code + `PREREG_N5.md`,
    launch N5 (`--g-input n4`, M=10k x 125 + M in {2.5k, 5k, 20k} x 25).
-2. Paper exemplar-free claim for the N4 numbers: equivalence evidence is 2 runs at M=40k (E2) + 5 at M=10k (E1b).
-   A full primal M=40k rerun costs ~5-12 h/run CPU (~45 GiB) — user decision.
+2. (closed, D22) solver route not a paper topic; N4 numbers stand.
 3. Device sensitivity: fp32 route CPU vs GPU can move WISDM up to ~0.7 (GCV lambda flips); disclose.
 4. GrabMyo identity input norm (deviation from TSCIL LayerNorm) and GrabMyo subject overlap: disclose.
 5. Rogue opencode automation `aut_22e955ef1001PvhfYDYk45hzT6` ("N5-FIX agent check-back") created by a worker;

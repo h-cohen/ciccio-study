@@ -1,0 +1,12 @@
+# x9_gcv — exemplar-free lambda re-selection by exact GCV (EXPLORATORY)
+Spec: experiments/specs/x9_gcv.md. Protocol and features identical to x6 (EnvCov-Lift: MiniRocket 10k + classic EMG + cov-tangent -> task-0 standardisation -> Gaussian ReLU lift M=20000 -> exact recursive ridge); `lift` re-chooses lambda after every task by GCV from the fit sufficient statistics only (logspace(-3,7,41), no val/test). `c1` = n1_main C1 MiniRocket head with the same GCV schedule (informational). Seed 0, orders 0-4, 8 threads, 1 run at a time.
+
+| dataset | method | order | per-task lambdas | final acc | avg inc acc | forgetting |
+|---|---|---|---|---|---|---|
+| wisdm | lift | 0 | 0.01, 17.78, 177.8, 316.2, 562.3, 562.3, 1000, 1000, 1000 | 79.56 | 84.67 | 7.16 |
+
+| dataset | method | mean final acc | SD (orders) | x6 | C1 (n1_main) | TRACE |
+|---|---|---|---|---|---|---|
+| wisdm | lift | 79.56 | nan | 77.43 (n=5) | 65.77 | 80.02 |
+
+x6 = mean over finished raw_x6 runs (seed 0, orders 0-4) at report time; C1 from results/agg/main.csv (25 runs); TRACE = reported in [TRACE]. Test set used for reporting only; ORACLE lambda (x6 grid, val of all tasks under the final head) is in metrics.json.

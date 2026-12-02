@@ -1,0 +1,11 @@
+Repo: /mnt5/home/hadar/projects/minirocket-incremental-learning. Execution only; no research decisions.
+Read RUNBOOK_AGENT.md "Forbidden" section; it applies except where this task explicitly allows git commit.
+T6: Show `git status --short`. Stage ONLY by explicit path: src/n4_*.py, src/x25_*.py, src/x26_*.py, scripts/n4_launch.sh,
+tests/test_n4.py, tests/test_x25.py, tests/test_x26.py (those that exist), pyproject.toml, uv.lock. First run
+`uv run pytest -m "not slow" -q` and `uv lock --check`; if either fails, STOP and report. Commit with message
+"N3/N4 code used for confirmatory runs (PREREG_N3_WISDM, PREREG_N4)". No Co-Authored-By or other trailers. Do NOT push.
+Report the commit hash and append it to experiments/AGENT_STATUS.md.
+T7: Extend scripts/make_tables.py (or add scripts/make_tables_n4.py) to generate paper/tab_n4.tex: rows = datasets +
+5-dataset mean, columns = R3 mean +- SD, 95% CI, TRACE, verdict, R0a, R0b, retained MiB; numbers read from
+results/raw_n4/*/metrics.json only; values must match experiments/reports/n4_report.md to 0.01. Do not edit other paper files.
+Report <= 15 lines: commit hash, test result, table path, match check.

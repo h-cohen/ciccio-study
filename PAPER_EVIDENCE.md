@@ -14,7 +14,7 @@ Status as of 2026-12-01 (N4 headline done; ablations N6/N7 done; N5 pending). Pa
 | C8 | Fusion is robust to w: 5-mean >= 92.93 for w in [0.50, 0.80]; z-score fusion >> rank fusion (86.49) | demonstrated (post-hoc sensitivity on test, labelled as such) | `experiments/reports/n4_posthoc.md` | not a selection procedure | Ablation / appendix |
 | C9 | Per-class multimodality is essential: K=1 Gaussian drops 5-mean to 88.28 (GrabMyo 67.38) | demonstrated (pre-registered N6, 125 runs) | `experiments/reports/n6_report.md` | — | Ablation |
 | C10 | Branch-G input tricks add +0.27..+0.47: raw [x] 92.93, no whitening 93.13, [x_w] 93.02 (all WIN 5/5) | demonstrated (pre-registered N7, 375 runs) | `experiments/reports/n7_report.md` | ablation only | Ablation |
-| C11 | Branch R = random-feature approximation of arc-cosine kernel ridge, exemplar-free via recursive (G, C) | supported: estimator algebra + state-only primal reimplementation (M=40k HAR identical, WISDM +0.68 lambda one grid step) | `experiments/reports/g0_audit.md`, D11, D19 | N4 numbers come from the dual implementation; full primal 40k rerun not done | Method |
+| C11 | Branch R = random-feature approximation of arc-cosine kernel ridge, exemplar-free via recursive (G, C) | demonstrated: retained state = G (fp32, packed triangle) + C + counts; ridge and GCV lambda are functions of (G, C) | `experiments/reports/g0_audit.md`, D22 | — (implementation detail, not a paper topic, user ruling D22) | Method |
 | C5 | Exact GCV lambda from recursive sufficient statistics replaces noisy task-0 lambda | supported (exploratory) | x6 vs x9: WISDM 77.43 -> 80.76 (5 orders s0) | seed 0 only; on GrabMyo GCV slightly worse | Method / ablation |
 | C6 | All-class feature calibration leaks ~8 pt to density heads | supported (exploratory) | x17 82.21 vs x18 73.95 (GrabMyo o0); `experiments/reviews/x14_gmm_audit.md` | single order | Discussion / pitfalls |
 | C7 | Recursive ridge equals joint ridge (forgetting-free) | demonstrated (unit test) | `experiments/reports/impl_report.md` (< 1e-6) | — | Method |
@@ -87,7 +87,17 @@ Status as of 2026-12-01 (N4 headline done; ablations N6/N7 done; N5 pending). Pa
 ## Paper claim boundaries
 - Established: single fixed method beats TRACE and TS-ACL on all 5 datasets and the mean (N4).
 - Not established: memory competitiveness with TRACE (6.1 GiB vs 9 MiB); memory-matched win vs TS-ACL (N5 pending).
-- Exemplar-free: claim for the method/estimator (state = G, C); do not claim the N4 runs used a state-only
-  implementation — say the state-only reimplementation agrees (with E2 numbers) unless a full primal rerun is done.
+- Exemplar-free: the method retains only per-class GMM parameters and (G, C, counts); no stored samples or features.
+  Solver route (dual vs primal) is an implementation detail and is not discussed in the paper (user ruling D22).
+- Memory: report Gram as packed symmetric triangle (M+1)(M+2)/2 fp32 = ~3.05 GiB at M=40k (D22); lift weights
+  data-free, regenerable from seed, reported separately.
 - Alternative explanations: GrabMyo subject overlap favouring density heads; order-0 selection optimism.
 - Claims to avoid: "first ever" without a re-run novelty check; "low memory" for the fused method.
+
+## N8 sketch framing (D24, complementary result, no novelty claim)
+- Source: `experiments/reports/n8_novelty.md`. TRACE raises the analytic-CIL memory critique (TS-ACL 525.68 vs TRACE
+  9.17 MiB) but gives no compressed analytic baseline. The quote is UNVERIFIED to the character; re-check against the PDF.
+- Cite the weight/prediction bound to Shi & Phillips 2021 (arXiv 2002.02013), FD to Ghashami 2016 (1501.01711), and RFD to
+  Luo 2019 (1705.05067). Related: LoRanPAC (2410.00645), SketchOGD (2305.16424). CoRe-ACL (2611.23040) has
+  unverified provenance: check it before citing.
+- Possibly new: the certified-agreement rate as a diagnostic computed from retained state (a corollary; present as a diagnostic).

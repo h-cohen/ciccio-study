@@ -12,7 +12,7 @@
    `--g-input n4` (main method branch G, D21): M=15000 x 125 confirmatory, M in {2500, 5000, 10000, 20000} x 25 exploratory (D23).
    Launch via `scripts/n5_launch.sh` with `nohup`, pid files in `experiments/pids/`.
 
-4. N8 pilot uses `--no-exact` (exact = N4 already). N8-IMPL (D24) auto-launches after N5-PACK (`PROMPTS/n8_impl.md`, log
+4. N8 STOPPED (D27). Ignore the rest of this item. (Old: N8-IMPL (D24) auto-launched after N5-PACK (`PROMPTS/n8_impl.md`, log
    `experiments/agent_logs/n8_impl.log`). Then independent review, then launch the pilot (10 runs: WISDM + GrabMyo,
    orders 0-4, seed 0) via `scripts/n8_launch.sh`. Pilot adopt rule is in the spec; compare to the N5 M=10k curve.
 
