@@ -179,3 +179,11 @@ Format: date — decision; alternatives; rationale/evidence; implications. (U) =
   before the lambda-selection problem, so the adopt rule fails. The rest of the pilot is cancelled. The accuracy-memory result is the N5
   M-curve (packed Gram). Paper: FD/RFD can appear only as a one-line negative ("sketching a large-M Gram does not beat a smaller
   M at equal memory"), or be omitted.
+
+## D28 — 2026-12-03: public repo released
+Public code repo https://github.com/h-cohen/ciccio pushed (commit 12e9872, MIT). Agent checks: pytest 17 passed;
+`make_tables --check` reproduces M=40k means (mean 93.40); privacy/ID grep clean; e2e WISDM o0 s0 M=10k on CPU
+78.677 vs study 78.629 on GPU (+0.048, lambda equal on 8/9 tasks). The README's claim of device-independent lambda
+was corrected to state this. README citation fixed (TRACE = Mao et al. arXiv 2610.35727; benchmark = Qiao et al.
+KDD 2024). M=40k public-code e2e (CPU, pid 2593862, /tmp/ciccio_e2e/runs40k) still running; expected ~83.13.
+Paper LaTeX stays out of the public repo until final.
