@@ -187,3 +187,24 @@ Public code repo https://github.com/h-cohen/ciccio pushed (commit 12e9872, MIT).
 was corrected to state this. README citation fixed (TRACE = Mao et al. arXiv 2610.35727; benchmark = Qiao et al.
 KDD 2024). M=40k public-code e2e (CPU, pid 2593862, /tmp/ciccio_e2e/runs40k) still running; expected ~83.13.
 Paper LaTeX stays out of the public repo until final.
+
+## D29 — 2026-12-05: N5 confirmatory verdicts + WISDM order-0 anomaly (pending user)
+N5-ANALYSIS (M=15000, 125/125 runs, `experiments/reports/n5_report.md`): H1 WIN, mean 91.80 [88.87, 94.74],
+437.5 MiB (<= 525). H2: HAR, UWave, DailySports, GrabMyo WIN; WISDM TIE; mean WIN by +0.02 (CI low 88.87 vs 88.85).
+Anomaly: WISDM o0 s1/s2/s4 collapse to 43.2/38.4/38.4 (s0 79.7, s3 79.6; orders 1-4 80-82). In all three, the
+LAST task's GCV picks lambda_idx 0 (lambda = 1e-3, grid edge); the healthy cells pick idx 23-24. All WISDM o0 cells
+use the duplicate-guard stable-GCV path. WISDM's total fit rows (~14.5k) are just below M=15000, so n ~ d at the
+last task, where GCV is degenerate as lambda -> 0 (df -> n). Classification: defect of the pre-registered lambda
+rule near n ~ M (method rule, not a crash); M=40000 (n << d) and M=10000 (n > d) are not affected. Pre-registered
+verdicts stand as computed. Next step needs a user decision: report as is, or diagnose and pre-register an amended
+rule (reporting both).
+
+## D30 — 2026-12-05: user chose option 2 (diagnose, then pre-register an amended lambda rule)
+Spec `experiments/specs/n5b_lambda_rule.md`. Phase 1 diagnostic (N5B-DIAG) launched; no per-lambda test accuracy is
+computed, so the rule choice stays test-free. Original N5 verdicts (D29) are reported regardless.
+
+## D31 — 2026-12-05: amended lambda rule approved (PREREG_N5b)
+User approved rule B + round-off floor (in-band n/d in [0.8,1.25]: lambda inadmissible if RSS/||Y||^2 < 1e-5).
+Rule A (global floor) rejected: its effect on N4 cannot be verified from records. Rerun: M=15000 wisdm_o0_s1/s2/s4
+and M=10000 wisdm_o4_s0. User ruling: the amendment is a numerical fix and is NOT described in the paper; the paper
+reports the amended-rule numbers. Study records keep D29-D31. The public repo gets the same guard (no effect at M=40000).
