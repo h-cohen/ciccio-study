@@ -15,8 +15,10 @@ implementation task plus the pilot plumbing:
   C matrices, per-block counts, shared standardiser / MiniRocket once);
 * no past rows survive a task in any block, and the members keep only the
   packed triangle (never a dense ``(m+1)^2`` block);
-* the 20-job pilot grid, the ``--blocks`` CLI plumbing (is_done gating,
-  log/pid names, dual-solver refusal) and the launcher's ``--dry-run``.
+* the pilot grids -- src's reviewed 20-job ``--gen-n9-grid`` and the
+  launcher's D35 30-job repin (B=4 m=7500, B=3 m=9000, B=2 m=11000) -- the
+  ``--blocks`` CLI plumbing (is_done gating, log/pid names, dual-solver
+  refusal) and the launcher's ``--dry-run``.
 """
 
 import json
@@ -568,14 +570,24 @@ def _launcher(*args, env=None):
                           capture_output=True, timeout=300)
 
 
-def test_n9_launcher_dry_run_shows_20_and_first_jobs(tmp_path):
+def test_n9_launcher_dry_run_shows_30_and_first_jobs(tmp_path):
     res = _launcher("--dry-run", "--out-dir", str(tmp_path))
     assert res.returncode == 0, res.stderr + res.stdout
-    assert "20 jobs" in res.stdout
+    assert "30 jobs" in res.stdout
     assert "nothing launched" in res.stdout
     assert res.stdout.count("b=4") >= 12
     jobs = json.loads((tmp_path / "jobs_n9_pilot.json").read_text())["jobs"]
-    assert len(jobs) == 20
+    assert len(jobs) == 30
+    # the D35 arms repinned in the launcher (user 2026-12-06): src keeps the
+    # reviewed 20-job N9_ARMS and scripts/n9_launch.sh overrides them, so
+    # this job list is the queue that actually runs
+    assert {(j["blocks"], j["m"]) for j in jobs} == \
+        {(4, 7_500), (3, 9_000), (2, 11_000)}
+    assert {j["dataset"] for j in jobs} == {"wisdm", "grabmyo"}
+    assert all(j["seed"] == 0 and 0 <= j["order"] <= 4 for j in jobs)
+    assert {j["solver"] for j in jobs} == {"primal"}
+    assert {j["g_input"] for j in jobs} == {"n4"}
+    assert {j["lambda_guard"] for j in jobs} == {"n5b"}
     assert jobs[0]["out_dir"] == str(tmp_path / "b4_m7500")
     # nothing was launched: no run directory, no metrics
     assert not list(tmp_path.rglob("metrics.json"))
@@ -592,6 +604,6 @@ def test_n9_launcher_jobs_flag_overrides_job_list_path(tmp_path):
     p = tmp_path / "alt" / "jobs.json"
     assert p.is_file()
     jobs = json.loads(p.read_text())["jobs"]
-    assert len(jobs) == 20
+    assert len(jobs) == 30
     assert jobs[0]["out_dir"] == str(tmp_path / "out" / "b4_m7500")
     assert not (tmp_path / "out").exists()   # only the list was written

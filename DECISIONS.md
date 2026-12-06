@@ -248,3 +248,7 @@ User: focus on a method that clears the CI vs TRACE on every dataset with the le
 result. Band rule + N5 curve leave M in {18500, 20000}. PREREG_N10 committed: WISDM seed-0 pilot at M=18500 picks
 M* (CI low >= 80.52 -> 18500, else 20000), then a 125-run confirmatory arm. M=40000 (N4) becomes the accuracy
 ceiling; M=15000 stays the memory-matched comparison vs TS-ACL.
+
+## D38 — 2026-12-06: PREREG_N10 Step 1 -> M* = 18500
+WISDM seed-0 pilot at M=18500: 81.66 / 82.17 / 82.69 / 81.90 / 81.56, mean 82.00, CI [81.43, 82.56] (low >= 80.52).
+Per the pre-registered rule M* = 18500. Step 2 (125-run confirmatory arm) launched; the 5 pilot cells are reused.
