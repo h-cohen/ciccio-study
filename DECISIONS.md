@@ -252,3 +252,11 @@ ceiling; M=15000 stays the memory-matched comparison vs TS-ACL.
 ## D38 — 2026-12-06: PREREG_N10 Step 1 -> M* = 18500
 WISDM seed-0 pilot at M=18500: 81.66 / 82.17 / 82.69 / 81.90 / 81.56, mean 82.00, CI [81.43, 82.56] (low >= 80.52).
 Per the pre-registered rule M* = 18500. Step 2 (125-run confirmatory arm) launched; the 5 pilot cells are reused.
+
+## D39 — 2026-12-06: public-vs-study M=40000 gap explained (solver route)
+`experiments/reports/e2e40k_diff.md`: WISDM o0 s0 M=40000 public primal (CPU) 83.906 vs study dual (cuda:0) 83.132.
+Branch G and fusion are bit-identical; branch R differs: dual and primal evaluate GCV differently in fp32, and the
+dual path picks a lambda 1-17 grid steps higher at tasks 1-8. Same route matches across codebase and device
+(M=10000: 0.05 pt). The N4 M=40000 table is dual-route-locked; the public primal code cannot reproduce it.
+All N5/N10 results (primal) are reproducible by the public code. Recommendation to user: the paper uses
+primal-route results only (main N10 M=18500, memory-matched M=15000, curve 2.5k-20k) and drops the dual M=40000 table.
