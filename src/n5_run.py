@@ -19,6 +19,26 @@ the untouched N4 channel block ``[x_w, |x|, MA(|x|, 8)]`` for the check.
 ``src/n5_ginput.py`` holds both arms (no monkeypatching); ``g_input`` is
 recorded in every ``metrics.json``.
 
+``--lambda-guard {none,n5b}`` (default ``none``, ``PREREG_N5b.md``) amends
+the branch-R GCV lambda choice near ``n ~ d`` -- grid points whose
+``RSS(lambda)/||Y||_F^2 < 1e-5`` are inadmissible when ``0.8 <= n/(M+1) <=
+1.25`` -- and is primal-route only.  The default keeps the pre-registered
+N5 rule bit for bit (the guard fields and the ``lambda_guard`` record key
+appear only when ``n5b`` is passed), so the running/queued sweep jobs are
+unaffected.
+
+``--blocks B`` (default 1) splits branch R into B independent lifts of width
+``m`` each (N9, ``experiments/specs/n9_block_ensemble.md``; the ``--m``
+value is the *per-block* width, total lift width ``B x m``): distinct seeds
+from :func:`src.n5_primal.block_seeds`, one packed ridge state and one GCV
+lambda per block and task (the n5b guard applies per block), ``s_R`` = the
+float64 mean of the B block scores, fusion unchanged.  ``blocks == 1``
+keeps the single-lift path bit for bit and the ``blocks`` / ``m_total`` /
+``block_*`` record keys appear only when B > 1; the ensemble is
+primal-route only.  ``--gen-n9-grid`` writes the 20-job N9 pilot queue
+(WISDM + GrabMyo, orders 0-4, seed 0, B=4 m=7500 and B=8 m=5000, pinned
+``--g-input n4 --lambda-guard n5b``) that ``scripts/n9_launch.sh`` runs.
+
 ``w`` is **fixed at 0.75** (``W_R3``) for every dataset and every ``M``: there
 is no task-0 VAL selection step in N5.  The per-run branch score matrices are
 still saved (``scores.npz``, float32 ``G_t*``/``R_t*``, as in N4) so every rule
@@ -75,6 +95,16 @@ W_R3 = 0.75                      # fixed, no VAL selection in N5 (PREREG_N5)
 SOLVERS = ("primal", "dual")
 G_INPUTS = ("n4", "AB")          # PREREG_N7 adopted AB: MiniRocket sees [x]
 G_INPUT = "AB"                   # default branch-G input arm
+LAMBDA_GUARDS = ("none", "n5b")  # PREREG_N5b GCV lambda guard (default OFF)
+LAMBDA_GUARD = "none"            # default: the PREREG_N5 rule, unchanged
+BLOCKS = 1                       # N9 block ensemble (default: single lift)
+# N9 pilot arms (experiments/specs/n9_block_ensemble.md): (B, per-block m).
+# B=4 m=7500 ~ 430 MiB packed Gram, B=8 m=5000 ~ 382 MiB, both memory-matched
+# to the single M=15000 arm (~429 MiB) whose seed-0 cells are the baseline.
+N9_ARMS = ((4, 7_500), (8, 5_000))
+N9_PILOT_DATASETS = ("grabmyo", "wisdm")   # the M-sensitive cells, N5 priority
+N9_PILOT_JOBS = 20               # 2 arms x 2 datasets x orders 0-4, seed 0
+N9_RESULTS_DIR = REPO_ROOT / "results" / "raw_n9"
 DEFAULT_M = 10_000               # PREREG_N5 confirmatory arm
 PREREG_M_CONFIRMATORY = 15_000   # PREREG_N5 confirmatory arm (125 runs)
 PREREG_M_CURVE = (2_500, 5_000, 10_000, 20_000)   # exploratory curve points
@@ -209,10 +239,20 @@ def _run_job_impl(job: dict, verbose: bool = True) -> dict:
     m = int(job["m"])
     solver = str(job.get("solver") or "primal")
     g_input = str(job.get("g_input") or G_INPUT)
+    lambda_guard = str(job.get("lambda_guard") or LAMBDA_GUARD)
+    blocks = int(job.get("blocks") or BLOCKS)
     dry = bool(job.get("dry"))
     assert dataset in DATASETS, dataset
     assert solver in SOLVERS, solver
     assert g_input in G_INPUTS, g_input
+    assert lambda_guard in LAMBDA_GUARDS, lambda_guard
+    assert solver == "primal" or lambda_guard == "none", (
+        "the n5b lambda guard is implemented on the primal route only "
+        f"(got solver={solver}, lambda_guard={lambda_guard})")
+    assert blocks >= 1, blocks
+    assert blocks == 1 or solver == "primal", (
+        "the N9 block ensemble is implemented on the primal route only "
+        f"(got solver={solver}, blocks={blocks})")
     assert m > 0
     want = tuple(job.get("rules") or RULES)
     assert want == RULES, (
@@ -236,9 +276,13 @@ def _run_job_impl(job: dict, verbose: bool = True) -> dict:
     git_hash, git_dirty = _git_hash()
     t_all = time.perf_counter()
     if verbose:
+        guard_note = (f" lambda_guard={lambda_guard}"
+                      if lambda_guard != "none" else "")
+        blocks_note = f" blocks={blocks}" if blocks > 1 else ""
         print(f"[n5] start {run_id(dataset, order, seed, dry)} m={m} "
-              f"solver={solver} g_input={g_input} device={device}"
-              f"{' (cpu_fallback)' if cpu_fallback else ''} -> {rdir}",
+              f"solver={solver} g_input={g_input}{blocks_note} device={device}"
+              f"{' (cpu_fallback)' if cpu_fallback else ''}{guard_note} "
+              f"-> {rdir}",
               flush=True)
 
     # ---- branch G (N4 variant A, or the PREREG_N7 arm AB) --------------- #
@@ -268,8 +312,16 @@ def _run_job_impl(job: dict, verbose: bool = True) -> dict:
         feats = brmod.features(dataset, order, seed, n_kernels,
                                str(xf.CACHE_ROOT), device, batch=64,
                                val_rows=None, verbose=verbose)
-        br = n5p.run_br_primal(feats, dataset, order, seed, m=m, device=device,
-                               verbose=verbose)
+        if blocks > 1:
+            # N9 block-diagonal ensemble: B independent lifts of width m,
+            # per-block state / GCV lambda, s_R = mean of the block scores
+            br = n5p.run_br_blocks(feats, dataset, order, seed, m=m,
+                                   blocks=blocks, device=device,
+                                   verbose=verbose,
+                                   lambda_guard=lambda_guard)
+        else:
+            br = n5p.run_br_primal(feats, dataset, order, seed, m=m, device=device,
+                                   verbose=verbose, lambda_guard=lambda_guard)
         memory = dict(br["memory"])
         memory["mib_G_branch"] = float(bg["retained_mib"])
         memory["mib_total_state"] = float(
@@ -299,6 +351,21 @@ def _run_job_impl(job: dict, verbose: bool = True) -> dict:
     summ = rules.summarize(preds, seen_steps, test_idx, y_test)
     t_fuse = time.perf_counter() - t0
 
+    # branch-R lambda / rss0 / dup fields: flat per task for the single lift
+    # (blocks == 1, the pre-N9 shape), block-aware for the N9 ensemble (B >= 2:
+    # one lambda per block per task; the rss0 mode / dup evidence are shared)
+    if blocks == 1:
+        lambdas_out = [float(v) for v in br["lambdas"]]
+        rss0_out = (None if gcv_diags is None else
+                    [str(d["rss0_mode"]) for d in gcv_diags])
+        dup_out = (None if gcv_diags is None else
+                   [int(d["dup_rows_in_task"]) for d in gcv_diags])
+    else:
+        lambdas_out = [[float(v) for v in per_task]
+                       for per_task in br["lambdas"]]
+        rss0_out = [str(v) for v in br["rss0_modes"]]
+        dup_out = [int(v) for v in br["dup_rows"]]
+
     record = {
         "run_id": run_id(dataset, order, seed, dry), "exp_id": EXP_ID,
         "dataset": dataset, "order": order, "seed": seed, "dry": dry,
@@ -316,7 +383,7 @@ def _run_job_impl(job: dict, verbose: bool = True) -> dict:
         "tasks": [[int(c) for c in t] for t in tasks],
         "n_test": int(y_test.size),
         "n_fit": int(br["n_fit"]), "n_task0_fit": int(br["n_task0_fit"]),
-        "tau": br["tau"], "lambdas": [float(v) for v in br["lambdas"]],
+        "tau": br["tau"], "lambdas": lambdas_out,
         "gcv_diags": gcv_diags,
         "rules": {RULE: {
             "final_acc": float(summ["final_acc"]),
@@ -347,12 +414,11 @@ def _run_job_impl(job: dict, verbose: bool = True) -> dict:
                 "gram_storage": str(br.get("gram_storage")
                                     or memory["gram_storage"]),
                 "d_raw": int(br["d_raw"]), "tau": br["tau"],
-                "lambdas": [float(v) for v in br["lambdas"]],
+                "lambdas": lambdas_out,
                 # N5-RANK: path of the rss0 term per task + the data guard
-                "rss0_modes": (None if gcv_diags is None else
-                               [str(d["rss0_mode"]) for d in gcv_diags]),
-                "dup_rows": (None if gcv_diags is None else
-                             [int(d["dup_rows_in_task"]) for d in gcv_diags]),
+                # (B >= 2: shared per task, asserted equal across blocks)
+                "rss0_modes": rss0_out,
+                "dup_rows": dup_out,
                 "rank_deficient_evidence": (None if gcv_diags is None else
                                             bool(br.get(
                                                 "rank_deficient_evidence"))),
@@ -374,6 +440,25 @@ def _run_job_impl(job: dict, verbose: bool = True) -> dict:
             "total": float(time.perf_counter() - t_all),
         },
     }
+    if lambda_guard != "none":
+        # provenance of the PREREG_N5b amendment; absence means the N5 rule
+        # (every pre-amendment record and every default-flag run)
+        record["lambda_guard"] = lambda_guard
+    if blocks > 1:
+        # provenance of the N9 ensemble; absence means the single lift (as
+        # before).  Per block: lambda_idx per task and retained MiB; the
+        # full per-block GCV records are record["gcv_diags"] (B x T).
+        record["blocks"] = int(blocks)
+        record["m_total"] = int(m * blocks)
+        record["branches"]["B-R"].update({
+            "blocks": int(blocks), "m_total": int(m * blocks),
+            "block_seeds": [int(s) for s in br["block_seeds"]],
+            "block_lambdas": [[float(v) for v in per_block]
+                              for per_block in br["block_lambdas"]],
+            "block_lambda_idx": [[int(v) for v in per_block]
+                                 for per_block in br["block_lambda_idx"]],
+            "block_mib": [float(v) for v in br["block_mib"]],
+        })
     rdir.mkdir(parents=True, exist_ok=True)
     # scores first (atomic), then metrics.json (atomic): a crash in between
     # leaves the run not-done, so is_done() never sees metrics without scores
@@ -385,7 +470,7 @@ def _run_job_impl(job: dict, verbose: bool = True) -> dict:
     tmp.replace(rdir / "metrics.json")
     if verbose:
         r3 = record["rules"][RULE]
-        print(f"[n5] done {record['run_id']} m={m} {solver}: "
+        print(f"[n5] done {record['run_id']} m={m}{blocks_note} {solver}: "
               f"A_T={r3['final_acc']:.2f} inc={r3['avg_inc_acc']:.2f} "
               f"forget={r3['forgetting']:.2f} "
               f"state={memory['mib_state_R']:.1f}+"
@@ -432,6 +517,15 @@ def read_job_list(path: str | Path) -> list[dict]:
             assert str(job["g_input"]) in G_INPUTS, job
         if "solver" in job:
             assert job["solver"] in SOLVERS, job
+        if "lambda_guard" in job:
+            assert str(job["lambda_guard"]) in LAMBDA_GUARDS, job
+            assert str(job["lambda_guard"]) == "none" \
+                or str(job.get("solver", "primal")) == "primal", job
+        if "blocks" in job:
+            # N9 block ensemble: B >= 2 is implemented on the primal route
+            assert int(job["blocks"]) >= 1, job
+            assert int(job["blocks"]) == 1 \
+                or str(job.get("solver", "primal")) == "primal", job
     return jobs
 
 
@@ -486,11 +580,54 @@ def prereg_grid(base_out_dir: str | Path | None = None,
     return jobs
 
 
+def pilot_grid_n9(base_out_dir: str | Path | None = None) -> list[dict]:
+    """The 20 N9 pilot jobs (``experiments/specs/n9_block_ensemble.md``).
+
+    WISDM + GrabMyo (the M-sensitive datasets), orders 0-4, seed 0, arms
+    ``E-4x7500`` (B=4, per-block m=7500) and ``E-8x5000`` (B=8, per-block
+    m=5000).  The arms and the pilot provenance are pinned here -- every
+    job is ``--solver primal --g-input n4 --lambda-guard n5b``, rule R3 --
+    so a bare ``--gen-n9-grid`` can never silently produce another arm
+    (the same protection ``scripts/n5_launch.sh`` gets from refusing to
+    start without ``--g-input``).  The single M=15000 seed-0 baseline comes
+    from the N5 records (no rerun, spec N9).
+
+    Queue order: arm-major (B=4 first), GrabMyo before WISDM (the N5
+    slowest-first priority), orders 0-4.  Every job carries an explicit
+    per-block ``m``, ``blocks`` and ``out_dir = <base>/b<B>_m<m>`` so the
+    arms never share a run directory, log or pid file; ``prio`` pins the
+    queue position (``dispatch`` honors it).
+    """
+    base = (N9_RESULTS_DIR if base_out_dir in (None, "")
+            else Path(base_out_dir))
+    jobs: list[dict] = []
+    for blocks, m in N9_ARMS:
+        for dataset in N9_PILOT_DATASETS:
+            for order in range(5):
+                jobs.append({
+                    "dataset": dataset, "order": int(order), "seed": 0,
+                    "m": int(m), "blocks": int(blocks), "solver": "primal",
+                    "g_input": "n4", "lambda_guard": "n5b",
+                    "rules": list(RULES), "prio": len(jobs),
+                    "out_dir": str(base / f"b{int(blocks)}_m{int(m)}"),
+                })
+    assert len(jobs) == N9_PILOT_JOBS, len(jobs)
+    keys = {(j["dataset"], j["order"], j["seed"], j["m"], j["blocks"])
+            for j in jobs}
+    assert len(keys) == len(jobs), "duplicate pilot cell"
+    return jobs
+
+
 def job_summary(job: dict) -> str:
     """One line describing a queued job (dry-run / grid previews)."""
-    return (f"{job['dataset']} o{int(job['order'])} s{int(job['seed'])} "
-            f"m={int(job['m'])} {job.get('solver', 'primal')} "
-            f"g={job.get('g_input') or G_INPUT}")
+    out = (f"{job['dataset']} o{int(job['order'])} s{int(job['seed'])} "
+           f"m={int(job['m'])} {job.get('solver', 'primal')} "
+           f"g={job.get('g_input') or G_INPUT}")
+    if str(job.get("lambda_guard") or "none") != "none":
+        out += f" lg={job['lambda_guard']}"
+    if int(job.get("blocks") or 1) > 1:
+        out += f" b={int(job['blocks'])}"
+    return out
 
 
 def _queue_order(jobs: list[dict]) -> list[dict]:
@@ -513,9 +650,12 @@ def is_done(job: dict) -> bool:
         return False
     return (r.get("status") == "ok"
             and int(r.get("m", -1)) == int(job["m"])
+            and int(r.get("blocks") or 1) == int(job.get("blocks") or 1)
             and str(r.get("solver")) == str(job["solver"])
             and str(r.get("g_input") or "n4")
             == str(job.get("g_input") or G_INPUT)
+            and str(r.get("lambda_guard") or "none")
+            == str(job.get("lambda_guard") or "none")
             and np.isfinite(float(r.get("rules", {}).get(RULE, {}).get(
                 "final_acc", float("nan")))))
 
@@ -564,8 +704,15 @@ def _spawn(job: dict, gpu_uuid: str | None, verbose: bool = True) -> dict:
                  bool(job.get("dry")))
     g_input = str(job.get("g_input") or G_INPUT)
     # the log/pid tag names every dimension of the job: two jobs differing only
-    # in g_input (or M) must not share a log or overwrite each other's pidfile
+    # in g_input (or M, or the PREREG_N5b lambda guard) must not share a log
+    # or overwrite each other's pidfile
     tag = f"n5_{key}_m{job['m']}_{job['solver']}_g{g_input}"
+    if str(job.get("lambda_guard") or "none") != "none":
+        tag += f"_lg{job['lambda_guard']}"
+    if int(job.get("blocks") or 1) > 1:
+        # two jobs differing only in the N9 block count must not share a
+        # log or overwrite each other's pidfile either
+        tag += f"_b{int(job['blocks'])}"
     log = LOG_DIR / f"{tag}.log"
     pidfile = PID_DIR / f"{tag}.pid"
     logfh = open(log, "a")
@@ -725,6 +872,26 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--g-input", default=G_INPUT, choices=list(G_INPUTS),
                    help="branch-G input channels: AB = [x] only (PREREG_N7 "
                         f"default), n4 = N4's [x_w, |x|, MA(|x|,8)]")
+    p.add_argument("--lambda-guard", default=LAMBDA_GUARD,
+                   choices=list(LAMBDA_GUARDS),
+                   help="PREREG_N5b GCV guard near n ~ d: n5b marks grid "
+                        "points with RSS/||Y||_F^2 < 1e-5 inadmissible "
+                        "when 0.8 <= n/(M+1) <= 1.25 (primal solver only); "
+                        "none (the default) keeps the pre-registered N5 "
+                        "rule unchanged")
+    p.add_argument("--blocks", type=int, default=BLOCKS,
+                   help="N9 block-diagonal ensemble: B independent lifts of "
+                        "width m (the --m value is the PER-BLOCK width, "
+                        "total lift width B*m), each with its own packed "
+                        "ridge state and GCV lambda per task; s_R = mean of "
+                        "the B block scores, fusion unchanged (default 1 = "
+                        "the single-lift N5 path, bit-identical; primal "
+                        "solver only)")
+    p.add_argument("--gen-n9-grid", default="",
+                   help="write the 20-job N9 pilot queue (WISDM+GrabMyo, "
+                        "orders 0-4, seed 0, B=4 m=7500 + B=8 m=5000, "
+                        "pinned --g-input n4 --lambda-guard n5b) to this "
+                        "JSON path, print it and exit")
     p.add_argument("--out-dir", default=None,
                    help="output tree, honored exactly in every mode; each run "
                         "goes to <out-dir>/<dataset>_o<order>_s<seed> "
@@ -776,6 +943,14 @@ def main(argv=None) -> int:
         global RAM_MIN_GIB
         RAM_MIN_GIB = float(args.ram_min_gib)
 
+    if args.gen_n9_grid:                    # N9 pilot grid (launcher mode)
+        jobs = pilot_grid_n9(base_out_dir=args.out_dir)
+        path = Path(args.gen_n9_grid)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"jobs": jobs}, indent=1) + "\n")
+        _preview(jobs, f"N9 pilot grid {path}")
+        return 0
+
     if args.gen_grid:                       # grid generator (launcher mode)
         jobs = prereg_grid(base_out_dir=(args.out_dir or RESULTS_DIR),
                            g_input=args.g_input)
@@ -792,6 +967,8 @@ def main(argv=None) -> int:
             job["m"] = int(job.get("m", m))
             job.setdefault("solver", args.solver)
             job.setdefault("g_input", args.g_input)
+            job.setdefault("lambda_guard", args.lambda_guard)
+            job.setdefault("blocks", int(args.blocks))
             job.setdefault("rules", list(rules))
             job.setdefault("out_dir", str(
                 resolve_out_dir(args.out_dir, job["m"])))
@@ -805,6 +982,8 @@ def main(argv=None) -> int:
         job.setdefault("m", args.m if args.m is not None else DEFAULT_M)
         job.setdefault("solver", args.solver)
         job.setdefault("g_input", args.g_input)
+        job.setdefault("lambda_guard", args.lambda_guard)
+        job.setdefault("blocks", int(args.blocks))
         job.setdefault("out_dir", str(resolve_out_dir(args.out_dir, job["m"])))
         assert tuple(job["rules"]) == rules, job
         run_job(job, verbose=True)
@@ -818,6 +997,8 @@ def main(argv=None) -> int:
         out_dir = resolve_out_dir(args.out_dir, m, DRY_RESULTS_DIR)
         job = {"dataset": "har", "order": 0, "seed": 0, "m": int(m),
                "solver": args.solver, "g_input": args.g_input,
+               "lambda_guard": args.lambda_guard,
+               "blocks": int(args.blocks),
                "rules": list(rules), "dry": True,
                "out_dir": str(out_dir)}
         out = run_job(job, verbose=True)
@@ -835,6 +1016,8 @@ def main(argv=None) -> int:
             job["m"] = int(job.get("m", m))
             job.setdefault("solver", args.solver)
             job.setdefault("g_input", args.g_input)
+            job.setdefault("lambda_guard", args.lambda_guard)
+            job.setdefault("blocks", int(args.blocks))
             job.setdefault("rules", list(rules))
             # --out-dir is honored verbatim (no second m<M> level); the default
             # tree carries exactly one m<M> for the job's own width
@@ -857,7 +1040,8 @@ def main(argv=None) -> int:
 
     job = {"dataset": args.dataset, "order": int(args.order),
            "seed": int(args.seed), "m": m, "solver": args.solver,
-           "g_input": args.g_input, "rules": list(rules), "dry": False,
+           "g_input": args.g_input, "lambda_guard": args.lambda_guard,
+           "blocks": int(args.blocks), "rules": list(rules), "dry": False,
            "out_dir": str(base)}
     run_job(job, verbose=True)
     return 0

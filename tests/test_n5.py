@@ -3,7 +3,10 @@
 Fast tests only (no slow marker): the equivalence problem is a toy lift
 (M = 24, 12 input features, 3 tasks x 2 classes) and the CLI test injects
 synthetic feature / branch-G blocks, so no dataset is loaded and no MiniRocket
-is fitted.
+is fitted.  The PREREG_N5b lambda guard (default OFF) has its own section:
+bit-identity of the default path, the band rule in isolation, a toy-scale
+reproduction of the WISDM t8 edge defect that the guard cures, the
+out-of-band no-op and the all-inadmissible fallback.
 """
 
 import json
@@ -1102,3 +1105,352 @@ def test_launcher_dry_run_grid_shows_225_and_first_12(tmp_path):
     assert len(grid["jobs"]) == 225
     # no supervisor pid / per-run log was created by the dry-run
     assert not list((tmp_path).rglob("metrics.json"))
+
+
+# --------------------------------------------------------------------------- #
+# N5B: PREREG_N5b lambda guard (default OFF; --lambda-guard n5b opts in)
+# --------------------------------------------------------------------------- #
+GUARD_KEYS = ("guard_band", "guard_bound", "guard_fallback",
+              "n_inadmissible", "guard_lambda_idx_orig")
+
+
+def _guard_edge_state(seed=3, m=240, n_half=100, in_dim=240, scale0=1.0):
+    """In-band fp32 state with the WISDM t8 signature, at toy scale.
+
+    Two blocks of ``n_half`` rows (2 classes each) lifted to ``d = m + 1``
+    with ``n / d = 200 / 241 = 0.830`` (in the PREREG_N5b band); the last row
+    of the first block is an exact same-label duplicate of another row of
+    its class, which trips the sticky N5-RANK data guard, so the solver
+    runs the x9-stable
+    difference form on an ``n <= d`` state -- and its ``RSS_0`` base
+    collapses to the fp32 round-off floor, dragging the unguarded GCV
+    argmin onto the grid edge (edge dip ~8.5x vs the interior minimum,
+    found by a seed/size probe).  This is exactly the reproduced wisdm
+    o0 s1/s2/s4 t8 defect (``experiments/reports/n5b_diag.md``).
+    """
+    rng = np.random.default_rng(seed)
+    half0 = n_half // 2
+    Z0 = np.vstack([
+        scale0 * rng.standard_normal((half0, in_dim)) + 6.0,
+        scale0 * rng.standard_normal((n_half - half0, in_dim)) - 6.0,
+    ])
+    y0 = np.concatenate([np.zeros(half0, np.int64),
+                         np.ones(n_half - half0, np.int64)])
+    Z1 = np.vstack([
+        scale0 * rng.standard_normal((half0, in_dim)) + 8.0,
+        scale0 * rng.standard_normal((n_half - half0, in_dim)) - 8.0,
+    ])
+    y1 = np.concatenate([np.full(half0, 2, np.int64),
+                         np.full(n_half - half0, 3, np.int64)])
+    Z_fit = np.vstack([Z0, Z1]).astype(np.float32)
+    Z_fit[n_half - 1] = Z_fit[n_half - 3]   # same-label duplicate (class 1):
+    return Z_fit, np.concatenate([y0, y1])   # guard evidence only
+
+
+def test_lambda_guard_off_keeps_behaviour_bit_identical():
+    """Default ``none``: choice, weights and record are the pre-N5B ones.
+
+    The reference is the recomputation the pre-N5B code performed on the
+    same state (curves -> argmin -> weights from the eigensystem); any
+    change the guard introduced into the default path shows here bit for
+    bit, and the record carries no guard fields at all.
+    """
+    Z_fit, y_fit, _Z_tst, _y, n_classes = _toy()
+    mem = n5p.PrimalLiftRidge(IN_DIM, n_classes, M, SEED, device="cpu")
+    assert mem.lambda_guard == "none"
+    assert n5p.LAMBDA_GUARDS == ("none", "n5b")
+    for t in range(TASKS_N):
+        rows = _task_rows(t)
+        mem.add_task(Z_fit[rows], y_fit[rows], (t + 1) * PER_TASK)
+        lam, W, diag = mem.solve()
+        S, U = n5p.eigh_primal(mem.dense_gram(np.float64))
+        S = np.clip(S, 0.0, None)
+        B = U.T @ np.ascontiguousarray(mem.C[:, :mem.n_seen])
+        curves = n5p.gcv_curves_primal(
+            S, B, mem.n_samples, xh.GCV_GRID,
+            rank_deficient_evidence=bool(mem.rank_deficient_evidence))
+        idx = int(np.argmin(curves["gcv"]))
+        assert diag["lambda_idx"] == idx and lam == float(xh.GCV_GRID[idx])
+        pos = n5p.signal_directions(S, mem.n_samples)
+        inv = np.zeros_like(S)
+        inv[pos] = 1.0 / (S[pos] + lam)
+        W_ref = np.ascontiguousarray(U @ (B * inv[:, None]),
+                                     dtype=np.float64)
+        np.testing.assert_array_equal(W, W_ref)
+        for key in GUARD_KEYS:
+            assert key not in diag, key
+
+
+def test_apply_lambda_guard_band_move_tie_and_fallback():
+    """The rule in isolation: band gate, move, tie rule, no-move, fallback."""
+    k = int(xh.GCV_GRID.size)
+    d_in = 241
+    gcv = np.linspace(1.0, 2.0, k)
+    gcv[3] = 0.5
+    rss_edge = np.full(k, 0.1)
+    rss_edge[:4] = 1e-9                    # round-off-level edge points
+
+    # out of band, below (n/d = 100/241) and above (n/d = 2500/241): no
+    # effect even with round-off rss everywhere, nothing recorded as moved
+    for n in (100, 2500):
+        out = n5p.apply_lambda_guard(gcv, np.zeros(k), n, d_in, float(n))
+        assert out == {"idx": 3, "band": False, "idx_orig": 3,
+                       "n_inadmissible": 0, "fallback": False,
+                       "bound": False}
+    # the band bounds are inclusive: n/d = 192/240 = 0.8 exactly
+    out = n5p.apply_lambda_guard(gcv, rss_edge, 192, 240, 192.0)
+    assert out["band"] is True and out["n_inadmissible"] == 4
+
+    # in band: the round-off edge minimum is inadmissible, the pick moves
+    # to the interior minimum, ties resolved to the smallest lambda
+    n = 200                                  # n/d = 0.830
+    gcv_edge = np.linspace(1.0, 2.0, k)
+    gcv_edge[0] = 0.10                       # the round-off edge dip
+    gcv_edge[5] = gcv_edge[12] = 0.50        # tied interior minima
+    out = n5p.apply_lambda_guard(gcv_edge, rss_edge, n, d_in, float(n))
+    assert out["band"] is True and out["bound"] is True
+    assert out["fallback"] is False
+    assert out["idx_orig"] == 0 and out["idx"] == 5      # smallest of the tie
+    assert out["n_inadmissible"] == 4
+
+    # in band but the chosen point itself admissible: no move, even though
+    # other grid points are inadmissible
+    gcv_adm = np.linspace(1.0, 2.0, k)
+    gcv_adm[7] = 0.4
+    out = n5p.apply_lambda_guard(gcv_adm, rss_edge, n, d_in, float(n))
+    assert out["bound"] is False and out["idx"] == 7 and out["idx_orig"] == 7
+    assert out["n_inadmissible"] == 4
+
+    # every point inadmissible: the original choice stands, logged
+    out = n5p.apply_lambda_guard(gcv_adm, np.full(k, 1e-12), n, d_in,
+                                 float(n))
+    assert out["band"] is True and out["fallback"] is True
+    assert out["bound"] is False and out["idx"] == 7 == out["idx_orig"]
+    assert out["n_inadmissible"] == k
+
+
+def test_lambda_guard_n5b_moves_in_band_edge_pick_to_interior():
+    """End to end: the reproduced wisdm defect is cured by the n5b guard.
+
+    The unguarded solver picks the grid edge (idx 0, round-off RSS); with
+    ``lambda_guard="n5b"`` the pick moves to an admissible interior point,
+    exactly the argmin over the admissible grid.
+    """
+    Z_fit, y_fit = _guard_edge_state()
+    n = int(y_fit.size)
+    d = 240 + 1
+    assert n5p.GUARD_BAND[0] <= n / d <= n5p.GUARD_BAND[1]
+    off = n5p.PrimalLiftRidge(240, 4, 240, 3, grid=xh.GCV_GRID, device="cpu")
+    on = n5p.PrimalLiftRidge(240, 4, 240, 3, grid=xh.GCV_GRID, device="cpu",
+                             lambda_guard="n5b")
+    for mem in (off, on):
+        mem.add_task(Z_fit, y_fit, 4)
+    lam0, W0, d0 = off.solve()
+    lam1, W1, d1 = on.solve()
+
+    # the defect is reproduced on the unguarded route: sticky dup evidence
+    # switches the n <= d task to the x9-stable difference form, whose
+    # RSS_0 is fp32 round-off, and the argmin lands on the grid edge
+    assert off.rank_deficient_evidence is True and off.dup_rows == [1]
+    assert d0["rss0_mode"] == "x9-stable" and d0["rss0"] is None
+    assert d0["lambda_idx"] == 0 and lam0 == float(xh.GCV_GRID[0])
+    assert d0["rss"] / n < 1e-5
+    for key in GUARD_KEYS:
+        assert key not in d0, key
+
+    # the guard moves the pick to an admissible interior point
+    assert d1["guard_band"] is True and d1["guard_bound"] is True
+    assert d1["guard_fallback"] is False
+    assert d1["guard_lambda_idx_orig"] == 0
+    assert d1["lambda_idx"] > 0
+    assert lam1 == float(xh.GCV_GRID[d1["lambda_idx"]]) and lam1 != lam0
+    assert d1["rss"] / n >= 1e-5
+    assert not np.array_equal(W0, W1)
+
+    # the moved pick is exactly the argmin over the admissible grid points
+    S, U = n5p.eigh_primal(on.dense_gram(np.float64))
+    S = np.clip(S, 0.0, None)
+    B = U.T @ np.ascontiguousarray(on.C[:, :4])
+    curves = n5p.gcv_curves_primal(
+        S, B, n, xh.GCV_GRID,
+        rank_deficient_evidence=bool(on.rank_deficient_evidence))
+    adm = (curves["rss"] / n) >= n5p.GUARD_RSS_RATIO
+    assert int((~adm).sum()) == d1["n_inadmissible"]
+    assert bool(adm[d1["lambda_idx"]])              # admissible choice
+    assert d1["lambda_idx"] == int(np.argmin(np.where(~adm, np.inf,
+                                                    curves["gcv"])))
+
+
+def test_lambda_guard_out_of_band_leaves_run_bit_identical():
+    """Guard on but n/d outside the band: identical lambda, weights, record."""
+    Z_fit, y_fit, _Z_tst, _y, n_classes = _toy()
+    off = n5p.PrimalLiftRidge(IN_DIM, n_classes, M, SEED, device="cpu")
+    on = n5p.PrimalLiftRidge(IN_DIM, n_classes, M, SEED, device="cpu",
+                             lambda_guard="n5b")
+    for t in range(TASKS_N):
+        rows = _task_rows(t)
+        n_seen = (t + 1) * PER_TASK
+        off.add_task(Z_fit[rows], y_fit[rows], n_seen)
+        on.add_task(Z_fit[rows], y_fit[rows], n_seen)
+        lam0, W0, d0 = off.solve()
+        lam1, W1, d1 = on.solve()
+        assert not (n5p.GUARD_BAND[0] <= on.n_samples / on.d
+                    <= n5p.GUARD_BAND[1])          # n/d = 2.88 .. 8.64
+        assert lam1 == lam0
+        np.testing.assert_array_equal(W1, W0)
+        assert d1["guard_band"] is False and d1["guard_bound"] is False
+        assert d1["guard_fallback"] is False
+        assert d1["n_inadmissible"] == 0
+        assert d1["guard_lambda_idx_orig"] == d1["lambda_idx"]
+        # the guard-off record is the same dict without the guard fields
+        strip = {key: val for key, val in d1.items()
+                 if not key.startswith("guard") and key != "n_inadmissible"}
+        assert strip == d0
+    # below the band (n/d = 8/25 = 0.32): also no effect, identity path
+    Zs, ys, _zt, _yt, _nc = _toy(n_fit=4, n_tst=4)
+    rows = _task_rows(0, n_fit=4)
+    small_off = n5p.PrimalLiftRidge(IN_DIM, 6, M, SEED, device="cpu")
+    small_on = n5p.PrimalLiftRidge(IN_DIM, 6, M, SEED, device="cpu",
+                                  lambda_guard="n5b")
+    small_off.add_task(Zs[rows], ys[rows], 2)
+    small_on.add_task(Zs[rows], ys[rows], 2)
+    l0, _W0s, s0 = small_off.solve()
+    l1, _W1s, s1 = small_on.solve()
+    assert 8 / (M + 1) < n5p.GUARD_BAND[0]
+    assert l1 == l0 and s1["guard_band"] is False and s1["n_inadmissible"] == 0
+    assert s0["rss0_mode"] == s1["rss0_mode"] == "zero-identity"
+
+
+def test_lambda_guard_all_inadmissible_fallback_recorded(monkeypatch):
+    """No admissible point: solve() keeps the unguarded pick and logs it.
+
+    A real one-hot state can never make every grid point inadmissible (the
+    top-of-grid residual is ||Y||-scale), so this safety branch of the
+    pre-registered rule is exercised on injected curves at an in-band state.
+    """
+    Z_fit, y_fit = _guard_edge_state()        # n/d = 0.830, in band
+    mem = n5p.PrimalLiftRidge(240, 4, 240, 3, grid=xh.GCV_GRID, device="cpu",
+                              lambda_guard="n5b")
+    mem.add_task(Z_fit, y_fit, 4)
+    k = int(xh.GCV_GRID.size)
+
+    def fake_curves(_S, _B, _n, grid, rank_deficient_evidence=False):
+        gcv = np.linspace(1.0, 3.0, k)
+        gcv[9] = 0.25                          # the unguarded minimum
+        return {"gcv": gcv, "df": np.full(k, 5.0),
+                "rss": np.full(k, 1e-12),      # every point round-off level
+                "rss0_mode": "x9-stable", "rss0_reason": "synthetic"}
+
+    monkeypatch.setattr(n5p, "gcv_curves_primal", fake_curves)
+    lam, _W, diag = mem.solve()
+    assert diag["guard_band"] is True and diag["guard_fallback"] is True
+    assert diag["guard_bound"] is False
+    assert diag["n_inadmissible"] == k
+    assert diag["guard_lambda_idx_orig"] == 9 and diag["lambda_idx"] == 9
+    assert lam == float(xh.GCV_GRID[9])
+
+
+def test_cli_lambda_guard_recorded_and_gated(monkeypatch, tmp_path):
+    """--lambda-guard plumbing: default none keeps the record unchanged,
+    n5b is recorded per run and per task, is_done gates on it."""
+    from src import n5_run
+
+    assert n5_run.LAMBDA_GUARDS == ("none", "n5b")
+    assert n5_run.LAMBDA_GUARD == "none"
+    _patch_pipeline(monkeypatch)
+    rc = n5_run.main(["--dry-run", "--out-dir", str(tmp_path), "--m", "16"])
+    assert rc == 0
+    rec = json.loads((tmp_path / "har_o0_s0_dry" / "metrics.json").read_text())
+    assert "lambda_guard" not in rec              # guard off: record as before
+    assert all("guard_band" not in d for d in rec["gcv_diags"])
+
+    tmp2 = tmp_path / "n5b"
+    rc = n5_run.main(["--dry-run", "--out-dir", str(tmp2), "--m", "16",
+                      "--lambda-guard", "n5b"])
+    assert rc == 0
+    rec2 = json.loads((tmp2 / "har_o0_s0_dry" / "metrics.json").read_text())
+    assert rec2["lambda_guard"] == "n5b"
+    for d in rec2["gcv_diags"]:
+        assert set(GUARD_KEYS) <= set(d)
+        assert d["guard_band"] is False and d["guard_bound"] is False
+    # the dry toy is out of band at both tasks: identical numerics
+    assert rec2["lambdas"] == rec["lambdas"]
+
+    # invalid choice is refused by the CLI
+    with pytest.raises(SystemExit):
+        n5_run.main(["--dry-run", "--lambda-guard", "n5c"])
+
+    # the pre-registered sweep grid never carries the guard
+    jobs = n5_run.prereg_grid(base_out_dir=tmp_path / "g", g_input="n4")
+    assert all("lambda_guard" not in j for j in jobs)
+
+    # is_done gates on lambda_guard (absence reads as "none" both ways)
+    base = {"dataset": "har", "order": 0, "seed": 0, "m": 16,
+            "solver": "primal", "g_input": "AB", "rules": ["R3"],
+            "dry": True}
+    job_n5b = dict(base, out_dir=str(tmp2), lambda_guard="n5b")
+    assert n5_run.is_done(job_n5b)                 # np.True_ when done
+    assert not n5_run.is_done(dict(base, out_dir=str(tmp_path),
+                                  lambda_guard="n5b"))
+    assert not n5_run.is_done(dict(base, out_dir=str(tmp2)))
+    assert n5_run.is_done(dict(base, out_dir=str(tmp_path)))
+
+    # JSON job lists validate the guard key
+    p = tmp_path / "jobs.json"
+    p.write_text(json.dumps({"jobs": [
+        {"dataset": "har", "order": 0, "seed": 0, "m": 16,
+         "lambda_guard": "n5b"},
+        {"dataset": "uwave", "order": 1, "seed": 2, "m": 16}]}))
+    jobs = n5_run.read_job_list(p)
+    assert jobs[0]["lambda_guard"] == "n5b"
+    assert "lambda_guard" not in jobs[1]
+    p.write_text(json.dumps({"jobs": [
+        {"dataset": "har", "order": 0, "seed": 0, "m": 16,
+         "lambda_guard": "n5c"}]}))
+    with pytest.raises(AssertionError):
+        n5_run.read_job_list(p)
+    p.write_text(json.dumps({"jobs": [
+        {"dataset": "har", "order": 0, "seed": 0, "m": 16, "solver": "dual",
+         "lambda_guard": "n5b"}]}))
+    with pytest.raises(AssertionError):
+        n5_run.read_job_list(p)
+
+
+def test_dual_solver_refuses_n5b_guard():
+    """The guard is primal-route only; dual + n5b fails before any work."""
+    from src import n5_run
+
+    job = {"dataset": "har", "order": 0, "seed": 0, "m": 16,
+           "solver": "dual", "g_input": "AB", "rules": ["R3"], "dry": True,
+           "out_dir": "/tmp/opencode/unused_n5b", "lambda_guard": "n5b"}
+    with pytest.raises(AssertionError, match="primal route only"):
+        n5_run.run_job(job, verbose=False)
+
+
+def test_spawn_log_pid_names_include_lambda_guard(monkeypatch, tmp_path):
+    """Jobs differing only in the guard never share a log or pid file."""
+    from src import n5_run
+
+    class _FakeProc:
+        pid = 4242
+
+        def poll(self):
+            return 0
+
+    monkeypatch.setattr(n5_run.subprocess, "Popen", lambda *a, **k: _FakeProc())
+    monkeypatch.setattr(n5_run, "LOG_DIR", tmp_path / "logs")
+    monkeypatch.setattr(n5_run, "PID_DIR", tmp_path / "pids")
+    names = set()
+    for lg in ("none", "n5b"):
+        job = {"dataset": "har", "order": 0, "seed": 0, "m": 400,
+               "solver": "primal", "g_input": "n4", "rules": ["R3"],
+               "dry": True, "lambda_guard": lg}
+        rec = n5_run._spawn(job, gpu_uuid=None, verbose=False)
+        suffix = "" if lg == "none" else f"_lg{lg}"
+        assert rec["log"].name == \
+            f"n5_har_o0_s0_dry_m400_primal_gn4{suffix}.log"
+        assert rec["pidfile"].name == \
+            f"n5_har_o0_s0_dry_m400_primal_gn4{suffix}.pid"
+        names.add(rec["log"].name)
+        n5_run._close(rec)
+    assert len(names) == 2

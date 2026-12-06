@@ -70,6 +70,19 @@ statistics alone.  At task t it
        ``n - rank`` term of ``n - df``.  ``rss0_mode`` and ``dup_rows_in_task``
        in every per-task GCV diagnostic record the path that actually ran.
 
+Lambda guard (PREREG_N5b, default OFF).  ``lambda_guard="n5b"`` amends only
+the GCV choice: at a task whose ``n / d`` is in ``[0.8, 1.25]`` (``n`` =
+fit rows folded in so far, ``d = M + 1``), a grid point is inadmissible
+when its residual ratio ``RSS(lambda) / ||Y||_F^2`` is below ``1e-5`` (the
+fp32 round-off level of the stable difference form); the argmin then runs
+over the admissible points with the unchanged tie rule (smallest lambda)
+and falls back to the original choice when nothing is admissible
+(:func:`apply_lambda_guard`, ``PREREG_N5b.md``; the defect it removes is
+documented in ``experiments/reports/n5b_diag.md``).  It applies to every
+``rss0`` path.  ``"none"`` (the default) keeps the PREREG_N5 rule bit for
+bit, and the guard fields appear in the per-task diagnostics only when the
+guard is on.  No test data enters the rule anywhere.
+
 Label expansion.  The targets are plain 0/1 one-hot in arrival order
 (``src/x6_incremental.one_hot``, asserted here), so a class that arrives at
 task t has no older rows: its column of ``C`` is filled by task t's rows and
@@ -106,6 +119,21 @@ path did.  :meth:`gram_packed_dense` reconstructs the dense matrix
 the float64 ``eigh`` of :meth:`PrimalLiftRidge.solve`; it is freed right after
 the decomposition, so the peak RAM of a solve is the one above and what
 survives between two tasks is the packed array plus ``C`` and the counts.
+
+N9 block ensemble (``experiments/specs/n9_block_ensemble.md``; default off).
+``blocks = B >= 2`` splits branch R into B independent lifts of width m (the
+*per-block* width -- the job's ``m``; the total lift width is ``B x m``), each
+with its own packed ``(G_b, C_b, counts_b)`` state and its own GCV lambda per
+task (the PREREG_N5b guard applies per block, unchanged), and with distinct
+data-free seeds from :func:`block_seeds` (``SeedSequence(seed).spawn(B)``;
+``B = 1`` keeps the run seed itself, so the single-lift path is untouched and
+bit-identical).  The branch score ``s_R`` is the float64 mean of the B block
+scores, summed in block order and divided by B; fusion is unchanged.  The
+retained state is the sum of the B packed Grams, C matrices and count vectors
+plus the shared standardiser / MiniRocket parameters
+(:func:`memory_accounting_blocks`).  :func:`run_br_blocks` mirrors
+:func:`run_br_primal` line by line and is used only for ``B >= 2``; ``B = 1``
+runs :func:`run_br_primal` as before.
 """
 
 from __future__ import annotations
@@ -129,6 +157,13 @@ EIGH_DRIVER = "evr"
 
 
 GRAM_STORAGE = "packed_upper_fp32"     # N5-PACK retained-Gram layout
+
+# PREREG_N5b lambda guard (amends the GCV choice near n ~ d; default OFF,
+# so running/queued sweep jobs that never pass --lambda-guard are unaffected).
+LAMBDA_GUARDS = ("none", "n5b")        # "n5b" = the PREREG_N5b rule
+LAMBDA_GUARD = "none"                 # default: the PREREG_N5 rule, unchanged
+GUARD_BAND = (0.8, 1.25)              # n/d band in which the guard applies
+GUARD_RSS_RATIO = 1e-5                # RSS/||Y||_F^2 inadmissibility level
 
 
 def mib(nbytes: float) -> float:
@@ -386,6 +421,52 @@ def _curves_interpolating(S: np.ndarray, B: np.ndarray, n: int,
     return {"rss": rss, "df": df, "gcv": gcv, "rss0": 0.0}
 
 
+def apply_lambda_guard(gcv: np.ndarray, rss: np.ndarray, n: int, d: int,
+                       y_sq: float) -> dict:
+    """PREREG_N5b in-band inadmissibility rule on one GCV curve (pure).
+
+    The only change to the N5 method under ``lambda_guard="n5b"``
+    (``PREREG_N5b.md``): when ``n / d`` is in :data:`GUARD_BAND`
+    (``n`` = fit rows seen, ``d = M + 1``), a grid point is *inadmissible*
+    when its residual ratio ``RSS(lambda) / ||Y||_F^2`` is below
+    :data:`GUARD_RSS_RATIO` -- the fp32 round-off level of the stable
+    difference form, whose ``RSS_0`` base collapses to the noise floor at
+    ``n ~ d`` and drags the GCV argmin onto the grid edge (the WISDM o0
+    s1/s2/s4 failure, ``experiments/reports/n5b_diag.md``).  The choice is
+    the GCV argmin over the admissible points with the unchanged tie rule
+    (``np.argmin`` first occurrence = the smallest lambda); with no
+    admissible point the unguarded choice stands (``fallback``).
+
+    ``y_sq`` is ``||Y||_F^2`` of the 0/1 one-hot targets, which the one-hot
+    invariant fixes at exactly ``n`` (:meth:`PrimalLiftRidge.solve` passes
+    the retained class-count sum and asserts this).  Out of band the rule
+    does nothing.  Only fit-side quantities enter: no test data is used.
+    """
+    gcv = np.asarray(gcv, dtype=np.float64).reshape(-1)
+    rss = np.asarray(rss, dtype=np.float64).reshape(-1)
+    k = int(gcv.size)
+    assert k == int(rss.size) and k > 0
+    assert int(n) > 1 and int(d) > 0 and float(y_sq) > 0.0
+    idx_orig = int(np.argmin(gcv))
+    band = bool(GUARD_BAND[0] <= int(n) / float(d) <= GUARD_BAND[1])
+    if not band:
+        return {"idx": idx_orig, "band": False, "idx_orig": idx_orig,
+                "n_inadmissible": 0, "fallback": False, "bound": False}
+    inadmissible = (rss / float(y_sq)) < GUARD_RSS_RATIO
+    n_inad = int(inadmissible.sum())
+    if n_inad == 0:
+        return {"idx": idx_orig, "band": True, "idx_orig": idx_orig,
+                "n_inadmissible": 0, "fallback": False, "bound": False}
+    if n_inad >= k:
+        # nothing admissible: the original rule applies (PREREG_N5b, logged)
+        return {"idx": idx_orig, "band": True, "idx_orig": idx_orig,
+                "n_inadmissible": n_inad, "fallback": True, "bound": False}
+    idx = int(np.argmin(np.where(inadmissible, np.inf, gcv)))
+    return {"idx": idx, "band": True, "idx_orig": idx_orig,
+            "n_inadmissible": n_inad, "fallback": False,
+            "bound": bool(idx != idx_orig)}
+
+
 def params_nbytes(params) -> int:
     """Bytes of a fitted ``x13_minirocket.Params`` (arrays and derived tables)."""
     total = 0
@@ -491,7 +572,7 @@ class PrimalLiftRidge:
 
     def __init__(self, in_dim: int, n_classes: int, m: int, seed: int,
                  grid=GCV_GRID, device="cpu", gram_dtype=STATE_DTYPE,
-                 eigh_device: str = "cpu"):
+                 eigh_device: str = "cpu", lambda_guard: str = "none"):
         assert in_dim > 0 and n_classes > 0 and m > 0
         self.in_dim = int(in_dim)
         self.n_classes = int(n_classes)
@@ -502,6 +583,9 @@ class PrimalLiftRidge:
         self.device = torch.device(device)
         self.gram_dtype = np.dtype(gram_dtype)
         self.eigh_device = str(eigh_device)
+        # PREREG_N5b lambda guard; "none" (default) keeps the N5 rule
+        self.lambda_guard = str(lambda_guard)
+        assert self.lambda_guard in LAMBDA_GUARDS, self.lambda_guard
         R = x2.random_projection(self.in_dim, self.m, self.seed)
         self.R = torch.from_numpy(np.ascontiguousarray(R, dtype=np.float32)).to(
             self.device)
@@ -631,7 +715,14 @@ class PrimalLiftRidge:
         return gram_packed_dense(self.G, self.d, dtype=dtype)
 
     def solve(self, grid=None, keep_eigh: bool = False):
-        """Choose lambda by exact GCV, return float64 weights (d' x n_seen)."""
+        """Choose lambda by exact GCV, return float64 weights (d' x n_seen).
+
+        With ``lambda_guard="n5b"`` the PREREG_N5b in-band rule
+        (:func:`apply_lambda_guard`) amends the GCV choice; the per-task
+        diagnostic then carries ``guard_band`` / ``guard_bound`` /
+        ``guard_fallback`` / ``n_inadmissible`` and the unguarded
+        ``guard_lambda_idx_orig`` next to the chosen ``lambda_idx``.
+        """
         grid = self.grid if grid is None else np.asarray(grid, dtype=np.float64)
         n = int(self.n_samples)
         assert n > 1 and self.n_seen > 0
@@ -651,6 +742,24 @@ class PrimalLiftRidge:
             S, B, n, grid,
             rank_deficient_evidence=bool(self.rank_deficient_evidence))
         idx = int(np.argmin(curves["gcv"]))
+        # PREREG_N5b lambda guard (default OFF: "none" keeps the choice
+        # above bit for bit and adds nothing to the record).
+        guard_diag: dict = {}
+        if self.lambda_guard == "n5b":
+            # ||Y||_F^2 of the 0/1 one-hot targets: exactly n (the bias row
+            # of C / the retained class counts assert the invariant).
+            y_sq = float(self.class_counts[:self.n_seen].sum())
+            assert y_sq == float(n), (y_sq, n)
+            g = apply_lambda_guard(curves["gcv"], curves["rss"], n, self.d,
+                                   y_sq)
+            idx = int(g["idx"])
+            guard_diag = {
+                "guard_band": bool(g["band"]),
+                "guard_bound": bool(g["bound"]),
+                "guard_fallback": bool(g["fallback"]),
+                "n_inadmissible": int(g["n_inadmissible"]),
+                "guard_lambda_idx_orig": int(g["idx_orig"]),
+            }
         lam = float(grid[idx])
         pos = signal_directions(S, n)
         rss0_mode = str(curves["rss0_mode"])
@@ -683,6 +792,7 @@ class PrimalLiftRidge:
             "G_packed_mib": mib(self.G.nbytes),
             "gram_storage": GRAM_STORAGE,
         }
+        diag.update(guard_diag)            # PREREG_N5b fields (guard on only)
         self.sec["solve"] += time.perf_counter() - t0
         self.lambdas.append(lam)
         self.gcv_diags.append(diag)
@@ -705,9 +815,378 @@ class PrimalLiftRidge:
                    + self.C.nbytes + self.class_counts.nbytes)
 
 
+# --------------------------------------------------------------------------- #
+# N9: block-diagonal ridge ensemble (experiments/specs/n9_block_ensemble.md)
+# --------------------------------------------------------------------------- #
+def block_seeds(seed: int, blocks: int) -> list[int]:
+    """Distinct lift seeds of the B blocks, derived from the run seed.
+
+    Derivation (documented, deterministic, data-free):
+
+    * ``blocks == 1``: ``[seed]`` -- the pre-N9 single lift keeps the run
+      seed itself, so a B = 1 run is bit-identical to the current one.
+    * ``blocks >= 2``: block b lifts with
+
+          seed_b = SeedSequence(seed).spawn(blocks)[b].generate_state(
+              1, np.uint64)[0]
+
+      i.e. the b-th child of the numpy seed tree spawned from the run seed
+      contributes one uint64.  Spawned children are the canonical mechanism
+      for independent streams of one root seed (:meth:`numpy.random.SeedSequence.spawn`
+      hashes the run seed and a spawn key), so distinctness, determinism and
+      statistical independence of the B lifts are guaranteed by numpy, not by
+      an ad-hoc offset.
+    """
+    blocks = int(blocks)
+    assert blocks >= 1, blocks
+    if blocks == 1:
+        return [int(seed)]
+    children = np.random.SeedSequence(int(seed)).spawn(blocks)
+    return [int(c.generate_state(1, np.uint64)[0]) for c in children]
+
+
+class BlockPrimalRidge:
+    """B independent :class:`PrimalLiftRidge` blocks (N9; B = 1 is off-path).
+
+    Holds no lifted rows and no shared fitted array: block b owns its own
+    packed ``(G_b, C_b, counts_b)`` state, its own data-free projection
+    ``R_b`` (seed from :func:`block_seeds`) and its own GCV lambda per task
+    (the PREREG_N5b lambda guard applies per block, unchanged).  The
+    wrapper adds no arithmetic of its own: ``add_task`` / ``solve`` /
+    ``lift_blocks`` call the members' methods in block order, so a B-block
+    state is exactly B independent single-block states side by side, and a
+    B = 1 wrapper is its single member with the run seed.  The ensemble
+    score (mean of the B block scores, float64, block order) is formed by
+    :func:`run_br_blocks`, not here.
+    """
+
+    def __init__(self, in_dim: int, n_classes: int, m: int, seed: int,
+                 blocks: int = 1, grid=GCV_GRID, device="cpu",
+                 gram_dtype=STATE_DTYPE, eigh_device: str = "cpu",
+                 lambda_guard: str = "none"):
+        blocks = int(blocks)
+        assert blocks >= 1, blocks
+        self.blocks = blocks
+        self.in_dim = int(in_dim)
+        self.n_classes = int(n_classes)
+        self.m = int(m)
+        self.seed = int(seed)
+        self.d = self.m + 1
+        self.seeds = block_seeds(self.seed, blocks)
+        self.members = [
+            PrimalLiftRidge(self.in_dim, self.n_classes, self.m, s,
+                            grid=grid, device=device, gram_dtype=gram_dtype,
+                            eigh_device=eigh_device,
+                            lambda_guard=lambda_guard)
+            for s in self.seeds]
+        self.lambda_guard = str(self.members[0].lambda_guard)
+
+    # ---- lift / fold-in / solve (per block, in block order) -------------- #
+    def lift_blocks(self, Z: np.ndarray) -> list:
+        """Per-block lifts ``[relu(Z R_b), 1]`` of the same rows."""
+        return [mem.lift(Z) for mem in self.members]
+
+    def add_task(self, Z: np.ndarray, labels: np.ndarray,
+                 n_seen_after: int, return_rows: bool = False,
+                 chunk: int = GRAM_CHUNK) -> list:
+        """Fold one task's rows into every block; free them per block."""
+        return [mem.add_task(Z, labels, n_seen_after,
+                             return_rows=return_rows, chunk=chunk)
+                for mem in self.members]
+
+    def solve(self, grid=None, keep_eigh: bool = False) -> list:
+        """Per-block ``(lambda_b, W_b, diag_b)`` (own GCV, own guard)."""
+        return [mem.solve(grid=grid, keep_eigh=keep_eigh)
+                for mem in self.members]
+
+    # ---- accounting ------------------------------------------------------ #
+    def block_state_bytes(self) -> list[int]:
+        """Retained bytes (packed G_b + C_b + counts_b) of each block."""
+        return [int(mem.state_bytes()) for mem in self.members]
+
+    def block_state_mib(self) -> list[float]:
+        return [mib(b) for b in self.block_state_bytes()]
+
+    def state_bytes(self) -> int:
+        """Total retained bytes: the sum over blocks (no shared array)."""
+        return int(sum(self.block_state_bytes()))
+
+    def state_mib(self) -> float:
+        return mib(self.state_bytes())
+
+    def state_mib_dense(self) -> float:
+        """The pre-N5-PACK dense-Gram total, for reference."""
+        return mib(sum(mem.d * mem.d * mem.gram_dtype.itemsize
+                       + mem.C.nbytes + mem.class_counts.nbytes
+                       for mem in self.members))
+
+
+def memory_accounting_blocks(*, m: int, blocks: int, n_classes: int,
+                             d_raw: int, params=None,
+                             mean: np.ndarray | None = None,
+                             std: np.ndarray | None = None,
+                             mib_g_branch: float | None = None,
+                             rows_retained: int = 0,
+                             minirocket_mib: float | None = None,
+                             solver: str = "primal") -> dict:
+    """Retained-state accounting of one N9 block-ensemble run.
+
+    Same convention as :func:`memory_accounting`, with the per-block arrays
+    summed: ``mib_state_R`` = sum over blocks of (packed ``G_b`` + ``C_b`` +
+    the block's count vector) plus the **shared** standardiser / MiniRocket
+    parameters / ``Y^T Y`` bookkeeping, each counted once (fitted on task 0
+    once, shared by all blocks).  ``mib_G`` / ``mib_C`` are the sums over
+    blocks, ``block_mib`` is the per-block retained list and ``m`` is the
+    *per-block* width (``m_total = blocks * m``); the lift-weight reference
+    size equals one single lift of the total width (B matrices of
+    ``d_raw x m`` vs one of ``d_raw x (B m)``).  The dense reference sizes
+    are the per-block dense blocks summed, so the packing gain is visible
+    per block as in :func:`memory_accounting`.
+    """
+    m, blocks = int(m), int(blocks)
+    n_classes, d_raw = int(n_classes), int(d_raw)
+    assert blocks >= 1 and m > 0
+    d = m + 1
+    primal = str(solver) == "primal"
+    g_bytes_b = (gram_packed_size(d) if primal else d * d) * 4   # per block
+    g_dense_bytes_b = d * d * 4
+    c_bytes_b = d * n_classes * 8                          # per-block C
+    counts_bytes_b = n_classes * 8                         # per-block counts
+    if mean is not None and std is not None:
+        std_bytes = int(np.asarray(mean).nbytes) + int(np.asarray(std).nbytes)
+        std_source = "measured"
+    else:
+        std_bytes = 2 * d_raw * 8
+        std_source = "formula (2 x d_raw float64)"
+    mini = (minirocket_mib if minirocket_mib is not None
+            else (mib(params_nbytes(params)) if params is not None else None))
+    yty_bytes = n_classes * n_classes * 8      # Y^T Y bookkeeping (shared)
+    known = [mib(blocks * g_bytes_b), mib(blocks * c_bytes_b),
+             mib(std_bytes), mib(blocks * counts_bytes_b + yty_bytes)]
+    assert rows_retained >= 0
+    state = float(sum(known) + (mini or 0.0))
+    out = {
+        "solver": str(solver),
+        "gram_storage": GRAM_STORAGE if primal else "dense_fp32",
+        "blocks": blocks,
+        "m": m,                                    # per-block width
+        "m_total": blocks * m,                     # total lift width
+        "block_mib": [mib(g_bytes_b + c_bytes_b + counts_bytes_b)] * blocks,
+        "mib_G": mib(blocks * g_bytes_b),
+        "mib_C": mib(blocks * c_bytes_b),
+        "mib_standardizer": mib(std_bytes),
+        "mib_minirocket": mini,
+        "mib_labels_counts": mib(blocks * counts_bytes_b + yty_bytes),
+        "mib_state_R": float(state),
+        "mib_state_R_complete": bool(mini is not None),
+        "standardizer_source": std_source,
+        "minirocket_source": ("measured (fitted Params)" if params is not None
+                              else ("measured (cache)" if mini is not None
+                                    else "not measured on the dual route")),
+        "mib_lift_weights": mib(d_raw * (blocks * m) * 4),
+        "mib_G_branch": (None if mib_g_branch is None
+                         else float(mib_g_branch)),
+        "mib_total_state": (None if mib_g_branch is None
+                            else float(state + mib_g_branch)),
+        "mib_total_deployment": (None if mib_g_branch is None else
+                                 float(state + mib_g_branch
+                                       + mib(d_raw * (blocks * m) * 4))),
+        "mib_rows_retained": mib(int(rows_retained) * d * 4),
+        # N4's fields, kept, summed over blocks: the Gram as retained (packed
+        # per block on the primal route) and the dense per-block reference
+        "state_mib": mib(blocks * g_bytes_b),
+        "state_mib_dense": mib(blocks * g_dense_bytes_b),
+        "mib_G_dense": mib(blocks * g_dense_bytes_b),
+        "d": d, "n_classes": n_classes, "d_raw": d_raw,
+    }
+    assert out["mib_state_R"] > 0.0
+    assert out["state_mib"] <= out["state_mib_dense"]
+    return out
+
+
+def run_br_blocks(feats: dict, dataset: str, order: int, seed: int, m: int,
+                  blocks: int, device: str = "cpu", verbose: bool = True,
+                  erase_past_rows: bool = True,
+                  lambda_guard: str = "none") -> dict:
+    """One branch-R run with the block-diagonal ensemble (N9, B >= 2).
+
+    Mirrors :func:`run_br_primal` line by line on the same ``feats`` dict,
+    with B independent :class:`PrimalLiftRidge` blocks of width m (the job's
+    per-block width; total lift width = B x m, distinct seeds from
+    :func:`block_seeds`).  Per task, every block folds the same rows into
+    its own packed state (the erase happens only after all blocks folded),
+    solves with its own GCV lambda (guard per block) and scores the same
+    test rows; the branch score is the float64 mean of the B block scores,
+    accumulated in block order 0..B-1 and divided by B, so a B-block run is
+    exactly the elementwise mean of B single-block runs with the derived
+    seeds.  Fusion downstream is unchanged: ``scores`` has the same shape
+    and meaning as :func:`run_br_primal`'s.
+
+    The returned record keeps :func:`run_br_primal`'s keys with
+    ``lambdas`` task-major (per task the B block lambdas) and adds the
+    per-block fields ``blocks`` / ``m_total`` / ``block_seeds`` /
+    ``block_lambdas`` / ``block_lambda_idx`` (lambda_idx per task, per
+    block) / ``block_mib`` (retained MiB per block) and the block-major
+    ``gcv_diags`` (B x T); ``rss0_modes`` / ``dup_rows`` /
+    ``rank_deficient_evidence`` are shared (identical inputs and dimension
+    per block -- asserted, not assumed).  ``memory`` is
+    :func:`memory_accounting_blocks` with ``mib_state_R`` = the per-block
+    sums plus the shared task-0 components.
+    """
+    from src import x26_br as brmod
+
+    t_all = time.perf_counter()
+    blocks = int(blocks)
+    assert blocks >= 2, \
+        "blocks == 1 is run_br_primal (the bit-identical single-lift path)"
+    sp = feats["sp"]
+    Z_fit, Z_tst = feats["Z_fit"], feats["Z_tst"]
+    y_tr, y_te = feats["y_tr"], feats["y_te"]
+    tasks = sp["tasks"]
+    n_classes = int(sp["n_classes"])
+    T = len(tasks)
+    d_raw = int(Z_fit.shape[1])
+    assert len(tasks[0]) * T == n_classes
+    assert Z_fit.shape[0] == int(y_tr.size) and Z_tst.shape[0] == int(y_te.size)
+
+    pos = np.asarray(sp["pos_of_class"], dtype=np.int64)
+    fit_idx = [np.asarray(f, dtype=np.int64) for f in sp["fit_idx"]]
+    test_idx = [np.asarray(g, dtype=np.int64) for g in sp["test_idx"]]
+    labels_fit = brmod._arrival_labels(fit_idx, pos, y_tr, tasks)
+    flat_ids = [int(c) for c in sp["order"]]
+    n_test = int(y_te.size)
+    assert int(sum(g.size for g in test_idx)) == n_test
+    assert np.unique(np.concatenate(test_idx)).size == n_test
+
+    mem = BlockPrimalRidge(d_raw, n_classes, int(m), int(seed), blocks=blocks,
+                           grid=xh.GCV_GRID, device=device,
+                           lambda_guard=lambda_guard)
+    B = mem.blocks
+    # per task t: the B per-block lifts of task t's test rows (same total
+    # device memory as one single lift of width B*m)
+    test_phi = [mem.lift_blocks(Z_tst[test_idx[t]]) for t in range(T)]
+    del Z_tst
+
+    scores: list[np.ndarray | None] = [None] * T
+    seen_steps: list[np.ndarray] = []
+    lambdas: list[list[float]] = []            # task-major: B per task
+    block_lambdas = [[] for _ in range(B)]     # block-major: T per block
+    block_lambda_idx = [[] for _ in range(B)]
+    block_diags: list[list[dict]] = [[] for _ in range(B)]
+    rss0_modes: list[str] = []
+    tau = None
+    t0 = time.perf_counter()
+    for t in range(T):
+        rows_b = mem.add_task(Z_fit[fit_idx[t]], labels_fit[t],
+                              int(sp["n_seen"][t]), return_rows=(t == 0))
+        if erase_past_rows:
+            Z_fit[fit_idx[t]] = 0.0        # every block folded first
+        solved = mem.solve()
+        Wf = [torch.from_numpy(np.ascontiguousarray(
+                  W.astype(np.float32))).to(device) for _l, W, _d in solved]
+        n_seen_t = int(sp["n_seen"][t])
+        S_arr = np.zeros((n_test, n_seen_t), dtype=np.float64)
+        for s in range(t + 1):
+            acc = None
+            for b in range(B):
+                sc = (test_phi[s][b] @ Wf[b]).double().cpu().numpy()
+                assert sc.shape == (test_idx[s].size, n_seen_t)
+                acc = sc if acc is None else acc + sc
+            S_arr[test_idx[s], :] = acc / float(B)
+        order_ids = np.asarray(flat_ids[:n_seen_t], dtype=np.int64)
+        perm = np.argsort(order_ids, kind="stable")
+        assert np.array_equal(order_ids[perm], np.sort(order_ids))
+        scores[t] = np.ascontiguousarray(S_arr[:, perm])
+        seen_steps.append(order_ids[perm])
+        lam_t = [float(lam) for lam, _W, _d in solved]
+        lambdas.append(lam_t)
+        for b in range(B):
+            block_lambdas[b].append(lam_t[b])
+            block_lambda_idx[b].append(int(solved[b][2]["lambda_idx"]))
+            block_diags[b].append(solved[b][2])
+        # same rows, same width, same evidence -> identical mode per task
+        modes_t = [str(solved[b][2]["rss0_mode"]) for b in range(B)]
+        assert len(set(modes_t)) == 1, (t, modes_t)
+        rss0_modes.append(modes_t[0])
+        if t == 0:
+            fit0 = None
+            for b in range(B):
+                assert rows_b[b] is not None
+                f_b = (rows_b[b] @ Wf[b]).double().cpu().numpy()
+                fit0 = f_b if fit0 is None else fit0 + f_b
+            fit0 = fit0 / float(B)
+            tau = float(np.std(fit0))
+            assert tau > 0.0 and np.isfinite(tau)
+            del rows_b, fit0
+        del Wf, S_arr
+        if verbose:
+            moved = sum(1 for b in range(B)
+                        if solved[b][2].get("guard_bound"))
+            line = (f"[n9-br] {dataset} o{order} s{seed} B={B} m={m} "
+                    f"t{t + 1}/{T}: lambda {min(lam_t):.3g}..{max(lam_t):.3g} "
+                    f"n={mem.members[0].n_samples} "
+                    f"({time.perf_counter() - t0:.0f}s)")
+            if moved:
+                line += f" | n5b guard moved {moved}/{B}"
+            print(line, flush=True)
+    assert all(s is not None for s in scores)
+    sec_head = time.perf_counter() - t0
+    if erase_past_rows:
+        assert not np.any(Z_fit[np.concatenate(fit_idx)]), \
+            "pre-lift rows of a past task were not erased"
+    del test_phi
+
+    # per-block shared invariants (identical inputs, identical evidence)
+    dup_rows = [int(d["dup_rows_in_task"]) for d in block_diags[0]]
+    for b in range(1, B):
+        assert [int(d["dup_rows_in_task"]) for d in block_diags[b]] == \
+            dup_rows, "the data guard read different rows in a block"
+    rank_def = [bool(m_.rank_deficient_evidence) for m_ in mem.members]
+    assert len(set(rank_def)) == 1, rank_def
+
+    memory = memory_accounting_blocks(
+        m=m, blocks=B, n_classes=n_classes, d_raw=d_raw,
+        params=feats["params"], mean=feats["mean"], std=feats["std"],
+        rows_retained=0, solver="primal")
+    return {
+        "branch": "B-R", "dataset": str(dataset), "order": int(order),
+        "seed": int(seed), "device": str(device), "solver": "primal",
+        "lambda_guard": str(mem.lambda_guard),
+        "feature": "F2", "m": int(m), "blocks": B, "m_total": int(B * m),
+        "k": 1, "d_raw": d_raw,
+        "n_classes": n_classes, "n_fit": int(sum(f.size for f in fit_idx)),
+        "n_tst": n_test, "n_task0_fit": int(fit_idx[0].size),
+        "block_seeds": [int(s) for s in mem.seeds],
+        "retained_mib": mem.state_mib(), "state_bytes": mem.state_bytes(),
+        "gram_storage": GRAM_STORAGE, "state_mib_dense": mem.state_mib_dense(),
+        "lambdas": lambdas,                     # task-major (T x B)
+        "block_lambdas": block_lambdas,         # block-major (B x T)
+        "block_lambda_idx": block_lambda_idx,   # block-major (B x T)
+        "block_mib": mem.block_state_mib(),
+        "gcv_diags": block_diags,               # block-major (B x T)
+        "tau": tau,
+        "rank_deficient_evidence": rank_def[0],
+        "dup_rows": dup_rows,
+        "rss0_modes": rss0_modes,
+        "scores": scores,
+        "seen_steps": [list(map(int, s)) for s in seen_steps],
+        "val_scores": None, "val_seen": sorted(int(c) for c in tasks[0]),
+        "val_labels": [],
+        "tasks": [[int(c) for c in t_] for t_ in tasks],
+        "y_test": y_te, "g_accumulated": True,
+        "cache_hit": bool(feats["cache_hit"]),
+        "time_feat_sec": float(feats["sec_feat"]),
+        "time_head_sec": float(sec_head),
+        "time_sec": float(time.perf_counter() - t_all),
+        "memory": memory,
+        "status": "ok",
+    }
+
+
 def run_br_primal(feats: dict, dataset: str, order: int, seed: int, m: int,
                   device: str = "cpu", verbose: bool = True,
-                  erase_past_rows: bool = True) -> dict:
+                  erase_past_rows: bool = True,
+                  lambda_guard: str = "none") -> dict:
     """One branch-R run with the state-only solver (mirrors x26_br.run_br).
 
     ``feats`` is the dict of ``src.x26_br.features`` (the F2 blocks and the
@@ -738,7 +1217,8 @@ def run_br_primal(feats: dict, dataset: str, order: int, seed: int, m: int,
     assert np.unique(np.concatenate(test_idx)).size == n_test
 
     mem = PrimalLiftRidge(d_raw, n_classes, int(m), int(seed),
-                          grid=xh.GCV_GRID, device=device)
+                          grid=xh.GCV_GRID, device=device,
+                          lambda_guard=lambda_guard)
     test_phi = [mem.lift(Z_tst[test_idx[t]]) for t in range(T)]
     del Z_tst
 
@@ -775,9 +1255,18 @@ def run_br_primal(feats: dict, dataset: str, order: int, seed: int, m: int,
             del rows, fit0
         del Wf, S_arr
         if verbose:
-            print(f"[n5-br] {dataset} o{order} s{seed} t{t + 1}/{T}: "
-                  f"lambda={lam:.4g} n={mem.n_samples} "
-                  f"({time.perf_counter() - t0:.0f}s)", flush=True)
+            line = (f"[n5-br] {dataset} o{order} s{seed} t{t + 1}/{T}: "
+                    f"lambda={lam:.4g} n={mem.n_samples} "
+                    f"({time.perf_counter() - t0:.0f}s)")
+            if _diag.get("guard_bound"):
+                line += (f" | n5b guard: idx "
+                         f"{_diag['guard_lambda_idx_orig']} -> "
+                         f"{_diag['lambda_idx']} "
+                         f"({_diag['n_inadmissible']}/{len(mem.grid)} "
+                         f"inadmissible)")
+            elif _diag.get("guard_fallback"):
+                line += " | n5b guard: fallback, no admissible point"
+            print(line, flush=True)
     assert all(s is not None for s in scores)
     sec_head = time.perf_counter() - t0
     if erase_past_rows:
@@ -792,6 +1281,7 @@ def run_br_primal(feats: dict, dataset: str, order: int, seed: int, m: int,
     return {
         "branch": "B-R", "dataset": str(dataset), "order": int(order),
         "seed": int(seed), "device": str(device), "solver": "primal",
+        "lambda_guard": str(mem.lambda_guard),
         "feature": "F2", "m": int(m), "k": 1, "d_raw": d_raw,
         "n_classes": n_classes, "n_fit": int(sum(f.size for f in fit_idx)),
         "n_tst": n_test, "n_task0_fit": int(fit_idx[0].size),

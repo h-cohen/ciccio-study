@@ -208,3 +208,29 @@ User approved rule B + round-off floor (in-band n/d in [0.8,1.25]: lambda inadmi
 Rule A (global floor) rejected: its effect on N4 cannot be verified from records. Rerun: M=15000 wisdm_o0_s1/s2/s4
 and M=10000 wisdm_o4_s0. User ruling: the amendment is a numerical fix and is NOT described in the paper; the paper
 reports the amended-rule numbers. Study records keep D29-D31. The public repo gets the same guard (no effect at M=40000).
+
+## D32 — 2026-12-06: CPU reruns did not exercise the guard; rerun on GPU
+The 4 PREREG_N5b reruns ran on CPU; the guard never bound (n_inadmissible 0 everywhere). The M=15000 cells
+recovered (80.67 / 79.93 / 80.45) because the fp32 Gram was accumulated on CPU instead of cuda:0 (the original arm),
+not because of the rule. To keep the arm single-device and test the rule, the 3 cells are rerun on cuda:0 with
+the guard, plus a guard-off control (o0 s1) to check that the GPU collapse is repeatable. CPU reruns kept in
+`results/raw_n5b_cpu/`. The M=10000 curve cell (78.815, identical to the original) is unaffected.
+
+## D33 — 2026-12-06: memory work authorized
+User: beating TS-ACL's ~525 MiB matters, TRACE's 9 MiB is not a goal. Authorized (1) lift regeneration from seed,
+not retained (engineering, bit-identical; public repo, with the PREREG_N5b guard), and (2) the N9 block-ensemble
+pilot (`experiments/specs/n9_block_ensemble.md`): B in {4x7500, 8x5000} vs single M=15000 at <= 441 MiB, WISDM +
+GrabMyo o0-4 s0, adopt if >= +0.3 pt on both. Gates: implementation, independent review, dry-run, then launch.
+
+## D34 — 2026-12-06: PREREG_N5b guard insufficient (pending user)
+GPU reruns (cuda:0): guard-off control wisdm_o0_s1 reproduces 43.239 bit-identically (collapse is deterministic on
+GPU). With the guard, the last-task pick moves idx 0 -> 5 only; A_T s1/s2/s4 = 48.42 / 46.46 / 44.11 (healthy ~80,
+idx 23-24). The stable-form RSS at n/d ~ 0.97 is ~1000x too small (fp32 cancellation), so no RSS floor is reliable.
+Pre-registered N5b values: WISDM o0 mean ~59.7 (was 55.9); WISDM H2 still TIE. Options put to user: (1) avoid the
+final-task band by design (4x7500 ensemble or single M with final n/M outside [0.8,1.25]); (2) in-band analytic
+zero-identity, rerun ~21 WISDM cells; (3) report M=15000 as is.
+
+## D35 — 2026-12-06: user chose option 1 (avoid the final-task band by design)
+Design rule: width per ridge head keeps every dataset's final-task rows/m outside [0.8, 1.25], state <= 525 MiB.
+N9 pilot arms now 4x7500, 3x9000, 2x11000 (8x5000 dropped). REVIEW-N9 APPROVE (no blockers). Launch after a
+launcher-only edit and dry-run. Adopt rule in the spec (WISDM >= 80.52 and GrabMyo >= 89.8, seed-0 5-order means).
