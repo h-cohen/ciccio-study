@@ -4,14 +4,15 @@
 #
 #   scripts/n9_launch.sh [--dry-run] [--out-dir DIR] [--jobs PATH] [--max-parallel N]
 #
-#   20 pilot jobs: WISDM + GrabMyo (the M-sensitive datasets), orders 0-4,
-#   seed 0, arms
-#     E-4x7500   B=4, per-block m=7500  -> <out>/b4_m7500/  (~430 MiB Gram)
-#     E-8x5000   B=8, per-block m=5000  -> <out>/b8_m5000/  (~382 MiB Gram)
+#   30 pilot jobs: WISDM + GrabMyo (the M-sensitive datasets), orders 0-4,
+#   seed 0, arms (D35, user 2026-12-06; 8x5000 dropped after the review)
+#     E-4x7500    B=4, per-block m=7500   -> <out>/b4_m7500/   (~430 MiB Gram)
+#     E-3x9000    B=3, per-block m=9000   -> <out>/b3_m9000/   (~464 MiB Gram)
+#     E-2x11000   B=2, per-block m=11000  -> <out>/b2_m11000/  (~462 MiB Gram)
 #   all --solver primal --g-input n4 --lambda-guard n5b, rule R3 w=0.75.
 #   The single M=15000 seed-0 baseline comes from the N5 records (no rerun).
 #
-#   --dry-run          print the job count (20) and the first 12 queued jobs
+#   --dry-run          print the job count (30) and the first 12 queued jobs
 #                      and start nothing (no GPU probe, no RAM wait, no
 #                      supervisor); it only writes the job list.
 #   --out-dir DIR      output tree, default results/raw_n9; each run goes to
@@ -73,14 +74,38 @@ command -v uv >/dev/null || { echo "[n9] ERROR uv not on PATH" >&2; exit 1; }
 TAG="${N9_TAG:-pilot_$(basename "$OUTDIR")}"
 LOG="experiments/logs/n9_${TAG}_launch.log"
 
-# Materialize the pre-registered 20-job pilot queue.  The arms are pinned in
-# src.n5_run.pilot_grid_n9 (B=4 m=7500, B=8 m=5000, --g-input n4,
-# --lambda-guard n5b), so this launcher cannot silently run another arm;
+# Materialize the pre-registered 30-job pilot queue.  D35 (user 2026-12-06)
+# changed the arms AFTER the code review (8x5000 dropped: HAR/DailySports
+# final task would sit inside the n/m band), so the arms are pinned HERE,
+# launcher-only; src/ stays at the reviewed commit (its N9_ARMS /
+# --gen-n9-grid keep the superseded 20-job grid and are no longer called).
+# Everything else stays pinned by the reviewed src.n5_run.pilot_grid_n9:
+# WISDM + GrabMyo, orders 0-4, seed 0, --solver primal --g-input n4
+# --lambda-guard n5b, rule R3, per-arm out_dir b<B>_m<m>, GrabMyo-first
+# queue, so this launcher cannot silently run another provenance;
 # --out-dir only moves the tree.  Only the job list's parent is created
 # here, so a --jobs PATH outside the repo leaves the repo untouched.
 mkdir -p "$(dirname "$JOBLIST")"
 echo "[n9] writing pilot job list -> $JOBLIST"
-uv run python -m src.n5_run --gen-n9-grid "$JOBLIST" --out-dir "$OUTDIR" || exit $?
+uv run python - "$JOBLIST" "$OUTDIR" <<'PYGEN' || exit $?
+import json
+import sys
+from pathlib import Path
+
+from src import n5_run
+
+# D35 arms (launcher-pinned, supersedes src's N9_ARMS):
+# 3 arms x 2 datasets x orders 0-4, seed 0 = 30 pilot jobs.
+n5_run.N9_ARMS = ((4, 7_500), (3, 9_000), (2, 11_000))
+n5_run.N9_PILOT_JOBS = 30
+jobs = n5_run.pilot_grid_n9(base_out_dir=sys.argv[2])
+assert len(jobs) == 30
+assert {(j["blocks"], j["m"]) for j in jobs} == \
+    {(4, 7_500), (3, 9_000), (2, 11_000)}
+path = Path(sys.argv[1])
+path.write_text(json.dumps({"jobs": jobs}, indent=1) + "\n")
+n5_run._preview(jobs, f"N9 pilot grid {path}")
+PYGEN
 
 # --dry-run: show the queue and stop.  Nothing is launched, probed or waited
 # for; only the (already materialized) job list was written.

@@ -234,3 +234,11 @@ zero-identity, rerun ~21 WISDM cells; (3) report M=15000 as is.
 Design rule: width per ridge head keeps every dataset's final-task rows/m outside [0.8, 1.25], state <= 525 MiB.
 N9 pilot arms now 4x7500, 3x9000, 2x11000 (8x5000 dropped). REVIEW-N9 APPROVE (no blockers). Launch after a
 launcher-only edit and dry-run. Adopt rule in the spec (WISDM >= 80.52 and GrabMyo >= 89.8, seed-0 5-order means).
+
+## D36 — 2026-12-06: N9 pilot stopped by its adopt rule; memory point = M=15000 (PREREG_N5 + N5b)
+N9 seed-0 5-order means (WISDM / GrabMyo / state): 4x7500 78.42 / 89.85 / 444 MiB; 3x9000 79.44 / 90.00 / 477;
+2x11000 80.19 / 90.22 / 475. Best arm misses WISDM >= 80.52 -> not adopted. Wider single heads win at equal memory.
+Final M=15000 verdicts with the pre-registered N5b values substituted (wisdm o0 s1/s2/s4 GPU 48.42/46.46/44.11):
+HAR 95.77 [95.11, 96.44] WIN; UWave 97.86 [97.75, 97.97] WIN; DailySports 99.47 [99.39, 99.55] WIN;
+WISDM 76.37 [64.77, 87.98] TIE; GrabMyo 90.30 [89.38, 91.23] WIN; mean 91.96 [89.44, 94.47]: WIN vs TRACE 88.85,
+WIN vs TS-ACL 84.61 at 441 MiB (<= 525). Headline result stays N4 M=40000 (93.40, WIN 5/5).
