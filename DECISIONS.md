@@ -260,3 +260,8 @@ dual path picks a lambda 1-17 grid steps higher at tasks 1-8. Same route matches
 (M=10000: 0.05 pt). The N4 M=40000 table is dual-route-locked; the public primal code cannot reproduce it.
 All N5/N10 results (primal) are reproducible by the public code. Recommendation to user: the paper uses
 primal-route results only (main N10 M=18500, memory-matched M=15000, curve 2.5k-20k) and drops the dual M=40000 table.
+
+## D40 — 2026-12-06: paper uses primal-route results only (user agreed)
+The dual-route N4 M=40000 table (93.40) is dropped from the paper and the public repo. Main = N10 M=18500;
+memory-matched = N5 M=15000; curve = N5 2.5k-20k. Open consequence: the ablations (K=1 N6, G-input N7, fusion /
+w-sensitivity) were run at dual M=40000 and need primal reruns at M=18500 (proposal after N10).
