@@ -2,12 +2,9 @@
 \label{sec:results}
 
 \paragraph{Main result.}
-Table~\ref{tab:main} gives final accuracy $A_T$. \method{} exceeds TRACE on all five datasets, with the CI lower bound above the TRACE value in each case.
-The largest gains are on GrabMyo (+8.43) and HAR (+5.78). The smallest is on DailySports (+1.00), where TRACE is already at 98.52.
-The five-dataset mean is 93.40 [93.07, 93.73], against 88.85 for TRACE (+4.55) and 84.61 for TS-ACL (+8.79); the CI lower bound is above both.
-TS-ACL is above TRACE on UWave and WISDM but below it on GrabMyo (61.80). \method{} is above TS-ACL on every dataset.
-The same configuration is used for all datasets. The results do not depend on the five reused order-0 seed-0 runs: excluding them gives a five-dataset mean of 93.39,
-and using seeds 1--4 only gives 93.37 [93.03, 93.71]; in both cases every dataset still exceeds TRACE.
+Table~\ref{tab:main} gives final accuracy $A_T$ for the main configuration, lift width $M=18{,}500$. It is the smallest-memory configuration that clears TRACE's confidence interval on every dataset (Section~\ref{sec:memory}).
+The confirmatory 125-run results are not yet complete, so the numbers below are placeholders: the five-dataset mean is \pending{}, against 88.85 for TRACE and 84.61 for TS-ACL.
+TS-ACL is above TRACE on UWave and WISDM but below it on GrabMyo (61.80). The same configuration is used for all datasets.
 
 \begin{table}[t]
 \centering
@@ -19,25 +16,24 @@ TRACE and TS-ACL values are taken from the TRACE paper.}
 \end{table}
 
 \paragraph{Incremental metrics.}
-Table~\ref{tab:incr} gives average incremental accuracy and forgetting. Forgetting is below 1.3 points on HAR, UWave and DailySports,
-3.47 on GrabMyo and 5.60 on WISDM, the hardest stream. The WISDM figures are consistent with its lower final accuracy (82.87).
+Table~\ref{tab:incr} gives average incremental accuracy and forgetting. Values for the main configuration are pending. Forgetting is largest on WISDM, the hardest stream.
 We do not report TRACE or TS-ACL incremental metrics, since we did not re-run them.
 \begin{table}[t]
 \centering
-\caption{Incremental metrics and wall-clock time per run (mean $\pm$ SD over 25 runs).}
+\caption{Incremental metrics and wall-clock time per run for the main configuration (mean $\pm$ SD over 25 runs).}
 \label{tab:incr}
 \small
 \input{tab_incr.tex}
 \end{table}
 
 \paragraph{The two branches are complementary.}
-Table~\ref{tab:branch} reports each branch alone. Branch G alone is weak on WISDM (59.52) and HAR (82.40), and branch R alone is weak on GrabMyo
-(76.08, 6.4 points below TRACE). The branches fail on different datasets. Fusion lifts GrabMyo from 76.08 (R) to 90.89, and the five-dataset mean from 90.77 (R) and 84.45 (G) to 93.40.
+Table~\ref{tab:branch} reports each branch alone, at $M=40{,}000$. Branch G alone is weak on WISDM (59.52) and HAR (82.40), and branch R alone is weak on GrabMyo
+(76.08, 6.4 points below TRACE). The branches fail on different datasets. Fusion lifts GrabMyo from 76.08 (R) to 90.89, and the five-dataset mean from 90.77 (R) and 84.45 (G) to 93.40 in this setting.
 Fusion is not free: it costs 1.05 points on HAR and 0.62 on WISDM relative to R alone, and is within 0.05 of R on UWave and DailySports.
 Fusion is what allows one configuration to cover all five datasets. Branch G alone exceeds TRACE only on UWave and GrabMyo, and branch R alone on HAR, UWave, DailySports and WISDM.
 \begin{table}[t]
 \centering
-\caption{Branch-only versus fused final accuracy $A_T$ (\%), mean over 25 runs. ``G only'' is $w=1$, ``R only'' is $w=0$.}
+\caption{Branch-only versus fused final accuracy $A_T$ (\%) at $M=40{,}000$, mean over 25 runs. ``G only'' is $w=1$, ``R only'' is $w=0$.}
 \label{tab:branch}
 \small
 \input{tab_branch.tex}

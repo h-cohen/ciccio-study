@@ -50,7 +50,7 @@ may cover several subjects, devices or motion styles (Section~\ref{sec:ablation}
 MiniRocket (84 kernels, 10{,}000 requested features, 9996 after rounding) is fitted on task-0 fitting rows, so dilations and bias quantiles come from task-0 data only. On $[x,\ |x|,\ \mathrm{MA}_8(|x|)]$ (centred 8-sample moving average, edge-replicated) we compute PPV (fraction of values above the bias) and MPV (mean of the positive part above the bias). These are concatenated with two data-free blocks per raw channel set. The first is eight EMG features per raw channel: $\log(\overline{x^2}+10^{-12})$, mean $|x|$, waveform length $\sum_t|\Delta x_t|$, zero-crossing rate, and log power in four equal FFT bands. The second is the channel covariance $S=xx^\top/L+10^{-6}I$ mapped by the matrix logarithm, keeping its upper triangle ($C(C{+}1)/2$ entries). This gives $\phi_R(x)\in\R^{d_R}$ with $d_R=2\cdot 9996+8C+C(C{+}1)/2$ (20109, 20022, 21387, 20022, 20622 for HAR, UWave, DailySports, WISDM, GrabMyo), standardised with task-0 statistics to $\tilde\phi_R$.
 
 \paragraph{Random lift.}
-A fixed random layer maps to $M=40{,}000$ dimensions,
+A fixed random layer maps to $M$ dimensions (main configuration $M=18{,}500$),
 \begin{equation}
 \varphi(x)=\big[\,\mathrm{ReLU}(A\,\tilde\phi_R(x))\,;\,1\,\big]\in\R^{M+1},
 \end{equation}
@@ -69,6 +69,7 @@ where $y_i$ is the one-hot label over the classes seen so far. A new task adds i
 past row is revisited. The prediction weights are $B_t(\lambda)=(G_t+\lambda I)^{-1}C_t$, which equals the ridge solution on all data seen up to task $t$
 (a forgetting-free recursion in the sense of ACIL \citep{zhuang2022acil}). $G_t$ is symmetric and is stored as a packed triangle. The score is
 $s_R(x;c)=\varphi(x)^\top B_t(\lambda)_{\cdot c}$.
+The lift width sets the retained memory, quadratic in $M$. We choose $M$ so that every dataset's final number of training rows $n$ is away from $M$ (rows$/M$ outside $[0.8,1.25]$); the main $M=18{,}500$ satisfies this.
 
 \paragraph{Regularisation by exact GCV.}
 The ridge strength $\lambda$ is re-chosen at every task over the grid $\mathrm{logspace}(-3,7,41)$ by minimising the generalised cross-validation criterion

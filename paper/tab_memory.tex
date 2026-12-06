@@ -3,9 +3,9 @@
 \toprule
 Method / component & Retained state (MiB) & Note \\
 \midrule
-\method{} branch R: packed Gram $(M{+}1)(M{+}2)/2$ fp32, $M{=}40{,}000$ & 3052 & plus $C$ and standardiser, a few MiB \\
-\method{} branch G: mixtures, PCA, standardiser & 1.4--9.5 & by dataset \\
-\method{} lift weights $A$ (data-free, regenerable from seed) & 3148 & reported separately \\
+\method{} main, $M{=}18{,}500$: packed fp32 Gram, $C$, counts, GMM branch & $\approx$653 & lift matrix regenerated from seed, not retained \\
+\method{} memory-matched, $M{=}15{,}000$ & 441 & below TS-ACL \\
+\method{} $M{=}20{,}000$ & 776 & curve point \\
 TRACE & $\approx$9 & as measured in \citep{mao2026trace} \\
 TS-ACL & $\approx$525 & as measured in \citep{mao2026trace} \\
 \bottomrule

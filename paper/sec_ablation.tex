@@ -1,13 +1,13 @@
 \section{Ablations and Sensitivity}
 \label{sec:ablation}
 
-Table~\ref{tab:ablation} summarises the ablations of branch G and of the fusion rule. Only the stated component changes; branch R and the fusion weight are unchanged.
+All ablations in this section were run at $M=40{,}000$; the reference row is the full method at that width. Table~\ref{tab:ablation} summarises the ablations of branch G and of the fusion rule. Only the stated component changes; branch R and the fusion weight are unchanged.
 The $K{=}1$ and input ablations were pre-registered and run on the full 125-run grid. The rank-fusion and $w$-sensitivity analyses are post-hoc analyses on test data,
 reported as sensitivity and not used for any choice.
 
 \begin{table}[t]
 \centering
-\caption{Ablations. Fused $A_T$ (\%), mean over 25 runs, $w=0.75$.}
+\caption{Ablations at $M=40{,}000$. Fused $A_T$ (\%), mean over 25 runs, $w=0.75$.}
 \label{tab:ablation}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -15,12 +15,12 @@ reported as sensitivity and not used for any choice.
 \end{table}
 
 \paragraph{Per-class multimodality is essential.}
-Replacing the 32-component mixture by one Gaussian per class (quadratic discriminant analysis in the PCA space) lowers the five-dataset mean from 93.40 to 88.28 [87.89, 88.67],
+Replacing the 32-component mixture by one Gaussian per class (quadratic discriminant analysis in the PCA space) lowers the five-dataset mean from the full-method reference 93.40 to 88.28 [87.89, 88.67],
 below TRACE (88.85). The loss is concentrated on GrabMyo (90.89 to 67.38) and WISDM (82.87 to 79.71). On HAR and UWave the $K{=}1$ variant is slightly higher
 (96.68 and 98.14), so the benefit of the mixture is not uniform. Branch G alone drops from 84.45 to 73.43.
 
 \paragraph{Simpler generative inputs cost little.}
-Removing task-0 whitening gives 93.13, using the whitened channels $x_w$ only gives 93.02, and using the raw normalised channels $x$ only gives 92.93, against 93.40 for the full input stack.
+Removing task-0 whitening gives 93.13, using the whitened channels $x_w$ only gives 93.02, and using the raw normalised channels $x$ only gives 92.93, against 93.40 for the full input stack at this width.
 All three simpler variants still exceed TRACE on every dataset. The drop of 0.27--0.47 points is mostly on GrabMyo (88.57--89.59 against 90.89).
 We keep the full stack as the main configuration because it has the highest mean; the simpler variants may suit settings in which whitening or additional channels are expensive.
 
@@ -45,7 +45,7 @@ Data: Table~\ref{tab:wsens}. Plot to be generated from the table.}}
 
 \begin{table}[t]
 \centering
-\caption{Fusion-weight sensitivity (post-hoc, test split). Mean $A_T$ over 25 runs; the bold row is the setting used.}
+\caption{Fusion-weight sensitivity at $M=40{,}000$ (post-hoc, test split). Mean $A_T$ over 25 runs; the bold row is the setting used.}
 \label{tab:wsens}
 \small
 \input{tab_wsens.tex}

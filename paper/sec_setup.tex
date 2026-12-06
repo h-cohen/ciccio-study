@@ -39,10 +39,7 @@ Retained memory is about 9\,MiB for TRACE and about 525\,MiB for TS-ACL, as meas
 
 \paragraph{Pre-registration.}
 The confirmatory runs were pre-registered in a committed document before execution, including the method, the grid, the statistic and the decision rule.
-Five order-0 seed-0 runs of the fixed method that were made during method comparison are reused as regular runs and included in all means;
-excluding them changes no per-dataset mean by more than 0.03 points and no conclusion. A secondary analysis on seeds 1--4 only is given in Section~\ref{sec:results}.
+The main configuration and the memory-matched comparison were each pre-registered with their decision rule.
 
 \paragraph{Implementation and compute.}
-Both branches request 10{,}000 MiniRocket features. Branch R uses a lift of $M=40{,}000$. HAR, UWave, DailySports and WISDM take 2.1--8.1 minutes per run on
-average (124--488\,s). GrabMyo takes 4.3\,h per run on average (15{,}601\,s), dominated by branch R. Most runs used a GPU and 8 of 125 runs
-ran on CPU. A repeated WISDM run reproduced its accuracy exactly.
+Both branches request 10{,}000 MiniRocket features. Branch R uses a lift of $M=18{,}500$ in the main configuration (ablations: $M=40{,}000$). Run times for the main configuration are \pending{}. GrabMyo is the slowest dataset, dominated by branch R.

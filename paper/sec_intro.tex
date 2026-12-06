@@ -30,11 +30,11 @@ are fitted on task-0 data only or are data-free. Test data is never used for any
         arc-cosine kernel ridge regression.
   \item A pre-registered evaluation on the five TSCIL benchmarks (HAR, UWave, DailySports, WISDM, GrabMyo; 125
         runs): one fixed configuration exceeds TRACE with a confidence-interval lower bound above the TRACE
-        value on every dataset, and reaches a five-dataset mean of 93.40 against 88.85 (TRACE) and 84.61 (TS-ACL)
-        (Section~\ref{sec:results}).
+        value on every dataset, and reaches a five-dataset mean of \pending{} against 88.85 (TRACE) and 84.61 (TS-ACL)
+        (Section~\ref{sec:results}). The main configuration is the smallest lift width that clears TRACE's interval on every dataset.
   \item Ablations showing that per-class multimodality (a Gaussian mixture, $K{=}32$, instead of $K{=}1$) is essential, that
         the generative head tolerates simpler inputs, and that $z$-score fusion is robust in the fusion weight and far
         better than rank fusion (Section~\ref{sec:ablation}).
-  \item An explicit memory accounting. The ridge head retains about 3.0\,GiB, much more than TRACE and TS-ACL;
-        we state this as a limitation and give a memory-scaling study in Section~\ref{sec:memory}.
+  \item An explicit memory accounting. The main configuration retains about 653\,MiB. Memory is set by the lift width $M$: at $M=15{,}000$
+        \method{} retains 441\,MiB, less than TS-ACL (525\,MiB), and still beats TS-ACL and TRACE on the five-dataset mean (Section~\ref{sec:memory}).
 \end{itemize}

@@ -19,6 +19,9 @@ Our ridge branch uses the same recursive construction as ACIL and the same rando
 TS-ACL. The differences are the random-kernel front end instead of a pretrained or trained network, and the
 per-task regularisation chosen from the stored statistics. We add a generative head to cover cases in which the ridge head is weak.
 
+Local Support Learning (LSL) \citep{benkish2026lsl} fits Gaussian-mixture gates by EM on current-phase data to route gradient-trained LoRA adapters in large language models.
+Our GMM branch uses the same local-support idea as class evidence, but is fully training-free.
+
 \paragraph{ROCKET family.}
 ROCKET \citep{dempster2020rocket} and MiniRocket \citep{dempster2021minirocket} transform series with fixed
 random or near-deterministic convolutional kernels and pool each response (proportion of positive values, PPV, and,

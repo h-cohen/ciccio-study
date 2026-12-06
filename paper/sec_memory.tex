@@ -1,13 +1,13 @@
 \section{Memory}
 \label{sec:memory}
 
-Memory is the main cost of \method{}. Branch R retains the Gram matrix $G\in\R^{(M+1)\times(M+1)}$, stored as a packed symmetric fp32 triangle:
-$(M{+}1)(M{+}2)/2$ entries, that is 3052\,MiB at $M=40{,}000$, plus $C$, the class counts and the standardiser (a few MiB).
-Branch G retains 1.4--9.5\,MiB by dataset. The random lift weights $A$ (3148\,MiB) are data-free and regenerable from a seed, so they are not part of the state that must be kept between
-tasks; we report them separately. For reference, TRACE retains about 9\,MiB and TS-ACL about 525\,MiB \citep{mao2026trace}.
-\method{} therefore retains roughly 300 times the memory of TRACE and six times that of TS-ACL, in exchange for the accuracy in Section~\ref{sec:results}.
-The retained state does not grow with the number of tasks, classes or samples, and holds no exemplar.
-Table~\ref{tab:memory} lists the components.
+TRACE's authors state the problem directly: ``While mathematically robust, maintaining such massive covariance matrices demands hundreds of megabytes of persistent memory,
+rendering them intractable for resource-constrained edge architectures'' \citep{mao2026trace}. \method{} answers with a closed-form, exemplar-free method whose memory is chosen by one parameter, the lift width $M$,
+and which beats TS-ACL at lower memory.
+
+Branch R retains the Gram matrix $G\in\R^{(M+1)\times(M+1)}$, stored as a packed symmetric fp32 triangle with $(M{+}1)(M{+}2)/2$ entries, plus $C$ and the class counts. Branch G retains the per-class mixtures, PCA and standardiser (1.4--9.5\,MiB by dataset).
+The random lift matrix is data-free and regenerated from its seed, so it is not retained. For the main configuration $M=18{,}500$ the retained state is about 653\,MiB.
+TRACE retains about 9\,MiB and TS-ACL about 525\,MiB \citep{mao2026trace}. The retained state does not grow with the number of tasks, classes or samples, and holds no exemplar. Table~\ref{tab:memory} lists the components.
 
 \begin{table}[t]
 \centering
@@ -19,15 +19,30 @@ Table~\ref{tab:memory} lists the components.
 
 \subsection{Memory scaling with lift width}
 \label{sec:memscale}
-\NI{N5 memory curve} The memory of branch R scales quadratically in the lift width $M$. A study of accuracy and retained memory for
-$M\in\{2.5\text{k},5\text{k},10\text{k},20\text{k}\}$ is pending. This subsection will report whether a memory-matched configuration remains above TS-ACL (and, if so, above TRACE) and
-where accuracy degrades.
+Table~\ref{tab:curve} gives the accuracy-memory curve (seed 0, 5 class orders). Retained memory grows quadratically in $M$, while accuracy saturates:
+the five-dataset mean rises from 90.25 at 22\,MiB to 92.88 at 441\,MiB and 93.16 at 776\,MiB. Already at $M=2{,}500$ (22\,MiB, about 2.4 times TRACE) the mean is above TRACE (88.85), and from $M=5{,}000$ (58\,MiB) it is above both baselines on every dataset except WISDM,
+where the gain with $M$ is largest (71.05 to 82.23).
+Frequent-Directions sketches of the Gram did not beat simply using a smaller $M$ at equal memory.
 
-\begin{figure}[t]
+\begin{table}[t]
 \centering
-\fbox{\parbox{0.9\linewidth}{\centering\small
-\textbf{[Figure stub] \NI{N5 memory curve}}: five-dataset mean $A_T$ versus retained MiB (log scale) for $M\in\{2.5\text{k},5\text{k},10\text{k},20\text{k},40\text{k}\}$,
-with TRACE (9\,MiB, 88.85) and TS-ACL (525\,MiB, 84.61) marked.}}
-\caption{Accuracy versus retained memory (stub, pending).}
-\label{fig:memcurve}
-\end{figure}
+\caption{Accuracy versus retained memory: final accuracy $A_T$ (\%), seed 0, 5 class orders. Mean is the five-dataset mean.}
+\label{tab:curve}
+\small
+\input{tab_curve.tex}
+\end{table}
+
+\subsection{Memory-matched comparison with TS-ACL}
+\label{sec:matched}
+A pre-registered comparison (125 runs) uses $M=15{,}000$, which retains 441\,MiB, at most the 525.68\,MiB of TS-ACL. Table~\ref{tab:matched} shows that its five-dataset mean is 91.96 [89.44, 94.47],
+above TS-ACL (84.61) with the CI lower bound above it, and above TRACE (88.85) on the mean. Per dataset the CI lower bound is above TRACE on HAR, UWave, DailySports and GrabMyo.
+WISDM is the exception, 76.37 with a wide interval [64.77, 87.98]. At $M=15{,}000$ the roughly 14.5k WISDM training rows are close to $M$, the interpolation threshold, where GCV selection of $\lambda$ is numerically fragile in some runs.
+This is why the main configuration keeps rows$/M$ away from 1 (Section~\ref{sec:branchR}). The curve value of 80.97 in Table~\ref{tab:curve} is seed 0 only, so it differs from the 125-run mean.
+
+\begin{table}[t]
+\centering
+\caption{Memory-matched comparison, $M=15{,}000$ (441\,MiB), 125 runs. TS-ACL retains 525.68\,MiB.}
+\label{tab:matched}
+\small
+\input{tab_matched.tex}
+\end{table}

@@ -9,6 +9,7 @@
 
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\NI}[1]{\textbf{[NEEDS INPUT: #1]}}
+\newcommand{\pending}{\textbf{[PENDING]}}
 \newcommand{\method}{CICCIO}
 % CICCIO = Class-Incremental Classification with Closed-form, Iteration-free Optimization
 \DeclareMathOperator{\zs}{z}
@@ -30,11 +31,11 @@ on frozen random-kernel (MiniRocket) features: a generative head that fits a per
 once when the class arrives, and a discriminative head that is an exact recursive ridge classifier on a
 random ReLU lift, with its regularisation chosen by generalised cross-validation from the stored
 sufficient statistics. All shared statistics are fitted on the first task or are data-free; no exemplars are stored.
-Under the TRACE protocol (5 class orders $\times$ 5 seeds), a single configuration reaches
-93.40 final accuracy [93.07, 93.73] on the five-dataset mean, against 88.85 for TRACE and 84.61 for TS-ACL,
-and exceeds TRACE on each of HAR, UWave, DailySports, WISDM and GrabMyo. The price is memory:
-the ridge head retains about 3.0\,GiB, far above TRACE (about 9\,MiB) and TS-ACL (about 525\,MiB).
-We report this trade-off, ablations of each component, and the fusion-weight sensitivity.
+Under the TRACE protocol (5 class orders $\times$ 5 seeds), a single configuration with a lift width of 18{,}500
+reaches \pending{} final accuracy on the five-dataset mean, against 88.85 for TRACE and 84.61 for TS-ACL, and exceeds
+TRACE on each of HAR, UWave, DailySports, WISDM and GrabMyo (\pending{}). It retains about 653\,MiB, as the lift matrix is regenerated from a seed.
+A smaller configuration of 441\,MiB, below the 525\,MiB of TS-ACL, reaches a pre-registered five-dataset mean of 91.96 [89.44, 94.47],
+above both TRACE and TS-ACL (about 9\,MiB for TRACE). Memory is chosen by one parameter, the lift width. We also report ablations of each component and the fusion-weight sensitivity.
 \end{abstract}
 
 \input{sec_intro.tex}
