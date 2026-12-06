@@ -79,7 +79,8 @@ Status as of 2026-12-01 (N4 headline done; ablations N6/N7 done; N5 pending). Pa
 - Closed: N3/N4 code committed (f3a060c); N4 deterministic (D12); x26 83.91 = device/route lambda sensitivity.
 - Closed: ridge-branch task-0 VAL near chance = indexing bug in the VAL path only (D7); w is a fixed hyperparameter.
 - N1 and N3 runs are not in `experiments/results.jsonl` (N1 in `results/registry.csv`, N3 in `results/raw_n3w/`).
-- [NEEDS INPUT] Related-work entries RanPAC, LoRanPAC, ACIL/GACL, KLDA, FeCAM, HADA (citations unverified).
+- Related-work bib entries verified 2026-12-06 (`experiments/reports/citation_check.md`); liu2026hada needs full author
+  names (listed in that report). TSCIL (Qiao 2024) documents no GrabMyo overlap: any duplicate finding is our own.
 - [NEEDS INPUT] GrabMyo subject-overlap primary source.
 - Disclose: GrabMyo identity input norm (TSCIL default LayerNorm); CPU/GPU fp32 route can flip near-tied GCV
   lambdas (up to ~0.7 A_T on WISDM); compute (GrabMyo ~4.3 h/run, ~37 GB RAM).
@@ -96,8 +97,10 @@ Status as of 2026-12-01 (N4 headline done; ablations N6/N7 done; N5 pending). Pa
 
 ## N8 sketch framing (D24, complementary result, no novelty claim)
 - Source: `experiments/reports/n8_novelty.md`. TRACE raises the analytic-CIL memory critique (TS-ACL 525.68 vs TRACE
-  9.17 MiB) but gives no compressed analytic baseline. The quote is UNVERIFIED to the character; re-check against the PDF.
+  9.17 MiB) but gives no compressed analytic baseline. Quote VERIFIED (2026-12-06, `experiments/reports/citation_check.md`), TRACE
+  Sec. 1: "While mathematically robust, maintaining such massive covariance matrices demands hundreds of megabytes of
+  persistent memory, rendering them intractable for resource-constrained edge architectures."
 - Cite the weight/prediction bound to Shi & Phillips 2021 (arXiv 2002.02013), FD to Ghashami 2016 (1501.01711), and RFD to
-  Luo 2019 (1705.05067). Related: LoRanPAC (2410.00645), SketchOGD (2305.16424). CoRe-ACL (2611.23040) has
-  unverified provenance: check it before citing.
+  Luo 2019 (1705.05067). Related: LoRanPAC (2410.00645), SketchOGD (2305.16424). CoRe-ACL (2611.23040): exists
+  but provenance suspect (pseudonym-like authors, acronym/title mismatch); do NOT cite.
 - Possibly new: the certified-agreement rate as a diagnostic computed from retained state (a corollary; present as a diagnostic).
