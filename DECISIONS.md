@@ -242,3 +242,9 @@ Final M=15000 verdicts with the pre-registered N5b values substituted (wisdm o0 
 HAR 95.77 [95.11, 96.44] WIN; UWave 97.86 [97.75, 97.97] WIN; DailySports 99.47 [99.39, 99.55] WIN;
 WISDM 76.37 [64.77, 87.98] TIE; GrabMyo 90.30 [89.38, 91.23] WIN; mean 91.96 [89.44, 94.47]: WIN vs TRACE 88.85,
 WIN vs TS-ACL 84.61 at 441 MiB (<= 525). Headline result stays N4 M=40000 (93.40, WIN 5/5).
+
+## D37 — 2026-12-06: main result = smallest-memory configuration winning on all five datasets
+User: focus on a method that clears the CI vs TRACE on every dataset with the least memory; that is the main paper
+result. Band rule + N5 curve leave M in {18500, 20000}. PREREG_N10 committed: WISDM seed-0 pilot at M=18500 picks
+M* (CI low >= 80.52 -> 18500, else 20000), then a 125-run confirmatory arm. M=40000 (N4) becomes the accuracy
+ceiling; M=15000 stays the memory-matched comparison vs TS-ACL.
