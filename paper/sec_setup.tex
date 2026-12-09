@@ -11,7 +11,7 @@ Inputs use the benchmark's per-sample normalisation (LayerNorm over channels for
 
 \begin{table}[t]
 \centering
-\caption{TSCIL datasets. Train is the pool from which per-class 80/10/10 fit/early-stop/validation subsets are drawn; test is used only for evaluation. Norm.: input normalisation used by \method{}.}
+\caption{TSCIL datasets. Train is the pool from which per-class 80/10/10 fit/early-stop/validation subsets are drawn; test is used only for evaluation. Norm.: per-sample input normalisation applied before \method{} (identity means none; for GrabMyo this differs from the TSCIL default, LayerNorm).}
 \label{tab:data}
 \begin{tabular}{lcccccc}
 \toprule
@@ -28,7 +28,7 @@ GrabMyo     & $28 \times 128$ & 36{,}120 & 12{,}040 & 16 & 8 & identity \\
 
 \paragraph{Metrics.}
 The primary metric is the TSCIL final accuracy $A_T$ (accuracy over all seen classes after the last task).
-We also report average incremental accuracy, forgetting, retained memory (MiB) and wall-clock time. We give mean $\pm$ SD over the 25 runs
+We also report average incremental accuracy, forgetting, and retained memory (MiB). We give mean $\pm$ SD over the 25 runs
 and a 95\% confidence interval from the $t$-distribution (df $=4$) over the five order-level means. The five-dataset mean is
 computed per order and the CI taken over the five order values. A result exceeds a reference if the CI lower bound is above it.
 

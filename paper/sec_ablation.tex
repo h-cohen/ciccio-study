@@ -18,15 +18,15 @@ reported as sensitivity and not used for any choice.
 Replacing the 32-component mixture by one Gaussian per class (quadratic discriminant analysis in the PCA space) lowers the five-dataset mean from the full-method reference 93.40 to 88.28 [87.89, 88.67],
 below TRACE (88.85). The loss is concentrated on GrabMyo (90.89 to 67.38) and WISDM (82.87 to 79.71). On HAR and UWave the $K{=}1$ variant is slightly higher
 (96.68 and 98.14), so the benefit of the mixture is not uniform. Branch G alone drops from 84.45 to 73.43.
+A plausible reason for the GrabMyo and WISDM losses is that their classes are multimodal: recordings of one class come from different subjects, and one Gaussian
+must cover all of them with a single broad covariance. Its density then overlaps with other classes, while a mixture gives each subject-like mode its own component.
+On HAR and UWave a class has few fitting rows (UWave has 806 training rows in total), so the extra components of the mixture are estimated from little data and bring no gain.
+We did not test either explanation directly.
 
 \paragraph{Simpler generative inputs cost little.}
 Removing task-0 whitening gives 93.13, using the whitened channels $x_w$ only gives 93.02, and using the raw normalised channels $x$ only gives 92.93, against 93.40 for the full input stack at this width.
 All three simpler variants still exceed TRACE on every dataset. The drop of 0.27--0.47 points is mostly on GrabMyo (88.57--89.59 against 90.89).
 We keep the full stack as the main configuration because it has the highest mean; the simpler variants may suit settings in which whitening or additional channels are expensive.
-
-\paragraph{Fusion rule.}
-Replacing per-sample $z$-score standardisation by per-sample rank normalisation, with the same $w$, lowers the five-dataset mean from 93.40 to 86.49 ($-6.91$), with the largest drops on
-WISDM ($-16.68$) and HAR ($-11.23$). A plausible reason is that rank normalisation discards score margins; we did not test this.
 
 \paragraph{Sensitivity to the fusion weight.}
 Table~\ref{tab:wsens} and Figure~\ref{fig:wsens} show accuracy as a function of $w$. The five-dataset mean is at least 92.93 for every $w\in[0.50,0.80]$, which is above TRACE (88.85).

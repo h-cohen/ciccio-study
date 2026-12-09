@@ -1,0 +1,1284 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by finding the plotting scripts.
+[0m✱ [0mGrep "fig_memory_curve" [90m2 matches[0m
+[0m✱ [0mGrep "fig_wsens|fig_overview" [90m3 matches[0m
+> build · deepseek-v4.1-flash
+[0m✱ [0mGlob "paper/fig_*.png" [90m3 matches[0m
+[0m✱ [0mGlob "scripts/**/*.py" [90m11 matches[0m
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "savefig|matplotlib" [90m0 matches[0m
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "CICCIO" [90m41 matches[0m
+[0m✱ [0mGrep "savefig" [90m1 match[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/agent_logs/fig_fix.log 
+[0m$ [0mls -la /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/ | head -40; echo ---; ls /mnt5/home/hadar/projects/minirocket-incremental-learning
+total 1348
+drwxrwxr-x  2 hadar hadar   4096 Dec  9 17:11 .
+drwxrwxr-x 19 hadar hadar   4096 Dec  9 15:01 ..
+-rw-rw-r--  1 hadar hadar   4097 Dec  2 20:22 DRAFT_NOTES.md
+-rw-rw-r--  1 hadar hadar   7784 Dec  1 16:52 FACTS.md
+-rw-rw-r--  1 hadar hadar 256085 Dec  9 09:05 fig_memory_curve.png
+-rw-rw-r--  1 hadar hadar 191735 Dec  9 13:39 fig_overview.png
+-rw-rw-r--  1 hadar hadar 174945 Dec  9 13:39 fig_wsens.png
+-rw-rw-r--  1 hadar hadar  10671 Dec  9 13:39 main.aux
+-rw-rw-r--  1 hadar hadar   6777 Dec  9 08:49 main.bbl
+-rw-rw-r--  1 hadar hadar    909 Dec  9 08:49 main.blg
+-rw-rw-r--  1 hadar hadar  12023 Dec  9 13:39 main.log
+-rw-rw-r--  1 hadar hadar 595334 Dec  9 13:39 main.pdf
+-rw-rw-r--  1 hadar hadar   2212 Dec  9 17:11 main.tex
+-rw-rw-r--  1 hadar hadar   7364 Dec  6 22:12 refs.bib
+-rw-rw-r--  1 hadar hadar   3577 Dec  9 17:11 sec_ablation.tex
+-rw-rw-r--  1 hadar hadar   3335 Dec  9 15:02 sec_intro.tex
+-rw-rw-r--  1 hadar hadar   1670 Dec  9 17:11 sec_limitations.tex
+-rw-rw-r--  1 hadar hadar   3497 Dec  9 15:02 sec_memory.tex
+-rw-rw-r--  1 hadar hadar   8692 Dec  9 17:11 sec_method.tex
+-rw-rw-r--  1 hadar hadar   3191 Dec  9 17:11 sec_related.tex
+-rw-rw-r--  1 hadar hadar   2244 Dec  9 15:02 sec_results.tex
+-rw-rw-r--  1 hadar hadar   3320 Dec  9 17:11 sec_setup.tex
+-rw-rw-r--  1 hadar hadar   1041 Dec  1 16:48 tab_ablation.tex
+-rw-rw-r--  1 hadar hadar    500 Dec  1 16:47 tab_branch.tex
+-rw-rw-r--  1 hadar hadar    539 Dec  9 09:04 tab_curve.tex
+-rw-rw-r--  1 hadar hadar    435 Nov 26 04:04 tab_drift.tex
+-rw-rw-r--  1 hadar hadar    476 Dec  9 08:49 tab_incr.tex
+-rw-rw-r--  1 hadar hadar    694 Dec  9 08:49 tab_main.tex
+-rw-rw-r--  1 hadar hadar    458 Dec  6 22:11 tab_matched.tex
+-rw-rw-r--  1 hadar hadar    641 Dec  9 08:49 tab_memory.tex
+-rw-rw-r--  1 hadar hadar   1312 Nov 30 02:49 tab_n4.tex
+-rw-rw-r--  1 hadar hadar   1444 Dec  1 16:47 tab_wsens.tex
+---
+AGENT_ROUTING.md
+cache
+CLAUDE.md
+configs
+data
+DECISIONS.md
+EXPERIMENT_MAP.md
+experiments
+gpu
+HANDOFF.md
+paper
+PAPER_EVIDENCE.md
+pitch
+PREREG.md
+PREREG_N10.md
+PREREG_N2.md
+PREREG_N3_WISDM.md
+PREREG_N4.md
+PREREG_N5b.md
+PREREG_N5.md
+PREREG_N6.md
+PREREG_N7.md
+PROMPTS
+pyproject.toml
+README.md
+RESEARCH_BRIEF.md
+research_log.md
+RESEARCH_STATE.md
+results
+rolling_status.html
+rolling_status.md
+RUNBOOK_AGENT.md
+scripts
+src
+tests
+third_party
+uv.lock
+WORKFLOWS
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && git log --oneline -n 10 -- paper/fig_memory_curve.png paper/fig_wsens.png paper/fig_overview.png; echo ---; git status --short | head -20
+b96b475 Paper: overview diagram and w-sensitivity figure (no stubs left)
+59b8060 Paper: memory-curve figure and 18.5k curve row
+---
+ M paper/main.tex
+ M paper/sec_ablation.tex
+ M paper/sec_limitations.tex
+ M paper/sec_method.tex
+ M paper/sec_related.tex
+ M paper/sec_setup.tex
+?? experiments/agent_logs/fig_fix.log
+?? experiments/agent_logs/fig_fix_prompt.md
+[0m$ [0mcd /mnt5/home/hadar/projects && grep -rl "fig_memory_curve" --include="*.py" --include="*.ipynb" --include="*.sh" --include="*.md" . 2>/dev/null | head -20; echo "=== tmp ==="; grep -rl "fig_memory_curve" /tmp/opencode 2>/dev/null | head -20
+Command moved to the background (shell ID: sh_25b5cb22c001TK2iUzQ5zxkRA7).
+PID: 2371983
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_25b5cb22c001TK2iUzQ5zxkRA7.out
+
+The command did not finish within its timeout of 120 seconds and was moved to the background. Do not start another copy while it is running.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && git show --stat 59b8060 | head -30; echo ===; git show --stat b96b475 | head -30
+commit 59b8060a6077695a73a4732dd7f6cb4e368f081d
+Author: Hadar Cohen <hal.nls@gmail.com>
+Date:   Wed Dec 9 09:05:27 2026 +0200
+
+    Paper: memory-curve figure and 18.5k curve row
+
+ paper/fig_memory_curve.png | Bin 0 -> 256085 bytes
+ paper/main.pdf             | Bin 270478 -> 395336 bytes
+ paper/main.tex             |   1 +
+ paper/sec_memory.tex       |   9 ++++++++-
+ paper/tab_curve.tex        |   1 +
+ 5 files changed, 10 insertions(+), 1 deletion(-)
+===
+commit b96b47509afe73e9b77ea4dfadddd9119e11d4ed
+Author: Hadar Cohen <hal.nls@gmail.com>
+Date:   Wed Dec 9 13:39:43 2026 +0200
+
+    Paper: overview diagram and w-sensitivity figure (no stubs left)
+
+ paper/fig_overview.png | Bin 0 -> 191735 bytes
+ paper/fig_wsens.png    | Bin 0 -> 174945 bytes
+ paper/main.pdf         | Bin 395336 -> 595334 bytes
+ paper/sec_ablation.tex |   6 ++----
+ paper/sec_method.tex   |   5 +----
+ 5 files changed, 3 insertions(+), 8 deletions(-)
+> build · deepseek-v4.1-flash
+[0m→ [0mRead paper/fig_memory_curve.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead paper/fig_wsens.png 
+[0m→ [0mRead paper/fig_overview.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mls -la /tmp/opencode 2>/dev/null | head -50
+total 69368
+drwxrwxr-x  100 hadar hadar    20480 Dec  9 14:25 .
+drwxrwxrwt 2454 root  root   7921664 Dec  9 17:13 ..
+-rw-rw-r--    1 hadar hadar  3735815 Nov 25 21:34 2402.03885v3.pdf
+-rw-rw-r--    1 hadar hadar   301467 Nov 25 21:34 2402.03885v3.txt
+-rw-rw-r--    1 hadar hadar  2919325 Nov 25 21:34 2403.07815v3.pdf
+-rw-rw-r--    1 hadar hadar   751875 Nov 25 21:35 2403.07815v3.txt
+drwxrwxr-x    4 hadar hadar     4096 Dec  2 05:04 advisor_build
+drwxrwxr-x    2 hadar hadar     4096 Nov 25 05:52 agg_complete
+drwxrwxr-x    2 hadar hadar     4096 Nov 25 05:52 agg_partial
+drwxrwxr-x    2 hadar hadar     4096 Nov 25 06:03 agg_test
+-rw-rw-r--    1 hadar hadar    40671 Nov 25 21:32 a.html
+-rw-rw-r--    1 hadar hadar     1867 Nov 30 22:12 analyze_e2b.py
+drwxrwxr-x    3 hadar hadar     4096 Dec  2 21:17 arxivcheck
+drwxrwxr-x    3 hadar hadar     4096 Dec  2 21:16 arxivpack
+-rw-rw-r--    1 hadar hadar    60380 Dec  2 21:16 arxiv_source_new.tar.gz
+drwxrwxr-x    3 hadar hadar     4096 Dec  2 05:03 arxiv_stage
+drwxrwxr-x    4 hadar hadar     4096 Dec  2 05:04 arxiv_test
+-rw-rw-r--    1 hadar hadar        0 Nov 25 21:32 arx.xml
+-rw-rw-r--    1 hadar hadar     2324 Nov 27 02:57 assemble_h3.py
+drwxrwxr-x    2 hadar hadar     4096 Nov 30 22:27 assets_after
+drwxrwxr-x    2 hadar hadar     4096 Nov 30 22:29 assets_after2
+drwxrwxr-x    2 hadar hadar     4096 Nov 30 22:22 assets_before
+drwxrwxr-x    2 hadar hadar     4096 Nov 27 07:01 assets_check
+drwxrwxr-x    2 hadar hadar     4096 Nov 27 07:03 assets_check2
+drwxrwxr-x    2 hadar hadar     4096 Nov 30 22:29 assets_now
+-rw-rw-r--    1 hadar hadar      492 Dec  2 00:08 asym_probe.py
+-rw-rw-r--    1 hadar hadar      315 Nov 25 21:32 bag.html
+-rw-rw-r--    1 hadar hadar     3531 Nov 25 21:32 bag.xml
+-rw-rw-r--    1 hadar hadar  3688259 Nov 25 21:32 bake.pdf
+-rw-rw-r--    1 hadar hadar   336221 Nov 25 21:32 bake.txt
+-rw-rw-r--    1 hadar hadar     6474 Dec  1 23:00 baseline_check.log
+-rw-rw-r--    1 hadar hadar       11 Dec  1 22:43 baseline_check.pid
+-rw-rw-r--    1 hadar hadar      708 Nov 27 06:35 bench2.py
+-rw-rw-r--    1 hadar hadar      623 Nov 26 14:36 bench3.py
+-rw-rw-r--    1 hadar hadar        0 Nov 26 14:07 bench_eigh.out
+-rw-rw-r--    1 hadar hadar      354 Nov 26 14:07 bench_eigh.py
+-rw-rw-r--    1 hadar hadar      481 Nov 27 06:35 bench_gpu.py
+-rw-rw-r--    1 hadar hadar      961 Dec  2 00:09 block_probe.py
+drwxrwxr-x    3 hadar hadar     4096 Dec  2 04:59 build19
+drwxrwxr-x    2 hadar hadar     4096 Dec  1 22:43 bv_try
+-rw-rw-r--    1 hadar hadar     1369 Nov 30 22:16 check_e2_cfgs.py
+-rw-rw-r--    1 hadar hadar      744 Nov 26 21:21 check_ppv.py
+-rw-rw-r--    1 hadar hadar     3683 Nov 25 21:46 check_prefix_sensitivity.py
+-rw-rw-r--    1 hadar hadar      786 Dec  2 20:33 checksums_after.txt
+-rw-rw-r--    1 hadar hadar      786 Dec  2 20:29 checksums_before.txt
+-rw-rw-r--    1 hadar hadar    28508 Nov 26 18:22 citation_out.log
+-rw-rw-r--    1 hadar hadar     7198 Nov 26 18:17 citation_prompt.txt
+-rw-rw-r--    1 hadar hadar     2121 Dec  1 23:27 cmp_pack.py
+-rw-rw-r--    1 hadar hadar     1145 Dec  2 21:22 compare_m10000.py
+> build · deepseek-v4.1-flash
+[0m$ [0mls -la /tmp/opencode | grep -iE "fig|curve|paper|overview|wsens|mem" | head -40
+-rw-rw-r--    1 hadar hadar    54182 Nov 26 18:58 fig_cd-1.png
+-rw-rw-r--    1 hadar hadar    40562 Nov 26 18:58 fig_cost-1.png
+-rw-rw-r--    1 hadar hadar    40769 Nov 26 18:15 fig_cost2-1.png
+-rw-rw-r--    1 hadar hadar    44753 Nov 26 18:16 fig_cost3-1.png
+-rw-rw-r--    1 hadar hadar    34799 Nov 26 18:58 fig_delta-1.png
+-rw-rw-r--    1 hadar hadar    39538 Dec  8 02:11 paper1.txt
+drwxrwxr-x    2 hadar hadar     4096 Nov 28 05:46 paperassets
+-rw-rw-r--    1 hadar hadar    54056 Nov 26 19:38 paper-assets-r2-out.txt
+drwxrwxr-x    3 hadar hadar     4096 Dec  1 21:47 paperbuild
+drwxrwxr-x    2 hadar hadar     4096 Nov 26 18:22 paperbuild2
+drwxrwxr-x    4 hadar hadar     4096 Dec  2 01:52 paperbuild_r7
+drwxrwxr-x    4 hadar hadar     4096 Dec  2 04:16 paperbuild_r8
+drwxrwxr-x    4 hadar hadar     4096 Dec  2 20:10 paperbuild_r9
+drwxrwxr-x    4 hadar hadar     4096 Dec  2 21:15 paperbuild_r9fix
+drwxrwxr-x    4 hadar hadar     4096 Dec  2 01:22 paper_r5
+drwxrwxr-x    3 hadar hadar     4096 Dec  2 01:40 paper_r6
+drwxrwxr-x    3 hadar hadar     4096 Dec  2 01:43 paper_r6_b2
+drwxrwxr-x    3 hadar hadar     4096 Dec  2 01:47 paper_r6_build
+> build · deepseek-v4.1-flash
+[0m$ [0mls -la /tmp/opencode | grep -iE "dec 9|Dec  9" | head -60
+drwxrwxr-x  100 hadar hadar    20480 Dec  9 14:25 .
+drwxrwxrwt 2454 root  root   7921664 Dec  9 17:13 ..
+-rw-rw-r--    1 hadar hadar     2473 Dec  9 14:24 g0_tests.log
+-rw-rw-r--    1 hadar hadar     1298 Dec  9 09:02 n10_check.txt
+-rw-rw-r--    1 hadar hadar     2354 Dec  9 08:57 n10_gen_main_csv.py
+drwxrwxr-x    2 hadar hadar     4096 Dec  9 14:04 review_e01
+-rw-rw-r--    1 hadar hadar      792 Dec  9 14:49 t9_default.log
+-rw-rw-r--    1 hadar hadar     4817 Dec  9 00:20 t9_report_note.md
+-rw-rw-r--    1 hadar hadar      798 Dec  9 00:15 t9_v7_run.log
+> build · deepseek-v4.1-flash
+[0m$ [0mls -la --time-style=+%m-%d_%H:%M /tmp/opencode | awk '$6 ~ /12-09/ {print}' | sort -k6 | head -60
+-rw-rw-r--    1 hadar hadar      798 12-09_00:15 t9_v7_run.log
+-rw-rw-r--    1 hadar hadar     4817 12-09_00:20 t9_report_note.md
+-rw-rw-r--    1 hadar hadar     2354 12-09_08:57 n10_gen_main_csv.py
+-rw-rw-r--    1 hadar hadar     1298 12-09_09:02 n10_check.txt
+drwxrwxr-x    2 hadar hadar     4096 12-09_14:04 review_e01
+-rw-rw-r--    1 hadar hadar     2473 12-09_14:24 g0_tests.log
+drwxrwxr-x  100 hadar hadar    20480 12-09_14:25 .
+-rw-rw-r--    1 hadar hadar      792 12-09_14:49 t9_default.log
+drwxrwxrwt 2454 root  root   7921664 12-09_17:13 ..
+> build · deepseek-v4.1-flash
+[0m$ [0mcat /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_25b5cb22c001TK2iUzQ5zxkRA7.out 2>/dev/null | head -30
+./minirocket-incremental-learning/experiments/agent_logs/fig_fix_prompt.md
+=== tmp ===
+> build · deepseek-v4.1-flash
+[0m→ [0mRead paper/sec_memory.tex 
+[0m→ [0mRead paper/tab_curve.tex 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && git log --all --diff-filter=D --name-only --pretty=format: | grep -iE "fig|plot" | sort -u | head -20; echo "=== ciccio repo ==="; ls /mnt5/home/hadar/projects/ciccio 2>/dev/null
+=== ciccio repo ===
+ciccio
+LICENSE
+pyproject.toml
+README.md
+results
+scripts
+tests
+uv.lock
+[0m$ [0mgrep -rl "retained state" /tmp/opencode --include="*.py" 2>/dev/null | head; echo ===; grep -rl "retained state" /mnt5/home/hadar/projects/ciccio 2>/dev/null | head
+/tmp/opencode/n6_report_gen.py
+===
+/mnt5/home/hadar/projects/ciccio/ciccio/__pycache__/branch_r.cpython-311.pyc
+/mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+/mnt5/home/hadar/projects/ciccio/scripts/memory.py
+/mnt5/home/hadar/projects/ciccio/README.md
+/mnt5/home/hadar/projects/ciccio/tests/__pycache__/test_solver.cpython-311-pytest-9.2.0.pyc
+/mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+/mnt5/home/hadar/projects/ciccio/tests/test_tables.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,60p pyproject.toml; echo "=== uv python check ==="; timeout 60 uv run python -c "import matplotlib, sys; print(matplotlib.__version__, sys.version.split()[0])" 2>&1 | tail -5
+[project]
+name = "minirocket-incremental-learning"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "aeon>=1.6",
+    "lightgbm>=4.7.0",
+    "numpy>=2.4.6",
+    "pandas>=2.0,<3.1",
+    "pytest>=9.2.0",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+    "xgboost>=3.2.0",
+]
+
+[project.optional-dependencies]
+baseline = [
+    "ipython>=9.19.1",
+    "matplotlib>=3.11.2",
+    "numba>=0.68.1",
+    "psutil>=7.2.2",
+    "pytz>=2026.6",
+    "seaborn>=0.13.2",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "tsai>=0.2.17,<0.3",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv]
+# aeon 1.6 caps numba<0.64; the baseline extra pins numba>=0.68.1 for TSCIL soft-DTW.
+# numba is backward compatible, so override the cap instead of downgrading.
+override-dependencies = ["numba>=0.68.1"]
+=== uv python check ===
+3.11.2 3.11.17
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && file fig_memory_curve.png fig_wsens.png fig_overview.png; python3 -c "
+from PIL import Image
+for f in ['fig_memory_curve.png','fig_wsens.png','fig_overview.png']:
+    im=Image.open(f); print(f, im.size, im.info.get('dpi'))
+" 2>/dev/null || true
+fig_memory_curve.png: PNG image data, 1546 x 875, 16-bit/color RGBA, non-interlaced
+fig_wsens.png:        PNG image data, 1656 x 671, 16-bit/color RGBA, non-interlaced
+fig_overview.png:     PNG image data, 1718 x 515, 16-bit/color RGBA, non-interlaced
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -c . experiments/results.jsonl; grep -m3 -E '"m": *2500|"m":2500' experiments/results.jsonl | cut -c1-400
+1994
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && head -2 experiments/results.jsonl | cut -c1-600; echo ===; grep -E "2500" experiments/results.jsonl | head -3 | cut -c1-400
+{"run_id": "wisdm_F1_s0_dry", "exp_id": "x1_offline", "timestamp": "2026-11-26T04:22:33", "gpu": null, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "feat": "F1", "seed": 0, "d": 420, "n_kernels": {"mini": 500, "multi": null, "hydra_k": 2, "hydra_g": 8}, "threads": 8}, "metrics": {"acc_std": 32.6, "acc_ext": 32.6, "macro_std": 32.386159471716965, "macro_ext": 32.386159471716965, "lambda_std": 31.622776601683793, "lambda_ext": 31.622776601683793}, "duration_sec": 7.49497826397419, "status": "ok", "notes": "dry_run"}
+{"run_id": "wisdm_F2_s0_dry", "exp_id": "x1_offline", "timestamp": "2026-11-26T04:23:59", "gpu": null, "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "feat": "F2", "seed": 0, "d": 1344, "n_kernels": {"mini": 500, "multi": 200, "hydra_k": 2, "hydra_g": 8}, "threads": 8}, "metrics": {"acc_std": 29.099999999999998, "acc_ext": 29.099999999999998, "macro_std": 29.143720659420783, "macro_ext": 29.143720659420783, "lambda_std": 1000.0, "lambda_ext": 1000.0}, "duration_sec": 86.34017659723759, "status": "ok", "notes": "dry_run"}
+===
+{"run_id": "x16_wisdm_fm_b_p1024_k16_r32_base_s0", "exp_id": "x16_rosa", "timestamp": "2026-11-27T00:03:28", "gpu": "GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "features": "F-M", "scaling": "b", "p": 1024, "k": 16, "r": 32, "variant": "base", "seed": 0, "d": 10002, "n_fit": 14542, "a": null, 
+{"run_id": "dailysports_B_o4_s3", "exp_id": "n2", "timestamp": "2026-11-27T04:35:47", "gpu": "cuda:0", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "dailysports", "variant": "B", "order": 4, "seed": 3, "n_kernels": 10000, "p": 64, "K_fixed": 32, "cap": "floor(n_c/10)"}, "metrics": {"final_acc": 98.10185185185185, "avg_inc_acc": 98.31758891828335
+{"run_id": "wisdm_A_o2_s4", "exp_id": "n2", "timestamp": "2026-11-27T04:48:04", "gpu": "cuda:0", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "variant": "A", "order": 2, "seed": 4, "n_kernels": 10000, "p": 64, "K_fixed": 32, "cap": "floor(n_c/10)"}, "metrics": {"final_acc": 59.46953250061338, "avg_inc_acc": 74.399435023188, "forgetting"
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -E '"M": ?2500|"M":2500|"m": ?2500' experiments/results.jsonl | head -3 | cut -c1-500; echo "=== exp ids ==="; grep -oE '"exp_id": "[^"]+"' experiments/results.jsonl | sort | uniq -c | sort -rn | head -20
+=== exp ids ===
+    255 "exp_id": "n1"
+    250 "exp_id": "n2"
+    125 "exp_id": "n7_B"
+    125 "exp_id": "n7_AB"
+    125 "exp_id": "n7_A"
+    125 "exp_id": "n6"
+    125 "exp_id": "n4"
+    125 "exp_id": "n10"
+     82 "exp_id": "x14_nonlinear_heads"
+     68 "exp_id": "x22_freerocket"
+     52 "exp_id": "x10_mrh"
+     47 "exp_id": "x13_novel"
+     45 "exp_id": "x16_rosa"
+     42 "exp_id": "x25_wisdm"
+     40 "exp_id": "x18_clean"
+     38 "exp_id": "x24_combo"
+     37 "exp_id": "x1_offline"
+     32 "exp_id": "x2_probe"
+     28 "exp_id": "x26"
+     27 "exp_id": "x9_gcv"
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep '"exp_id": "n10"' experiments/results.jsonl | python3 -c "
+import sys, json, collections
+rows=[json.loads(l) for l in sys.stdin]
+keys=collections.Counter()
+for r in rows: keys.update(r.get('params',{}).keys())
+print(keys)
+for r in rows[:2]: print(json.dumps(r)[:700])
+"
+Counter({'dataset': 125, 'order': 125, 'seed': 125, 'm': 125, 'n_kernels': 125, 'p_bg': 125, 'solver': 125, 'rule': 125, 'w': 125, 'g_input': 125, 'lambda_guard': 125})
+{"run_id": "dailysports_o0_s0", "exp_id": "n10", "gpu": "cuda:0", "status": "ok", "timestamp": "2026-12-07T19:20:48", "scores": "scores.npz", "models": {"impl": null, "review": null}, "params": {"dataset": "dailysports", "order": 0, "seed": 0, "m": 18500, "n_kernels": 10000, "p_bg": 64, "solver": "primal", "rule": "R3", "w": 0.75, "g_input": "n4", "lambda_guard": "n5b"}, "metrics": {"final_acc": 99.53703703703702, "avg_inc_acc": 99.29567166372722, "forgetting": 0.23148148148148254, "retained_mib": 664.2707099914551, "state_mib": 652.8959312438965}, "duration_sec": 10777.847506601363, "notes": "n10 main (PREREG_N10): N4 rule R3, M=18500, primal, g_input n4, guard n5b, lift regenerated; fused 
+{"run_id": "dailysports_o0_s1", "exp_id": "n10", "gpu": "cuda:0", "status": "ok", "timestamp": "2026-12-07T19:37:45", "scores": "scores.npz", "models": {"impl": null, "review": null}, "params": {"dataset": "dailysports", "order": 0, "seed": 1, "m": 18500, "n_kernels": 10000, "p_bg": 64, "solver": "primal", "rule": "R3", "w": 0.75, "g_input": "n4", "lambda_guard": "n5b"}, "metrics": {"final_acc": 99.39814814814814, "avg_inc_acc": 99.31148956496179, "forgetting": 0.37037037037036985, "retained_mib": 664.2706718444824, "state_mib": 652.8959312438965}, "duration_sec": 9080.174618132412, "notes": "n10 main (PREREG_N10): N4 rule R3, M=18500, primal, g_input n4, guard n5b, lift regenerated; fused w
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json,collections
+ms=collections.defaultdict(set)
+for l in open('experiments/results.jsonl'):
+    try: r=json.loads(l)
+    except: continue
+    p=r.get('params',{})
+    for k in ('m','M'):
+        if k in p: ms[(r['exp_id'])].add(p[k])
+for e,v in ms.items():
+    print(e, len(v), sorted(v)[:12])
+"
+Traceback (most recent call last):
+  File "<string>", line 11, in <module>
+TypeError: '<' not supported between instances of 'NoneType' and 'int'
+x3_wide_lift 4 [800, 20000, 40000, 80000]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json,collections
+ms=collections.defaultdict(list)
+for l in open('experiments/results.jsonl'):
+    try: r=json.loads(l)
+    except: continue
+    p=r.get('params',{})
+    for k in ('m','M'):
+        if k in p: ms[r['exp_id']].append((p[k], r.get('run_id'), r.get('status'), (r.get('metrics') or {}).get('final_acc')))
+for e,v in sorted(ms.items()):
+    vals=sorted({str(x[0]) for x in v})
+    print(e, len(v), vals[:10])
+"
+n10 125 ['18500']
+n3w 25 ['40000']
+x12_gpu 5 ['20000', 'None']
+x13_novel 47 ['160000', '20000', '40000', '80000', 'None']
+x23_l2_incr 20 ['20000', 'None']
+x25_wisdm 42 ['20000', '40000']
+x3_wide_lift 13 ['20000', '40000', '800', '80000']
+x4_grabmyo 16 ['20000', '800', 'None']
+x5_perchannel 8 ['300', 'None']
+x6_incremental 12 ['20000', '800']
+x8_width_curve 12 ['100', '10000', '160000', '200', '20000', '320000', '40000', '80000', 'None']
+x9_gcv 27 ['0', '20000', '800']
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results | head -40; echo ===; find results -maxdepth 2 -iname "*curve*" | head -20
+agg
+n4_det
+n4_posthoc
+n5_tables.json
+n5_tables.md
+raw
+raw_n10
+raw_n2
+raw_n2_dry
+raw_n3w
+raw_n4
+raw_n4_dry
+raw_n5
+raw_n5_abcheck
+raw_n5b
+raw_n5b_cpu
+raw_n5b_ctrl
+raw_n5b_diag
+raw_n5_check
+raw_n5_dry
+raw_n5_e1b
+raw_n5_e2
+raw_n5_pack
+raw_n5_prereg
+raw_n5_rank
+raw_n5_rfix
+raw_n6
+raw_n6_sanity
+raw_n7
+raw_n7_sanity
+raw_n8
+raw_n8_diag
+raw_n8_dry
+raw_n8_smoke
+raw_n9
+raw_n9_smoke
+raw_x1
+raw_x10
+raw_x10b
+raw_x10b_dry
+===
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results | tail -40; echo ===; find results -maxdepth 2 -iname "*mem*" -o -maxdepth 2 -iname "*sweep*" | head -20
+raw_n7
+raw_n7_sanity
+raw_n8
+raw_n8_diag
+raw_n8_dry
+raw_n8_smoke
+raw_n9
+raw_n9_smoke
+raw_x1
+raw_x10
+raw_x10b
+raw_x10b_dry
+raw_x11
+raw_x12
+raw_x13
+raw_x14
+raw_x16
+raw_x17
+raw_x18
+raw_x19
+raw_x19_dry
+raw_x2
+raw_x21
+raw_x21_dry
+raw_x22
+raw_x23
+raw_x24
+raw_x25
+raw_x26
+raw_x26_cpu_o0
+raw_x3
+raw_x4
+raw_x5
+raw_x6
+raw_x7
+raw_x8
+raw_x9
+registry.csv
+x21_feats
+x21_feats_dry
+===
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "71\.05" [90m12 matches[0m
+[0m✱ [0mGrep "90\.25" [90m43 matches[0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json
+d=json.load(open('results/n5_tables.json'))
+print(list(d.keys()))
+c=d.get('curve')
+print(json.dumps(c, indent=1)[:3000])
+"
+['generated_by', 'generated_at', 'prereg', 'metric', 'ci_rule', 'h1_rule', 'h2_rule', 'retained_state_rule', 'unexpected_m_dirs', 'references', 'confirmatory_m15000', 'curve_seed0']
+null
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json
+d=json.load(open('results/n5_tables.json'))
+print(json.dumps(d['curve_seed0'], indent=1)[:4000])
+"
+{
+ "m2500": {
+  "m": 2500,
+  "seed": 0,
+  "orders": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "n_cells_expected": 25,
+  "n_cells_present": 25,
+  "complete": true,
+  "partial": false,
+  "per_dataset": {
+   "har": {
+    "n": 5,
+    "mean": 94.93496306250026,
+    "order_means": {
+     "0": 94.98840146916008,
+     "1": 94.6036287008896,
+     "2": 94.5015829798133,
+     "3": 95.87129163305322,
+     "4": 94.7099105295851
+    }
+   },
+   "uwave": {
+    "n": 5,
+    "mean": 97.71974189799676,
+    "order_means": {
+     "0": 97.84760134313531,
+     "1": 97.51018216091029,
+     "2": 97.65027304104215,
+     "3": 97.73064626049816,
+     "4": 97.86000668439782
+    }
+   },
+   "dailysports": {
+    "n": 5,
+    "mean": 98.99074074074075,
+    "order_means": {
+     "0": 99.12037037037038,
+     "1": 99.07407407407408,
+     "2": 98.88888888888889,
+     "3": 98.7037037037037,
+     "4": 99.16666666666667
+    }
+   },
+   "wisdm": {
+    "n": 5,
+    "mean": 71.0466352458125,
+    "order_means": {
+     "0": 70.36718357585207,
+     "1": 71.32381560836153,
+     "2": 71.51183544215702,
+     "3": 72.39528674541907,
+     "4": 69.63505485727286
+    }
+   },
+   "grabmyo": {
+    "n": 5,
+    "mean": 88.55988897840463,
+    "order_means": {
+     "0": 86.91036046813196,
+     "1": 88.55490800986342,
+     "2": 89.35207966905969,
+     "3": 89.01155376197902,
+     "4": 88.970542982989
+    }
+   }
+  },
+  "five_dataset_mean": {
+   "n_datasets_present": 5,
+   "mean": 90.25039398509098,
+   "sd": 0.33785699127037067,
+   "ci_lo": 89.83088912248911,
+   "ci_hi": 90.66989884769285,
+   "order_means": {
+    "0": 89.84678344532996,
+    "1": 90.21332171081978,
+    "2": 90.3809320041922,
+    "3": 90.74249642093064,
+    "4": 90.06843634418229
+   }
+  },
+  "gaps": [],
+  "anomalies": [],
+  "unexpected_cells": []
+ },
+ "m5000": {
+  "m": 5000,
+  "seed": 0,
+  "orders": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "n_cells_expected": 25,
+  "n_cells_present": 25,
+  "complete": true,
+  "partial": false,
+  "per_dataset": {
+   "har": {
+    "n": 5,
+    "mean": 95.28088970033329,
+    "order_means": {
+     "0": 94.99664353432651,
+     "1": 94.73408150819415,
+     "2": 95.49113810155337,
+     "3": 96.19011410354175,
+     "4": 94.99247125405073
+    }
+   },
+   "uwave": {
+    "n": 5,
+    "mean": 97.80347868595274,
+    "order_means": {
+     "0": 97.95966374323545,
+     "1": 97.67892180818222,
+     "2": 97.98600775279868,
+     "3": 97.6150626376492,
+     "4": 97.77773748789816
+    }
+   },
+   "dailysports": {
+    "n": 5,
+    "mean": 99.23148148148148,
+    "order_means": {
+     "0": 99.21296296296296,
+     "1": 99.35185185185186,
+     "2": 99.30555555555556,
+     "3": 98.93518518518518,
+     "4": 99.35185185185185
+    }
+   },
+   "wisdm": {
+    "n": 5,
+    "mean": 75.20941757434997,
+    "order_means": {
+     "0": 74.51588304460653,
+     "1": 75.68903889501026,
+     "2": 76.16824271518615,
+     "3": 75.6193951557954,
+     "4": 74.05452806115153
+    }
+   },
+   "grabmyo": {
+    "n": 5,
+    "mean": 89.33565104582495,
+    "order_means": {
+     "0": 87.77429152789892,
+     "1": 89.4852014901094,
+     "2": 90.03314300466425,
+     "3": 89.93339260034155,
+     "4": 89.4522266061106
+    }
+   }
+  },
+  "five_dataset_mean": {
+   "n_datasets_present": 5,
+   "mean": 91.3721836975885,
+   "sd": 0.37216121644830263,
+   "ci_lo": 90.91008451359693,
+   "ci_hi": 91.83428288158007,
+   "order_means": {
+    "0": 90.89188896260609,
+    "1": 91.38781911066958,
+    "2": 91.7968174259516,
+    "3": 91.65862993650262,
+    "4": 91.12576305221258
+   }
+  },
+  "gaps": [],
+  "anomalies": [],
+  "unexpected_cells": []
+ },
+ "m10000": {
+  "m": 10000,
+  "seed": 0,
+  "orders": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "n_cells_expected": 25,
+  "n_cells_present": 25,
+  "complete": true,
+  "partial": false,
+  "per_dataset": {
+   "har": {
+    "n": 5,
+    "mean": 95.69212817867984,
+    "order_means": {
+     "0": 95.21738017541382,
+     "1": 95.3444686625819,
+     "2": 95.33201562808779,
+     "3": 96.95942269348832,
+     "4": 95.60735373382731
+    }
+   },
+   "uwave": {
+    "
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json
+d=json.load(open('results/n5_tables.json'))
+for k,v in d['curve_seed0'].items():
+    print(k, 'm=',v['m'], 'present',v['n_cells_present'],'/',v['n_cells_expected'],'partial',v['partial'],'mean',round(v['five_dataset_mean']['mean'],3), {ds:round(p['mean'],2) for ds,p in v['per_dataset'].items()})
+print('generated', d['generated_at'])
+"
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+  File "<string>", line 5, in <dictcomp>
+TypeError: type NoneType doesn't define __round__ method
+m2500 m= 2500 present 25 / 25 partial False mean 90.25 {'har': 94.93, 'uwave': 97.72, 'dailysports': 98.99, 'wisdm': 71.05, 'grabmyo': 88.56}
+m5000 m= 5000 present 25 / 25 partial False mean 91.372 {'har': 95.28, 'uwave': 97.8, 'dailysports': 99.23, 'wisdm': 75.21, 'grabmyo': 89.34}
+m10000 m= 10000 present 25 / 25 partial False mean 92.348 {'har': 95.69, 'uwave': 97.9, 'dailysports': 99.4, 'wisdm': 78.83, 'grabmyo': 89.92}
+m15000 m= 15000 present 25 / 25 partial False mean 92.884 {'har': 95.72, 'uwave': 97.92, 'dailysports': 99.51, 'wisdm': 80.97, 'grabmyo': 90.3}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/raw_n5; echo ===; ls results/raw_n5/m20000 2>/dev/null | head; echo ===; ls results/raw_n10
+e1
+e1_m10000
+e1_m10000_dual
+e1_m10000_primal
+e1_smoke
+e1_smoke_dual
+e1_smoke_primal
+===
+===
+jobs_n10_confirm.json
+jobs_n10_pilot.json
+m18500
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && find results -maxdepth 3 -type d \( -name "m2500" -o -name "m5000" -o -name "m20000" -o -name "m15000" -o -name "m18500" \) | sort
+results/raw_n10/m18500
+results/raw_n5b_cpu/m15000
+results/raw_n5b_ctrl/m15000
+results/raw_n5b/m15000
+results/raw_n5_prereg/m15000
+results/raw_n5_prereg/m20000
+results/raw_n5_prereg/m2500
+results/raw_n5_prereg/m5000
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && for d in results/raw_n5_prereg/m2500 results/raw_n5_prereg/m5000 results/raw_n5_prereg/m20000 results/raw_n5b/m15000 results/raw_n10/m18500; do echo "$d $(ls $d | wc -l)"; done; echo ===; find results -maxdepth 2 -type d -name "m10000"
+results/raw_n5_prereg/m2500 25
+results/raw_n5_prereg/m5000 25
+results/raw_n5_prereg/m20000 25
+results/raw_n5b/m15000 3
+results/raw_n10/m18500 125
+===
+results/raw_n5_prereg/m10000
+results/raw_n5b/m10000
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls results/raw_n5_prereg/m2500 | head -3; python3 -c "
+import json,glob,os
+f=sorted(glob.glob('results/raw_n5_prereg/m2500/*_s0/metrics.json'))[0]
+print(f)
+d=json.load(open(f))
+print(list(d.keys())[:20])
+for k in ('final_acc','A_T','retained_mib','status'):
+    print(k, d.get(k))
+"
+dailysports_o0_s0
+dailysports_o1_s0
+dailysports_o2_s0
+results/raw_n5_prereg/m2500/dailysports_o0_s0/metrics.json
+['run_id', 'exp_id', 'dataset', 'order', 'seed', 'dry', 'status', 'device', 'device_requested', 'cpu_fallback', 'm', 'solver', 'rule', 'w', 'g_input', 'git_hash', 'git_dirty', 'timestamp', 'n_kernels', 'p_bg']
+final_acc None
+A_T None
+retained_mib None
+status ok
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json
+d=json.load(open('results/raw_n5_prereg/m2500/dailysports_o0_s0/metrics.json'))
+for k,v in d.items():
+    s=str(v)
+    if len(s)<120: print(k,'=',s)
+"
+run_id = dailysports_o0_s0
+exp_id = n5
+dataset = dailysports
+order = 0
+seed = 0
+dry = False
+status = ok
+device = cuda:0
+device_requested = cuda:0
+cpu_fallback = False
+m = 2500
+solver = primal
+rule = R3
+w = 0.75
+g_input = n4
+git_hash = a01b21ff4ac100cca34a616454de2eb8106abd53
+git_dirty = True
+timestamp = 2026-12-04T19:25:21
+n_kernels = 10000
+p_bg = 64
+feature = F2
+d_raw = 21387
+n_classes = 18
+n_tasks = 9
+class_order = [11, 3, 17, 10, 13, 14, 0, 2, 16, 7, 1, 9, 8, 4, 12, 5, 6, 15]
+tasks = [[11, 3], [17, 10], [13, 14], [0, 2], [16, 7], [1, 9], [8, 4], [12, 5], [6, 15]]
+n_test = 2160
+n_fit = 5184
+n_task0_fit = 576
+tau = 0.499996071549625
+lambdas = [1.0, 10.0, 56.23413251903491, 56.23413251903491, 56.23413251903491, 100.0, 100.0, 100.0, 177.82794100389228]
+state_mib = 11.935237884521484
+state_mib_dense = 23.86093521118164
+peak_rss_mib = 4990.1796875
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json
+d=json.load(open('results/raw_n5_prereg/m2500/dailysports_o0_s0/metrics.json'))
+print([k for k in d if len(str(d[k]))>=120])
+print(json.dumps({k:d[k] for k in ('final_acc','final_accuracy','A_T','mem_mib','retained_mib','state_mib') if k in d}, indent=1))
+"
+['gcv_diags', 'rules', 'branches', 'memory', 'time_sec']
+{
+ "state_mib": 11.935237884521484
+}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json
+d=json.load(open('results/raw_n5_prereg/m2500/dailysports_o0_s0/metrics.json'))
+print(json.dumps(d['branches'],indent=1)[:800])
+print(json.dumps(d['rules'],indent=1)[:600])
+print(json.dumps(d['memory'],indent=1)[:400])
+"
+{
+ "B-G": {
+  "branch": "B-G",
+  "g_input": "n4",
+  "retained_mib": 8.296051025390625,
+  "d_raw": 1176,
+  "n_kernels": 10000,
+  "n_ch": null,
+  "K_mean": 28.0,
+  "n_fit": 5184,
+  "n_tst": 2160,
+  "time_feat_sec": 12.081355068832636,
+  "time_head_sec": 41.86005333811045,
+  "time_sec": 55.40164580196142
+ },
+ "B-R": {
+  "branch": "B-R",
+  "solver": "primal",
+  "m": 2500,
+  "retained_mib": 12.27883529663086,
+  "state_bytes": 12875292,
+  "gram_storage": "packed_upper_fp32",
+  "d_raw": 21387,
+  "tau": 0.499996071549625,
+  "lambdas": [
+   1.0,
+   10.0,
+   56.23413251903491,
+   56.23413251903491,
+   56.23413251903491,
+   100.0,
+   100.0,
+   100.0,
+   177.82794100389228
+  ],
+  "rss0_modes": [
+   "zero-identity",
+   "zero-identity",
+   "zero-identity",
+   "zero-identity",
+   "x9-stable",
+   "x9-stab
+{
+ "R3": {
+  "final_acc": 99.12037037037038,
+  "avg_inc_acc": 99.17866328630217,
+  "forgetting": 0.5092592592592587,
+  "per_task_final": [
+   99.16666666666667,
+   99.58333333333333,
+   100.0,
+   100.0,
+   95.83333333333334,
+   99.58333333333333,
+   100.0,
+   100.0,
+   97.91666666666666
+  ],
+  "acc_matrix": [
+   [
+    97.5,
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN
+   ],
+   [
+    96.66666666666667,
+    100.0,
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN
+   ],
+   [
+    96.66666666666667,
+    100.0,
+    100.0,
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    
+{
+ "solver": "primal",
+ "gram_storage": "packed_upper_fp32",
+ "mib_G": 11.935237884521484,
+ "mib_C": 0.3434600830078125,
+ "mib_standardizer": 0.3263397216796875,
+ "mib_minirocket": 0.20905303955078125,
+ "mib_labels_counts": 0.0026092529296875,
+ "mib_state_R": 12.816699981689453,
+ "mib_state_R_complete": true,
+ "standardizer_source": "measured",
+ "minirocket_source": "measured (fitted Params)",
+ "m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 -c "
+import json
+d=json.load(open('results/raw_n5_prereg/m2500/dailysports_o0_s0/metrics.json'))
+m=d['memory']
+for k,v in m.items():
+    if len(str(v))<120: print(k,'=',v)
+"
+solver = primal
+gram_storage = packed_upper_fp32
+mib_G = 11.935237884521484
+mib_C = 0.3434600830078125
+mib_standardizer = 0.3263397216796875
+mib_minirocket = 0.20905303955078125
+mib_labels_counts = 0.0026092529296875
+mib_state_R = 12.816699981689453
+mib_state_R_complete = True
+standardizer_source = measured
+minirocket_source = measured (fitted Params)
+mib_lift_weights = 203.9623260498047
+mib_G_branch = 8.296051025390625
+mib_total_state = 21.112751007080078
+mib_total_deployment = 225.07507705688477
+mib_rows_retained = 0.0
+state_mib = 11.935237884521484
+state_mib_dense = 23.86093521118164
+mib_G_dense = 23.86093521118164
+d = 2501
+n_classes = 18
+d_raw = 21387
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+import json, glob, os, statistics
+DS=['har','uwave','dailysports','wisdm','grabmyo']
+def cell(d):
+    j=json.load(open(os.path.join(d,'metrics.json')))
+    return j['rules']['R3']['final_acc'], j['memory']['mib_total_state']
+sets={'2500':'results/raw_n5_prereg/m2500','5000':'results/raw_n5_prereg/m5000','10000':'results/raw_n5_prereg/m10000','15000':'results/raw_n5_prereg/m15000','18500':'results/raw_n10/m18500','20000':'results/raw_n5_prereg/m20000'}
+for name,root in sets.items():
+    acc={ds:[] for ds in DS}; mem=[]
+    for ds in DS:
+        for o in range(5):
+            p=os.path.join(root,f'{ds}_o{o}_s0')
+            if os.path.isdir(p):
+                a,m=cell(p); acc[ds].append(a); mem.append(m)
+    means={ds:statistics.mean(v) for ds,v in acc.items() if v}
+    print(name, len(mem), {ds:round(v,2) for ds,v in means.items()}, 'mean', round(statistics.mean(means.values()),2), 'mib', round(statistics.mean(mem),1) if mem else None)
+EOF
+2500 25 {'har': 94.93, 'uwave': 97.72, 'dailysports': 98.99, 'wisdm': 71.05, 'grabmyo': 88.56} mean 90.25 mib 18.9
+5000 25 {'har': 95.28, 'uwave': 97.8, 'dailysports': 99.23, 'wisdm': 75.21, 'grabmyo': 89.34} mean 91.37 mib 55.0
+10000 25 {'har': 95.69, 'uwave': 97.9, 'dailysports': 99.4, 'wisdm': 78.83, 'grabmyo': 89.92} mean 92.35 mib 198.6
+15000 25 {'har': 95.72, 'uwave': 97.92, 'dailysports': 99.51, 'wisdm': 80.97, 'grabmyo': 90.3} mean 92.88 mib 437.5
+18500 25 {'har': 95.73, 'uwave': 97.94, 'dailysports': 99.48, 'wisdm': 82.0, 'grabmyo': 90.52} mean 93.13 mib 661.5
+20000 25 {'har': 95.67, 'uwave': 97.93, 'dailysports': 99.45, 'wisdm': 82.23, 'grabmyo': 90.53} mean 93.16 mib 771.8
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n 1,60p results/n5_tables.md; echo ===; grep -n "mib\|MiB\|mib_total_state\|retained" scripts/n5_tables.py | head -40
+# N5 tables: M = 15000 confirmatory + seed-0 memory curve
+
+Generated by `scripts/n5_tables.py` from `results/raw_n5_prereg/m<M>/<cell>/metrics.json` (read-only); the M = 40000
+curve row uses the N4 R3 records (`results/raw_n4/*/metrics.json`). Rules: `PREREG_N5.md` (R3 fused,
+w = 0.75 fixed, g-input n4, primal packed-Gram solver). TRACE / TS-ACL references from
+`scripts/reference_numbers.py`; nothing here is estimated.
+
+## Confirmatory arm M = 15000 - 125/125 valid runs, 0 gaps, 0 anomalies
+
+A_T (%) mean +- SD over the 25 runs per dataset; 95% CI = t(df = 4) over the five order-level
+means; 5-dataset mean = per-order mean over the five datasets, SD/CI over those five values.
+
+| dataset | A_T mean +- SD | 95% CI | TRACE | H2 verdict | avg inc | forgetting | wall h | retained MiB |
+|---|---|---|---|---|---|---|---|---|
+| HAR | 95.77 +- 0.58 | [95.11, 96.44] | 90.06 | WIN | 95.50 | 1.25 | 0.9 | 433.8 |
+| UWave | 97.86 +- 0.18 | [97.75, 97.97] | 93.22 | WIN | 98.49 | 0.61 | 3.1 | 432.1 |
+| DailySports | 99.47 +- 0.10 | [99.39, 99.55] | 98.52 | WIN | 99.30 | 0.24 | 2.6 | 440.1 |
+| WISDM | 75.61 +- 13.46 | [61.90, 89.33] | 80.02 | TIE | 86.45 | 10.94 | 2.1 | 441.4 |
+| GrabMyo | 90.30 +- 0.73 | [89.38, 91.23] | 82.46 | WIN | 94.21 | 3.60 | 3.1 | 440.0 |
+| 5-dataset mean | 91.80 +- 2.36 | [88.87, 94.74] | 88.85 | WIN | 94.79 | 3.33 | 2.4 | 437.5 |
+
+### Retained state (mean MiB per dataset)
+
+branch R = packed upper-triangle fp32 Gram + C + counts + standardizer + MiniRocket params;
+lift weights are the fixed data-free draw and are excluded from the retained state.
+
+| dataset | branch R MiB | branch G MiB | total retained MiB | lift weights MiB (data-free) |
+|---|---|---|---|---|
+| HAR | 430.5 | 3.4 | 433.8 | 1150.6 |
+| UWave | 430.7 | 1.4 | 432.1 | 1145.7 |
+| DailySports | 431.8 | 8.3 | 440.1 | 1223.8 |
+| WISDM | 431.9 | 9.5 | 441.4 | 1145.7 |
+| GrabMyo | 431.6 | 8.4 | 440.0 | 1180.0 |
+| 5-dataset mean | 431.3 | 6.2 | 437.5 | 1169.2 |
+
+**H1 (primary):** 5-dataset mean 91.80 [88.87, 94.74] vs TS-ACL 84.61 (~525 MiB); mean retained state
+437.5 MiB (budget 525) -> **WIN**.
+
+## Exploratory memory curve - seed 0 only, orders 0-4 (disclosed, no verdicts)
+
+| M | n | HAR | UWave | DailySports | WISDM | GrabMyo | 5-dataset mean |
+|---|---|---|---|---|---|---|---|---|
+| 2500 | 25 | 94.93 | 97.72 | 98.99 | 71.05 | 88.56 | 90.25 |
+| 5000 | 25 | 95.28 | 97.80 | 99.23 | 75.21 | 89.34 | 91.37 |
+| 10000 | 25 | 95.69 | 97.90 | 99.40 | 78.83 | 89.92 | 92.35 |
+| 15000 (seed-0-only row; confirmatory = 125-run table) | 25 | 95.72 | 97.92 | 99.51 | 80.97 | 90.30 | 92.88 |
+| 20000 (partial, sweep running) | 6/25 | -- | -- | -- | 81.73 (n=1) | 90.53 | 89.79 (2/5 ds) |
+| 40000 (N4 R3 records, results/raw_n4) | 25 | 95.88 | 97.94 | 99.49 | 83.39 | 90.89 | 93.52 |
+
+Notes: WISDM H2 TIE: order-level means (o0-o4) 55.87 / 81.16 / 80.42 / 80.55 / 80.07: H2 mean margin: CI low 88.87 vs TRACE 88.85 (+0.02)
+===
+18:H1 (primary): 5-dataset mean vs TS-ACL 84.61 plus mean retained state
+19:(``rules.R3.retained_mib`` = branch R + branch G; data-free lift weights
+20:excluded) <= 525 MiB -> WIN if the CI lower bound > 84.61 (and the memory
+114:        "retained_mib": _finite(rules.get("retained_mib")),
+115:        "mib_state_R": _finite(mem.get("mib_state_R",
+116:                                       (br.get("B-R") or {}).get("retained_mib"))),
+117:        "mib_branch_G": _finite(mem.get("mib_G_branch",
+118:                                        (br.get("B-G") or {}).get("retained_mib"))),
+119:        "mib_lift_weights": _finite(mem.get("mib_lift_weights")),
+166:        "mib_total_mean": mean_or_none([r["retained_mib"] for r in rows]),
+167:        "mib_state_R_mean": mean_or_none([r["mib_state_R"] for r in rows]),
+168:        "mib_branch_G_mean": mean_or_none([r["mib_branch_G"] for r in rows]),
+169:        "mib_lift_weights_mean": mean_or_none([r["mib_lift_weights"] for r in rows]),
+195:        "mib_total_mean": agg("mib_total_mean"),
+196:        "mib_state_R_mean": agg("mib_state_R_mean"),
+197:        "mib_branch_G_mean": agg("mib_branch_G_mean"),
+198:        "mib_lift_weights_mean": agg("mib_lift_weights_mean"),
+202:def h1_verdict(lo: float, hi: float, mean_mib) -> str:
+203:    """PREREG_N5 H1: WIN needs CI low > 84.61 AND mean retained state <= 525 MiB."""
+204:    if lo > ref.TS_ACL_MEAN and mean_mib is not None and mean_mib <= MIB_BUDGET_H1:
+300:        "forgetting | wall h | retained MiB |",
+313:            f"{fmt(s['mib_total_mean'], 1)} |")
+320:        f"{fmt(five['mib_total_mean'], 1)} |")
+323:        "### Retained state (mean MiB per dataset)",
+328:        "retained state.",
+330:        "| dataset | branch R MiB | branch G MiB | total retained MiB | "
+331:        "lift weights MiB (data-free) |",
+339:            f"| {LABELS.get(ds, ds)} | {fmt(s['mib_state_R_mean'], 1)} | "
+340:            f"{fmt(s['mib_branch_G_mean'], 1)} | {fmt(s['mib_total_mean'], 1)} | "
+341:            f"{fmt(s['mib_lift_weights_mean'], 1)} |")
+343:        f"| {MEAN_ROW} | {fmt(five['mib_state_R_mean'], 1)} | "
+344:        f"{fmt(five['mib_branch_G_mean'], 1)} | {fmt(five['mib_total_mean'], 1)} | "
+345:        f"{fmt(five['mib_lift_weights_mean'], 1)} |")
+351:        f"(~525 MiB); mean retained state",
+352:        f"{fmt(h1['mean_retained_mib'], 1)} MiB (budget {MIB_BUDGET_H1:.0f}) -> "
+425:        "| dataset | A_T mean | 95% CI | TRACE | verdict | retained MiB |",
+435:            f"{h2[ds]['verdict']} | {fmt(s['mib_total_mean'], 1)} |")
+439:        f"{h2_mean['verdict']} | {fmt(five['mib_total_mean'], 1)} |")
+444:         f"mean retained state {fmt(h1['mean_retained_mib'], 1)} MiB "
+527:          "target_note": "TS-ACL 5-dataset mean, ~525 MiB",
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && python3 - <<'EOF'
+import json, os, statistics
+DS=['har','uwave','dailysports','wisdm','grabmyo']
+sets={'2500':'results/raw_n5_prereg/m2500','5000':'results/raw_n5_prereg/m5000','10000':'results/raw_n5_prereg/m10000','15000':'results/raw_n5_prereg/m15000','18500':'results/raw_n10/m18500','20000':'results/raw_n5_prereg/m20000'}
+for name,root in sets.items():
+    mem=[]
+    for ds in DS:
+        for o in range(5):
+            p=os.path.join(root,f'{ds}_o{o}_s0')
+            if os.path.isdir(p):
+                j=json.load(open(os.path.join(p,'metrics.json')))
+                mem.append(j['rules']['R3']['retained_mib'])
+    print(name, round(statistics.mean(mem),1), round(max(mem),1))
+EOF
+2500 18.9 22.4
+5000 55.0 58.5
+10000 198.6 202.2
+15000 437.5 441.4
+18500 661.5 665.5
+20000 771.8 775.9
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -nE "TRACE|trace" scripts/reference_numbers.py | head -30
+4:(TRACE, arXiv 2610.35727v1, Table 2) and are labelled "reported in [TRACE]" in the
+14:# Final test accuracy after all tasks, mean over 5 orders x 5 seeds (TRACE Table 2).
+15:TRACE_FINAL = {
+22:TRACE_FINAL_SD = {
+29:TRACE_MEAN = 88.85
+31:# TRACE with a random CNN backbone (N = 0 pretraining), Table 2.  Informational
+33:TRACE_N0_FINAL = {
+40:TRACE_N0_MEAN = round(sum(TRACE_N0_FINAL.values()) / len(TRACE_N0_FINAL), 2)
+42:# Retained memory, MiB (TRACE Table 2 / Figure 1).
+43:TRACE_MEMORY_MIB = {
+50:TRACE_MEMORY_MEAN = 9.17
+72:# PREREG.md section 5 thresholds (TRACE mean = STRONG GO, TS-ACL mean = GO).
+73:STRONG_GO_MEAN = TRACE_MEAN
+79:        "trace_final": TRACE_FINAL,
+80:        "trace_final_sd": TRACE_FINAL_SD,
+81:        "trace_mean": TRACE_MEAN,
+82:        "trace_n0_final": TRACE_N0_FINAL,
+83:        "trace_n0_mean": TRACE_N0_MEAN,
+84:        "trace_memory_mib": TRACE_MEMORY_MIB,
+85:        "trace_memory_mean": TRACE_MEMORY_MEAN,
+> build · deepseek-v4.1-flash
+[0m→ [0mRead scripts/reference_numbers.py [90m[limit=55][0m
+> build · deepseek-v4.1-flash
+No generator script exists anywhere (the PNGs were produced ad-hoc), so I'll create a provenance-backed one that reads the raw run metrics.
+[0m← [0mWrite scripts/make_fig_memory_curve.py
+Created file successfully: scripts/make_fig_memory_curve.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 120 uv run python scripts/make_fig_memory_curve.py --check
+M=  2500  MiB=  22.4  HAR=94.93  UWave=97.72  DailySports=98.99  WISDM=71.05  GrabMyo=88.56  mean=90.25
+M=  5000  MiB=  58.5  HAR=95.28  UWave=97.80  DailySports=99.23  WISDM=75.21  GrabMyo=89.34  mean=91.37
+M= 10000  MiB= 202.2  HAR=95.69  UWave=97.90  DailySports=99.40  WISDM=78.83  GrabMyo=89.92  mean=92.35
+M= 15000  MiB= 441.4  HAR=95.72  UWave=97.92  DailySports=99.51  WISDM=80.97  GrabMyo=90.30  mean=92.88
+M= 18500  MiB= 665.5  HAR=95.73  UWave=97.94  DailySports=99.48  WISDM=82.00  GrabMyo=90.52  mean=93.13
+M= 20000  MiB= 775.9  HAR=95.67  UWave=97.93  DailySports=99.45  WISDM=82.23  GrabMyo=90.53  mean=93.16
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 180 uv run python scripts/make_fig_memory_curve.py && file paper/fig_memory_curve.png && ls -l paper/fig_memory_curve.png
+M=  2500  MiB=  22.4  HAR=94.93  UWave=97.72  DailySports=98.99  WISDM=71.05  GrabMyo=88.56  mean=90.25
+M=  5000  MiB=  58.5  HAR=95.28  UWave=97.80  DailySports=99.23  WISDM=75.21  GrabMyo=89.34  mean=91.37
+M= 10000  MiB= 202.2  HAR=95.69  UWave=97.90  DailySports=99.40  WISDM=78.83  GrabMyo=89.92  mean=92.35
+M= 15000  MiB= 441.4  HAR=95.72  UWave=97.92  DailySports=99.51  WISDM=80.97  GrabMyo=90.30  mean=92.88
+M= 18500  MiB= 665.5  HAR=95.73  UWave=97.94  DailySports=99.48  WISDM=82.00  GrabMyo=90.52  mean=93.13
+M= 20000  MiB= 775.9  HAR=95.67  UWave=97.93  DailySports=99.45  WISDM=82.23  GrabMyo=90.53  mean=93.16
+wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/fig_memory_curve.png
+paper/fig_memory_curve.png: PNG image data, 1548 x 876, 8-bit/color RGBA, non-interlaced
+-rw-rw-r-- 1 hadar hadar 149496 Dec  9 17:17 paper/fig_memory_curve.png
+> build · deepseek-v4.1-flash
+[0m→ [0mRead paper/fig_memory_curve.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/make_fig_memory_curve.py
+Index: scripts/make_fig_memory_curve.py
+===================================================================
+--- scripts/make_fig_memory_curve.py
++++ scripts/make_fig_memory_curve.py
+@@ -138,9 +138,9 @@
+ 
+         # value annotations: smallest M and the main configuration
+         ax.annotate(
+             f"{ys[0]:.2f}", (mib[0], ys[0]), textcoords="offset points",
+-            xytext=(0, -14), ha="center", fontsize=9.2, color=LINE,
++            xytext=(4, -14), ha="left", fontsize=9.2, color=LINE,
+         )
+         ax.annotate(
+             f"{ys[i_main]:.2f}", (mib[i_main], ys[i_main]),
+             textcoords="offset points", xytext=(0, 9), ha="right",
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 180 uv run python scripts/make_fig_memory_curve.py 2>&1 | tail -2
+M= 20000  MiB= 775.9  HAR=95.67  UWave=97.93  DailySports=99.45  WISDM=82.23  GrabMyo=90.53  mean=93.16
+wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/fig_memory_curve.png
+> build · deepseek-v4.1-flash
+[0m→ [0mRead paper/fig_memory_curve.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/make_fig_memory_curve.py
+Index: scripts/make_fig_memory_curve.py
+===================================================================
+--- scripts/make_fig_memory_curve.py
++++ scripts/make_fig_memory_curve.py
+@@ -149,9 +149,9 @@
+ 
+         lo = min(min(ys), trace)
+         hi = max(ys)
+         pad = (hi - lo) * 0.10
+-        ax.set_ylim(lo - pad, hi + pad * 0.9)
++        ax.set_ylim(lo - pad * 1.6, hi + pad * 0.9)
+         ax.set_xlim(13, 1150)
+ 
+         ax.xaxis.set_major_locator(FixedLocator([10, 30, 100, 300, 1000]))
+         ax.xaxis.set_major_formatter(matplotlib.ticker.ScalarFormatter())
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && timeout 180 uv run python scripts/make_fig_memory_curve.py 2>&1 | tail -1
+wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/fig_memory_curve.png
+> build · deepseek-v4.1-flash
+[0m→ [0mRead paper/fig_memory_curve.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && which pdflatex bibtex; pdflatex --version | head -1
+/usr/bin/pdflatex
+/usr/bin/bibtex
+pdfTeX 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && (pdflatex -interaction=nonstopmode -halt-on-error main.tex > /tmp/opencode/figfix_build1.log 2>&1; echo "pass1=$?") && (bibtex main > /tmp/opencode/figfix_bib.log 2>&1; echo "bibtex=$?") && (pdflatex -interaction=nonstopmode -halt-on-error main.tex > /tmp/opencode/figfix_build2.log 2>&1; echo "pass2=$?") && (pdflatex -interaction=nonstopmode -halt-on-error main.tex > /tmp/opencode/figfix_build3.log 2>&1; echo "pass3=$?")
+pass1=0
+bibtex=0
+pass2=0
+pass3=0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && echo "--- undefined ---"; grep -nE "undefined|Undefined|multiply defined" main.log | head -20; echo "--- warnings ---"; grep -nE "Warning" main.log | head -30; echo "--- pages ---"; grep -oE "Output written on main.pdf \(([0-9]+) pages" main.log; echo "--- bibtex ---"; grep -nE "Warning|error" main.blg | head -10
+--- undefined ---
+--- warnings ---
+--- pages ---
+Output written on main.pdf (13 pages
+--- bibtex ---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && tail -20 main.log; echo "=== overfull ==="; grep -cE "Overfull|Underfull" main.log; echo "=== refs ==="; grep -cE "\\\\citation|\\\\ref" main.aux 2>/dev/null; grep -n "LaTeX Warning" main.log | head
+c/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsf
+onts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm
+/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.
+pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></u
+sr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr17.pfb></usr/shar
+e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texliv
+e/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texm
+f-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/share/texlive/texmf-dist/
+fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/t
+ype1/public/amsfonts/cm/cmti10.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
+ublic/amsfonts/cm/cmtt10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/
+amsfonts/symbols/msbm10.pfb></home/hadar/texmf/fonts/type1/public/cm-super/sfrm
+1095.pfb>
+Output written on main.pdf (13 pages, 575292 bytes).
+PDF statistics:
+ 140 PDF objects out of 1000 (max. 8388607)
+ 84 compressed objects within 1 object stream
+ 0 named destinations out of 1000 (max. 500000)
+ 16 words of extra memory for PDF output out of 10000 (max. 10000000)
+
+=== overfull ===
+0
+=== refs ===
+30
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && (command -v pdftotext >/dev/null && pdftotext main.pdf - | grep -nE "\?\?|\[NEEDS INPUT\]" | head; echo "check_done"); grep -nE "A_T" main.log | head -3; git status --short ..
+check_done
+ M fig_memory_curve.png
+ M main.pdf
+ M main.tex
+ M sec_ablation.tex
+ M sec_limitations.tex
+ M sec_method.tex
+ M sec_related.tex
+ M sec_setup.tex
+?? ../experiments/agent_logs/fig_fix.log
+?? ../experiments/agent_logs/fig_fix_prompt.md
+?? ../scripts/make_fig_memory_curve.py
+> build · deepseek-v4.1-flash
+**Task 1**
+- Script: no generator existed anywhere in the repo (or `/mnt5`, `/tmp/opencode`) — the three PNGs were made ad-hoc, unversioned. Created `scripts/make_fig_memory_curve.py` (232 lines), which reads only `results/raw_n5_prereg/m*/<ds>_o<order>_s0/metrics.json` and `results/raw_n10/m18500/…` (read-only) and reproduces the figure.
+- Title now uses mathtext: `r"CICCIO: final $A_T$ vs retained state (lift width M = 2.5k to 20k)"`; no plain-text `A_T` remains in any axis/title text.
+- Plotted numbers verified identical to `paper/tab_curve.tex` (2500→90.25 … 20000→93.16; MiB 22/58/202/441/665/776 as worst-case-dataset retained state).
+- Regenerated: `paper/fig_memory_curve.png` only. `fig_wsens.png` and `fig_overview.png` have no generators and contain no `A_T` text → untouched.
+
+**Task 2** (`paper/`: pdflatex → bibtex → pdflatex ×2)
+- All four passes exited 0; BibTeX clean (0 warnings).
+- LaTeX warnings/errors: none (0 undefined references, 0 undefined citations, 0 overfull/underfull boxes, no `??` in output).
+- `paper/main.pdf`: 13 pages, 575 KB.
+
+Note: the modified `paper/*.tex` files in `git status` were already dirty before I started (user work); I did not touch them. Changes are staged nowhere; new script is untracked.

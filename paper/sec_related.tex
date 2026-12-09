@@ -30,6 +30,8 @@ transforms. These methods are used with an offline linear classifier. We use Min
 statistics (biases, standardisation) fixed on the first task.
 
 \paragraph{Random features.}
-Random Fourier features \citep{rahimi2007random} approximate shift-invariant kernels. A ReLU layer with Gaussian weights approximates the
-arc-cosine kernel \citep{cho2009kernel}. A ridge head on such a lift therefore approximates kernel ridge regression. We use this
-view to motivate the ridge branch, and use generalised cross-validation \citep{craven1979smoothing} to choose the regularisation.
+A ridge head on the features alone is linear. Kernel ridge regression gives a nonlinear head, but it needs an $n\times n$ kernel matrix over the
+training samples, which cannot be kept without storing exemplars. A random ReLU layer with Gaussian weights is an explicit finite-dimensional
+feature map of the arc-cosine kernel \citep{cho2009kernel}. Ridge regression on this lift approximates kernel ridge regression, and its
+state is an $M\times M$ Gram matrix whose size does not grow with the number of samples and which can be updated one task at a time.
+We use this to obtain a nonlinear, exemplar-free ridge head, and use generalised cross-validation \citep{craven1979smoothing} to choose the regularisation.
