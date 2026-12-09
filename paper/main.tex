@@ -1,12 +1,14 @@
-\documentclass[11pt]{article}
+\documentclass{article}
 
-\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+% arXiv preprint version. For the blind ICML submission use \usepackage{icml2027};
+% for camera-ready use \usepackage[accepted]{icml2027}.
+\usepackage[preprint]{icml2027}
 \usepackage{amsmath,amssymb}
 \usepackage{amsthm}
-\usepackage{booktabs}
-\usepackage[numbers,sort&compress]{natbib}
-\IfFileExists{pdftexcmds.sty}{\usepackage[hidelinks]{hyperref}}{}
-\usepackage{graphicx}
 
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\NI}[1]{\textbf{[NEEDS INPUT: #1]}}
@@ -15,13 +17,25 @@
 % CICCIO = Class-Incremental Classification with Closed-form, Iteration-free Optimization
 \DeclareMathOperator{\zs}{z}
 
-\title{\method{}: Class-Incremental Classification with\\
-Closed-form, Iteration-free Optimization for Time Series}
-\author{}
-\date{}
+\icmltitlerunning{\method{}: Closed-Form Time-Series Class-Incremental Learning}
 
 \begin{document}
-\maketitle
+
+\twocolumn[
+  \icmltitle{\method{}: Class-Incremental Classification with\\
+    Closed-form, Iteration-free Optimization for Time Series}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{anon}
+  \end{icmlauthorlist}
+  \icmlaffiliation{anon}{Anonymous Institution}
+  \icmlcorrespondingauthor{Anonymous Authors}{anonymous@example.com}
+  \icmlkeywords{Class-incremental learning, time series, random features, analytic learning}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
 
 \begin{abstract}
 Time-series class-incremental learning (TSCIL) asks a model to learn new classes over time
@@ -45,7 +59,27 @@ TRACE on each of HAR, UWave, DailySports, WISDM and GrabMyo, with each 95\,\% CI
 \input{sec_memory.tex}
 \input{sec_limitations.tex}
 
-\bibliographystyle{plainnat}
+\section*{Impact Statement}
+
+This paper presents work whose goal is to advance the field of Machine Learning. There are many potential societal consequences of our work, none which we feel must be specifically highlighted here.
+
+\section*{AI Disclosure Statement}
+
+\NI{authors to confirm wording} AI assistants were used to help implement and run the experiments and to draft and edit the text. The authors designed the study, checked the results against run records, and are responsible for all content.
+
+\bibliographystyle{icml2027}
 \bibliography{refs}
+
+\appendix
+\section{Accuracy versus retained memory}
+\label{app:curve}
+
+\begin{table}[h]
+\centering
+\caption{Accuracy versus retained memory (data of Figure~\ref{fig:curve}): final accuracy $A_T$ (\%), seed 0, 5 class orders. Mean is the five-dataset mean.}
+\label{tab:curve}
+\scriptsize
+\resizebox{\columnwidth}{!}{\input{tab_curve.tex}}
+\end{table}
 
 \end{document}

@@ -5,11 +5,11 @@
 We use the five datasets of the TSCIL benchmark \citep{qiao2024tscil} with its official preprocessing and train/test splits
 (Table~\ref{tab:data}), and the TRACE protocol \citep{mao2026trace}: two classes per task, all classes streamed (3, 4, 9, 9 and 8 tasks).
 Each dataset is evaluated over 5 class orders $\times$ 5 seeds (25 runs). For order index $o$ the class permutation is
-\texttt{np.random.RandomState(1234+$o$).permutation}. Within each task, training data is split per class into 80\% fit, 10\% early-stop and
+\texttt{RandomState(1234+$o$).permutation}. Within each task, training data is split per class into 80\% fit, 10\% early-stop and
 10\% validation. The heads are fitted on the 80\% fit split only. The official test split is used for evaluation only.
 Inputs use the benchmark's per-sample normalisation (LayerNorm over channels for HAR and DailySports, InstanceNorm over time for UWave, identity for WISDM), except GrabMyo, where we use identity instead of the TSCIL default LayerNorm.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \caption{TSCIL datasets. Train is the pool from which per-class 80/10/10 fit/early-stop/validation subsets are drawn; test is used only for evaluation. Norm.: per-sample input normalisation applied before \method{} (identity means none; for GrabMyo this differs from the TSCIL default, LayerNorm).}
 \label{tab:data}
@@ -24,7 +24,7 @@ WISDM       & $3 \times 200$  & 18{,}184 & 6{,}062  & 18 & 9 & identity \\
 GrabMyo     & $28 \times 128$ & 36{,}120 & 12{,}040 & 16 & 8 & identity \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \paragraph{Metrics.}
 The primary metric is the TSCIL final accuracy $A_T$ (accuracy over all seen classes after the last task).

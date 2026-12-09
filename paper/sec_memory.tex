@@ -8,13 +8,13 @@ Branch R retains the Gram matrix $G\in\R^{(M+1)\times(M+1)}$, stored as a packed
 The random lift matrix is data-free and regenerated from its seed, so it is not retained. For the main configuration $M=18{,}500$ the retained state is about 665\,MiB.
 TRACE retains about 9\,MiB and TS-ACL about 525\,MiB \citep{mao2026trace}. The retained state does not grow with the number of tasks, classes or samples, and holds no exemplar. Table~\ref{tab:memory} lists the components.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \caption{Retained state of \method{} and the baselines.}
 \label{tab:memory}
 \small
 \input{tab_memory.tex}
-\end{table}
+\end{table*}
 
 \subsection{Memory scaling with lift width}
 \label{sec:memscale}
@@ -23,20 +23,12 @@ the five-dataset mean rises from 90.25 at 22\,MiB to 92.88 at 441\,MiB and 93.16
 where the gain with $M$ is largest (71.05 to 82.23).
 Frequent-Directions sketches of the Gram did not beat simply using a smaller $M$ at equal memory.
 
-\begin{table}[t]
+\begin{figure*}[t]
 \centering
-\caption{Accuracy versus retained memory: final accuracy $A_T$ (\%), seed 0, 5 class orders. Mean is the five-dataset mean.}
-\label{tab:curve}
-\small
-\input{tab_curve.tex}
-\end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{fig_memory_curve.png}
+\includegraphics[width=0.9\textwidth]{fig_memory_curve.png}
 \caption{Final accuracy $A_T$ versus retained state for lift widths $M$ from 2{,}500 to 20{,}000 (seed 0, 5 class orders; log memory axis). Orange: main configuration $M=18{,}500$. Dashed: TRACE.}
 \label{fig:curve}
-\end{figure}
+\end{figure*}
 
 \subsection{Memory-matched comparison with TS-ACL}
 \label{sec:matched}
@@ -45,10 +37,10 @@ above TS-ACL (84.61) with the CI lower bound above it, and above TRACE (88.85) o
 WISDM is the exception, 76.37 with a wide interval [64.77, 87.98]. At $M=15{,}000$ the roughly 14.5k WISDM training rows are close to $M$, the interpolation threshold, where GCV selection of $\lambda$ is numerically fragile in some runs.
 This is why the main configuration keeps rows$/M$ away from 1 (Section~\ref{sec:branchR}). The curve value of 80.97 in Table~\ref{tab:curve} is seed 0 only, so it differs from the 125-run mean.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \caption{Memory-matched comparison, $M=15{,}000$ (441\,MiB), 125 runs. TS-ACL retains 525.68\,MiB.}
 \label{tab:matched}
 \small
 \input{tab_matched.tex}
-\end{table}
+\end{table*}

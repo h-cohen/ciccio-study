@@ -1,0 +1,698 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by checking the environment and the paper directory.
+[0m$ [0mls /tmp/opencode/deps2027 2>/dev/null | head; echo "---"; ls /tmp/opencode/texmf 2>/dev/null | head; echo "---"; ls paper/
+algorithmic.sty
+algorithmicx.sty
+algorithm.sty
+algpseudocode.sty
+caption3.sty
+caption.sty
+eso-pic
+eso-pic.sty
+eso-pic.zip
+float.sty
+---
+dvips
+fonts
+tex
+tlpkg
+---
+DRAFT_NOTES.md
+FACTS.md
+fancyhdr.sty
+fig_memory_curve.png
+fig_overview.png
+fig_wsens.png
+icml2027.bst
+icml2027.sty
+main.aux
+main.bbl
+main.blg
+main.log
+main.out
+main.pdf
+main.tex
+missfont.log
+refs.bib
+sec_ablation.tex
+sec_intro.tex
+sec_limitations.tex
+sec_memory.tex
+sec_method.tex
+sec_related.tex
+sec_results.tex
+sec_setup.tex
+tab_ablation.tex
+tab_branch.tex
+tab_curve.tex
+tab_drift.tex
+tab_incr.tex
+tab_main.tex
+tab_matched.tex
+tab_memory.tex
+tab_n4.tex
+tab_wsens.tex
+[0m$ [0mcd paper && ls *.tex *.bib *.sty 2>/dev/null
+fancyhdr.sty
+icml2027.sty
+main.tex
+refs.bib
+sec_ablation.tex
+sec_intro.tex
+sec_limitations.tex
+sec_memory.tex
+sec_method.tex
+sec_related.tex
+sec_results.tex
+sec_setup.tex
+tab_ablation.tex
+tab_branch.tex
+tab_curve.tex
+tab_drift.tex
+tab_incr.tex
+tab_main.tex
+tab_matched.tex
+tab_memory.tex
+tab_n4.tex
+tab_wsens.tex
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/p1.out 2>&1; echo "exit=$?"; tail -20 /tmp/opencode/p1.out
+exit=0
+(see the transcript file for additional information){/usr/share/texlive/texmf-d
+ist/fonts/enc/dvips/base/8r.enc}</usr/share/texlive/texmf-dist/fonts/type1/publ
+ic/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/ams
+fonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/
+cm/cmmi5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi
+6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb><
+/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></usr/sh
+are/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/tex
+live/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/texlive/tex
+mf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/share/texlive/texmf-dist/
+fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/
+type1/public/amsfonts/cm/cmsy5.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
+ublic/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/a
+msfonts/cm/cmsy9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts
+/symbols/msbm10.pfb></tmp/opencode/texmf/fonts/type1/urw/courier/ucrr8a.pfb></t
+mp/opencode/texmf/fonts/type1/urw/times/utmb8a.pfb></tmp/opencode/texmf/fonts/t
+ype1/urw/times/utmr8a.pfb></tmp/opencode/texmf/fonts/type1/urw/times/utmri8a.pf
+b>
+Output written on main.pdf (9 pages, 572295 bytes).
+Transcript written on main.log.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && bibtex main > /tmp/opencode/b1.out 2>&1; echo "exit=$?"; cat /tmp/opencode/b1.out
+exit=0
+This is BibTeX, Version 0.99d (TeX Live 2022/dev/Debian)
+The top-level auxiliary file: main.aux
+The style file: icml2027.bst
+Database file #1: refs.bib
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/p2.out 2>&1 && pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/p3.out 2>&1; echo "exit=$?"; tail -4 /tmp/opencode/p3.out
+exit=0
+ype1/urw/times/utmr8a.pfb></tmp/opencode/texmf/fonts/type1/urw/times/utmri8a.pf
+b>
+Output written on main.pdf (9 pages, 572295 bytes).
+Transcript written on main.log.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -nE "Overfull|Underfull|Warning|Error|undefined|Undefined" main.log | head -60
+259:LaTeX Warning: You have requested package `xcolor',
+541:Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+568:Package hyperref Warning: Ignoring empty anchor on input line 38.
+588:Underfull \hbox (badness 1565) in paragraph at lines 5--11
+600:Underfull \vbox (badness 4660) has occurred while \output is active []
+614:Underfull \vbox (badness 10000) has occurred while \output is active []
+617:Underfull \hbox (badness 5133) in paragraph at lines 41--43
+624:Underfull \vbox (badness 10000) has occurred while \output is active []
+628:Underfull \vbox (badness 10000) has occurred while \output is active []
+638:Underfull \hbox (badness 5345) in paragraph at lines 7--10
+643:Underfull \vbox (badness 10000) has occurred while \output is active []
+[0m$ [0mcd paper && grep -n "Impact Statement" main.tex *.tex
+main.tex:62:\section*{Impact Statement}
+main.tex:62:\section*{Impact Statement}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -c "Overfull" main.log; grep -n "Overfull" main.log; echo "--- pages of headings ---"; for p in $(seq 1 9); do echo "== page $p"; pdftotext -f $p -l $p main.pdf - 2>/dev/null | head -3; done
+0
+--- pages of headings ---
+== page 1
+CICCIO: Class-Incremental Classification with
+Closed-form, Iteration-free Optimization for Time Series
+
+== page 2
+CICCIO: Closed-Form Time-Series Class-Incremental Learning
+
+TRACE’s interval on every dataset.
+== page 3
+CICCIO: Closed-Form Time-Series Class-Incremental Learning
+
+where MA8 is a length-8 moving average. The envelope
+== page 4
+CICCIO: Closed-Form Time-Series Class-Incremental Learning
+
+P
+== page 5
+CICCIO: Closed-Form Time-Series Class-Incremental Learning
+Table 1. TSCIL datasets. Train is the pool from which per-class 80/10/10 fit/early-stop/validation subsets are drawn; test is used only
+for evaluation. Norm.: per-sample input normalisation applied before CICCIO (identity means none; for GrabMyo this differs from the
+== page 6
+CICCIO: Closed-Form Time-Series Class-Incremental Learning
+Table 5. Ablations at M = 40,000. Fused AT (%), mean over 25 runs, w = 0.75.
+Variant
+== page 7
+CICCIO: Closed-Form Time-Series Class-Incremental Learning
+Table 7. Retained state of CICCIO and the baselines.
+Method / component
+== page 8
+CICCIO: Closed-Form Time-Series Class-Incremental Learning
+Table 8. Accuracy versus retained memory: final accuracy AT (%), seed 0, 5 class orders. Mean is the five-dataset mean.
+M
+== page 9
+CICCIO: Closed-Form Time-Series Class-Incremental Learning
+Table 9. Memory-matched comparison, M = 15,000 (441 MiB), 125 runs. TS-ACL retains 525.68 MiB.
+CICCIO M =15,000
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && for p in $(seq 1 20); do t=$(pdftotext -f $p -l $p main.pdf - 2>/dev/null); if [ -z "$t" ]; then continue; fi; for h in "Impact Statement" "References" "Appendix"; do echo "$t" | grep -q "$h" && echo "page $p: $h"; done; done
+page 7: Impact Statement
+page 7: References
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -nE "Citation|Reference .* undefined|LaTeX Warning: There were|multiply" main.log; echo "=== all LaTeX Warning lines ==="; grep -n "LaTeX Warning" main.log
+=== all LaTeX Warning lines ===
+259:LaTeX Warning: You have requested package `xcolor',
+[0m$ [0mcd paper && for p in $(seq 1 9); do pdftotext -f $p -l $p main.pdf - 2>/dev/null | grep -oE "^(Table|Figure) [0-9]+\." | sed "s/^/p$p: /"; done
+p2: Figure 1.
+p5: Table 1.
+p5: Table 2.
+p5: Table 3.
+p5: Table 4.
+p6: Table 5.
+p6: Table 6.
+p6: Figure 2.
+p7: Table 7.
+p8: Table 8.
+p8: Figure 3.
+p9: Table 9.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -nE "textwidth|columnwidth|textheight|evensidemargin|oddsidemargin|topmargin|paperwidth" icml2027.sty | head -30
+226:\paperwidth=8.5in
+251:%    \pdfpagewidth=\paperwidth
+259:\evensidemargin -0.23in
+260:\oddsidemargin -0.23in
+261:\setlength\textheight{9.0in}
+262:\setlength\textwidth{6.75in}
+266:\addtolength{\topmargin}{-20pt}
+267:\addtolength{\topmargin}{-0.29in}
+277:\ifdim\oddsidemargin=-16.62178pt     \else oddsidemargin has been altered.\\ \marginsmessedwithtrue\fi
+279:\ifdim\textheight=650.43pt           \else textheight has been altered.\\ \marginsmessedwithtrue\fi
+283:\ifdim\paperwidth=614.295pt          \else paperwidth has been altered.\\ \marginsmessedwithtrue\fi
+284:\ifdim\topmargin=-24.95781pt         \else topmargin has been altered.\\ \marginsmessedwithtrue\fi
+286:\ifdim\textwidth=487.8225pt          \else textwidth has been altered.\\ \marginsmessedwithtrue\fi
+376:    \ifdim\wd\titrun>\textwidth%
+734:  \textheight=#5\vbadness=10000\vfuzz=120ex\overfullrule=0pt%
+735:  \global\setbox\icmlrulerbox=\vbox to \textheight{%
+737:        \parskip=0pt\hfuzz=150em\cv@boxheight=\textheight
+753:\def\icmlruler#1{\makevruler[12pt][#1][1][3][\textheight]\usebox{\icmlrulerbox}}
+755:  \icmlruleroffset=\textheight
+762:      %\put(\LenToUnit{1.04\textwidth},\LenToUnit{-\icmlruleroffset}){%right ruler
+[0m$ [0mcd paper && grep -nE "begin\{table|begin\{figure" *.tex
+sec_ablation.tex:8:\begin{table*}[t]
+sec_ablation.tex:36:\begin{figure}[t]
+sec_ablation.tex:43:\begin{table}[t]
+sec_memory.tex:11:\begin{table*}[t]
+sec_memory.tex:26:\begin{table*}[t]
+sec_memory.tex:34:\begin{figure*}[t]
+sec_memory.tex:48:\begin{table*}[t]
+sec_method.tex:11:\begin{figure}[t]
+sec_results.tex:9:\begin{table*}[t]
+sec_results.tex:21:\begin{table}[t]
+sec_results.tex:34:\begin{table}[t]
+sec_setup.tex:12:\begin{table*}[t]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -nE "includegraphics|resizebox|columnwidth|linewidth|scale=" *.tex
+sec_ablation.tex:38:\includegraphics[width=\linewidth]{fig_wsens.png}
+sec_ablation.tex:48:\resizebox{\columnwidth}{!}{\input{tab_wsens.tex}}
+sec_memory.tex:36:\includegraphics[width=0.9\textwidth]{fig_memory_curve.png}
+sec_method.tex:13:\includegraphics[width=\linewidth]{fig_overview.png}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && mkdir -p /tmp/opencode/pg && pdftoppm -r 110 -png main.pdf /tmp/opencode/pg/p && ls /tmp/opencode/pg
+p-1.png
+p-2.png
+p-3.png
+p-4.png
+p-5.png
+p-6.png
+p-7.png
+p-8.png
+p-9.png
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && pdftotext -bbox main.pdf /tmp/opencode/bbox.html && awk 'BEGIN{p=1} /<page/{p++} /<word/{for(i=1;i<=NF;i++){if($i~/xMin=/){split($i,a,"\"");x1=a[2]} if($i~/xMax=/){split($i,b,"\"");x2=b[2]; if(x2>maxx[p])maxx[p]=x2; if(x1<minx[p]||minx[p]==0)minx[p]=x1; if(x2>558) over[p]++}}} END{for(k=1;k<=p;k++) printf "page %d: minx=%.1f maxx=%.1f words_beyond_558=%d\n",k,minx[k],maxx[k],over[k]+0}' /tmp/opencode/bbox.html
+page 1: minx=0.0 maxx=0.0 words_beyond_558=0
+page 2: minx=55.1 maxx=543.1 words_beyond_558=0
+page 3: minx=55.1 maxx=543.2 words_beyond_558=0
+page 4: minx=55.1 maxx=543.4 words_beyond_558=0
+page 5: minx=55.0 maxx=543.2 words_beyond_558=0
+page 6: minx=54.9 maxx=543.2 words_beyond_558=0
+page 7: minx=54.9 maxx=543.2 words_beyond_558=0
+page 8: minx=55.1 maxx=543.2 words_beyond_558=0
+page 9: minx=54.9 maxx=545.6 words_beyond_558=0
+page 10: minx=55.4 maxx=486.4 words_beyond_558=0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && pdfinfo main.pdf | grep -E "Pages|Page size"; echo "---"; python3 -c "print('no')" 2>/dev/null; grep -c "<page" /tmp/opencode/bbox.html
+Pages:           9
+Page size:       612 x 792 pts (letter)
+---
+no
+9
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && awk 'BEGIN{p=1} /<page/{p++} /<word/{x1="";x2="";for(i=1;i<=NF;i++){if($i~/xMin=/){split($i,a,"\"");x1=a[2]+0} if($i~/xMax=/){split($i,b,"\"");x2=b[2]+0}} if(x1>285 && x1<312){g[p]++; if(x1>289 && x2<307) full[p]++}} END{for(k=1;k<=9;k++) printf "page %d: words_starting_in_gutter(285-312)=%d\n",k,g[k]+0}' /tmp/opencode/bbox.html
+page 1: words_starting_in_gutter(285-312)=0
+page 2: words_starting_in_gutter(285-312)=23
+page 3: words_starting_in_gutter(285-312)=38
+page 4: words_starting_in_gutter(285-312)=42
+page 5: words_starting_in_gutter(285-312)=48
+page 6: words_starting_in_gutter(285-312)=49
+page 7: words_starting_in_gutter(285-312)=25
+page 8: words_starting_in_gutter(285-312)=32
+page 9: words_starting_in_gutter(285-312)=16
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && awk 'BEGIN{p=1} /<page/{p++} /<word/{for(i=1;i<=NF;i++) if($i~/xMin=/){split($i,a,"\"");x=a[2]+0; if(x<330) cnt[p"_"int(x)]++}} END{for(k in cnt) if(cnt[k]>3) print k, cnt[k]}' /tmp/opencode/bbox.html | sort -t_ -k1,1n -k2,2n | awk -F'[ _]' '{print}' | head -40
+2_55 12
+2_75 27
+2_106 4
+2_126 4
+2_129 4
+2_139 4
+2_156 4
+2_167 4
+2_178 4
+2_199 4
+2_234 4
+2_235 4
+2_307 19
+2_327 19
+3_55 37
+3_75 11
+3_78 4
+3_80 4
+3_85 5
+3_92 7
+3_113 4
+3_130 4
+3_147 4
+3_149 5
+3_170 4
+3_171 4
+3_185 4
+3_194 5
+3_201 4
+3_219 4
+3_226 5
+3_230 4
+3_245 4
+3_249 5
+3_261 4
+3_262 4
+3_269 4
+3_281 4
+3_307 36
+4_55 44
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && awk 'BEGIN{p=1} /<page/{p++} /<word/{x1="";x2="";for(i=1;i<=NF;i++){if($i~/xMin=/){split($i,a,"\"");x1=a[2]+0} if($i~/xMax=/){split($i,b,"\"");x2=b[2]+0}} if(x1>289.5 && x1<306.5){g[p]++} if(x2>542 && x2<560) r[p]++; if(x1<53||x2>560) oob[p]++} END{for(k=1;k<=9;k++) printf "page %d: words_in_gutter=%d right_overflow_542_560=%d beyond_textblock=%d\n",k,g[k]+0,r[k]+0,oob[k]+0}' /tmp/opencode/bbox.html
+page 1: words_in_gutter=0 right_overflow_542_560=0 beyond_textblock=0
+page 2: words_in_gutter=3 right_overflow_542_560=9 beyond_textblock=0
+page 3: words_in_gutter=1 right_overflow_542_560=12 beyond_textblock=0
+page 4: words_in_gutter=1 right_overflow_542_560=13 beyond_textblock=0
+page 5: words_in_gutter=1 right_overflow_542_560=12 beyond_textblock=0
+page 6: words_in_gutter=10 right_overflow_542_560=8 beyond_textblock=0
+page 7: words_in_gutter=3 right_overflow_542_560=4 beyond_textblock=0
+page 8: words_in_gutter=2 right_overflow_542_560=4 beyond_textblock=0
+page 9: words_in_gutter=5 right_overflow_542_560=11 beyond_textblock=0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && awk 'BEGIN{p=1} /<page/{p++} /<word/{x1="";x2="";t="";for(i=1;i<=NF;i++){if($i~/xMin=/){split($i,a,"\"");x1=a[2]+0} if($i~/xMax=/){split($i,b,"\"");x2=b[2]+0} if($i~/^yMin=/){split($i,c,"\"");y=c[2]}} if(x1>289.5 && x1<306.5) printf "p%d x1=%.1f x2=%.1f y=%s\n",p,x1,x2,y}' /tmp/opencode/bbox.html | head -30
+p2 x1=294.0 x2=375.3 y=108.957122
+p2 x1=304.8 x2=339.2 y=161.708806
+p2 x1=295.9 x2=300.9 y=733.212357
+p3 x1=295.9 x2=300.9 y=733.212357
+p4 x1=295.9 x2=300.9 y=733.212357
+p5 x1=295.8 x2=300.8 y=733.212357
+p6 x1=290.5 x2=323.0 y=67.955781
+p6 x1=291.6 x2=314.0 y=126.305357
+p6 x1=291.6 x2=314.0 y=138.260357
+p6 x1=291.6 x2=314.0 y=150.215357
+p6 x1=291.6 x2=314.0 y=162.170357
+p6 x1=296.6 x2=303.7 y=199.184200
+p6 x1=306.0 x2=310.5 y=199.829781
+p6 x1=291.5 x2=300.5 y=230.540781
+p6 x1=302.0 x2=309.4 y=230.540781
+p6 x1=295.9 x2=300.9 y=733.212357
+p7 x1=304.3 x2=311.2 y=67.812318
+p7 x1=306.3 x2=319.8 y=508.943956
+p7 x1=295.9 x2=300.9 y=733.212357
+p8 x1=297.1 x2=327.4 y=67.955781
+p8 x1=295.8 x2=300.8 y=733.212357
+p9 x1=292.4 x2=299.3 y=67.812318
+p9 x1=299.3 x2=303.7 y=70.882546
+p9 x1=295.7 x2=338.5 y=88.703781
+p9 x1=294.9 x2=303.8 y=432.490318
+p9 x1=295.9 x2=300.9 y=733.212357
+p10 x1=304.1 x2=320.6 y=67.955781
+p10 x1=295.9 x2=300.9 y=733.212357
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/pg/p-6.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/pg/p-9.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && sed -n 1,90p main.tex
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+% arXiv preprint version. For the blind ICML submission use \usepackage{icml2027};
+% for camera-ready use \usepackage[accepted]{icml2027}.
+\usepackage[preprint]{icml2027}
+\usepackage{amsmath,amssymb}
+\usepackage{amsthm}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\NI}[1]{\textbf{[NEEDS INPUT: #1]}}
+\newcommand{\pending}{\textbf{[PENDING]}}
+\newcommand{\method}{CICCIO}
+% CICCIO = Class-Incremental Classification with Closed-form, Iteration-free Optimization
+\DeclareMathOperator{\zs}{z}
+
+\icmltitlerunning{\method{}: Closed-Form Time-Series Class-Incremental Learning}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{\method{}: Class-Incremental Classification with\\
+    Closed-form, Iteration-free Optimization for Time Series}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{anon}
+  \end{icmlauthorlist}
+  \icmlaffiliation{anon}{Anonymous Institution}
+  \icmlcorrespondingauthor{Anonymous Authors}{anonymous@example.com}
+  \icmlkeywords{Class-incremental learning, time series, random features, analytic learning}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Time-series class-incremental learning (TSCIL) asks a model to learn new classes over time
+without storing past samples and without forgetting. Current state-of-the-art methods train a
+convolutional encoder on the first task and add a small trained or analytic head. We test whether a method with no gradient-based training can match them. \method{} fuses two closed-form heads
+on frozen random-kernel (MiniRocket) features: a generative head that fits a per-class Gaussian mixture
+once when the class arrives, and a discriminative head that is an exact recursive ridge classifier on a
+random ReLU lift, with its regularisation chosen by generalised cross-validation from the stored
+sufficient statistics. All shared statistics are fitted on the first task or are data-free; no exemplars are stored.
+Under the TRACE protocol (5 class orders $\times$ 5 seeds), a single configuration with a lift width of 18{,}500
+reaches 93.00 [92.73, 93.27] final accuracy on the five-dataset mean, against 88.85 for TRACE and 84.61 for TS-ACL, and exceeds
+TRACE on each of HAR, UWave, DailySports, WISDM and GrabMyo, with each 95\,\% CI above the TRACE value. We also report ablations of each component and the fusion-weight sensitivity.
+\end{abstract}
+
+\input{sec_intro.tex}
+\input{sec_related.tex}
+\input{sec_method.tex}
+\input{sec_setup.tex}
+\input{sec_results.tex}
+\input{sec_ablation.tex}
+\input{sec_memory.tex}
+\input{sec_limitations.tex}
+
+\section*{Impact Statement}
+
+This paper presents work whose goal is to advance the field of Machine Learning. There are many potential societal consequences of our work, none which we feel must be specifically highlighted here.
+
+\section*{AI Disclosure Statement}
+
+\NI{authors to confirm wording} AI assistants were used to help implement and run the experiments and to draft and edit the text. The authors designed the study, checked the results against run records, and are responsible for all content.
+
+\bibliographystyle{icml2027}
+\bibliography{refs}
+
+\end{document}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && awk 'BEGIN{p=1} /<page/{p++} /<word/{for(i=1;i<=NF;i++) if($i~/xMin=/){split($i,a,"\"");x=a[2]+0; if(p==9) c[int(x/5)*5]++}} END{for(k in c) print k, c[k]}' /tmp/opencode/bbox.html | sort -n
+50 1
+55 4
+60 3
+65 14
+75 3
+80 4
+85 3
+90 6
+95 2
+100 2
+105 2
+110 8
+115 2
+120 3
+125 5
+130 5
+135 2
+140 2
+145 4
+155 5
+160 11
+165 1
+170 5
+175 6
+180 1
+185 5
+190 3
+195 7
+200 3
+205 3
+210 6
+215 5
+220 2
+225 11
+230 4
+235 2
+240 6
+245 2
+250 3
+255 5
+260 10
+265 4
+270 1
+275 2
+280 1
+290 2
+295 3
+305 11
+310 1
+315 16
+325 2
+330 5
+340 2
+345 5
+350 4
+355 13
+360 2
+365 4
+370 2
+375 2
+380 1
+385 5
+390 4
+395 2
+400 8
+405 5
+410 3
+415 3
+420 6
+425 2
+430 2
+435 6
+440 10
+445 3
+450 5
+455 2
+460 2
+465 1
+470 1
+475 5
+480 1
+485 3
+490 4
+495 2
+500 2
+505 3
+510 1
+515 3
+520 3
+530 3
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && pdftotext -f 9 -l 9 -layout main.pdf - | cat -A | sed -n 1,12p | cut -c1-200
+CICCIO: Closed-Form Time-Series Class-Incremental Learning$
+$
+              Table 9. Memory-matched comparison, M = 15,000 (441 MiB), 125 runs. TS-ACL retains 525.68 MiB.$
+$
+                         Dataset          CICCIO M =15,000            95 % CI        TRACE   TS-ACL$
+                         HAR                     95.77              [95.11, 96.44]   90.06    89.81$
+                         UWave                   97.86              [97.75, 97.97]   93.22    93.83$
+                         DailySports             99.47              [99.39, 99.55]   98.52    97.41$
+                         WISDM                   76.37              [64.77, 87.98]   80.02    80.22$
+                         GrabMyo                 90.30              [89.38, 91.23]   82.46    61.80$
+                         5-dataset mean          91.96              [89.44, 94.47]   88.85    84.61$
+$
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && pdftotext -f 9 -l 9 -layout main.pdf - | sed -n 14,22p | cut -c1-220
+Intelligence, volume 39, pp. 19528–19536, 2025. doi:
+  10.1609/aaai.v39i18.34150. URL https://arxiv.
+  org/abs/2412.15571.
+
+Peng, L., Elenter, J., Agterberg, J., Ribeiro, A., and Vidal,
+  R. Loranpac: Low-rank random features and pre-trained
+  models for bridging theory and practice in continual learn-
+  ing. In International Conference on Learning Represen-
+  tations (ICLR), 2025. URL https://arxiv.org/
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && awk 'BEGIN{p=1} /<page/{p++} /<word/{x1=0;x2=0;yy="";for(i=1;i<=NF;i++){if($i~/xMin=/){split($i,a,"\"");x1=a[2]+0} if($i~/xMax=/){split($i,b,"\"");x2=b[2]+0} if($i~/^yMin=/){split($i,c,"\"");yy=c[2]+0}} if(p==9 && yy>110){n++; if(x1<290) l1++; if(x1>=300) l2++; if(x2>289 && x1<289) cross++}} END{printf "words=%d col1=%d col2=%d crossing_gutter=%d\n",n,l1,l2,cross}' /tmp/opencode/bbox.html
+words=322 col1=170 col2=150 crossing_gutter=17
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && awk 'BEGIN{p=1} /<page/{p++} /<word/{word="";x1=0;x2=0;yy=0;for(i=1;i<=NF;i++){if($i~/xMin=/){split($i,a,"\"");x1=a[2]+0} if($i~/xMax=/){split($i,b,"\"");x2=b[2]+0} if($i~/^yMin=/){split($i,c,"\"");yy=c[2]+0}} k=p"_"int(yy+0.5); w[k]=w[k]" "$0; lx1[k]=(lx1[k]==""||x1<lx1[k])?x1:lx1[k]; lx2[k]=(x2>lx2[k])?x2:lx2[k]} END{for(k in lx1){split(k,f,"_"); print f[1], f[2], lx1[k], lx2[k]}}' /tmp/opencode/bbox.html > /tmp/opencode/lines.txt; wc -l /tmp/opencode/lines.txt
+775 /tmp/opencode/lines.txt
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && pdftotext -bbox-layout main.pdf /tmp/opencode/bl.html && grep -nE "<line|<page" /tmp/opencode/bl.html | head -3; echo ---; awk '/<page/{p++} /<line/{x1=0;x2=0;y=0;next} /<word/{for(i=1;i<=NF;i++){if($i~/xMin=/){split($i,a,"\"");v=a[2]+0;if(x1==0||v<x1)x1=v} if($i~/xMax=/){split($i,b,"\"");v=b[2]+0;if(v>x2)x2=v}} w=$0; sub(/.*>/,"",w); txt=w" "txt} /<\/line>/{print p, x1, x2, txt; txt=""; x1=0;x2=0}' /tmp/opencode/bl.html > /tmp/opencode/lines2.txt; grep -nE "Table [0-9]+\.|Figure [0-9]+\." /tmp/opencode/lines2.txt | head -20
+13:  <page width="612.000000" height="792.000000">
+16:        <line xMin="153.323000" yMin="91.024122" xMax="443.560972" yMax="103.921356">
+22:        <line xMin="124.552000" yMin="108.957122" xMax="472.332580" yMax="121.854356">
+---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && head -5 /tmp/opencode/lines2.txt; echo ---; grep -i "Table" /tmp/opencode/lines2.txt | head -5
+1 153.323 443.561     
+1 124.552 472.333       
+1 251.403 344.34    
+1 150.198 194.683  
+1 307.44 541.437           
+---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && awk '$3>380 && $2<100 {print "p"$1, "x1="$2, "x2="$3}' /tmp/opencode/lines2.txt | head -40
+p5 x1=54.938 x2=541.756
+p5 x1=55.44 x2=541.438
+p5 x1=54.938 x2=543.006
+p8 x1=81.148 x2=515.233
+p8 x1=54.893 x2=543.013
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/pg/p-5.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/pg/p-7.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/pg/p-8.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/pg/p-3.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && sed -n 255,266p main.log; echo ---; sed -n 536,545p main.log; echo ---; sed -n 564,572p main.log
+\f@nch@widthR=\skip64
+\@temptokenb=\toks18
+) (/tmp/opencode/deps2027/xcolor.sty
+
+LaTeX Warning: You have requested package `xcolor',
+               but the package provides `xcolor-2022-06-12'.
+
+Package: xcolor-2022-06-12 2022/06/12 v2.14 LaTeX color extensions (UK)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/color.cfg
+File: color.cfg 2016/01/02 v1.6 sample color configuration
+)
+Package xcolor Info: Driver file: pdftex.def on input line 227.
+---
+
+Package caption Info: Begin \AtBeginDocument code.
+Package caption Info: End \AtBeginDocument code.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\\' on input line 36.
+
+\c@@affilanon=\count313
+(/tmp/opencode/texmf/tex/latex/microtype/mt-cmr.cfg
+---
+(/tmp/opencode/texmf/tex/latex/microtype/mt-msb.cfg
+File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
+)
+
+Package hyperref Warning: Ignoring empty anchor on input line 38.
+
+LaTeX Font Info:    Trying to load font information for OML+ptm on input line 3
+8.
+(/usr/share/texlive/texmf-dist/tex/latex/psnfss/omlptm.fd
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && cat main.blg; echo "=== log warnings ==="; grep -nE "Rerun|undefined|multiply defined|Float too large|hbox" main.log
+This is BibTeX, Version 0.99d (TeX Live 2022/dev/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: icml2027.bst
+Database file #1: refs.bib
+You've used 15 entries,
+            2773 wiz_defined-function locations,
+            695 strings with 9085 characters,
+and the built_in function-call counts, 9535 in all, are:
+= -- 816
+> -- 765
+< -- 6
++ -- 255
+- -- 240
+* -- 856
+:= -- 1487
+add.period$ -- 65
+call.type$ -- 15
+change.case$ -- 125
+chr.to.int$ -- 15
+cite$ -- 30
+duplicate$ -- 359
+empty$ -- 629
+format.name$ -- 259
+if$ -- 1971
+int.to.chr$ -- 1
+int.to.str$ -- 1
+missing$ -- 14
+newline$ -- 103
+num.names$ -- 60
+pop$ -- 248
+preamble$ -- 1
+purify$ -- 110
+quote$ -- 0
+skip$ -- 314
+stack$ -- 0
+substring$ -- 268
+swap$ -- 56
+text.length$ -- 4
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 165
+warning$ -- 0
+while$ -- 62
+width$ -- 0
+write$ -- 235
+=== log warnings ===
+224:Package: rerunfilecheck 2019/12/05 v1.9 Rerun checks for auxiliary files (HO)
+498:\scratchbox=\box59
+588:Underfull \hbox (badness 1565) in paragraph at lines 5--11
+617:Underfull \hbox (badness 5133) in paragraph at lines 41--43
+638:Underfull \hbox (badness 5345) in paragraph at lines 7--10
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/pg/p-2.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/pg/p-1.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/pg/p-4.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && ls -l main.pdf && pdfinfo main.pdf | grep Pages && grep -c "Overfull" main.log
+-rw-rw-r-- 1 hadar hadar 572295 Dec  9 19:35 main.pdf
+Pages:           9
+0
+> build · deepseek-v4.1-flash
+Build succeeded (`pdflatex → bibtex → pdflatex ×2`, `TEXINPUTS=/tmp/opencode/deps2027:`, `TEXMFHOME=/tmp/opencode/texmf`). Report:
+
+1. **Errors:** none. No undefined refs/citations, no multiply-defined labels, no "Rerun" warning; bibtex: 15 entries, 0 warnings.
+2. **Pages:** 9 total. "Impact Statement" heading starts on **page 7** (right column) → main body = 7 pages, within the ≤8 limit.
+3. **Overfull \hbox > 1pt:** **none** (0 in main.log). Only 3 underfull hboxes (badness 1565/5133/5345, prose) and underfull vboxes from float pages — cosmetic only.
+4. **Floats (page / width):** T1 p5 full (6.75in) · T2 p5 full · T3 p5 3.25in ✓ · T4 p5 3.25in ✓ · T5 p6 full · T6 p6 3.25in ✓ · T7 p7 full · T8 p8 full · T9 p9 full · F1 p2 3.25in ✓ · F2 p6 3.25in ✓ · F3 p8 full. All fit their allotted width; no table/figure narrower than its caption or protruding.
+5. **Overprint/margin check:** no text or rule outside the 6.75in text block or into the 18pt gutter (only normal italic/URL glyph overhang ≤4.6pt, inside the margin). Visual check of all 9 pages: no collisions, no float overlapping body text.
+6. Benign warnings only: `xcolor` version note, hyperref "Token not allowed in PDF string" (line 36 title `\\`) and "Ignoring empty anchor" (line 38) — nothing to fix.
+7. Artifacts written: `paper/main.pdf` + aux/bbl/blg/log/out; no `.tex/.sty/.bib` touched.

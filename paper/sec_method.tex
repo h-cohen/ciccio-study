@@ -36,7 +36,10 @@ principal components of the task-0 features, $h = P^\top\tilde\phi\in\R^{64}$. T
 \paragraph{Class model.}
 When class $c$ arrives, its fitting rows are projected to $h$ and a Gaussian mixture with full covariances is fitted by EM (at most 10 iterations, tolerance $5\times10^{-4}$ on the log-likelihood, k-means++ initialisation, Ledoit--Wolf-shrunk covariances with a small diagonal jitter):
 \begin{equation}
-p(h\mid c)=\sum_{k=1}^{K_c}\pi_{ck}\,\mathcal N(h;\mu_{ck},\Sigma_{ck}),\qquad K_c=\min\!\big(32,\lfloor n_c/10\rfloor\big),
+\begin{split}
+p(h\mid c)&=\sum_{k=1}^{K_c}\pi_{ck}\,\mathcal N(h;\mu_{ck},\Sigma_{ck}),\\
+K_c&=\min\!\big(32,\lfloor n_c/10\rfloor\big),
+\end{split}
 \end{equation}
 with $n_c$ the number of fitting rows of class $c$. The class model is fitted once and never updated. The score is
 $s_G(h;c)=\log p(h\mid c)$. The state retained per class is the mixture parameters. Multimodality matters because a class
@@ -74,7 +77,10 @@ The lift width sets the retained memory, quadratic in $M$. We choose $M$ so that
 The ridge strength $\lambda$ is re-chosen at every task over the grid $\mathrm{logspace}(-3,7,41)$ by minimising the generalised cross-validation criterion
 \citep{craven1979smoothing}
 \begin{equation}
-\mathrm{GCV}(\lambda)=\frac{n\,\|Y-\Phi B(\lambda)\|_F^2}{\big(n-\mathrm{tr}\,H(\lambda)\big)^2},\qquad H(\lambda)=\Phi(G+\lambda I)^{-1}\Phi^\top .
+\begin{split}
+\mathrm{GCV}(\lambda)&=\frac{n\,\|Y-\Phi B(\lambda)\|_F^2}{\big(n-\mathrm{tr}\,H(\lambda)\big)^2},\\
+H(\lambda)&=\Phi(G+\lambda I)^{-1}\Phi^\top .
+\end{split}
 \end{equation}
 The residual and the trace depend on the data only through $G$, $C$ and the counts: $\|Y-\Phi B\|_F^2=n-2\,\mathrm{tr}(B^\top C)+\mathrm{tr}(B^\top G B)$
 for one-hot $Y$, and $\mathrm{tr}\,H(\lambda)=\sum_i\ell_i/(\ell_i+\lambda)$ with $\ell_i$ the eigenvalues of $G$. The criterion is therefore
@@ -86,8 +92,10 @@ exact and needs no stored rows or validation data. Ties are broken toward the sm
 The two scores have different scales (a log-likelihood and a regression output). For a test sample, let $\mathcal S_t$ be the set of
 classes seen so far and standardise each score over $\mathcal S_t$:
 \begin{equation}
-\zs(s)(c)=\frac{s(c)-\frac1{|\mathcal S_t|}\sum_{c'\in\mathcal S_t}s(c')}{\mathrm{sd}_{c'\in\mathcal S_t}\,s(c')},\qquad
-f(c)=w\,\zs(s_G)(c)+(1-w)\,\zs(s_R)(c).
+\begin{split}
+\zs(s)(c)&=\frac{s(c)-\frac1{|\mathcal S_t|}\sum_{c'\in\mathcal S_t}s(c')}{\mathrm{sd}_{c'\in\mathcal S_t}\,s(c')},\\
+f(c)&=w\,\zs(s_G)(c)+(1-w)\,\zs(s_R)(c).
+\end{split}
 \end{equation}
 The standard deviation is the population SD (ddof $=0$); rows with SD below $10^{-12}$ are centred but not scaled. The class likelihood in branch G includes the mixture weights but no class prior. The prediction is $\arg\max_{c\in\mathcal S_t}f(c)$. The fusion weight $w=0.75$ is a hyperparameter fixed for all datasets.
 

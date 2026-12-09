@@ -5,14 +5,13 @@ All ablations in this section were run at $M=40{,}000$; the reference row is the
 The $K{=}1$ and input ablations were pre-registered and run on the full 125-run grid. The rank-fusion and $w$-sensitivity analyses are post-hoc analyses on test data,
 reported as sensitivity and not used for any choice.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \caption{Ablations at $M=40{,}000$. Fused $A_T$ (\%), mean over 25 runs, $w=0.75$.}
 \label{tab:ablation}
-\scriptsize
-\setlength{\tabcolsep}{2pt}
+\small
 \input{tab_ablation.tex}
-\end{table}
+\end{table*}
 
 \paragraph{Per-class multimodality is essential.}
 Replacing the 32-component mixture by one Gaussian per class (quadratic discriminant analysis in the PCA space) lowers the five-dataset mean from the full-method reference 93.40 to 88.28 [87.89, 88.67],
@@ -46,5 +45,5 @@ We report this as a sensitivity analysis on test data, not as a way to choose $w
 \caption{Fusion-weight sensitivity at $M=40{,}000$ (post-hoc, test split). Mean $A_T$ over 25 runs; the bold row is the setting used.}
 \label{tab:wsens}
 \small
-\input{tab_wsens.tex}
+\resizebox{\columnwidth}{!}{\input{tab_wsens.tex}}
 \end{table}

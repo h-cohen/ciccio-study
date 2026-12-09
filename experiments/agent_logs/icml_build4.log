@@ -1,0 +1,1102 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by inspecting the paper directory and checking the TeX environment.
+[0m$ [0mls -la paper/ && echo "---STY---" && ls /tmp/opencode/deps2027 2>/dev/null | head -50 && echo "---TEXMF---" && ls /tmp/opencode/texmf 2>/dev/null
+total 1324
+drwxrwxr-x  2 hadar hadar   4096 Dec  9 19:39 .
+drwxrwxr-x 19 hadar hadar   4096 Dec  9 15:01 ..
+-rw-rw-r--  1 hadar hadar   4097 Dec  2 20:22 DRAFT_NOTES.md
+-rw-rw-r--  1 hadar hadar   7784 Dec  1 16:52 FACTS.md
+-rw-rw-r--  1 hadar hadar  31715 Dec  9 19:15 fancyhdr.sty
+-rw-rw-r--  1 hadar hadar 150363 Dec  9 17:26 fig_memory_curve.png
+-rw-rw-r--  1 hadar hadar 191735 Dec  9 13:39 fig_overview.png
+-rw-rw-r--  1 hadar hadar 174945 Dec  9 13:39 fig_wsens.png
+-rw-rw-r--  1 hadar hadar  27147 Dec  9 19:15 icml2027.bst
+-rw-rw-r--  1 hadar hadar  27344 Dec  9 19:15 icml2027.sty
+-rw-rw-r--  1 hadar hadar   6054 Dec  9 19:35 main.aux
+-rw-rw-r--  1 hadar hadar   6315 Dec  9 19:35 main.bbl
+-rw-rw-r--  1 hadar hadar    909 Dec  9 19:35 main.blg
+-rw-rw-r--  1 hadar hadar  25922 Dec  9 19:35 main.log
+-rw-rw-r--  1 hadar hadar      0 Dec  9 19:35 main.out
+-rw-rw-r--  1 hadar hadar 572295 Dec  9 19:35 main.pdf
+-rw-rw-r--  1 hadar hadar   3560 Dec  9 19:39 main.tex
+-rw-rw-r--  1 hadar hadar     16 Dec  9 19:27 missfont.log
+-rw-rw-r--  1 hadar hadar   7364 Dec  6 22:12 refs.bib
+-rw-rw-r--  1 hadar hadar   3575 Dec  9 19:35 sec_ablation.tex
+-rw-rw-r--  1 hadar hadar   3335 Dec  9 15:02 sec_intro.tex
+-rw-rw-r--  1 hadar hadar   1670 Dec  9 17:26 sec_limitations.tex
+-rw-rw-r--  1 hadar hadar   3293 Dec  9 19:39 sec_memory.tex
+-rw-rw-r--  1 hadar hadar   8764 Dec  9 19:26 sec_method.tex
+-rw-rw-r--  1 hadar hadar   3191 Dec  9 17:26 sec_related.tex
+-rw-rw-r--  1 hadar hadar   2246 Dec  9 19:26 sec_results.tex
+-rw-rw-r--  1 hadar hadar   3312 Dec  9 19:26 sec_setup.tex
+-rw-rw-r--  1 hadar hadar   1041 Dec  1 16:48 tab_ablation.tex
+-rw-rw-r--  1 hadar hadar    500 Dec  1 16:47 tab_branch.tex
+-rw-rw-r--  1 hadar hadar    539 Dec  9 09:04 tab_curve.tex
+-rw-rw-r--  1 hadar hadar    435 Nov 26 04:04 tab_drift.tex
+-rw-rw-r--  1 hadar hadar    476 Dec  9 08:49 tab_incr.tex
+-rw-rw-r--  1 hadar hadar    694 Dec  9 08:49 tab_main.tex
+-rw-rw-r--  1 hadar hadar    458 Dec  6 22:11 tab_matched.tex
+-rw-rw-r--  1 hadar hadar    641 Dec  9 08:49 tab_memory.tex
+-rw-rw-r--  1 hadar hadar   1312 Nov 30 02:49 tab_n4.tex
+-rw-rw-r--  1 hadar hadar   1444 Dec  1 16:47 tab_wsens.tex
+---STY---
+algorithmic.sty
+algorithmicx.sty
+algorithm.sty
+algpseudocode.sty
+caption3.sty
+caption.sty
+eso-pic
+eso-pic.sty
+eso-pic.zip
+float.sty
+forloop
+forloop.sty
+forloop.zip
+infwarerr.sty
+pdftexcmds.sty
+showframe.sty
+xcolor.sty
+---TEXMF---
+dvips
+fonts
+tex
+tlpkg
+[0m$ [0mcd paper && wc -l main.tex && grep -n "documentclass\|usepackage{icml\|input{\|include{" main.tex | head -40
+85 main.tex
+1:\documentclass{article}
+7:% arXiv preprint version. For the blind ICML submission use \usepackage{icml2027};
+53:\input{sec_intro.tex}
+54:\input{sec_related.tex}
+55:\input{sec_method.tex}
+56:\input{sec_setup.tex}
+57:\input{sec_results.tex}
+58:\input{sec_ablation.tex}
+59:\input{sec_memory.tex}
+60:\input{sec_limitations.tex}
+82:\resizebox{\columnwidth}{!}{\input{tab_curve.tex}}
+> build · deepseek-v4.1-flash
+[0m→ [0mRead paper/main.tex 
+[0m$ [0mcd paper && cat main.blg && echo "===LOG TAIL===" && tail -40 main.log
+This is BibTeX, Version 0.99d (TeX Live 2022/dev/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: icml2027.bst
+Database file #1: refs.bib
+You've used 15 entries,
+            2773 wiz_defined-function locations,
+            695 strings with 9085 characters,
+and the built_in function-call counts, 9535 in all, are:
+= -- 816
+> -- 765
+< -- 6
++ -- 255
+- -- 240
+* -- 856
+:= -- 1487
+add.period$ -- 65
+call.type$ -- 15
+change.case$ -- 125
+chr.to.int$ -- 15
+cite$ -- 30
+duplicate$ -- 359
+empty$ -- 629
+format.name$ -- 259
+if$ -- 1971
+int.to.chr$ -- 1
+int.to.str$ -- 1
+missing$ -- 14
+newline$ -- 103
+num.names$ -- 60
+pop$ -- 248
+preamble$ -- 1
+purify$ -- 110
+quote$ -- 0
+skip$ -- 314
+stack$ -- 0
+substring$ -- 268
+swap$ -- 56
+text.length$ -- 4
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 165
+warning$ -- 0
+while$ -- 62
+width$ -- 0
+write$ -- 235
+===LOG TAIL===
+(pdftex.def)             Requested size: 439.03726pt x 248.44946pt.
+ (./tab_matched.tex)) (./sec_limitations.tex)
+(./main.bbl [7] [8 <./fig_memory_curve.png>]) [9
+
+] (./main.aux)
+Package rerunfilecheck Info: File `main.out' has not changed.
+(rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
+ ) 
+Here is how much of TeX's memory you used:
+ 15345 strings out of 480247
+ 242336 string characters out of 5896150
+ 589034 words of memory out of 5000000
+ 32650 multiletter control sequences out of 15000+600000
+ 505509 words of font info for 266 fonts, out of 8000000 for 9000
+ 14 hyphenation exceptions out of 8191
+ 68i,20n,77p,1001b,473s stack positions out of 5000i,500n,10000p,200000b,80000s
+{/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc}</usr/share/texliv
+e/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texm
+f-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist
+/fonts/type1/public/amsfonts/cm/cmmi5.pfb></usr/share/texlive/texmf-dist/fonts/
+type1/public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
+ublic/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/a
+msfonts/cm/cmmi9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts
+/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr
+7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></
+usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/sh
+are/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb></usr/share/tex
+live/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/te
+xmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/share/texlive/texmf-dis
+t/fonts/type1/public/amsfonts/symbols/msbm10.pfb></tmp/opencode/texmf/fonts/typ
+e1/urw/courier/ucrr8a.pfb></tmp/opencode/texmf/fonts/type1/urw/times/utmb8a.pfb
+></tmp/opencode/texmf/fonts/type1/urw/times/utmr8a.pfb></tmp/opencode/texmf/fon
+ts/type1/urw/times/utmri8a.pfb>
+Output written on main.pdf (9 pages, 572295 bytes).
+PDF statistics:
+ 327 PDF objects out of 1000 (max. 8388607)
+ 270 compressed objects within 3 object streams
+ 61 named destinations out of 1000 (max. 500000)
+ 52240 words of extra memory for PDF output out of 61914 (max. 10000000)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && rm -f main.aux main.bbl main.blg main.log main.out main.pdf && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && pdflatex -interaction=nonstopmode -file-line-error main.tex > /tmp/opencode/build1.txt 2>&1; echo "pdflatex1 exit=$?"; bibtex main > /tmp/opencode/bib.txt 2>&1; echo "bibtex exit=$?"; pdflatex -interaction=nonstopmode -file-line-error main.tex > /tmp/opencode/build2.txt 2>&1; echo "pdflatex2 exit=$?"; pdflatex -interaction=nonstopmode -file-line-error main.tex > /tmp/opencode/build3.txt 2>&1; echo "pdflatex3 exit=$?"; tail -3 main.log
+pdflatex1 exit=0
+bibtex exit=0
+pdflatex2 exit=0
+pdflatex3 exit=0
+ 62 named destinations out of 1000 (max. 500000)
+ 52240 words of extra memory for PDF output out of 61914 (max. 10000000)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -n "Output written\|Overfull\|Underfull\|Warning\|undefined" main.log | head -60
+260:LaTeX Warning: You have requested package `xcolor',
+542:Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+569:Package hyperref Warning: Ignoring empty anchor on input line 38.
+589:Underfull \hbox (badness 1565) in paragraph at lines 5--11
+601:Underfull \vbox (badness 4660) has occurred while \output is active []
+615:Underfull \vbox (badness 10000) has occurred while \output is active []
+618:Underfull \hbox (badness 5133) in paragraph at lines 41--43
+625:Underfull \vbox (badness 10000) has occurred while \output is active []
+629:Underfull \vbox (badness 10000) has occurred while \output is active []
+639:Underfull \hbox (badness 5345) in paragraph at lines 7--10
+644:Underfull \vbox (badness 10000) has occurred while \output is active []
+657:LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+687:Output written on main.pdf (9 pages, 572546 bytes).
+[0m$ [0mcd paper && cat /tmp/opencode/bib.txt | head -40 && echo "===ERRORS===" && grep -n "^\./\|^!" /tmp/opencode/build3.txt | head -30
+This is BibTeX, Version 0.99d (TeX Live 2022/dev/Debian)
+The top-level auxiliary file: main.aux
+The style file: icml2027.bst
+Database file #1: refs.bib
+===ERRORS===
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -c Overfull main.log; grep -n "Overfull" /tmp/opencode/build*.txt | head; echo "===undefined==="; grep -n "undefined\|multiply defined" main.log; echo "===aux labels==="; grep -c "newlabel" main.aux
+0
+===undefined===
+===aux labels===
+31
+[0m$ [0mcd paper && (which pdftotext && pdftotext -layout main.pdf /tmp/opencode/main.txt && echo ok) ; pdfinfo main.pdf | head -20
+/usr/bin/pdftotext
+ok
+Title:           CICCIO: Class-Incremental Classification with Closed-form, Iteration-free Optimization for Time Series
+Subject:         Proceedings of the International Conference on Machine Learning 2027
+Keywords:        Class-incremental learning, time series, random features, analytic learning
+Author:          Anonymous Authors
+Creator:         LaTeX with hyperref
+Producer:        pdfTeX-1.40.22
+CreationDate:    Wed Dec  9 19:40:03 2026 IST
+ModDate:         Wed Dec  9 19:40:03 2026 IST
+Custom Metadata: yes
+Metadata Stream: no
+Tagged:          no
+UserProperties:  no
+Suspects:        no
+Form:            none
+JavaScript:      no
+Pages:           9
+Encrypted:       no
+Page size:       612 x 792 pts (letter)
+Page rot:        0
+File size:       572546 bytes
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && for p in $(seq 1 9); do echo "=== PAGE $p ==="; pdftotext -f $p -l $p -layout main.pdf - | grep -nE "Figure [0-9]+:|Table [0-9]+:|Impact Statement|References|AI Disclosure|^[0-9]+(\.[0-9]+)? +[A-Z]" | head -25; done
+=== PAGE 1 ===
+=== PAGE 2 ===
+=== PAGE 3 ===
+=== PAGE 4 ===
+=== PAGE 5 ===
+=== PAGE 6 ===
+=== PAGE 7 ===
+30:roughly 14.5k WISDM training rows are close to M , the             Impact Statement
+37:8. Limitations                                                     AI Disclosure Statement
+44:Compute. GrabMyo is by far the slowest dataset (branch             References
+=== PAGE 8 ===
+=== PAGE 9 ===
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && pdftotext -layout main.pdf /tmp/opencode/main.txt && awk 'BEGIN{p=1} /\f/{p++} {print "P"p": "$0}' /tmp/opencode/main.txt | grep -E "Figure [0-9]+:|Table [0-9]+:|Impact Statement|^P[0-9]+: *(References|AI Disclosure|[0-9]+(\.[0-9]+)? +[A-Z])" 
+P7: roughly 14.5k WISDM training rows are close to M , the             Impact Statement
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && pdftotext -f 1 -l 1 main.pdf - | head -60
+CICCIO: Class-Incremental Classification with
+Closed-form, Iteration-free Optimization for Time Series
+
+Anonymous Authors 1
+
+Abstract
+
+an analytic recursive ridge head on a random expansion in
+TS-ACL (Li et al., 2024).
+
+Time-series class-incremental learning (TSCIL)
+asks a model to learn new classes over time without storing past samples and without forgetting.
+Current state-of-the-art methods train a convolutional encoder on the first task and add a small
+trained or analytic head. We test whether a
+method with no gradient-based training can match
+them. CICCIO fuses two closed-form heads on
+frozen random-kernel (MiniRocket) features: a
+generative head that fits a per-class Gaussian mixture once when the class arrives, and a discriminative head that is an exact recursive ridge classifier
+on a random ReLU lift, with its regularisation
+chosen by generalised cross-validation from the
+stored sufficient statistics. All shared statistics
+are fitted on the first task or are data-free; no exemplars are stored. Under the TRACE protocol
+(5 class orders × 5 seeds), a single configuration
+with a lift width of 18,500 reaches 93.00 [92.73,
+93.27] final accuracy on the five-dataset mean,
+against 88.85 for TRACE and 84.61 for TS-ACL,
+and exceeds TRACE on each of HAR, UWave,
+DailySports, WISDM and GrabMyo, with each
+95 % CI above the TRACE value. We also report ablations of each component and the fusionweight sensitivity.
+
+Random convolutional kernels (ROCKET, MiniRocket) give
+strong time-series features without any training (Dempster
+et al., 2020; 2021). A frozen feature map removes feature
+drift, and closed-form heads remove gradient-based forgetting. Can a method with no learned encoder and no SGD
+match trained TSCIL systems? A plain MiniRocket with a
+recursive ridge head does so on three datasets but fails on
+the long, noisy WISDM and GrabMyo streams. The two
+heads we combine fail on different datasets, and their fusion
+covers all five.
+We present CICCIO (Class-Incremental Classification with
+Closed-form, Iteration-free Optimization), a training-free,
+exemplar-free TSCIL method with two closed-form heads
+on random-kernel features. All statistics shared across tasks
+(whitening, kernel biases, standardisation, PCA, regularisation selection data) are fitted on task-0 data only or are
+data-free. Test data is never used for any choice.
+Contributions.
+• A dual-head TSCIL method on MiniRocket features
+with no gradient-based training and no stored exemplars: a per-class Gaussian-mixture head fitted once per
+class, and an exact recursive ridge head on a random
+ReLU lift, fused by per-sample score standardisation
+(Section 3).
+
+1. Introduction
+
+• An exemplar-free recursive ridge with per-task regularisation chosen by exact generalised cross-validation
+computed from the stored sufficient statistics, interpreted as a random-feature approximation of arc-cosine
+kernel ridge regression.
+
+Class-incremental learning (CIL) for time series receives
+new classes in sequential tasks and must classify among all
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && for p in $(seq 1 9); do echo "=== PAGE $p ==="; pdftotext -f $p -l $p main.pdf - | grep -nE "Figure [0-9]:|Table [0-9]:|Impact Statement|References|AI Disclosure|Limitations" ; done
+=== PAGE 1 ===
+=== PAGE 2 ===
+=== PAGE 3 ===
+=== PAGE 4 ===
+=== PAGE 5 ===
+=== PAGE 6 ===
+=== PAGE 7 ===
+61:Impact Statement
+67:8. Limitations
+69:AI Disclosure Statement
+85:References
+=== PAGE 8 ===
+=== PAGE 9 ===
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && for p in $(seq 1 9); do echo "=== PAGE $p ==="; pdftotext -f $p -l $p main.pdf - | grep -nE "Table|Figure" | head -12; done
+=== PAGE 1 ===
+=== PAGE 2 ===
+9:Figure 1. Overview of CICCIO. Both branches are closed-form
+67:branch R, whose class scores are fused at test time (Figure 1).
+=== PAGE 3 ===
+=== PAGE 4 ===
+80:Main result. Table 2 gives final accuracy AT for the main
+91:and train/test splits (Table 1), and the TRACE protocol (Mao
+103:Incremental metrics. Table 3 gives average incremental
+107:The two branches are complementary. Table 4 reports
+=== PAGE 5 ===
+2:Table 1. TSCIL datasets. Train is the pool from which per-class 80/10/10 fit/early-stop/validation subsets are drawn; test is used only
+62:Table 2. Final accuracy AT (%) over 25 runs per dataset (5 orders × 5 seeds). 95 % CI: t-distribution (df = 4) over order-level means.
+124:Table 3. Incremental metrics for the main configuration (mean ±
+151:reference row is the full method at that width. Table 5
+158:Table 4. Branch-only versus fused final accuracy AT (%) at M =
+=== PAGE 6 ===
+2:Table 5. Ablations at M = 40,000. Fused AT (%), mean over 25 runs, w = 0.75.
+87:Table 6. Fusion-weight sensitivity at M = 40,000 (post-hoc, test
+90:Figure 2. Fusion-weight sensitivity at M = 40,000 (post-hoc, 25
+91:runs per dataset; data in Table 6). Left: five-dataset mean with
+284:holds no exemplar. Table 7 lists the components.
+286:Sensitivity to the fusion weight. Table 6 and Figure 2
+301:Table 9 and Figure 3 give the accuracy-memory curve (seed
+=== PAGE 7 ===
+2:Table 7. Retained state of CICCIO and the baselines.
+51:Table 8 shows that its five-dataset mean is 91.96 [89.44,
+58:value of 80.97 in Table 9 is seed 0 only, so it differs from
+=== PAGE 8 ===
+3:Figure 3. Final accuracy AT versus retained state for lift widths M from 2,500 to 20,000 (seed 0, 5 class orders; log memory axis).
+5:Table 8. Memory-matched comparison, M = 15,000 (441 MiB), 125 runs. TS-ACL retains 525.68 MiB.
+=== PAGE 9 ===
+32:Table 9. Accuracy versus retained memory (data of Figure 3): final
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -in "overfull" main.log /tmp/opencode/build1.txt /tmp/opencode/build2.txt /tmp/opencode/build3.txt; echo "exit=$?"; grep -n "begin{table\|begin{figure\|resizebox\|columnwidth\|textwidth\|small\|scriptsize\|footnotesize" tab_*.tex sec_*.tex | head -60
+exit=1
+sec_ablation.tex:8:\begin{table*}[t]
+sec_ablation.tex:12:\small
+sec_ablation.tex:36:\begin{figure}[t]
+sec_ablation.tex:43:\begin{table}[t]
+sec_ablation.tex:47:\small
+sec_ablation.tex:48:\resizebox{\columnwidth}{!}{\input{tab_wsens.tex}}
+sec_intro.tex:34:        (Section~\ref{sec:results}). The main configuration is the smallest lift width that clears TRACE's interval on every dataset.
+sec_limitations.tex:20:TRACE's 9\,MiB remains far smaller, and closing that gap is the main open issue.
+sec_memory.tex:11:\begin{table*}[t]
+sec_memory.tex:15:\small
+sec_memory.tex:24:Frequent-Directions sketches of the Gram did not beat simply using a smaller $M$ at equal memory.
+sec_memory.tex:26:\begin{figure*}[t]
+sec_memory.tex:28:\includegraphics[width=0.9\textwidth]{fig_memory_curve.png}
+sec_memory.tex:40:\begin{table*}[t]
+sec_memory.tex:44:\small
+sec_method.tex:11:\begin{figure}[t]
+sec_method.tex:34:principal components of the task-0 features, $h = P^\top\tilde\phi\in\R^{64}$. The projection keeps the mixture covariances small enough to be estimated from the few fitting rows of a single class.
+sec_method.tex:37:When class $c$ arrives, its fitting rows are projected to $h$ and a Gaussian mixture with full covariances is fitted by EM (at most 10 iterations, tolerance $5\times10^{-4}$ on the log-likelihood, k-means++ initialisation, Ledoit--Wolf-shrunk covariances with a small diagonal jitter):
+sec_method.tex:87:exact and needs no stored rows or validation data. Ties are broken toward the smallest $\lambda$.
+sec_related.tex:6:TRACE \citep{mao2026trace} trains a 1D CNN on the first task, freezes it, and stores one small autoencoder per class,
+sec_results.tex:5:Table~\ref{tab:main} gives final accuracy $A_T$ for the main configuration, lift width $M=18{,}500$. It is the smallest-memory configuration that clears TRACE's confidence interval on every dataset (Section~\ref{sec:memory}).
+sec_results.tex:9:\begin{table*}[t]
+sec_results.tex:14:\small
+sec_results.tex:21:\begin{table}[t]
+sec_results.tex:25:\small
+sec_results.tex:34:\begin{table}[t]
+sec_results.tex:38:\small
+sec_setup.tex:12:\begin{table*}[t]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -n "begin{table\|end{table\|begin{figure\|end{figure\|includegraphics\|resizebox\|tabular\|caption\|label" sec_*.tex | sed -n '1,120p'
+sec_ablation.tex:2:\label{sec:ablation}
+sec_ablation.tex:8:\begin{table*}[t]
+sec_ablation.tex:10:\caption{Ablations at $M=40{,}000$. Fused $A_T$ (\%), mean over 25 runs, $w=0.75$.}
+sec_ablation.tex:11:\label{tab:ablation}
+sec_ablation.tex:14:\end{table*}
+sec_ablation.tex:36:\begin{figure}[t]
+sec_ablation.tex:38:\includegraphics[width=\linewidth]{fig_wsens.png}
+sec_ablation.tex:39:\caption{Fusion-weight sensitivity at $M=40{,}000$ (post-hoc, 25 runs per dataset; data in Table~\ref{tab:wsens}). Left: five-dataset mean with TRACE and TS-ACL. Right: per dataset. Dashed orange: the fixed $w=0.75$.}
+sec_ablation.tex:40:\label{fig:wsens}
+sec_ablation.tex:41:\end{figure}
+sec_ablation.tex:43:\begin{table}[t]
+sec_ablation.tex:45:\caption{Fusion-weight sensitivity at $M=40{,}000$ (post-hoc, test split). Mean $A_T$ over 25 runs; the bold row is the setting used.}
+sec_ablation.tex:46:\label{tab:wsens}
+sec_ablation.tex:48:\resizebox{\columnwidth}{!}{\input{tab_wsens.tex}}
+sec_ablation.tex:49:\end{table}
+sec_intro.tex:2:\label{sec:intro}
+sec_limitations.tex:2:\label{sec:limitations}
+sec_limitations.tex:15:\label{sec:conclusion}
+sec_memory.tex:2:\label{sec:memory}
+sec_memory.tex:11:\begin{table*}[t]
+sec_memory.tex:13:\caption{Retained state of \method{} and the baselines.}
+sec_memory.tex:14:\label{tab:memory}
+sec_memory.tex:17:\end{table*}
+sec_memory.tex:20:\label{sec:memscale}
+sec_memory.tex:26:\begin{figure*}[t]
+sec_memory.tex:28:\includegraphics[width=0.9\textwidth]{fig_memory_curve.png}
+sec_memory.tex:29:\caption{Final accuracy $A_T$ versus retained state for lift widths $M$ from 2{,}500 to 20{,}000 (seed 0, 5 class orders; log memory axis). Orange: main configuration $M=18{,}500$. Dashed: TRACE.}
+sec_memory.tex:30:\label{fig:curve}
+sec_memory.tex:31:\end{figure*}
+sec_memory.tex:34:\label{sec:matched}
+sec_memory.tex:40:\begin{table*}[t]
+sec_memory.tex:42:\caption{Memory-matched comparison, $M=15{,}000$ (441\,MiB), 125 runs. TS-ACL retains 525.68\,MiB.}
+sec_memory.tex:43:\label{tab:matched}
+sec_memory.tex:46:\end{table*}
+sec_method.tex:2:\label{sec:method}
+sec_method.tex:11:\begin{figure}[t]
+sec_method.tex:13:\includegraphics[width=\linewidth]{fig_overview.png}
+sec_method.tex:14:\caption{Overview of \method{}. Both branches are closed-form and exemplar-free.}
+sec_method.tex:15:\label{fig:overview}
+sec_method.tex:16:\end{figure}
+sec_method.tex:19:\label{sec:branchG}
+sec_method.tex:49:\label{sec:branchR}
+sec_method.tex:70:where $y_i$ is the one-hot label over the classes seen so far. A new task adds its own outer products to $G$ and appends columns to $C$; no
+sec_method.tex:90:\label{sec:fusion}
+sec_related.tex:2:\label{sec:related}
+sec_results.tex:2:\label{sec:results}
+sec_results.tex:9:\begin{table*}[t]
+sec_results.tex:11:\caption{Final accuracy $A_T$ (\%) over 25 runs per dataset (5 orders $\times$ 5 seeds). 95\,\% CI: $t$-distribution (df $=4$) over order-level means.
+sec_results.tex:13:\label{tab:main}
+sec_results.tex:16:\end{table*}
+sec_results.tex:21:\begin{table}[t]
+sec_results.tex:23:\caption{Incremental metrics for the main configuration (mean $\pm$ SD over 25 runs).}
+sec_results.tex:24:\label{tab:incr}
+sec_results.tex:27:\end{table}
+sec_results.tex:34:\begin{table}[t]
+sec_results.tex:36:\caption{Branch-only versus fused final accuracy $A_T$ (\%) at $M=40{,}000$, mean over 25 runs. ``G only'' is $w=1$, ``R only'' is $w=0$.}
+sec_results.tex:37:\label{tab:branch}
+sec_results.tex:40:\end{table}
+sec_setup.tex:2:\label{sec:setup}
+sec_setup.tex:12:\begin{table*}[t]
+sec_setup.tex:14:\caption{TSCIL datasets. Train is the pool from which per-class 80/10/10 fit/early-stop/validation subsets are drawn; test is used only for evaluation. Norm.: per-sample input normalisation applied before \method{} (identity means none; for GrabMyo this differs from the TSCIL default, LayerNorm).}
+sec_setup.tex:15:\label{tab:data}
+sec_setup.tex:16:\begin{tabular}{lcccccc}
+sec_setup.tex:26:\end{tabular}
+sec_setup.tex:27:\end{table*}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -n "columnwidth\|textwidth\|columnsep\|textheight\|topmargin" icml2027.sty | head -30
+261:\setlength\textheight{9.0in}
+262:\setlength\textwidth{6.75in}
+263:\setlength\columnsep{0.25in}
+266:\addtolength{\topmargin}{-20pt}
+267:\addtolength{\topmargin}{-0.29in}
+279:\ifdim\textheight=650.43pt           \else textheight has been altered.\\ \marginsmessedwithtrue\fi
+284:\ifdim\topmargin=-24.95781pt         \else topmargin has been altered.\\ \marginsmessedwithtrue\fi
+286:\ifdim\textwidth=487.8225pt          \else textwidth has been altered.\\ \marginsmessedwithtrue\fi
+376:    \ifdim\wd\titrun>\textwidth%
+734:  \textheight=#5\vbadness=10000\vfuzz=120ex\overfullrule=0pt%
+735:  \global\setbox\icmlrulerbox=\vbox to \textheight{%
+737:        \parskip=0pt\hfuzz=150em\cv@boxheight=\textheight
+753:\def\icmlruler#1{\makevruler[12pt][#1][1][3][\textheight]\usebox{\icmlrulerbox}}
+755:  \icmlruleroffset=\textheight
+762:      %\put(\LenToUnit{1.04\textwidth},\LenToUnit{-\icmlruleroffset}){%right ruler
+[0m$ [0mpython3 -c "import fitz; print('pymupdf', fitz.__doc__)" 2>&1 | head -3; python3 -c "import pdfplumber; print('pdfplumber ok')" 2>&1 | head -3
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'fitz'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'pdfplumber'
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && pdftotext -bbox -f 6 -l 6 main.pdf /tmp/opencode/p6.xml && head -20 /tmp/opencode/p6.xml && grep -c "<word" /tmp/opencode/p6.xml
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>CICCIO: Class-Incremental Classification with Closed-form, Iteration-free Optimization for Time Series</title>
+<meta name="Subject" content="Proceedings of the International Conference on Machine Learning 2027"/>
+<meta name="Keywords" content="Class-incremental learning, time series, random features, analytic learning"/>
+<meta name="Author" content="Anonymous Authors"/>
+<meta name="Creator" content="LaTeX with hyperref"/>
+<meta name="Producer" content="pdfTeX-1.40.22"/>
+<meta name="CreationDate" content=""/>
+</head>
+<body>
+<doc>
+  <page width="612.000000" height="792.000000">
+    <word xMin="175.262000" yMin="47.922184" xMax="211.620752" yMax="55.982978">CICCIO:</word>
+    <word xMin="213.862352" yMin="47.922184" xMax="263.939696" yMax="55.982978">Closed-Form</word>
+    <word xMin="266.181296" yMin="47.922184" xMax="311.838205" yMax="55.982978">Time-Series</word>
+    <word xMin="314.079805" yMin="47.922184" xMax="384.143254" yMax="55.982978">Class-Incremental</word>
+    <word xMin="386.384854" yMin="47.922184" xMax="421.622806" yMax="55.982978">Learning</word>
+    <word xMin="150.698000" yMin="68.045445" xMax="170.298550" yMax="75.765515">Table</word>
+    <word xMin="172.540150" yMin="68.045445" xMax="179.264950" yMax="75.765515">5.</word>
+767
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && for p in 2 5 6 7 8 9; do pdftotext -bbox -f $p -l $p main.pdf /tmp/opencode/p$p.xml; done; python3 - <<'EOF'
+import re,glob
+for p in [2,5,6,7,8,9]:
+    s=open(f"/tmp/opencode/p{p}.xml").read()
+    w=[(float(a),float(b),float(c),float(d),t) for a,b,c,d,t in re.findall(r'xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</word>',s)]
+    L=[x for x in w if x[0]<300]; R=[x for x in w if x[0]>=300]
+    print(f"p{p}: left max_xMax={max(x[2] for x in L):.1f} | right min_xMin={min(x[0] for x in R):.1f} max_xMax={max(x[2] for x in R):.1f} | left min_xMin={min(x[0] for x in L):.1f}")
+EOF
+p2: left max_xMax=311.8 | right min_xMin=306.9 max_xMax=543.2 | left min_xMin=55.1
+p5: left max_xMax=323.0 | right min_xMin=302.0 max_xMax=543.2 | left min_xMin=54.9
+p6: left max_xMax=311.8 | right min_xMin=304.3 max_xMax=543.2 | left min_xMin=54.9
+p7: left max_xMax=327.4 | right min_xMin=307.1 max_xMax=543.2 | left min_xMin=55.1
+p8: left max_xMax=311.8 | right min_xMin=304.1 max_xMax=545.6 | left min_xMin=54.9
+p9: left max_xMax=311.8 | right min_xMin=314.1 max_xMax=421.6 | left min_xMin=54.9
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -n "hfuzz\|vfuzz\|margins\|wrong" main.log | head; grep -rn "hfuzz" icml2027.sty | head
+737:        \parskip=0pt\hfuzz=150em\cv@boxheight=\textheight
+[0m$ [0mcd paper && python3 - <<'EOF'
+import re
+s=open("/tmp/opencode/p6.xml").read()
+w=[(float(a),float(b),float(c),float(d),t) for a,b,c,d,t in re.findall(r'xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</word>',s)]
+for x in w:
+    if x[4] in ("Table","Figure","5.","6.","2."):
+        print(x)
+EOF
+(150.698, 68.045445, 170.29855, 75.765515, 'Table')
+(172.54015, 68.045445, 179.26495, 75.765515, '5.')
+(306.938, 205.938445, 326.616953, 213.658515, 'Table')
+(328.867519, 205.938445, 335.619218, 213.658515, '6.')
+(54.893, 307.948445, 78.587967, 315.668515, 'Figure')
+(80.831809, 307.948445, 87.563334, 315.668515, '2.')
+(147.272255, 317.821781, 167.374565, 325.837742, 'Table')
+(385.775924, 604.744357, 407.663756, 613.650922, 'Table')
+(203.042, 504.951357, 225.387913, 513.857922, 'Table')
+(254.654046, 504.951357, 281.186642, 513.857922, 'Figure')
+(307.131, 648.530357, 328.583417, 657.436922, 'Table')
+(355.088635, 648.530357, 380.606749, 657.436922, 'Figure')
+> build · deepseek-v4.1-flash
+[0m$ [0mpython3 -c "import numpy, PIL; print('ok')" 2>&1 | tail -1; which pdftoppm convert
+ModuleNotFoundError: No module named 'numpy'
+/usr/bin/pdftoppm
+/usr/bin/convert
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && for p in 1 2 3 4 5 6 7 8 9; do pdftoppm -r 72 -gray -f $p -l $p /mnt5/home/hadar/projects/minirocket-incremental/paper/main.pdf pg$p; done; ls pg*.pgm
+I/O Error: Couldn't open file '/mnt5/home/hadar/projects/minirocket-incremental/paper/main.pdf': No such file or directory.
+I/O Error: Couldn't open file '/mnt5/home/hadar/projects/minirocket-incremental/paper/main.pdf': No such file or directory.
+I/O Error: Couldn't open file '/mnt5/home/hadar/projects/minirocket-incremental/paper/main.pdf': No such file or directory.
+I/O Error: Couldn't open file '/mnt5/home/hadar/projects/minirocket-incremental/paper/main.pdf': No such file or directory.
+I/O Error: Couldn't open file '/mnt5/home/hadar/projects/minirocket-incremental/paper/main.pdf': No such file or directory.
+I/O Error: Couldn't open file '/mnt5/home/hadar/projects/minirocket-incremental/paper/main.pdf': No such file or directory.
+I/O Error: Couldn't open file '/mnt5/home/hadar/projects/minirocket-incremental/paper/main.pdf': No such file or directory.
+I/O Error: Couldn't open file '/mnt5/home/hadar/projects/minirocket-incremental/paper/main.pdf': No such file or directory.
+I/O Error: Couldn't open file '/mnt5/home/hadar/projects/minirocket-incremental/paper/main.pdf': No such file or directory.
+ls: cannot access 'pg*.pgm': No such file or directory
+> build · deepseek-v4.1-flash
+[0m$ [0mls -la /mnt5/home/hadar/projects/minirocket-incremental/paper/*.pdf; pwd
+ls: cannot access '/mnt5/home/hadar/projects/minirocket-incremental/paper/*.pdf': No such file or directory
+/mnt5/home/hadar/projects/minirocket-incremental-learning
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && for p in 1 2 3 4 5 6 7 8 9; do pdftoppm -r 72 -gray -f $p -l $p /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/main.pdf /tmp/opencode/pg$p; done; ls /tmp/opencode/pg*.pgm | head
+/tmp/opencode/pg1-1.pgm
+/tmp/opencode/pg2-2.pgm
+/tmp/opencode/pg3-3.pgm
+/tmp/opencode/pg4-4.pgm
+/tmp/opencode/pg5-5.pgm
+/tmp/opencode/pg6-6.pgm
+/tmp/opencode/pg7-7.pgm
+/tmp/opencode/pg8-8.pgm
+/tmp/opencode/pg9-9.pgm
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && python3 - <<'EOF'
+import re
+def load(p):
+    d=open(f"/tmp/opencode/pg{p}-{p}.pgm","rb").read()
+    # parse P5 header
+    idx=0; toks=[]
+    while len(toks)<4:
+        # skip whitespace/comments
+        while d[idx:idx+1].isspace(): idx+=1
+        if d[idx:idx+1]==b'#':
+            while d[idx:idx+1]!=b'\n': idx+=1
+            continue
+        s=idx
+        while not d[idx:idx+1].isspace(): idx+=1
+        toks.append(d[s:idx])
+    idx+=1
+    w,h=int(toks[1]),int(toks[2])
+    px=d[idx:idx+w*h]
+    return w,h,px
+
+for p in range(1,10):
+    w,h,px=load(p)
+    rows=[]
+    for y in range(h):
+        row=px[y*w:(y+1)*w]
+        ink=[x for x in range(w) if row[x]<200]
+        rows.append(ink)
+    # blocks separated by >=12 blank rows
+    blocks=[];cur=None;blank=0
+    for y in range(h):
+        if rows[y]:
+            if cur is None: cur=[y,y,[]]
+            cur[1]=y; cur[2].append(y); blank=0
+        else:
+            blank+=1
+            if cur and blank>=12:
+                blocks.append(cur); cur=None
+    if cur: blocks.append(cur)
+    print(f"--- p{p} ({w}x{h}) blocks: {len(blocks)}")
+    for b in blocks:
+        ys,ye,_=b
+        xs=[x for y in b[2] for x in rows[y]]
+        print(f"   y[{ys}-{ye}] x[{min(xs)}-{max(xs)}] w={max(xs)-min(xs)+1}")
+EOF
+--- p1 (612x792) blocks: 6
+   y[72-72] x[55-540] w=486
+   y[90-120] x[125-471] w=347
+   y[138-138] x[55-540] w=486
+   y[159-169] x[251-342] w=92
+   y[195-716] x[55-542] w=488
+   y[732-738] x[297-298] w=2
+--- p2 (612x792) blocks: 3
+   y[48-57] x[55-540] w=486
+   y[70-717] x[55-541] w=487
+   y[732-738] x[296-299] w=4
+--- p3 (612x792) blocks: 3
+   y[48-57] x[55-540] w=486
+   y[70-717] x[55-541] w=487
+   y[732-738] x[296-299] w=4
+--- p4 (612x792) blocks: 2
+   y[48-716] x[55-542] w=488
+   y[732-738] x[296-299] w=4
+--- p5 (612x792) blocks: 5
+   y[48-186] x[55-540] w=486
+   y[199-311] x[55-541] w=487
+   y[332-445] x[55-541] w=487
+   y[472-716] x[55-541] w=487
+   y[732-738] x[296-299] w=4
+--- p6 (612x792) blocks: 3
+   y[48-184] x[55-540] w=486
+   y[205-715] x[55-541] w=487
+   y[732-738] x[296-300] w=5
+--- p7 (612x792) blocks: 7
+   y[48-164] x[55-540] w=486
+   y[186-430] x[55-540] w=486
+   y[449-457] x[55-430] w=376
+   y[470-526] x[55-541] w=487
+   y[545-627] x[55-541] w=487
+   y[640-716] x[55-541] w=487
+   y[732-738] x[296-299] w=4
+--- p8 (612x792) blocks: 7
+   y[48-57] x[55-540] w=486
+   y[75-91] x[103-462] w=360
+   y[108-303] x[90-512] w=423
+   y[322-339] x[55-541] w=487
+   y[354-456] x[110-485] w=376
+   y[479-716] x[56-542] w=487
+   y[732-738] x[296-299] w=4
+--- p9 (612x792) blocks: 7
+   y[48-57] x[55-540] w=486
+   y[70-204] x[56-290] w=235
+   y[217-455] x[55-290] w=236
+   y[468-534] x[55-290] w=236
+   y[564-574] x[55-243] w=189
+   y[589-680] x[55-288] w=234
+   y[732-738] x[296-300] w=5
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && python3 - <<'EOF'
+def load(p):
+    d=open(f"/tmp/opencode/pg{p}-{p}.pgm","rb").read()
+    idx=0; toks=[]
+    while len(toks)<4:
+        while d[idx:idx+1].isspace(): idx+=1
+        if d[idx:idx+1]==b'#':
+            while d[idx:idx+1]!=b'\n': idx+=1
+            continue
+        s=idx
+        while not d[idx:idx+1].isspace(): idx+=1
+        toks.append(d[s:idx])
+    idx+=1
+    w,h=int(toks[1]),int(toks[2])
+    return w,h,d[idx:idx+w*h]
+
+def cols(p, x0,x1, label):
+    w,h,px=load(p)
+    rows={}
+    for y in range(h):
+        row=px[y*w:(y+1)*w]
+        ink=[x for x in range(x0,x1) if row[x]<200]
+        rows[y]=ink
+    blocks=[];cur=None;blank=0
+    for y in range(h):
+        if rows[y]:
+            if cur is None: cur=[y,y,[]]
+            cur[1]=y;cur[2].append(y);blank=0
+        else:
+            blank+=1
+            if cur and blank>=10: blocks.append(cur);cur=None
+    if cur: blocks.append(cur)
+    out=[]
+    for b in blocks:
+        xs=[x for y in b[2] for x in rows[y]]
+        out.append((b[0],b[1],min(xs),max(xs)))
+    print(f"p{p} {label}: "+" | ".join(f"y{a}-{b} x{c}-{d}" for a,b,c,d in out))
+for p in range(1,10):
+    cols(p,0,300,"LEFT ")
+    cols(p,300,612,"RIGHT")
+EOF
+p1 LEFT : y72-72 x55-299 | y90-120 x125-299 | y138-138 x55-299 | y161-169 x251-299 | y195-517 x75-270 | y543-550 x56-131 | y563-696 x55-289 | y709-716 x55-156 | y732-738 x297-298
+p1 RIGHT: y72-72 x300-540 | y90-120 x300-471 | y138-138 x300-540 | y159-167 x300-342 | y196-339 x307-542 | y351-431 x307-541 | y448-454 x308-368 | y474-542 x319-541 | y555-611 x319-541 | y624-716 x319-542
+p2 LEFT : y48-57 x55-299 | y70-78 x75-214 | y91-147 x67-289 | y160-216 x67-289 | y236-243 x55-137 | y256-382 x55-290 | y401-654 x55-290 | y672-716 x56-289 | y732-738 x296-299
+p2 RIGHT: y48-57 x300-540 | y71-162 x307-540 | y194-250 x307-541 | y274-426 x307-541 | y445-452 x307-358 | y466-581 x307-541 | y599-617 x307-540 | y629-686 x307-541 | y705-717 x342-541
+p3 LEFT : y48-57 x55-299 | y70-137 x55-289 | y154-317 x55-290 | y334-390 x55-289 | y403-448 x102-289 | y461-528 x55-288 | y545-565 x55-282 | y576-717 x55-290 | y732-738 x296-299
+p3 RIGHT: y48-57 x300-540 | y70-197 x307-541 | y214-233 x307-541 | y244-347 x307-541 | y363-383 x307-540 | y395-569 x307-541 | y587-683 x307-541 | y696-716 x307-541
+p4 LEFT : y48-57 x55-299 | y68-111 x55-289 | y131-137 x55-124 | y149-181 x55-289 | y204-244 x85-289 | y269-335 x55-289 | y354-362 x55-254 | y373-498 x55-290 | y520-716 x55-290 | y732-738 x296-299
+p4 RIGHT: y48-57 x300-540 | y70-171 x307-540 | y190-282 x307-541 | y298-354 x307-542 | y371-427 x308-541 | y446-453 x308-355 | y467-570 x307-541 | y587-630 x307-541 | y648-716 x307-540
+p5 LEFT : y48-57 x55-299 | y68-186 x55-299 | y199-311 x55-299 | y332-348 x55-288 | y359-429 x71-270 | y472-583 x55-288 | y636-716 x55-289 | y732-738 x296-299
+p5 RIGHT: y48-57 x300-540 | y68-84 x300-540 | y104-186 x300-466 | y199-205 x300-541 | y226-311 x300-471 | y333-343 x307-445 | y354-445 x307-541 | y492-716 x307-541
+p6 LEFT : y48-57 x55-299 | y68-73 x151-299 | y84-184 x108-299 | y207-292 x63-274 | y307-342 x55-288 | y370-486 x55-289 | y504-620 x55-288 | y639-649 x55-110 | y660-715 x55-290 | y732-738 x296-299
+p6 RIGHT: y48-57 x300-540 | y68-184 x300-485 | y205-421 x307-540 | y455-612 x307-541 | y629-637 x307-455 | y648-715 x307-540 | y736-737 x300-300
+p7 LEFT : y48-57 x55-299 | y68-73 x204-299 | y84-164 x90-299 | y187-231 x55-288 | y248-256 x55-260 | y267-429 x55-290 | y450-457 x55-125 | y470-526 x55-289 | y546-565 x56-288 | y585-627 x55-289 | y648-716 x55-289 | y732-738 x296-299
+p7 RIGHT: y48-57 x300-540 | y68-73 x300-392 | y84-164 x300-504 | y186-193 x307-375 | y207-346 x307-540 | y366-430 x307-540 | y449-457 x307-430 | y470-524 x307-541 | y545-552 x308-362 | y564-584 x308-540 | y596-627 x307-541 | y640-683 x307-540 | y696-716 x308-541
+p8 LEFT : y48-57 x55-299 | y75-90 x103-299 | y108-302 x90-299 | y322-339 x55-299 | y354-456 x110-299 | y479-523 x65-290 | y535-613 x56-290 | y627-683 x56-289 | y696-716 x56-289 | y732-738 x296-299
+p8 RIGHT: y48-57 x300-540 | y75-91 x300-462 | y108-257 x300-512 | y269-303 x300-512 | y322-329 x301-541 | y354-360 x300-485 | y371-456 x300-446 | y479-534 x317-542 | y547-615 x308-542 | y627-694 x308-541 | y708-715 x308-541
+p9 LEFT : y48-57 x55-299 | y70-125 x65-290 | y137-204 x56-290 | y217-297 x55-290 | y309-376 x55-290 | y388-455 x55-289 | y468-534 x55-290 | y564-574 x55-243 | y589-614 x55-288 | y626-680 x55-287 | y732-738 x296-299
+p9 RIGHT: y48-57 x300-540 | y734-735 x300-300
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -n "Requested size\|Graphic file\|<use .*png\|<fig" main.log | head -20
+595:<fig_overview.png, id=67, 1724.4425pt x 516.93124pt>
+596:File: fig_overview.png Graphic file (type png)
+597:<use fig_overview.png>
+599:(pdftex.def)             Requested size: 234.8775pt x 70.40582pt.
+632:<fig_wsens.png, id=162, 1662.21pt x 673.51625pt>
+633:File: fig_wsens.png Graphic file (type png)
+634:<use fig_wsens.png>
+636:(pdftex.def)             Requested size: 234.8775pt x 95.16518pt.
+647:<fig_memory_curve.png, id=187, 932.283pt x 527.571pt>
+648:File: fig_memory_curve.png Graphic file (type png)
+649:<use fig_memory_curve.png>
+651:(pdftex.def)             Requested size: 439.03726pt x 248.44946pt.
+[0m$ [0mcd paper && grep -n "\[[0-9]" main.log | grep -v "^.*\[[0-9]*\]$" | head -40
+584:) [1{/home/hadar/.texlive2021/texmf-var/fonts/map/pdftex/updmap/pdftex.map}
+603: [2 <./fig_overview.png>] [3]) (./sec_setup.tex
+646: [6 <./fig_wsens.png>]
+653:[8 <./fig_memory_curve.png>]) (./tab_curve.tex) [9
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && pdftotext -f 9 -l 9 -layout main.pdf - | head -60
+CICCIO: Closed-Form Time-Series Class-Incremental Learning
+
+  ing using a kernel-based method over foundation mod-
+  els. In Proceedings of the AAAI Conference on Artificial
+  Intelligence, volume 39, pp. 19528–19536, 2025. doi:
+  10.1609/aaai.v39i18.34150. URL https://arxiv.
+  org/abs/2412.15571.
+Peng, L., Elenter, J., Agterberg, J., Ribeiro, A., and Vidal,
+  R. Loranpac: Low-rank random features and pre-trained
+  models for bridging theory and practice in continual learn-
+  ing. In International Conference on Learning Represen-
+  tations (ICLR), 2025. URL https://arxiv.org/
+  abs/2410.00645.
+Qiao, Z., Pham, Q., Cao, Z., Le, H. H., Suganthan, P. N.,
+  Jiang, X., and Ramasamy, S. Class-incremental learning
+  for time series: Benchmark and evaluation. In Proceed-
+  ings of the 30th ACM SIGKDD Conference on Knowl-
+  edge Discovery and Data Mining (KDD ’24), pp. 5613–
+  5624, 2024. doi: 10.1145/3637528.3671581. URL
+  https://arxiv.org/abs/2402.12035.
+
+Tan, C. W., Dempster, A., Bergmeir, C., and Webb, G. I.
+  Multirocket: multiple pooling operators and transfor-
+  mations for fast and effective time series classification.
+  Data Mining and Knowledge Discovery, 36(5):1623–
+  1646, 2022. doi: 10.1007/s10618-022-00844-1. URL
+  https://arxiv.org/abs/2102.00457.
+Zhuang, H., Weng, Z., Wei, H., Xie, R., Toh, K.-A., and
+  Lin, Z. Acil: Analytic class-incremental learning with
+  absolute memorization and privacy protection. In Ad-
+  vances in Neural Information Processing Systems 35
+  (NeurIPS 2022), 2022. URL https://arxiv.org/
+  abs/2205.14922.
+Zhuang, H., Chen, Y., Fang, D., He, R., Tong, K., Wei,
+  H., Zeng, Z., and Chen, C. Gacl: Exemplar-free gen-
+  eralized analytic continual learning. arXiv preprint
+  arXiv:2403.15706, 2024. URL https://arxiv.
+  org/abs/2403.15706. v3, November 2024; no pub-
+  lished venue listed on arXiv.
+
+
+A. Accuracy versus retained memory
+Table 9. Accuracy versus retained memory (data of Figure 3): final
+accuracy AT (%), seed 0, 5 class orders. Mean is the five-dataset
+mean.
+           M     MiB   HAR     UWave   DailySports   WISDM   GrabMyo   Mean
+         2,500    22   94.93   97.72     98.99       71.05    88.56    90.25
+         5,000    58   95.28   97.80     99.23       75.21    89.34    91.37
+        10,000   202   95.69   97.90     99.40       78.83    89.92    92.35
+        15,000   441   95.72   97.92     99.51       80.97    90.30    92.88
+ 18,500 (main)   665   95.73   97.94     99.48       82.00    90.52    93.13
+        20,000   776   95.67   97.93     99.45       82.23    90.53    93.16
+
+
+
+
+                                                                               9
+[0m$ [0mcd paper && pdftotext -f 7 -l 9 main.pdf - | grep -nE "Impact|References|^[0-9A-Z]\.|Appendix|Table [0-9]\.|Figure [0-9]\.|\[NEEDS|AI Disclosure"
+2:Table 7. Retained state of CICCIO and the baselines.
+28:9. Conclusion
+48:7.2. Memory-matched comparison with TS-ACL
+61:Impact Statement
+67:8. Limitations
+69:AI Disclosure Statement
+77:[NEEDS INPUT: authors to confirm wording] AI assistants were used to help implement and run the experiments
+85:References
+102:0.75 is a fixed hyperparameter. The ablations and the wsensitivity analysis were run at M = 40,000, not at the
+112:Figure 3. Final accuracy AT versus retained state for lift widths M from 2,500 to 20,000 (seed 0, 5 class orders; log memory axis).
+114:Table 8. Memory-matched comparison, M = 15,000 (441 MiB), 125 runs. TS-ACL retains 525.68 MiB.
+191:H. H., Yue, Y., Liu, Y., and Zhuang, H. Ts-acl: Closedform solution for time series-oriented continual learning.
+196:E., and van den Hengel, A. Ranpac: Random projections and pre-trained models for continual learning. In
+213:R. Loranpac: Low-rank random features and pre-trained
+232:H., Zeng, Z., and Chen, C. Gacl: Exemplar-free generalized analytic continual learning. arXiv preprint
+236:A. Accuracy versus retained memory
+237:Table 9. Accuracy versus retained memory (data of Figure 3): final
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -n "LaTeX Warning" main.log; echo "=== bib warnings ==="; grep -i "warning" /tmp/opencode/bib.txt; echo "(none above = no bibtex warnings)"; echo "=== 4th pass test in /tmp ==="; rm -rf /tmp/opencode/paperchk && cp -r . /tmp/opencode/paperchk && cd /tmp/opencode/paperchk && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && pdflatex -interaction=nonstopmode main.tex >/dev/null 2>&1; grep -c "Label(s) may have changed" main.log; grep -n "LaTeX Warning" main.log | head
+260:LaTeX Warning: You have requested package `xcolor',
+657:LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+=== bib warnings ===
+(none above = no bibtex warnings)
+=== 4th pass test in /tmp ===
+0
+259:LaTeX Warning: You have requested package `xcolor',
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode/paperchk && pdfinfo main.pdf | grep Pages && for p in $(seq 1 10); do pdftotext -f $p -l $p main.pdf - 2>/dev/null | grep -nE "^(Table|Figure) [0-9]\.|Impact Statement|^References" | sed "s/^/p$p: /"; done; echo "=== diff aux labels vs repo ==="; diff <(grep newlabel main.aux) <(grep newlabel /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/main.aux) && echo "labels identical"
+Pages:           9
+p2: 9:Figure 1. Overview of CICCIO. Both branches are closed-form
+p5: 2:Table 1. TSCIL datasets. Train is the pool from which per-class 80/10/10 fit/early-stop/validation subsets are drawn; test is used only
+p5: 62:Table 2. Final accuracy AT (%) over 25 runs per dataset (5 orders × 5 seeds). 95 % CI: t-distribution (df = 4) over order-level means.
+p5: 124:Table 3. Incremental metrics for the main configuration (mean ±
+p5: 158:Table 4. Branch-only versus fused final accuracy AT (%) at M =
+p6: 2:Table 5. Ablations at M = 40,000. Fused AT (%), mean over 25 runs, w = 0.75.
+p6: 87:Table 6. Fusion-weight sensitivity at M = 40,000 (post-hoc, test
+p6: 90:Figure 2. Fusion-weight sensitivity at M = 40,000 (post-hoc, 25
+p7: 2:Table 7. Retained state of CICCIO and the baselines.
+p7: 61:Impact Statement
+p7: 85:References
+p8: 3:Figure 3. Final accuracy AT versus retained state for lift widths M from 2,500 to 20,000 (seed 0, 5 class orders; log memory axis).
+p8: 5:Table 8. Memory-matched comparison, M = 15,000 (441 MiB), 125 runs. TS-ACL retains 525.68 MiB.
+p9: 32:Table 9. Accuracy versus retained memory (data of Figure 3): final
+=== diff aux labels vs repo ===
+labels identical
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && head -5 tab_main.tex tab_n4.tex tab_incr.tex tab_branch.tex tab_wsens.tex tab_matched.tex tab_memory.tex tab_ablation.tex tab_curve.tex 2>/dev/null | head -80
+==> tab_main.tex <==
+% Source: results/raw_n10/m18500/*/metrics.json (PREREG_N10, 125 runs, D41). Mean +- SD over 25 runs.
+\begin{tabular}{lccccc}
+\toprule
+Dataset & \method{} $A_T$ ($\pm$ SD) & 95\,\% CI & TRACE & TS-ACL & $\Delta$ TRACE \\
+\midrule
+
+==> tab_n4.tex <==
+% generated by scripts/make_tables_n4.py from results/raw_n4/*/metrics.json
+\begin{tabular}{lccccccc}
+\toprule
+Dataset & R3 $A_T$ & 95\,\% CI & TRACE [reported] & verdict & R0a (G only) & R0b (R only) & retained MiB \\
+\midrule
+
+==> tab_incr.tex <==
+% Source: results/raw_n10/m18500/*/metrics.json (PREREG_N10, 125 runs, D41). Mean +- SD over 25 runs.
+\begin{tabular}{lcc}
+\toprule
+Dataset & Avg.\ incremental acc. & Forgetting \\
+\midrule
+
+==> tab_branch.tex <==
+% Source: experiments/reports/n4_report.md, "Supplementary - branch-only A_T" (25 runs each).
+\begin{tabular}{lcccc}
+\toprule
+Dataset & G only & R only & Fused & TRACE \\
+\midrule
+
+==> tab_wsens.tex <==
+% Source: experiments/reports/n4_posthoc.md section A (post-hoc, test split, sensitivity only). Mean A_T over 25 runs.
+\begin{tabular}{rcccccc}
+\toprule
+$w$ & HAR & UWave & DailySports & WISDM & GrabMyo & 5-mean \\
+\midrule
+
+==> tab_matched.tex <==
+\begin{tabular}{lcccc}
+\toprule
+Dataset & \method{} $M{=}15{,}000$ & 95\,\% CI & TRACE & TS-ACL \\
+\midrule
+HAR & 95.77 & [95.11, 96.44] & 90.06 & 89.81 \\
+
+==> tab_memory.tex <==
+% Sources: PAPER_EVIDENCE.md (packed-triangle accounting, D22), n4_report.md (branch G MiB), verify_tsacl_trace.md (TRACE, TS-ACL).
+\begin{tabular}{p{6.2cm}rp{4.5cm}}
+\toprule
+Method / component & Retained state (MiB) & Note \\
+\midrule
+
+==> tab_ablation.tex <==
+% Sources: full = n4_report.md; K=1 = n6_report.md; inputs = n7_report.md; rank fusion = n4_posthoc.md sec. B.
+% All rows: fused A_T at w = 0.75, 25 runs per dataset. 5-mean CI = t(df=4) over 5 order means (rank fusion: CI not reported).
+\begin{tabular}{lcccccc}
+\toprule
+Variant & HAR & UWave & DSports & WISDM & GrabMyo & 5-mean [95\% CI] \\
+
+==> tab_curve.tex <==
+\begin{tabular}{rrcccccc}
+\toprule
+$M$ & MiB & HAR & UWave & DailySports & WISDM & GrabMyo & Mean \\
+\midrule
+2{,}500  & 22  & 94.93 & 97.72 & 98.99 & 71.05 & 88.56 & 90.25 \\
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && sed -n 1,30p sec_setup.tex; echo ===; sed -n 1,20p sec_results.tex
+\section{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Data and protocol.}
+We use the five datasets of the TSCIL benchmark \citep{qiao2024tscil} with its official preprocessing and train/test splits
+(Table~\ref{tab:data}), and the TRACE protocol \citep{mao2026trace}: two classes per task, all classes streamed (3, 4, 9, 9 and 8 tasks).
+Each dataset is evaluated over 5 class orders $\times$ 5 seeds (25 runs). For order index $o$ the class permutation is
+\texttt{RandomState(1234+$o$).permutation}. Within each task, training data is split per class into 80\% fit, 10\% early-stop and
+10\% validation. The heads are fitted on the 80\% fit split only. The official test split is used for evaluation only.
+Inputs use the benchmark's per-sample normalisation (LayerNorm over channels for HAR and DailySports, InstanceNorm over time for UWave, identity for WISDM), except GrabMyo, where we use identity instead of the TSCIL default LayerNorm.
+
+\begin{table*}[t]
+\centering
+\caption{TSCIL datasets. Train is the pool from which per-class 80/10/10 fit/early-stop/validation subsets are drawn; test is used only for evaluation. Norm.: per-sample input normalisation applied before \method{} (identity means none; for GrabMyo this differs from the TSCIL default, LayerNorm).}
+\label{tab:data}
+\begin{tabular}{lcccccc}
+\toprule
+Dataset & $C \times L$ & Train $N$ & Test $N$ & Classes & Tasks & Norm. \\
+\midrule
+HAR         & $9 \times 128$  & 6{,}616  & 2{,}947  & 6  & 3 & LayerNorm \\
+UWave       & $3 \times 315$  & 806      & 3{,}582  & 8  & 4 & InstanceNorm \\
+DailySports & $45 \times 125$ & 6{,}480  & 2{,}160  & 18 & 9 & LayerNorm \\
+WISDM       & $3 \times 200$  & 18{,}184 & 6{,}062  & 18 & 9 & identity \\
+GrabMyo     & $28 \times 128$ & 36{,}120 & 12{,}040 & 16 & 8 & identity \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Metrics.}
+The primary metric is the TSCIL final accuracy $A_T$ (accuracy over all seen classes after the last task).
+===
+\section{Results}
+\label{sec:results}
+
+\paragraph{Main result.}
+Table~\ref{tab:main} gives final accuracy $A_T$ for the main configuration, lift width $M=18{,}500$. It is the smallest-memory configuration that clears TRACE's confidence interval on every dataset (Section~\ref{sec:memory}).
+Every dataset's 95\,\% CI lies above the TRACE value, and the five-dataset mean is 93.00 [92.73, 93.27], against 88.85 for TRACE and 84.61 for TS-ACL (pre-registered, 125 runs).
+TS-ACL is above TRACE on UWave and WISDM but below it on GrabMyo (61.80). The same configuration is used for all datasets.
+
+\begin{table*}[t]
+\centering
+\caption{Final accuracy $A_T$ (\%) over 25 runs per dataset (5 orders $\times$ 5 seeds). 95\,\% CI: $t$-distribution (df $=4$) over order-level means.
+TRACE and TS-ACL values are taken from the TRACE paper.}
+\label{tab:main}
+\small
+\input{tab_main.tex}
+\end{table*}
+
+\paragraph{Incremental metrics.}
+Table~\ref{tab:incr} gives average incremental accuracy and forgetting. Forgetting is largest on WISDM, the hardest stream.
+We do not report TRACE or TS-ACL incremental metrics, since we did not re-run them.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && python3 - <<'EOF'
+def load(p):
+    d=open(f"/tmp/opencode/pg{p}-{p}.pgm","rb").read()
+    idx=0;toks=[]
+    while len(toks)<4:
+        while d[idx:idx+1].isspace(): idx+=1
+        if d[idx:idx+1]==b'#':
+            while d[idx:idx+1]!=b'\n': idx+=1
+            continue
+        s=idx
+        while not d[idx:idx+1].isspace(): idx+=1
+        toks.append(d[s:idx])
+    idx+=1
+    w,h=int(toks[1]),int(toks[2])
+    return w,h,d[idx:idx+w*h]
+for p in range(1,10):
+    w,h,px=load(p)
+    print(f"--- p{p}")
+    for y in range(h):
+        row=px[y*w:(y+1)*w]
+        # find runs
+        runs=[];s=None
+        for x in range(w):
+            if row[x]<200:
+                if s is None: s=x
+            else:
+                if s is not None:
+                    if x-s>120: runs.append((s,x-1,x-s))
+                    s=None
+        if s is not None and w-s>120: runs.append((s,w-1,w-s))
+        for r in runs: print(f"   y={y} run x{r[0]}-{r[1]} len={r[2]}")
+EOF
+--- p1
+   y=72 run x55-540 len=486
+   y=138 run x55-540 len=486
+--- p2
+   y=57 run x55-540 len=486
+--- p3
+   y=57 run x55-540 len=486
+--- p4
+   y=57 run x55-540 len=486
+--- p5
+   y=57 run x55-540 len=486
+   y=104 run x129-466 len=338
+   y=121 run x129-466 len=338
+   y=186 run x129-466 len=338
+   y=226 run x122-471 len=350
+   y=241 run x122-471 len=350
+   y=296 run x122-471 len=350
+   y=311 run x122-471 len=350
+   y=359 run x71-270 len=200
+   y=374 run x71-270 len=200
+   y=429 run x71-270 len=200
+   y=498 run x65-277 len=213
+   y=514 run x65-277 len=213
+   y=568 run x65-277 len=213
+   y=583 run x65-277 len=213
+--- p6
+   y=57 run x55-540 len=486
+   y=84 run x108-485 len=378
+   y=99 run x108-485 len=378
+   y=114 run x108-485 len=378
+   y=169 run x108-485 len=378
+   y=184 run x108-485 len=378
+   y=232 run x307-539 len=233
+   y=245 run x307-539 len=233
+   y=421 run x307-539 len=233
+--- p7
+   y=57 run x55-540 len=486
+   y=84 run x90-504 len=415
+   y=99 run x90-504 len=415
+   y=164 run x90-504 len=415
+--- p8
+   y=57 run x55-540 len=486
+   y=371 run x147-446 len=300
+   y=386 run x147-446 len=300
+   y=441 run x147-446 len=300
+   y=456 run x147-446 len=300
+--- p9
+   y=57 run x55-540 len=486
+   y=626 run x55-287 len=233
+   y=637 run x55-287 len=233
+   y=680 run x55-287 len=233
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && pdftotext -bbox -f 7 -l 7 main.pdf /tmp/opencode/p7.xml && python3 - <<'EOF'
+import re
+s=open("/tmp/opencode/p7.xml").read()
+w=[(float(a),float(b),float(c),float(d),t) for a,b,c,d,t in re.findall(r'xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</word>',s)]
+seq={}
+for x in w:
+    for kw in ["Limitations","Conclusion","Impact","Disclosure","References","Memory-matched","Retained"]:
+        if x[4].startswith(kw): print(f"{kw:16s} x={x[0]:.0f} y={x[1]:.0f}")
+EOF
+Retained         x=235 y=68
+Retained         x=284 y=89
+Conclusion       x=319 y=187
+Memory-matched   x=73 y=249
+Impact           x=307 y=366
+Limitations      x=67 y=450
+Disclosure       x=324 y=450
+References       x=307 y=546
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && sed -n 255,270p main.log; echo ===; cat missfont.log; echo ===; grep -n "Token not allowed\|Ignoring empty anchor" main.log
+\f@nch@widthC=\skip63
+\f@nch@widthR=\skip64
+\@temptokenb=\toks18
+) (/tmp/opencode/deps2027/xcolor.sty
+
+LaTeX Warning: You have requested package `xcolor',
+               but the package provides `xcolor-2022-06-12'.
+
+Package: xcolor-2022-06-12 2022/06/12 v2.14 LaTeX color extensions (UK)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/color.cfg
+File: color.cfg 2016/01/02 v1.6 sample color configuration
+)
+Package xcolor Info: Driver file: pdftex.def on input line 227.
+Package xcolor Info: Model `cmy' substituted by `cmy0' on input line 1353.
+Package xcolor Info: Model `hsb' substituted by `rgb' on input line 1357.
+Package xcolor Info: Model `RGB' extended on input line 1369.
+===
+mktextfm ptmr7t
+===
+542:Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+569:Package hyperref Warning: Ignoring empty anchor on input line 38.
+> build · deepseek-v4.1-flash
+Build done (fresh 3-pass build in `paper/`, `main.pdf` regenerated, 9 pages). No files edited.
+
+1. **Errors**: none. No undefined references or citations. Minor: `xcolor` loaded from the shadow dir warns "you requested package `xcolor` but it provides `xcolor-2022-06-12`"; after exactly pdflatex×3 the log still says "Label(s) may have changed. Rerun" (a 4th pass clears it; PDF content unchanged) — worth adding a 4th pass to the recipe.
+2. **Length**: 9 pages total. "Impact Statement" heading starts **p7** (right column, y=366), so main body = 7 pages ≤ 8. References start **p7** (right column, y=546).
+3. **Overfull \hbox > 1pt**: none (zero Overfull warnings of any size in all three passes).
+4. **Floats** (width / fits?): T1 p5 338pt=4.68in table*✓; T2 p5 350pt=4.86in table*✓; T3 p5 200pt=2.78in col✓; T4 p5 213pt=2.96in col✓; T5 p6 378pt=5.25in table*✓; T6 p6 233pt=3.24in col✓ (resizebox); T7 p7 415pt=5.76in table*✓; T8 p8 300pt=4.17in table*✓; T9 p9 233pt=3.24in col✓ (resizebox); Fig1 p2 234.9pt=3.25in✓; Fig2 p6 234.9pt=3.25in✓; Fig3 p8 439pt=6.10in figure*✓. All fit their allotted column (3.25in) or text (6.75in) width.
+5. **BibTeX**: no warnings (15 entries used, `main.blg` clean).
+6. **Float pages**: Table 7 → p7 ✓ (before Impact); Figure 3 → p8 ✗; Table 9 → p9 (appendix) ✓; References → p7.
+7. **Problems to fix (content-level, not edited)**: Figure 3 and Table 8 are main-body floats (§7.2) that drift to **p8, i.e. after References begin on p7**; Table 8 therefore prints before appendix §A, which itself only starts on p9 (p9 uses the left column only, right column blank — normal end-of-document). Also p7 still shows the `[NEEDS INPUT: authors to confirm wording]` placeholder in the AI Disclosure Statement.

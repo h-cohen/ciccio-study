@@ -1,0 +1,1849 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by inspecting the paper directory and build state.
+[0m$ [0mls -la paper/ && ls paper/*.tex paper/*.bib paper/*.sty 2>/dev/null
+total 1312
+drwxrwxr-x  2 hadar hadar   4096 Dec  9 19:15 .
+drwxrwxr-x 19 hadar hadar   4096 Dec  9 15:01 ..
+-rw-rw-r--  1 hadar hadar   4097 Dec  2 20:22 DRAFT_NOTES.md
+-rw-rw-r--  1 hadar hadar   7784 Dec  1 16:52 FACTS.md
+-rw-rw-r--  1 hadar hadar  31715 Dec  9 19:15 fancyhdr.sty
+-rw-rw-r--  1 hadar hadar 150363 Dec  9 17:26 fig_memory_curve.png
+-rw-rw-r--  1 hadar hadar 191735 Dec  9 13:39 fig_overview.png
+-rw-rw-r--  1 hadar hadar 174945 Dec  9 13:39 fig_wsens.png
+-rw-rw-r--  1 hadar hadar  27147 Dec  9 19:15 icml2027.bst
+-rw-rw-r--  1 hadar hadar  27344 Dec  9 19:15 icml2027.sty
+-rw-rw-r--  1 hadar hadar  10265 Dec  9 17:17 main.aux
+-rw-rw-r--  1 hadar hadar   6541 Dec  9 17:17 main.bbl
+-rw-rw-r--  1 hadar hadar    909 Dec  9 17:17 main.blg
+-rw-rw-r--  1 hadar hadar  12018 Dec  9 17:17 main.log
+-rw-rw-r--  1 hadar hadar 575292 Dec  9 17:26 main.pdf
+-rw-rw-r--  1 hadar hadar   3060 Dec  9 19:15 main.tex
+-rw-rw-r--  1 hadar hadar   7364 Dec  6 22:12 refs.bib
+-rw-rw-r--  1 hadar hadar   3577 Dec  9 17:26 sec_ablation.tex
+-rw-rw-r--  1 hadar hadar   3335 Dec  9 15:02 sec_intro.tex
+-rw-rw-r--  1 hadar hadar   1670 Dec  9 17:26 sec_limitations.tex
+-rw-rw-r--  1 hadar hadar   3497 Dec  9 15:02 sec_memory.tex
+-rw-rw-r--  1 hadar hadar   8692 Dec  9 17:26 sec_method.tex
+-rw-rw-r--  1 hadar hadar   3191 Dec  9 17:26 sec_related.tex
+-rw-rw-r--  1 hadar hadar   2244 Dec  9 15:02 sec_results.tex
+-rw-rw-r--  1 hadar hadar   3320 Dec  9 17:26 sec_setup.tex
+-rw-rw-r--  1 hadar hadar   1041 Dec  1 16:48 tab_ablation.tex
+-rw-rw-r--  1 hadar hadar    500 Dec  1 16:47 tab_branch.tex
+-rw-rw-r--  1 hadar hadar    539 Dec  9 09:04 tab_curve.tex
+-rw-rw-r--  1 hadar hadar    435 Nov 26 04:04 tab_drift.tex
+-rw-rw-r--  1 hadar hadar    476 Dec  9 08:49 tab_incr.tex
+-rw-rw-r--  1 hadar hadar    694 Dec  9 08:49 tab_main.tex
+-rw-rw-r--  1 hadar hadar    458 Dec  6 22:11 tab_matched.tex
+-rw-rw-r--  1 hadar hadar    641 Dec  9 08:49 tab_memory.tex
+-rw-rw-r--  1 hadar hadar   1312 Nov 30 02:49 tab_n4.tex
+-rw-rw-r--  1 hadar hadar   1444 Dec  1 16:47 tab_wsens.tex
+paper/fancyhdr.sty
+paper/icml2027.sty
+paper/main.tex
+paper/refs.bib
+paper/sec_ablation.tex
+paper/sec_intro.tex
+paper/sec_limitations.tex
+paper/sec_memory.tex
+paper/sec_method.tex
+paper/sec_related.tex
+paper/sec_results.tex
+paper/sec_setup.tex
+paper/tab_ablation.tex
+paper/tab_branch.tex
+paper/tab_curve.tex
+paper/tab_drift.tex
+paper/tab_incr.tex
+paper/tab_main.tex
+paper/tab_matched.tex
+paper/tab_memory.tex
+paper/tab_n4.tex
+paper/tab_wsens.tex
+> build · deepseek-v4.1-flash
+[0m→ [0mRead paper/main.tex 
+> build · deepseek-v4.1-flash
+Now building the paper in sequence.
+[0m$ [0mpdflatex -interaction=nonstopmode -halt-on-error main.tex > /tmp/opencode/b1.log 2>&1; echo "EXIT=$?"; tail -5 /tmp/opencode/b1.log
+EXIT=1
+         
+l.108 \RequirePackage{pdftexcmds}[2018/09/10]
+                                             ^^M
+!  ==> Fatal error occurred, no output PDF file produced!
+Transcript written on main.log.
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -n -B15 "Fatal error" main.log | head -40
+115-Enter file name: 
+116-! Emergency stop.
+117-<read *> 
+118-         
+119-l.108 \RequirePackage{pdftexcmds}[2018/09/10]
+120-                                             ^^M 
+121-Here is how much of TeX's memory you used:
+122- 2893 strings out of 480247
+123- 46752 string characters out of 5896150
+124- 364662 words of memory out of 5000000
+125- 20878 multiletter control sequences out of 15000+600000
+126- 469259 words of font info for 28 fonts, out of 8000000 for 9000
+127- 14 hyphenation exceptions out of 8191
+128- 55i,0n,62p,202b,100s stack positions out of 5000i,500n,10000p,200000b,80000s
+129-
+130:!  ==> Fatal error occurred, no output PDF file produced!
+> build · deepseek-v4.1-flash
+[0m$ [0mkpsewhich pdftexcmds.sty; kpsewhich infwarerr.sty; kpsewhich auxhook.sty; tex --version | head -2; ls /usr/share/texlive/texmf-dist/tex/generic/ 2>/dev/null | head
+/usr/share/texlive/texmf-dist/tex/latex/auxhook/auxhook.sty
+TeX 3.141592653 (TeX Live 2022/dev/Debian)
+kpathsea version 6.3.4/dev
+atbegshi
+babel
+babel-english
+bibtex
+bigintcalc
+bitset
+colorprofiles
+config
+context
+dvips
+> build · deepseek-v4.1-flash
+[0m$ [0mfind / -name "pdftexcmds.sty" 2>/dev/null | head; echo "---"; kpsewhich iftex.sty; echo "---"; sed -n '90,130p' icml2027.sty
+/tmp/paperbuild-release/sty/pdftexcmds.sty
+/tmp/opencode/paper_r6_build/pdftexcmds.sty
+/tmp/opencode/paperbuild_r7/sty/pdftexcmds.sty
+/tmp/opencode/n20_adv_build/sty/pdftexcmds.sty
+/tmp/opencode/advisor_build/advisor/sty/pdftexcmds.sty
+/tmp/opencode/paperbuild_r9/sty/pdftexcmds.sty
+/tmp/opencode/build19/paper/sty/pdftexcmds.sty
+/tmp/opencode/next20_advisor/advisor/sty/pdftexcmds.sty
+/tmp/opencode/xcshim/pdftexcmds.sty
+/tmp/opencode/paperbuild_r8/sty/pdftexcmds.sty
+---
+/usr/share/texlive/texmf-dist/tex/generic/iftex/iftex.sty
+---
+%   and will appear).
+%
+%   Originally created as:  ml2k.sty (LaTeX style file for ICML-2000)
+%   by P. Langley (12/23/99)
+
+%%%%%%%%%%%%%%%%%%%%
+%% This version of the style file supports both a ``review'' version
+%% and a ``final/accepted'' version.  The difference is only in the
+%% text that appears in the note at the bottom of the first column of
+%% the first page.  The default behavior is to print a note to the
+%% effect that the paper is under review and don't distribute it.  The
+%% final/accepted version prints an ``Appearing in'' note.  To get the
+%% latter behavior, in the calling file change the ``usepackage'' line
+%% from:
+%%	\usepackage{icml2025}
+%% to
+%%	\usepackage[accepted]{icml2025}
+%%%%%%%%%%%%%%%%%%%%
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{icml2027}[2025/10/29 v2.0 ICML Conference Style File]
+
+% Before 2018, \usepackage{times} was in the example TeX, but inevitably
+% not everybody did it.
+% \RequirePackage[amsthm]{newtx}
+% 2025.11.6 revert to times for better compatibility
+\RequirePackage{times}
+
+% Use fancyhdr package
+\RequirePackage{fancyhdr}
+\RequirePackage{xcolor} % changed from color to xcolor (2021/11/24)
+\RequirePackage{algorithm}
+\RequirePackage{algorithmic}
+\RequirePackage{natbib}
+\RequirePackage{eso-pic} % used by \AddToShipoutPicture
+\RequirePackage{forloop}
+\RequirePackage{url}
+\RequirePackage{caption}
+
+%%%%%%%% Options
+\DeclareOption{accepted}{%
+> build · deepseek-v4.1-flash
+[0m$ [0mls /tmp/opencode/xcshim/; echo ---; grep -n "RequirePackage\|input\|usepackage" /tmp/opencode/xcshim/pdftexcmds.sty | head -20
+infwarerr.sty
+pdftexcmds.sty
+xcolor.sty
+---
+69:      \aftergroup\endinput
+169:  \noexpand\endinput
+173:\expandafter\ifx\csname RequirePackage\endcsname\relax
+174:  \def\TMP@RequirePackage#1[#2]{%
+177:      \input #1.sty\relax
+180:  \TMP@RequirePackage{infwarerr}[2007/09/09]%
+181:  \TMP@RequirePackage{iftex}[2019/11/07]%%
+182:  \TMP@RequirePackage{ltxcmds}[2010/12/02]%
+184:  \RequirePackage{infwarerr}[2007/09/09]%
+185:  \RequirePackage{iftex}[2019/11/07]%
+186:  \RequirePackage{ltxcmds}[2010/12/02]%
+189:   \ifcsname catcodetable@string\endcsname\else\input{ltluatex}\fi
+744:\endinput
+> build · deepseek-v4.1-flash
+[0m$ [0mkpsewhich ltxcmds.sty; ls /tmp/opencode/paperbuild_r9/sty/ | head -40
+/usr/share/texlive/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
+booktabs.sty
+infwarerr.sty
+pdftexcmds.sty
+xcolor.sty
+> build · deepseek-v4.1-flash
+[0m$ [0mexport TEXINPUTS="/tmp/opencode/xcshim:${TEXINPUTS:-}"; pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/b1.log 2>&1; echo "EXIT=$?"; tail -20 /tmp/opencode/b1.log
+EXIT=1
+(/usr/share/texlive/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
+(/usr/share/texlive/texmf-dist/tex/generic/uniquecounter/uniquecounter.sty)))
+(./icml2027.sty (/usr/share/texlive/texmf-dist/tex/latex/psnfss/times.sty)
+(./fancyhdr.sty) (/tmp/opencode/xcshim/xcolor.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/color.sty
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/color.cfg))
+
+! LaTeX Error: File `algorithm.sty' not found.
+
+Type X to quit or <RETURN> to proceed,
+or enter new name. (Default extension: sty)
+
+Enter file name: 
+! Emergency stop.
+<read *> 
+         
+l.122 \RequirePackage
+                     {algorithmic}^^M
+!  ==> Fatal error occurred, no output PDF file produced!
+Transcript written on main.log.
+> build · deepseek-v4.1-flash
+[0m$ [0mfind /tmp -name "algorithm*.sty" 2>/dev/null | head; echo ---; kpsewhich natbib.sty eso-pic.sty forloop.sty caption.sty microtype.sty booktabs.sty
+/tmp/texdeps/algorithm.sty
+/tmp/texdeps/algorithmicx.sty
+/tmp/claude-1040/-mnt5-home-hadar-projects-minirocket-incremental-learning/bf482403-8364-4c7f-86a4-ab0d32a98530/scratchpad/icml_style/algorithm.sty
+/tmp/claude-1040/-mnt5-home-hadar-projects-minirocket-incremental-learning/bf482403-8364-4c7f-86a4-ab0d32a98530/scratchpad/icml_style/algorithmic.sty
+---
+/usr/share/texlive/texmf-dist/tex/latex/natbib/natbib.sty
+/home/hadar/texmf/tex/latex/microtype/microtype.sty
+/home/hadar/texmf/tex/latex/booktabs/booktabs.sty
+> build · deepseek-v4.1-flash
+[0m$ [0mls /tmp/texdeps/; echo ---; ls /tmp/claude-1040/-mnt5-home-hadar-projects-minirocket-incremental-learning/bf482403-8364-4c7f-86a4-ab0d32a98530/scratchpad/icml_style/
+algorithmicx.sty
+algorithm.sty
+algpseudocode.sty
+amsbsy.sty
+amsfonts.sty
+amsgen.sty
+amsmath.sty
+amsopn.sty
+amssymb.sty
+amstext.sty
+array.sty
+article.cls
+atbegshi-ltx.sty
+atbegshi.sty
+atveryend-ltx.sty
+atveryend.sty
+auxhook.sty
+balance.sty
+bigintcalc.sty
+bitset.sty
+booktabs.sty
+caption3.sty
+caption.sty
+CaseFolding.txt
+ckx.map
+cmbsy10.tfm
+cmbsy5.tfm
+cmbsy7.tfm
+cmbx10.pfb
+cmbx10.tfm
+cmbx5.tfm
+cmbx7.tfm
+cmex10.pfb
+cmex10.tfm
+cmex7.tfm
+cmex8.tfm
+cmmi10.pfb
+cmmi10.tfm
+cmmi12.pfb
+cmmi12.tfm
+cmmi5.pfb
+cmmi5.tfm
+cmmi6.pfb
+cmmi6.tfm
+cmmi7.pfb
+cmmi7.tfm
+cmmi8.tfm
+cmmib10.pfb
+cmmib10.tfm
+cmmib5.tfm
+cmmib7.pfb
+cmmib7.tfm
+cmr10.pfb
+cmr10.tfm
+cmr12.tfm
+cmr5.pfb
+cmr5.tfm
+cmr6.tfm
+cmr7.pfb
+cmr7.tfm
+cmr8.tfm
+cmsy10.pfb
+cmsy10.tfm
+cmsy5.pfb
+cmsy5.tfm
+cmsy6.tfm
+cmsy7.pfb
+cmsy7.tfm
+cmsy8.tfm
+color.cfg
+color.sty
+dehyphn-x-2022-03-16.pat
+dehyphn-x-2022-03-16.tex
+dehypht-x-2022-03-16.pat
+dehypht-x-2022-03-16.tex
+dumyhyph.tex
+etexcmds.sty
+etoolbox.sty
+expl3-code.tex
+expl3.ltx
+expl3.sty
+float.sty
+fontmath.cfg
+fontmath.ltx
+fonttext.cfg
+fonttext.ltx
+geometry.sty
+gettitlestring.sty
+glyphlist.txt
+graphics.cfg
+graphics.sty
+graphicx.sty
+hxetex.def
+hycolor.sty
+hyph-af.tex
+hyph-as.tex
+hyph-be.tex
+hyph-bg.tex
+hyph-bn.tex
+hyph-ca.tex
+hyph-cop.tex
+hyph-cs.tex
+hyph-cu.tex
+hyph-cy.tex
+hyph-da.tex
+hyph-de-1901.tex
+hyph-de-1996.tex
+hyph-de-ch-1901.tex
+hyph-el-monoton.tex
+hyph-el-polyton.tex
+hyphen.cfg
+hyph-en-gb.tex
+hyphen.tex
+hyph-en-us.tex
+hyph-eo.tex
+hyph-es.tex
+hyph-et.tex
+hyph-eu.tex
+hyph-fi.tex
+hyph-fi-x-school.tex
+hyph-fr.tex
+hyph-fur.tex
+hyph-ga.tex
+hyph-gl.tex
+hyph-grc.tex
+hyph-gu.tex
+hyph-hi.tex
+hyph-hr.tex
+hyph-hsb.tex
+hyph-hu.tex
+hyph-hy.tex
+hyph-ia.tex
+hyph-id.tex
+hyph-is.tex
+hyph-it.tex
+hyph-ka.tex
+hyph-kmr.tex
+hyph-kn.tex
+hyph-la.tex
+hyph-la-x-classic.tex
+hyph-la-x-liturgic.tex
+hyph-lt.tex
+hyph-lv.tex
+hyph-mk.tex
+hyph-ml.tex
+hyph-mn-cyrl.tex
+hyph-mn-cyrl-x-lmc.tex
+hyph-mr.tex
+hyph-mul-ethi.tex
+hyph-nb.tex
+hyph-nl.tex
+hyph-nn.tex
+hyph-no.tex
+hyph-oc.tex
+hyph-or.tex
+hyph-pa.tex
+hyph-pi.tex
+hyph-pl.tex
+hyph-pms.tex
+hyph-pt.tex
+hyph-quote-af.tex
+hyph-quote-be.tex
+hyph-quote-fr.tex
+hyph-quote-fur.tex
+hyph-quote-it.tex
+hyph-quote-oc.tex
+hyph-quote-pms.tex
+hyph-quote-rm.tex
+hyph-quote-uk.tex
+hyph-rm.tex
+hyph-ro.tex
+hyph-ru.tex
+hyph-sa.tex
+hyph-sh-cyrl.tex
+hyph-sh-latn.tex
+hyph-sk.tex
+hyph-sl.tex
+hyph-sv.tex
+hyph-ta.tex
+hyph-te.tex
+hyph-th.tex
+hyph-tk.tex
+hyph-tr.tex
+hyph-uk.tex
+hyph-zh-latn-pinyin.tex
+ibyhyph.tex
+iftex.sty
+ifthen.sty
+ifvtex.sty
+infwarerr.sty
+intcalc.sty
+kanjix.map
+keyval.sty
+kvdefinekeys.sty
+kvoptions.sty
+kvsetkeys.sty
+l3backend-xetex.def
+l3keys2e.sty
+language.dat
+latex2e-first-aid-for-external-files.ltx
+latex.ltx
+lcircle10.tfm
+lcirclew10.tfm
+letltxmacro.sty
+line10.tfm
+linew10.tfm
+lmmono10-regular.otf
+lmroman10-bolditalic.otf
+lmroman10-bold.otf
+lmroman10-italic.otf
+lmroman10-regular.otf
+lmroman12-bold.otf
+lmroman12-regular.otf
+lmroman17-regular.otf
+lmroman8-regular.otf
+lmroman9-bold.otf
+lmroman9-regular.otf
+loadhyph-af.tex
+loadhyph-as.tex
+loadhyph-be.tex
+loadhyph-bg.tex
+loadhyph-bn.tex
+loadhyph-ca.tex
+loadhyph-cop.tex
+loadhyph-cs.tex
+loadhyph-cu.tex
+loadhyph-cy.tex
+loadhyph-da.tex
+loadhyph-de-1901.tex
+loadhyph-de-1996.tex
+loadhyph-de-ch-1901.tex
+loadhyph-el-monoton.tex
+loadhyph-el-polyton.tex
+loadhyph-en-gb.tex
+loadhyph-en-us.tex
+loadhyph-eo.tex
+loadhyph-es.tex
+loadhyph-et.tex
+loadhyph-eu.tex
+loadhyph-fi.tex
+loadhyph-fi-x-school.tex
+loadhyph-fr.tex
+loadhyph-fur.tex
+loadhyph-ga.tex
+loadhyph-gl.tex
+loadhyph-grc.tex
+loadhyph-gu.tex
+loadhyph-hi.tex
+loadhyph-hr.tex
+loadhyph-hsb.tex
+loadhyph-hu.tex
+loadhyph-hy.tex
+loadhyph-ia.tex
+loadhyph-id.tex
+loadhyph-is.tex
+loadhyph-it.tex
+loadhyph-ka.tex
+loadhyph-kmr.tex
+loadhyph-kn.tex
+loadhyph-la.tex
+loadhyph-la-x-classic.tex
+loadhyph-la-x-liturgic.tex
+loadhyph-lt.tex
+loadhyph-lv.tex
+loadhyph-mk.tex
+loadhyph-ml.tex
+loadhyph-mn-cyrl.tex
+loadhyph-mn-cyrl-x-lmc.tex
+loadhyph-mr.tex
+loadhyph-mul-ethi.tex
+loadhyph-nb.tex
+loadhyph-nl.tex
+loadhyph-nn.tex
+loadhyph-oc.tex
+loadhyph-or.tex
+loadhyph-pa.tex
+loadhyph-pi.tex
+loadhyph-pl.tex
+loadhyph-pms.tex
+loadhyph-pt.tex
+loadhyph-rm.tex
+loadhyph-ro.tex
+loadhyph-ru.tex
+loadhyph-sa.tex
+loadhyph-sk.tex
+loadhyph-sl.tex
+loadhyph-sr-cyrl.tex
+loadhyph-sr-latn.tex
+loadhyph-sv.tex
+loadhyph-ta.tex
+loadhyph-te.tex
+loadhyph-th.tex
+loadhyph-tk.tex
+loadhyph-tr.tex
+loadhyph-uk.tex
+loadhyph-zh-latn-pinyin.tex
+load-unicode-data.tex
+ltxcmds.sty
+msam10.tfm
+msam5.tfm
+msam7.tfm
+msbm10.tfm
+msbm5.tfm
+msbm7.tfm
+nameref.sty
+natbib.sty
+needspace.sty
+omlcmm.fd
+omlenc.def
+omscmsy.fd
+omsenc.def
+omxcmex.fd
+ot1cmr.fd
+ot1cmss.fd
+ot1cmtt.fd
+ot1enc.def
+pd1enc.def
+pdfescape.sty
+pdfglyphlist.txt
+pdftexcmds.sty
+pdftex.map
+preload.cfg
+preload.ltx
+puenc.def
+pzdr.tfm
+refcount.sty
+rerunfilecheck.sty
+siunitx.sty
+size10.clo
+SpecialCasing.txt
+stringenc.sty
+subcaption.sty
+t1cmr.fd
+t1enc.def
+tectonic-format-latex.tex
+texglyphlist.txt
+texsys.cfg
+tex-text.tec
+translations-basic-dictionary-english.trsl
+translations.sty
+trig.sty
+ts1cmr.fd
+ts1enc.def
+ts1lmr.fd
+tuenc.def
+tulmr.fd
+tulmss.fd
+tulmtt.fd
+ucmr.fd
+umsa.fd
+umsb.fd
+UnicodeData.txt
+uniquecounter.sty
+unsrtnat.bst
+url.sty
+xcolor.sty
+xebabel.def
+xelatex.ini
+xetex.def
+zerohyph.tex
+---
+algorithmic.sty
+algorithm.sty
+example_paper.bib
+example_paper.pdf
+example_paper.tex
+fancyhdr.sty
+icml2027.bst
+icml2027.sty
+icml2027.zip
+icml_numpapers.pdf
+> build · deepseek-v4.1-flash
+[0m$ [0mls /tmp/opencode/paperbuild_r9/ 2>/dev/null; echo ---; ls /tmp/opencode/ | head -60; echo ---; find /tmp/opencode -maxdepth 2 -name "*.sh" 2>/dev/null | head -20
+bibtex.out
+def.txt
+generated
+main.aux
+main.bbl
+main.blg
+main.log
+main.out
+main.pdf
+main.tex
+pdflatex3.out
+refs.bib
+sty
+used.txt
+---
+2402.03885v3.pdf
+2402.03885v3.txt
+2403.07815v3.pdf
+2403.07815v3.txt
+advisor_build
+agg_complete
+agg_partial
+agg_test
+a.html
+analyze_e2b.py
+arxivcheck
+arxivpack
+arxiv_source_new.tar.gz
+arxiv_stage
+arxiv_test
+arx.xml
+assemble_h3.py
+assets_after
+assets_after2
+assets_before
+assets_check
+assets_check2
+assets_now
+asym_probe.py
+b1.log
+bag.html
+bag.xml
+bake.pdf
+bake.txt
+baseline_check.log
+baseline_check.pid
+bench2.py
+bench3.py
+bench_eigh.out
+bench_eigh.py
+bench_gpu.py
+block_probe.py
+build19
+bv_try
+check_e2_cfgs.py
+check_ppv.py
+check_prefix_sensitivity.py
+checksums_after.txt
+checksums_before.txt
+citation_out.log
+citation_prompt.txt
+cmp_pack.py
+compare_m10000.py
+d1_before_ci.csv
+d1_before.csv
+d1dry.log
+d2dry.log
+d3dry.log
+d4_missing.log
+dedupe_jsonl.py
+diag2.py
+diag3.py
+diag4.py
+diag5.py
+diag6.py
+---
+/tmp/opencode/wave9.sh
+/tmp/opencode/waveR4.sh
+/tmp/opencode/wave8.sh
+/tmp/opencode/x14_wave.sh
+/tmp/opencode/wave5build.sh
+/tmp/opencode/wave1c.sh
+/tmp/opencode/wave6.sh
+/tmp/opencode/helpers.sh
+/tmp/opencode/wave3.sh
+/tmp/opencode/waveR3.sh
+/tmp/opencode/wave4.sh
+/tmp/opencode/wave1b.sh
+/tmp/opencode/waveR1.sh
+/tmp/opencode/waveR2.sh
+/tmp/opencode/wave0.sh
+/tmp/opencode/eq/run_eq.sh
+/tmp/opencode/wave7.sh
+/tmp/opencode/wave2.sh
+/tmp/opencode/waveR5.sh
+/tmp/opencode/wave1d.sh
+> build · deepseek-v4.1-flash
+[0m$ [0mcat /tmp/opencode/paperbuild_r9/def.txt 2>/dev/null | head -20; echo "=== used"; cat /tmp/opencode/paperbuild_r9/used.txt 2>/dev/null | head -20; echo "=== pdflatex3 head"; head -20 /tmp/opencode/paperbuild_r9/pdflatex3.out
+\numBestFmDeltaAllFive
+\numBestFmDeltaAllFull
+\numBestFmStatFiveCiHi
+\numBestFmStatFiveCiLo
+\numBestFmStatFiveMean
+\numBestFmStatFiveP
+\numBestFmStatFullCiHi
+\numBestFmStatFullCiLo
+\numBestFmStatFullMean
+\numBestFmStatFullP
+\numCdValue
+\numCdValueFive
+\numCdValueFull
+\numEquivBootstrapPBestFmFiveDThree
+\numEquivBootstrapPBestFmFiveDTwo
+\numEquivBootstrapPBestFmFullDThree
+\numEquivBootstrapPBestFmFullDTwo
+\numEquivBootstrapPMantisFullMrhydraDThree
+\numEquivBootstrapPMantisFullMrhydraDTwo
+\numEquivBootstrapPMantisFullRocketpfnDThree
+=== used
+\numBestFmStatFiveCiHi
+\numBestFmStatFiveCiLo
+\numBestFmStatFiveMean
+\numBestFmStatFullCiHi
+\numBestFmStatFullCiLo
+\numBestFmStatFullMean
+\numCdValueFull
+\numEquivCountBootstrapDTwo
+\numEquivCountSignedRankDTwo
+\numEquivMdeLargest
+\numEquivMdeSmallest
+\numFriedmanPFull
+\numFtScratchChronosboltFullMean
+\numFtScratchMantisFullCiHi
+\numFtScratchMantisFullCiLo
+\numFtScratchMantisFullMean
+\numFtScratchMomentbaseFullMean
+\numFullStatChronosboltFullRocketpfnMean
+\numFullStatChronosboltFullRocketpfnP
+\numFullStatMantisFullMrhydraCiHi
+=== pdflatex3 head
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex)
+ restricted \write18 enabled.
+entering extended mode
+(./main.tex
+LaTeX2e <2021-11-15> patch level 1
+L3 programming layer <2022-01-21>
+(/usr/share/texlive/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2021/10/04 v1.4n Standard LaTeX document class
+(/usr/share/texlive/texmf-dist/tex/latex/base/size10.clo))
+(/usr/share/texlive/texmf-dist/tex/latex/geometry/geometry.sty
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/keyval.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/iftex/ifvtex.sty
+(/usr/share/texlive/texmf-dist/tex/generic/iftex/iftex.sty)))
+(./sty/booktabs.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/graphicx.sty
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/graphics.sty
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/trig.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/graphics.cfg)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-def/pdftex.def)))
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsmath.sty
+> build · deepseek-v4.1-flash
+[0m$ [0mls -R /home/hadar/texmf/tex/latex 2>/dev/null | head -50; echo ---; kpsewhich -var-value TEXMFHOME; kpsewhich -var-value TEXINPUTS
+/home/hadar/texmf/tex/latex:
+booktabs
+cm-super
+enumitem
+etoolbox
+microtype
+
+/home/hadar/texmf/tex/latex/booktabs:
+booktabs.sty
+
+/home/hadar/texmf/tex/latex/cm-super:
+type1ec.sty
+
+/home/hadar/texmf/tex/latex/enumitem:
+enumitem.sty
+
+/home/hadar/texmf/tex/latex/etoolbox:
+etoolbox.def
+etoolbox.sty
+
+/home/hadar/texmf/tex/latex/microtype:
+letterspace.sty
+microtype.cfg
+microtype.lua
+microtype-luatex.def
+microtype-pdftex.def
+microtype-show.sty
+microtype.sty
+microtype-xetex.def
+mt-bch.cfg
+mt-blg.cfg
+mt-CharisSIL.cfg
+mt-cmr.cfg
+mt-EBGaramond.cfg
+mt-euf.cfg
+mt-eur.cfg
+mt-eus.cfg
+mt-LatinModernRoman.cfg
+mt-msa.cfg
+mt-msb.cfg
+mt-mvs.cfg
+mt-NewComputerModern.cfg
+mt-Palatino.cfg
+mt-pmn.cfg
+mt-ppl.cfg
+mt-ptm.cfg
+mt-TU-basic.cfg
+mt-TU-empty.cfg
+mt-ugm.cfg
+mt-zpeu.cfg
+---
+/home/hadar/texmf
+.:{{}/home/hadar/.texlive2021/texmf-config,/home/hadar/.texlive2021/texmf-var,/home/hadar/texmf,!!/usr/local/share/texmf,/etc/texmf,!!/var/lib/texmf,!!/usr/share/texmf,!!/usr/share/texlive/texmf-dist}/tex/{kpsewhich,generic,latex,}//
+> build · deepseek-v4.1-flash
+[0m$ [0mfor f in algorithm algorithmic algpseudocode algorithmicx eso-pic forloop caption caption3 xcolor pdftexcmds infwarerr ltxcmds iftex atbegshi atveryend auxhook kvoptions refcount hycolor stringenc pdfescape uniquecounter rerunfilecheck etoolbox float subcaption needspace; do printf "%-18s %s\n" "$f" "$(kpsewhich $f.sty)"; done
+algorithm          
+algorithmic        
+algpseudocode      
+algorithmicx       
+eso-pic            
+forloop            
+caption            
+caption3           
+xcolor             
+pdftexcmds         
+infwarerr          
+ltxcmds            /usr/share/texlive/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
+iftex              /usr/share/texlive/texmf-dist/tex/generic/iftex/iftex.sty
+atbegshi           /usr/share/texlive/texmf-dist/tex/generic/atbegshi/atbegshi.sty
+atveryend          /usr/share/texlive/texmf-dist/tex/latex/atveryend/atveryend.sty
+auxhook            /usr/share/texlive/texmf-dist/tex/latex/auxhook/auxhook.sty
+kvoptions          /usr/share/texlive/texmf-dist/tex/latex/kvoptions/kvoptions.sty
+refcount           /usr/share/texlive/texmf-dist/tex/latex/refcount/refcount.sty
+hycolor            /usr/share/texlive/texmf-dist/tex/latex/hycolor/hycolor.sty
+stringenc          /usr/share/texlive/texmf-dist/tex/generic/stringenc/stringenc.sty
+pdfescape          /usr/share/texlive/texmf-dist/tex/generic/pdfescape/pdfescape.sty
+uniquecounter      /usr/share/texlive/texmf-dist/tex/generic/uniquecounter/uniquecounter.sty
+rerunfilecheck     /usr/share/texlive/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
+etoolbox           /home/hadar/texmf/tex/latex/etoolbox/etoolbox.sty
+float              
+subcaption         
+needspace
+> build · deepseek-v4.1-flash
+[0m$ [0mmkdir -p /tmp/opencode/deps2027 && cp /tmp/texdeps/{algorithm.sty,algorithmicx.sty,algpseudocode.sty,eso-pic.sty,forloop.sty,caption.sty,caption3.sty,xcolor.sty,pdftexcmds.sty,infwarerr.sty,float.sty} /tmp/opencode/deps2027/ && ls /tmp/opencode/deps2027/
+cp: cannot stat '/tmp/texdeps/eso-pic.sty': No such file or directory
+cp: cannot stat '/tmp/texdeps/forloop.sty': No such file or directory
+> build · deepseek-v4.1-flash
+[0m$ [0mfind / -name "eso-pic.sty" -o -name "forloop.sty" 2>/dev/null | head; echo ---; ls /tmp/opencode/deps2027/
+Command moved to the background (shell ID: sh_25bcf4273001F1d8OpX5sY5EI3).
+PID: 2509327
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_25bcf4273001F1d8OpX5sY5EI3.out
+
+The command did not finish within its timeout of 120 seconds and was moved to the background. Do not start another copy while it is running.
+> build · deepseek-v4.1-flash
+[0m$ [0munzip -l "/tmp/claude-1040/-mnt5-home-hadar-projects-minirocket-incremental-learning/bf482403-8364-4c7f-86a4-ab0d32a98530/scratchpad/icml_style/icml2027.zip" | head -40; echo ---; sudo -n true 2>&1 | head -2; which tlmgr
+Archive:  /tmp/claude-1040/-mnt5-home-hadar-projects-minirocket-incremental-learning/bf482403-8364-4c7f-86a4-ab0d32a98530/scratchpad/icml_style/icml2027.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     7414  2025-11-07 18:45   algorithmic.sty
+     2223  2025-11-07 18:45   algorithm.sty
+     2051  2025-11-07 18:45   example_paper.bib
+   193187  2026-10-30 19:34   example_paper.pdf
+    30319  2026-10-30 19:32   example_paper.tex
+    31715  2025-11-07 18:45   fancyhdr.sty
+    27147  2025-11-07 18:45   icml2027.bst
+    27344  2026-10-30 19:34   icml2027.sty
+     2823  2025-11-07 18:45   icml_numpapers.pdf
+---------                     -------
+   324223                     9 files
+---
+sudo: a password is required
+/usr/bin/tlmgr
+> build · deepseek-v4.1-flash
+[0m$ [0mtimeout 20 curl -sI https://mirrors.ctan.org/macros/latex/contrib/eso-pic.zip | head -5; echo "curl_exit=$?"
+HTTP/1.1 307 Temporary Redirect
+Date: Wed, 09 Dec 2026 17:19:29 GMT
+Server: Apache
+Location: https://satztexnik.com/tex-archive/macros/latex/contrib/eso-pic.zip
+Content-Type: text/html; charset=iso-8859-1
+curl_exit=0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode/deps2027 && timeout 60 curl -sL -o eso-pic.zip https://mirrors.ctan.org/macros/latex/contrib/eso-pic.zip && timeout 60 curl -sL -o forloop.zip https://mirrors.ctan.org/macros/latex/contrib/forloop.zip && ls -la *.zip
+-rw-rw-r-- 1 hadar hadar 297720 Dec  9 19:19 eso-pic.zip
+-rw-rw-r-- 1 hadar hadar  74217 Dec  9 19:19 forloop.zip
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode/deps2027 && unzip -o -j -q eso-pic.zip '*.sty' && unzip -o -j -q forloop.zip '*.sty' && rm -f *.zip && ls
+caution: filename not matched:  *.sty
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode/deps2027 && unzip -l eso-pic.zip | head -20; unzip -l forloop.zip | head -20
+Archive:  eso-pic.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-05-31 16:05   eso-pic/
+      970  2024-04-21 11:52   eso-pic/eso-memoir-test.tex
+      337  2024-04-21 12:15   eso-pic/README.md
+    24590  2026-05-31 16:03   eso-pic/eso-pic.dtx
+      770  2026-05-31 15:44   eso-pic/eso-ex1.tex
+     1574  2025-12-10 18:27   eso-pic/eso-pic.ins
+   298832  2026-05-31 16:05   eso-pic/eso-pic.pdf
+     1485  2024-04-21 11:52   eso-pic/eso-ex5.tex
+      631  2024-04-21 11:52   eso-pic/eso-article-test.tex
+      688  2024-04-21 11:52   eso-pic/eso-ex2.tex
+     1646  2024-04-21 11:52   eso-pic/eso-ex4.tex
+     2151  2024-04-21 11:52   eso-pic/showframe.sty
+---------                     -------
+   333674                     12 files
+Archive:  forloop.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2023-05-04 00:39   forloop/
+     5156  2023-05-04 00:29   forloop/forloop.dtx
+    82547  2006-09-19 09:24   forloop/forloop.pdf
+     1180  2023-05-04 00:29   forloop/forloop.ins
+      864  2023-05-04 00:39   forloop/README
+---------                     -------
+    89747                     5 files
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode/deps2027 && unzip -o -q eso-pic.zip && unzip -o -q forloop.zip && (cd eso-pic && tex -interaction=nonstopmode eso-pic.ins >/dev/null 2>&1); (cd forloop && tex -interaction=nonstopmode forloop.ins >/dev/null 2>&1); cp eso-pic/eso-pic.sty forloop/forloop.sty . 2>/dev/null; ls *.sty
+algorithmicx.sty
+algorithm.sty
+algpseudocode.sty
+caption3.sty
+caption.sty
+eso-pic.sty
+float.sty
+forloop.sty
+infwarerr.sty
+pdftexcmds.sty
+showframe.sty
+xcolor.sty
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode/deps2027 && unzip -o -j -q "/tmp/claude-1040/-mnt5-home-hadar-projects-minirocket-incremental-learning/bf482403-8364-4c7f-86a4-ab0d32a98530/scratchpad/icml_style/icml2027.zip" "algorithmic.sty" && ls -la *.sty | head -20
+-rw-rw-r-- 1 hadar hadar  7414 Nov  7  2025 algorithmic.sty
+-rw-rw-r-- 1 hadar hadar 26750 Dec  9 19:17 algorithmicx.sty
+-rw-rw-r-- 1 hadar hadar  3249 Dec  9 19:17 algorithm.sty
+-rw-rw-r-- 1 hadar hadar  3457 Dec  9 19:17 algpseudocode.sty
+-rw-rw-r-- 1 hadar hadar 71241 Dec  9 19:17 caption3.sty
+-rw-rw-r-- 1 hadar hadar 54291 Dec  9 19:17 caption.sty
+-rw-rw-r-- 1 hadar hadar 12026 Dec  9 19:19 eso-pic.sty
+-rw-rw-r-- 1 hadar hadar  6749 Dec  9 19:17 float.sty
+-rw-rw-r-- 1 hadar hadar  1720 Dec  9 19:19 forloop.sty
+-rw-rw-r-- 1 hadar hadar  8356 Dec  9 19:17 infwarerr.sty
+-rw-rw-r-- 1 hadar hadar 20089 Dec  9 19:17 pdftexcmds.sty
+-rw-rw-r-- 1 hadar hadar  2151 Apr 21  2024 showframe.sty
+-rw-rw-r-- 1 hadar hadar   223 Dec  9 19:17 xcolor.sty
+> build · deepseek-v4.1-flash
+[0m$ [0mcat /tmp/opencode/deps2027/xcolor.sty; echo ===; cat /tmp/opencode/xcshim/xcolor.sty
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{xcolor}[2026/11/27 local stub for a TeX install without xcolor]
+\newcommand{\textcolor}[2]{#2}
+\newcommand{\color}[2][]{}
+\newcommand{\definecolor}[3]{}
+\newcommand{\colorlet}[2]{}
+===
+\ProvidesPackage{xcolor}[2026/12/08 shim: delegate to color.sty]
+\RequirePackage{color}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode/deps2027 && timeout 60 curl -sL -o xcolor.zip https://mirrors.ctan.org/macros/latex/contrib/xcolor.zip && unzip -o -j -q xcolor.zip 'xcolor.sty' && rm xcolor.zip && head -3 xcolor.sty && wc -c xcolor.sty
+caution: filename not matched:  xcolor.sty
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode/deps2027 && unzip -l xcolor.zip | head -15
+Archive:  xcolor.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2024-09-29 17:40   xcolor/
+    16160  2024-09-29 16:43   xcolor/ChangeLog
+   341201  2024-09-29 16:43   xcolor/xcolor.dtx
+     2007  2024-09-29 16:43   xcolor/README.md
+    56154  2024-09-29 16:43   xcolor/xcolor-2022-06-12.sty
+    88550  2024-09-29 16:43   xcolor/xcolor2.pdf
+      703  2024-09-29 16:43   xcolor/xcolor.ins
+   865002  2024-09-29 16:43   xcolor/xcolor.pdf
+---------                     -------
+  1369777                     8 files
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode/deps2027 && unzip -o -j -q xcolor.zip 'xcolor/xcolor-2022-06-12.sty' && mv xcolor-2022-06-12.sty xcolor.sty && rm -f xcolor.zip && head -2 xcolor.sty && wc -c xcolor.sty
+%%
+%% This is file `xcolor.sty',
+56154 xcolor.sty
+> build · deepseek-v4.1-flash
+[0m$ [0mexport TEXINPUTS="/tmp/opencode/deps2027:${TEXINPUTS:-}"; pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/b1.log 2>&1; echo "EXIT=$?"; grep -n "^!" /tmp/opencode/b1.log | head; tail -6 /tmp/opencode/b1.log
+EXIT=1
+78:! I can't find file `ptmr7t'.
+82:! Emergency stop.
+90:! Font OT1/ptm/m/n/10=ptmr7t at 10.0pt not loadable: Metric (TFM) file not foun
+98:! pdfTeX error (font): invalid font identifier.
+103:!  ==> Fatal error occurred, no output PDF file produced!
+MT@font ->OT1/ptm/m/n/10 
+                         
+l.20 \begin{document}
+                     
+!  ==> Fatal error occurred, no output PDF file produced!
+Transcript written on main.log.
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -c "ptmr" /tmp/opencode/paperbuild_r9/pdflatex3.out; grep -m5 "icml20" /tmp/opencode/paperbuild_r9/main.log; grep -m3 "Document Class\|times.sty" /tmp/opencode/paperbuild_r9/main.log
+0
+Document Class: article 2021/10/04 v1.4n Standard LaTeX document class
+> build · deepseek-v4.1-flash
+[0m$ [0mls /usr/share/texlive/texmf-dist/fonts/tfm/adobe/ 2>/dev/null; echo ---; ls /usr/share/texlive/texmf-dist/fonts/type1/urw/ 2>/dev/null; echo ---; find / -name "ptmr7t.tfm" 2>/dev/null | head -3
+Command moved to the background (shell ID: sh_25bd1e559001ioUNX0LxEii2Ck).
+PID: 2513212
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_25bd1e559001ioUNX0LxEii2Ck.out
+
+The command did not finish within its timeout of 120 seconds and was moved to the background. Do not start another copy while it is running.
+> build · deepseek-v4.1-flash
+[0m$ [0mtimeout 30 curl -sL https://mirrors.ctan.org/fonts/urw/times.zip -o /tmp/opencode/times.zip; ls -la /tmp/opencode/times.zip; unzip -l /tmp/opencode/times.zip 2>/dev/null | grep -i "tfm" | head -10
+-rw-rw-r-- 1 hadar hadar 280 Dec  9 19:22 /tmp/opencode/times.zip
+> build · deepseek-v4.1-flash
+[0m$ [0mcat /tmp/opencode/times.zip; echo; timeout 30 curl -sL "https://mirrors.ctan.org/fonts/urw/" | grep -io 'href="[^"]*"' | head -40
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
+<html><head>
+<title>404 Not Found</title>
+</head><body>
+<h1>Not Found</h1>
+<p>The requested URL was not found on this server.</p>
+<hr>
+<address>Apache/2.4.58 (Ubuntu) Server at markov.htwsaar.de Port 443</address>
+</body></html>
+
+href="../"
+href="antiqua/"
+href="arial/"
+href="base35/"
+href="classico/"
+href="garamond/"
+href="grotesq/"
+href="lettergothic/"
+href="antiqua.zip"
+href="arial.zip"
+href="base35.zip"
+href="classico.zip"
+href="garamond.zip"
+href="grotesq.zip"
+href="lettergothic.zip"
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && timeout 90 curl -sL https://mirrors.ctan.org/fonts/urw/base35.zip -o base35.zip && unzip -l base35.zip | grep -i "tfm" | head -20
+(no output)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && ls -la base35.zip && unzip -l base35.zip | head -20
+-rw-rw-r-- 1 hadar hadar 1968003 Dec  9 19:22 base35.zip
+Archive:  base35.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2003-05-07 08:46   base35/
+        0  2003-06-30 11:46   base35/afm/
+    31807  2003-05-06 20:30   base35/afm/uhvbo8ac.afm
+    31647  2003-05-06 20:30   base35/afm/uagd8a.afm
+    31840  2003-05-06 20:30   base35/afm/uagdo8a.afm
+    31658  2003-05-06 20:30   base35/afm/uagk8a.afm
+    31806  2003-05-06 20:30   base35/afm/uagko8a.afm
+    31448  2003-05-06 20:30   base35/afm/ubkd8a.afm
+    31720  2003-05-06 20:30   base35/afm/ubkdi8a.afm
+    31635  2003-05-06 20:30   base35/afm/ubkl8a.afm
+    31945  2003-05-06 20:30   base35/afm/ubkli8a.afm
+    31779  2003-05-06 20:30   base35/afm/ucrb8a.afm
+    31961  2003-05-06 20:30   base35/afm/ucrbo8a.afm
+    31926  2003-05-06 20:30   base35/afm/ucrr8a.afm
+    32136  2003-05-06 20:30   base35/afm/ucrro8a.afm
+    31595  2003-05-06 20:30   base35/afm/uhvb8a.afm
+    31522  2003-05-06 20:30   base35/afm/uhvb8ac.afm
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && unzip -l base35.zip | awk '{print $4}' | grep -i "ptmr\|tfm" | head -20; unzip -l base35.zip | awk '{print $4}' | cut -d/ -f2 | sort -u | head
+----
+afm
+COPYING
+Name
+pfb
+pfm
+README.base35
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && for u in fonts/psfonts/adobe/times.zip fonts/psfonts/urw/times.zip; do echo "== $u"; timeout 60 curl -sL "https://mirrors.ctan.org/$u" -o t.zip; file t.zip | cut -c1-80; done
+== fonts/psfonts/adobe/times.zip
+t.zip: HTML document, ASCII text, with CRLF line terminators
+== fonts/psfonts/urw/times.zip
+t.zip: empty
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && timeout 120 curl -sL https://mirror.ctan.org/systems/texlive/tlnet/archive/psnfss.tar.xz -o psnfss.tar.xz && ls -la psnfss.tar.xz && tar tJf psnfss.tar.xz | head -20
+-rw-rw-r-- 1 hadar hadar 11952 Dec  9 19:22 psnfss.tar.xz
+fonts/map/dvips/psnfss/charter.map
+fonts/map/dvips/psnfss/fpls.map
+fonts/map/dvips/psnfss/pazo.map
+fonts/map/dvips/psnfss/psnfss.map
+fonts/map/dvips/psnfss/utopia.map
+tex/latex/psnfss/8rbch.fd
+tex/latex/psnfss/8rpag.fd
+tex/latex/psnfss/8rpbk.fd
+tex/latex/psnfss/8rpcr.fd
+tex/latex/psnfss/8rphv.fd
+tex/latex/psnfss/8rpnc.fd
+tex/latex/psnfss/8rppl.fd
+tex/latex/psnfss/8rptm.fd
+tex/latex/psnfss/8rput.fd
+tex/latex/psnfss/8rpzc.fd
+tex/latex/psnfss/avant.sty
+tex/latex/psnfss/bookman.sty
+tex/latex/psnfss/chancery.sty
+tex/latex/psnfss/charter.sty
+tex/latex/psnfss/courier.sty
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && timeout 180 curl -sL https://mirror.ctan.org/systems/texlive/tlnet/archive/urw-base35.tar.xz -o urw.tar.xz && ls -la urw.tar.xz && tar tJf urw.tar.xz | grep -c tfm; tar tJf urw.tar.xz | grep "ptmr" | head
+-rw-rw-r-- 1 hadar hadar 311 Dec  9 19:22 urw.tar.xz
+xz: (stdin): File format not recognized
+tar: Child returned status 1
+tar: Error is not recoverable: exiting now
+0
+xz: (stdin): File format not recognized
+tar: Child returned status 1
+tar: Error is not recoverable: exiting now
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && timeout 180 curl -sL https://mirror.ctan.org/systems/texlive/tlnet/tlpkg/texlive.tlpdb -o tlpdb.txt && ls -la tlpdb.txt && grep -n "ptmr7t.tfm" tlpdb.txt | head
+-rw-rw-r-- 1 hadar hadar 21135924 Dec  9 19:22 tlpdb.txt
+362868: RELOC/fonts/tfm/adobe/times/ptmr7t.tfm
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && awk 'NR<362868 && /^name /{n=$2} NR==362868{print n}' tlpdb.txt
+times
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && timeout 180 curl -sL https://mirror.ctan.org/systems/texlive/tlnet/archive/times.tar.xz -o times.tar.xz && ls -la times.tar.xz && mkdir -p tfonts && tar xJf times.tar.xz -C tfonts && find tfonts -name "*.tfm" | wc -l && find tfonts -name "*.tfm" | head -5
+-rw-rw-r-- 1 hadar hadar 286900 Dec  9 19:23 times.tar.xz
+77
+tfonts/fonts/tfm/urw35vf/times/utmri7t.tfm
+tfonts/fonts/tfm/urw35vf/times/utmri8c.tfm
+tfonts/fonts/tfm/urw35vf/times/utmbo7t.tfm
+tfonts/fonts/tfm/urw35vf/times/utmbc8t.tfm
+tfonts/fonts/tfm/urw35vf/times/utmrc8t.tfm
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && awk 'NR<=362868 && /^name /{n=$2} NR==362868{print "pkg:",n}' tlpdb.txt; grep -n "ptmr7t.tfm" tlpdb.txt; grep -n "fonts/tfm/adobe/times/ptmr7t.tfm" tlpdb.txt | head -3
+pkg: times
+362868: RELOC/fonts/tfm/adobe/times/ptmr7t.tfm
+362868: RELOC/fonts/tfm/adobe/times/ptmr7t.tfm
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && tar tJf times.tar.xz | head -30; echo ---; tar tJf times.tar.xz | wc -l
+dvips/times/config.utm
+fonts/afm/adobe/times/ptmb8a.afm
+fonts/afm/adobe/times/ptmbi8a.afm
+fonts/afm/adobe/times/ptmr8a.afm
+fonts/afm/adobe/times/ptmri8a.afm
+fonts/afm/urw/times/utmb8a.afm
+fonts/afm/urw/times/utmbi8a.afm
+fonts/afm/urw/times/utmr8a.afm
+fonts/afm/urw/times/utmri8a.afm
+fonts/map/dvips/times/utm.map
+fonts/tfm/adobe/times/psyro.tfm
+fonts/tfm/adobe/times/ptmb.tfm
+fonts/tfm/adobe/times/ptmb7t.tfm
+fonts/tfm/adobe/times/ptmb8c.tfm
+fonts/tfm/adobe/times/ptmb8r.tfm
+fonts/tfm/adobe/times/ptmb8t.tfm
+fonts/tfm/adobe/times/ptmbc.tfm
+fonts/tfm/adobe/times/ptmbc7t.tfm
+fonts/tfm/adobe/times/ptmbc8t.tfm
+fonts/tfm/adobe/times/ptmbi.tfm
+fonts/tfm/adobe/times/ptmbi7t.tfm
+fonts/tfm/adobe/times/ptmbi8c.tfm
+fonts/tfm/adobe/times/ptmbi8r.tfm
+fonts/tfm/adobe/times/ptmbi8t.tfm
+fonts/tfm/adobe/times/ptmbo.tfm
+fonts/tfm/adobe/times/ptmbo7t.tfm
+fonts/tfm/adobe/times/ptmbo8c.tfm
+fonts/tfm/adobe/times/ptmbo8r.tfm
+fonts/tfm/adobe/times/ptmbo8t.tfm
+fonts/tfm/adobe/times/ptmr.tfm
+---
+164
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && grep -n "urw-base35\|utmr8a.pfb" tlpdb.txt | head -5; awk 'NR<=1 && /^name/{print}' tlpdb.txt; grep -n "fonts/type1/urw/times/utmr8a.pfb" tlpdb.txt | head -2
+29293:catalogue urw-base35
+48019:catalogue urw-base35
+93240:catalogue urw-base35
+159826:catalogue urw-base35
+251507:catalogue urw-base35
+name 00texlive.config
+362929: RELOC/fonts/type1/urw/times/utmr8a.pfb
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && awk 'NR<=362929 && /^name /{n=$2} NR==362929{print "pkg:",n}' tlpdb.txt
+pkg: times
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && mkdir -p texmf && tar xJf times.tar.xz -C texmf && export TEXINPUTS="/tmp/opencode/deps2027:${TEXINPUTS:-}"; export TEXFONTS="/tmp/opencode/texmf/fonts//:${TEXFONTS:-}"; kpsewhich ptmr7t.tfm; cd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/b1.log 2>&1; echo "EXIT=$?"; grep -n "^!" /tmp/opencode/b1.log | head; tail -4 /tmp/opencode/b1.log
+/tmp/opencode/texmf/fonts/tfm/adobe/times/ptmr7t.tfm
+EXIT=1
+261:! I can't find file `pcrr7t'.
+265:! Emergency stop.
+273:! Font OT1/pcr/m/n/10=pcrr7t at 10.0pt not loadable: Metric (TFM) file not foun
+280:! pdfTeX error (font): invalid font identifier.
+286:!  ==> Fatal error occurred, no output PDF file produced!
+                                                  . Within each task, traini...
+
+!  ==> Fatal error occurred, no output PDF file produced!
+Transcript written on main.log.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && timeout 120 curl -sL https://mirror.ctan.org/systems/texlive/tlnet/archive/courier.tar.xz -o courier.tar.xz && tar xJf courier.tar.xz -C texmf && ls texmf/fonts/tfm/adobe/courier | head
+pcrb7t.tfm
+pcrb8c.tfm
+pcrb8r.tfm
+pcrb8t.tfm
+pcrbc7t.tfm
+pcrbc8t.tfm
+pcrbc.tfm
+pcrbo7t.tfm
+pcrbo8c.tfm
+pcrbo8r.tfm
+> build · deepseek-v4.1-flash
+[0m$ [0mexport TEXINPUTS="/tmp/opencode/deps2027:${TEXINPUTS:-}"; export TEXFONTS="/tmp/opencode/texmf/fonts//:${TEXFONTS:-}"; cd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/b1.log 2>&1; echo "EXIT=$?"; grep -n "^!" /tmp/opencode/b1.log | head; tail -4 /tmp/opencode/b1.log
+EXIT=0
+ype1/urw/times/utmr8a.pfb></tmp/opencode/texmf/fonts/type1/urw/times/utmri8a.pf
+b>
+Output written on main.pdf (8 pages, 569819 bytes).
+Transcript written on main.log.
+> build · deepseek-v4.1-flash
+[0m$ [0mexport TEXINPUTS="/tmp/opencode/deps2027:${TEXINPUTS:-}"; export TEXFONTS="/tmp/opencode/texmf/fonts//:${TEXFONTS:-}"; cd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && bibtex main > /tmp/opencode/bib.log 2>&1; echo "BIBTEX_EXIT=$?"; cat /tmp/opencode/bib.log
+BIBTEX_EXIT=0
+This is BibTeX, Version 0.99d (TeX Live 2022/dev/Debian)
+The top-level auxiliary file: main.aux
+The style file: icml2027.bst
+Database file #1: refs.bib
+> build · deepseek-v4.1-flash
+[0m$ [0mexport TEXINPUTS="/tmp/opencode/deps2027:${TEXINPUTS:-}"; export TEXFONTS="/tmp/opencode/texmf/fonts//:${TEXFONTS:-}"; cd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/b2.log 2>&1 && pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/b3.log 2>&1; echo "EXIT=$?"; grep -n "^!" /tmp/opencode/b3.log | head; tail -3 /tmp/opencode/b3.log
+EXIT=0
+b>
+Output written on main.pdf (8 pages, 572403 bytes).
+Transcript written on main.log.
+> build · deepseek-v4.1-flash
+Now analyzing the final log for warnings, overfull boxes, and reference issues.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && grep -n "Warning" main.log | grep -v "Font Shape\|font shape" | head -30; echo "=== UNDEF"; grep -n "undefined" main.log | head -20; echo "=== OVERFULL"; grep -n "Overfull" main.log
+259:LaTeX Warning: You have requested package `xcolor',
+541:Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+568:Package hyperref Warning: Ignoring empty anchor on input line 36.
+=== UNDEF
+=== OVERFULL
+600:Overfull \hbox (31.46712pt too wide) detected at line 40
+610:Overfull \hbox (20.31645pt too wide) detected at line 78
+618:Overfull \hbox (87.96358pt too wide) detected at line 91
+650:Overfull \hbox (10.66972pt too wide) in paragraph at lines 5--11
+656:Overfull \hbox (104.3822pt too wide) in paragraph at lines 16--27
+667:Overfull \hbox (116.46759pt too wide) in paragraph at lines 2--16
+676:Overfull \hbox (22.93825pt too wide) in paragraph at lines 3--15
+687:Overfull \hbox (47.55325pt too wide) in paragraph at lines 2--50
+697:Overfull \hbox (181.05774pt too wide) in paragraph at lines 2--17
+702:Overfull \hbox (104.80472pt too wide) in paragraph at lines 1--32
+715:Overfull \hbox (66.17912pt too wide) in paragraph at lines 1--54
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && sed -n '590,730p' main.log
+n/10 (+20) Qiao et al.[][]
+ []
+
+) (./sec_method.tex
+<fig_overview.png, id=66, 1724.4425pt x 516.93124pt>
+File: fig_overview.png Graphic file (type png)
+<use fig_overview.png>
+Package pdftex.def Info: fig_overview.png  used on input line 13.
+(pdftex.def)             Requested size: 234.8775pt x 70.40582pt.
+ [2 <./fig_overview.png>]
+Overfull \hbox (31.46712pt too wide) detected at line 40
+[][]\OML/cmm/m/it/10 p\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 h \OMS/cmsy/m/n/10 j \O
+ML/cmm/m/it/10 c\OT1/cmr/m/n/10 ) = [] \OML/cmm/m/it/10 ^^Y[] \OMS/cmsy/m/n/10 
+N\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 h\OT1/cmr/m/n/10 ; \OML/cmm/m/it/10 ^^V[]; \
+OT1/cmr/m/n/10 ^^F[])\OML/cmm/m/it/10 ;  K[] \OT1/cmr/m/n/10 = []  []32\OML/cmm
+/m/it/10 ; \OMS/cmsy/m/n/10 b\OML/cmm/m/it/10 n[]=\OT1/cmr/m/n/10 10\OMS/cmsy/m
+/n/10 c[]\OML/cmm/m/it/10 ;
+ []
+
+
+Overfull \hbox (20.31645pt too wide) detected at line 78
+[][][]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 ^^U\OT1/cmr/m/n/10 ) = []\OML/cmm/m/it/
+10 ;  H\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 ^^U\OT1/cmr/m/n/10 ) = ^^H(\OML/cmm/m/
+it/10 G \OT1/cmr/m/n/10 + \OML/cmm/m/it/10 ^^UI\OT1/cmr/m/n/10 )[]^^H[]\OML/cmm
+/m/it/10 :
+ []
+
+[3]
+Overfull \hbox (87.96358pt too wide) detected at line 91
+[][][]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 s\OT1/cmr/m/n/10 )(\OML/cmm/m/it/10 c\O
+T1/cmr/m/n/10 ) = []\OML/cmm/m/it/10 ;  f\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 c\OT
+1/cmr/m/n/10 ) = \OML/cmm/m/it/10 w  []\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 s[]\OT
+1/cmr/m/n/10 )(\OML/cmm/m/it/10 c\OT1/cmr/m/n/10 ) + (1 \OMS/cmsy/m/n/10 ^^@ \O
+ML/cmm/m/it/10 w\OT1/cmr/m/n/10 )  [](\OML/cmm/m/it/10 s[]\OT1/cmr/m/n/10 )(\OM
+L/cmm/m/it/10 c\OT1/cmr/m/n/10 )\OML/cmm/m/it/10 :
+ []
+
+) (./sec_setup.tex
+LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 8
+.
+ (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1pcr.fd
+File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
+)
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `pcr' (encoding: OT1).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+
+Underfull \hbox (badness 1762) in paragraph at lines 5--11
+\OT1/ptm/m/n/10 (+20) TSCIL bench-mark ([][]Qiao et al.[][], [][]2024[][]) with
+ its of-fi-
+ []
+
+
+Underfull \hbox (badness 2080) in paragraph at lines 5--11
+\OT1/ptm/m/n/10 (+20) Each dataset is eval-u-ated over 5 class or-ders $\OMS/cm
+sy/m/n/10 ^^B$ \OT1/ptm/m/n/10 (+20) 5
+ []
+
+
+Overfull \hbox (10.66972pt too wide) in paragraph at lines 5--11
+\OT1/pcr/m/n/10 np.random.RandomState(1234+$\OML/cmm/m/it/10 o$\OT1/pcr/m/n/10 
+).permutation\OT1/ptm/m/n/10 (-20) .
+ []
+
+
+Overfull \hbox (104.3822pt too wide) in paragraph at lines 16--27
+ [][] 
+ []
+
+
+Underfull \hbox (badness 5133) in paragraph at lines 41--43
+ \OT1/ptm/b/n/10 (+20) Pre-registration. \OT1/ptm/m/n/10 (+20) The con-fir-ma-t
+ory runs were pre-
+ []
+
+) (./sec_results.tex (./tab_main.tex)
+Overfull \hbox (116.46759pt too wide) in paragraph at lines 2--16
+ [][] 
+ []
+
+(./tab_incr.tex)
+Underfull \vbox (badness 1521) has occurred while \output is active []
+
+ [4]
+(./tab_branch.tex)) (./sec_ablation.tex (./tab_ablation.tex)
+Overfull \hbox (22.93825pt too wide) in paragraph at lines 3--15
+ [][] 
+ []
+
+[5]
+<fig_wsens.png, id=163, 1662.21pt x 673.51625pt>
+File: fig_wsens.png Graphic file (type png)
+<use fig_wsens.png>
+Package pdftex.def Info: fig_wsens.png  used on input line 39.
+(pdftex.def)             Requested size: 234.8775pt x 95.16518pt.
+ (./tab_wsens.tex)
+Overfull \hbox (47.55325pt too wide) in paragraph at lines 2--50
+ [][] 
+ []
+
+) (./sec_memory.tex
+Underfull \hbox (badness 5345) in paragraph at lines 7--10
+\OT1/ptm/m/n/10 (+20) stored as a packed sym-met-ric fp32 tri-an-gle with
+ []
+
+(./tab_memory.tex)
+Overfull \hbox (181.05774pt too wide) in paragraph at lines 2--17
+ [][] 
+ []
+
+(./tab_curve.tex)
+Overfull \hbox (104.80472pt too wide) in paragraph at lines 1--32
+ [][] 
+ []
+
+<fig_memory_curve.png, id=177, 932.283pt x 527.571pt>
+File: fig_memory_curve.png Graphic file (type png)
+<use fig_memory_curve.png>
+Package pdftex.def Info: fig_memory_curve.png  used on input line 36.
+(pdftex.def)             Requested size: 234.8775pt x 132.91478pt.
+
+Underfull \vbox (badness 2556) has occurred while \output is active []
+
+ [6 <./fig_wsens.png>] (./tab_matched.tex)
+Overfull \hbox (66.17912pt too wide) in paragraph at lines 1--54
+ [][] 
+ []
+
+) (./sec_limitations.tex) (./main.bbl [7 <./fig_memory_curve.png>]) [8]
+(./main.aux)
+Package rerunfilecheck Info: File `main.out' has not changed.
+(rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
+ ) 
+Here is how much of TeX's memory you used:
+ 15348 strings out of 480247
+ 242310 string characters out of 5896150
+ 596222 words of memory out of 5000000
+ 32648 multiletter control sequences out of 15000+600000
+ 505829 words of font info for 270 fonts, out of 8000000 for 9000
+ 14 hyphenation exceptions out of 8191
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && for p in 1 2 3 4 5 6 7 8; do echo "--- PAGE $p"; pdftotext -f $p -l $p -layout main.pdf - | grep -in "impact statement\|AI Disclosure\|references\|^Table [0-9]\|^Figure [0-9]\|Table [0-9]:\|Figure [0-9]:" | head -12; done
+--- PAGE 1
+--- PAGE 2
+--- PAGE 3
+--- PAGE 4
+--- PAGE 5
+--- PAGE 6
+--- PAGE 7
+36:                                                                              AI Disclosure Statement
+45:                                                                              References
+--- PAGE 8
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && pdftotext -f 7 -l 7 -layout main.pdf - | head -60
+CICCIO: Closed-Form Time-Series Class-Incremental Learning
+
+330                                                                           not tuned per dataset.
+331
+332                                                                           9. Conclusion
+333
+334                                                                           A training-free, exemplar-free pair of closed-form heads on
+335                                                                           random-kernel features exceeds the trained state of the art on
+336                                                                           every TSCIL benchmark under the TRACE protocol, with
+337                                                                           a five-dataset mean of 93.00 [92.73, 93.27] against 88.85
+338                                                                           (TRACE) and 84.61 (TS-ACL) at a lift width of 18,500
+339                                                                           (about 665 MiB). The generative and discriminative heads
+340                                                                           fail on different datasets, and score standardisation fuses
+341                                                                           them without per-dataset tuning. Memory is set by one
+      Figure 3. Final accuracy AT versus retained state for lift widths
+342   M from 2,500 to 20,000 (seed 0, 5 class orders; log memory axis).       parameter, the lift width: at 441 MiB, below TS-ACL, the
+343   Orange: main configuration M = 18,500. Dashed: TRACE.                   method still beats TS-ACL and TRACE on the five-dataset
+344                                                                           mean. TRACE’s 9 MiB remains far smaller, and closing that
+345   Table 9. Memory-matched comparison, M = 15,000 (441 MiB),               gap is the main open issue.
+346   125 runs. TS-ACL retains 525.68 MiB.
+347
+       Dataset           CICCIO M =15,000           95 % CI        TRACE Impact
+                                                                           TS-ACLStatement
+348
+349    HAR                       95.77            [95.11, 96.44]    90.06 This89.81
+                                                                               paper presents work whose goal is to advance the field
+       UWave                     97.86            [97.75, 97.97]    93.22     93.83
+350    DailySports               99.47            [99.39, 99.55]    98.52 of Machine
+                                                                              97.41    Learning. There are many potential societal
+351    WISDM                     76.37            [64.77, 87.98]    80.02 consequences
+                                                                              80.22      of our work, none which we feel must be
+352    GrabMyo                   90.30            [89.38, 91.23]    82.46 specifically
+                                                                              61.80 highlighted here.
+353    5-dataset mean            91.96            [89.44, 94.47]    88.85         84.61
+354
+                                                                              AI Disclosure Statement
+355
+356   roughly 14.5k WISDM training rows are close to M , the                  [NEEDS INPUT: authors to confirm wording] AI assis-
+357   interpolation threshold, where GCV selection of λ is numer-             tants were used to help implement and run the experiments
+358   ically fragile in some runs. This is why the main configura-            and to draft and edit the text. The authors designed the study,
+359   tion keeps rows/M away from 1 (Section 3.2). The curve                  checked the results against run records, and are responsible
+360   value of 80.97 in Table 8 is seed 0 only, so it differs from            for all content.
+361   the 125-run mean.
+362
+                                                                              References
+363
+364   8. Limitations                                                          Ben-Kish, A., Kumar, A., Glass, J., and Giryes, R. Local
+365   Memory. The main configuration retains about 665 MiB,                     support learning, 2026. Preprint.
+366   above TRACE (about 9 MiB) and TS-ACL (about 525 MiB).                   Cho, Y. and Saul, L. K. Kernel methods for deep learning.
+367   A 441 MiB configuration is below TS-ACL and still beats it,               In Advances in Neural Information Processing Systems
+368   but not TRACE’s memory (Section 7.1). We do not claim                     22 (NIPS 2009), 2009.
+369   memory efficiency relative to TRACE.
+370                                                                           Craven, P. and Wahba, G. Smoothing noisy data with spline
+371   Compute. GrabMyo is by far the slowest dataset (branch                    functions: Estimating the correct degree of smoothing by
+372   R dominates; about 37 GB of RAM per run on CPU).                          the method of generalized cross-validation. Numerische
+373                                                                             Mathematik, 31:377–403, 1979.
+374   Baselines. TRACE and TS-ACL numbers are taken from
+375                                                                           Dempster, A., Petitjean, F., and Webb, G. I. Rocket: Ex-
+      the TRACE paper and were not re-run in our environment.
+376                                                                             ceptionally fast and accurate time series classification
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && for f in tab_*.tex; do echo "== $f"; grep -n "begin{table\|begin{tabular\|textwidth\|columnwidth\|resizebox\|small\|footnotesize\|scriptsize" $f | head -6; done
+== tab_ablation.tex
+3:\begin{tabular}{lcccccc}
+== tab_branch.tex
+2:\begin{tabular}{lcccc}
+== tab_curve.tex
+1:\begin{tabular}{rrcccccc}
+== tab_drift.tex
+2:\begin{tabular}{lcrr}
+== tab_incr.tex
+2:\begin{tabular}{lcc}
+== tab_main.tex
+2:\begin{tabular}{lccccc}
+== tab_matched.tex
+1:\begin{tabular}{lcccc}
+== tab_memory.tex
+2:\begin{tabular}{p{6.2cm}rp{4.5cm}}
+== tab_n4.tex
+2:\begin{tabular}{lccccccc}
+== tab_wsens.tex
+2:\begin{tabular}{rcccccc}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && for f in tab_*.tex; do echo "== $f"; head -3 $f; done
+== tab_ablation.tex
+% Sources: full = n4_report.md; K=1 = n6_report.md; inputs = n7_report.md; rank fusion = n4_posthoc.md sec. B.
+% All rows: fused A_T at w = 0.75, 25 runs per dataset. 5-mean CI = t(df=4) over 5 order means (rank fusion: CI not reported).
+\begin{tabular}{lcccccc}
+== tab_branch.tex
+% Source: experiments/reports/n4_report.md, "Supplementary - branch-only A_T" (25 runs each).
+\begin{tabular}{lcccc}
+\toprule
+== tab_curve.tex
+\begin{tabular}{rrcccccc}
+\toprule
+$M$ & MiB & HAR & UWave & DailySports & WISDM & GrabMyo & Mean \\
+== tab_drift.tex
+% generated by scripts/make_tables.py from results/agg/main.csv
+\begin{tabular}{lcrr}
+\toprule
+== tab_incr.tex
+% Source: results/raw_n10/m18500/*/metrics.json (PREREG_N10, 125 runs, D41). Mean +- SD over 25 runs.
+\begin{tabular}{lcc}
+\toprule
+== tab_main.tex
+% Source: results/raw_n10/m18500/*/metrics.json (PREREG_N10, 125 runs, D41). Mean +- SD over 25 runs.
+\begin{tabular}{lccccc}
+\toprule
+== tab_matched.tex
+\begin{tabular}{lcccc}
+\toprule
+Dataset & \method{} $M{=}15{,}000$ & 95\,\% CI & TRACE & TS-ACL \\
+== tab_memory.tex
+% Sources: PAPER_EVIDENCE.md (packed-triangle accounting, D22), n4_report.md (branch G MiB), verify_tsacl_trace.md (TRACE, TS-ACL).
+\begin{tabular}{p{6.2cm}rp{4.5cm}}
+\toprule
+== tab_n4.tex
+% generated by scripts/make_tables_n4.py from results/raw_n4/*/metrics.json
+\begin{tabular}{lccccccc}
+\toprule
+== tab_wsens.tex
+% Source: experiments/reports/n4_posthoc.md section A (post-hoc, test split, sensitivity only). Mean A_T over 25 runs.
+\begin{tabular}{rcccccc}
+\toprule
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && grep -n "begin{table\|begin{figure\|includegraphics\|input{tab\|caption\|label" sec_*.tex
+sec_ablation.tex:2:\label{sec:ablation}
+sec_ablation.tex:8:\begin{table}[t]
+sec_ablation.tex:10:\caption{Ablations at $M=40{,}000$. Fused $A_T$ (\%), mean over 25 runs, $w=0.75$.}
+sec_ablation.tex:11:\label{tab:ablation}
+sec_ablation.tex:14:\input{tab_ablation.tex}
+sec_ablation.tex:37:\begin{figure}[t]
+sec_ablation.tex:39:\includegraphics[width=\linewidth]{fig_wsens.png}
+sec_ablation.tex:40:\caption{Fusion-weight sensitivity at $M=40{,}000$ (post-hoc, 25 runs per dataset; data in Table~\ref{tab:wsens}). Left: five-dataset mean with TRACE and TS-ACL. Right: per dataset. Dashed orange: the fixed $w=0.75$.}
+sec_ablation.tex:41:\label{fig:wsens}
+sec_ablation.tex:44:\begin{table}[t]
+sec_ablation.tex:46:\caption{Fusion-weight sensitivity at $M=40{,}000$ (post-hoc, test split). Mean $A_T$ over 25 runs; the bold row is the setting used.}
+sec_ablation.tex:47:\label{tab:wsens}
+sec_ablation.tex:49:\input{tab_wsens.tex}
+sec_intro.tex:2:\label{sec:intro}
+sec_limitations.tex:2:\label{sec:limitations}
+sec_limitations.tex:15:\label{sec:conclusion}
+sec_memory.tex:2:\label{sec:memory}
+sec_memory.tex:11:\begin{table}[t]
+sec_memory.tex:13:\caption{Retained state of \method{} and the baselines.}
+sec_memory.tex:14:\label{tab:memory}
+sec_memory.tex:16:\input{tab_memory.tex}
+sec_memory.tex:20:\label{sec:memscale}
+sec_memory.tex:26:\begin{table}[t]
+sec_memory.tex:28:\caption{Accuracy versus retained memory: final accuracy $A_T$ (\%), seed 0, 5 class orders. Mean is the five-dataset mean.}
+sec_memory.tex:29:\label{tab:curve}
+sec_memory.tex:31:\input{tab_curve.tex}
+sec_memory.tex:34:\begin{figure}[t]
+sec_memory.tex:36:\includegraphics[width=\linewidth]{fig_memory_curve.png}
+sec_memory.tex:37:\caption{Final accuracy $A_T$ versus retained state for lift widths $M$ from 2{,}500 to 20{,}000 (seed 0, 5 class orders; log memory axis). Orange: main configuration $M=18{,}500$. Dashed: TRACE.}
+sec_memory.tex:38:\label{fig:curve}
+sec_memory.tex:42:\label{sec:matched}
+sec_memory.tex:48:\begin{table}[t]
+sec_memory.tex:50:\caption{Memory-matched comparison, $M=15{,}000$ (441\,MiB), 125 runs. TS-ACL retains 525.68\,MiB.}
+sec_memory.tex:51:\label{tab:matched}
+sec_memory.tex:53:\input{tab_matched.tex}
+sec_method.tex:2:\label{sec:method}
+sec_method.tex:11:\begin{figure}[t]
+sec_method.tex:13:\includegraphics[width=\linewidth]{fig_overview.png}
+sec_method.tex:14:\caption{Overview of \method{}. Both branches are closed-form and exemplar-free.}
+sec_method.tex:15:\label{fig:overview}
+sec_method.tex:19:\label{sec:branchG}
+sec_method.tex:46:\label{sec:branchR}
+sec_method.tex:67:where $y_i$ is the one-hot label over the classes seen so far. A new task adds its own outer products to $G$ and appends columns to $C$; no
+sec_method.tex:84:\label{sec:fusion}
+sec_related.tex:2:\label{sec:related}
+sec_results.tex:2:\label{sec:results}
+sec_results.tex:9:\begin{table}[t]
+sec_results.tex:11:\caption{Final accuracy $A_T$ (\%) over 25 runs per dataset (5 orders $\times$ 5 seeds). 95\,\% CI: $t$-distribution (df $=4$) over order-level means.
+sec_results.tex:13:\label{tab:main}
+sec_results.tex:15:\input{tab_main.tex}
+sec_results.tex:21:\begin{table}[t]
+sec_results.tex:23:\caption{Incremental metrics for the main configuration (mean $\pm$ SD over 25 runs).}
+sec_results.tex:24:\label{tab:incr}
+sec_results.tex:26:\input{tab_incr.tex}
+sec_results.tex:34:\begin{table}[t]
+sec_results.tex:36:\caption{Branch-only versus fused final accuracy $A_T$ (\%) at $M=40{,}000$, mean over 25 runs. ``G only'' is $w=1$, ``R only'' is $w=0$.}
+sec_results.tex:37:\label{tab:branch}
+sec_results.tex:39:\input{tab_branch.tex}
+sec_setup.tex:2:\label{sec:setup}
+sec_setup.tex:12:\begin{table}[t]
+sec_setup.tex:14:\caption{TSCIL datasets. Train is the pool from which per-class 80/10/10 fit/early-stop/validation subsets are drawn; test is used only for evaluation. Norm.: per-sample input normalisation applied before \method{} (identity means none; for GrabMyo this differs from the TSCIL default, LayerNorm).}
+sec_setup.tex:15:\label{tab:data}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && for p in 1 2 3 4 5 6 7 8; do echo "--- p$p"; pdftotext -f $p -l $p -layout main.pdf - | grep -o "Table [0-9]*\.\|Figure [0-9]*\." | sort -u; done
+--- p1
+--- p2
+Figure 1.
+--- p3
+--- p4
+Table 1.
+--- p5
+Table 2.
+Table 3.
+Table 4.
+Table 5.
+--- p6
+Figure 2.
+Table 6.
+Table 7.
+Table 8.
+--- p7
+Figure 3.
+Table 9.
+--- p8
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && grep -rn "tab_drift\|tab_n4" sec_*.tex main.tex; echo "=== setup 12-30"; sed -n '10,30p' sec_setup.tex
+=== setup 12-30
+Inputs use the benchmark's per-sample normalisation (LayerNorm over channels for HAR and DailySports, InstanceNorm over time for UWave, identity for WISDM), except GrabMyo, where we use identity instead of the TSCIL default LayerNorm.
+
+\begin{table}[t]
+\centering
+\caption{TSCIL datasets. Train is the pool from which per-class 80/10/10 fit/early-stop/validation subsets are drawn; test is used only for evaluation. Norm.: per-sample input normalisation applied before \method{} (identity means none; for GrabMyo this differs from the TSCIL default, LayerNorm).}
+\label{tab:data}
+\begin{tabular}{lcccccc}
+\toprule
+Dataset & $C \times L$ & Train $N$ & Test $N$ & Classes & Tasks & Norm. \\
+\midrule
+HAR         & $9 \times 128$  & 6{,}616  & 2{,}947  & 6  & 3 & LayerNorm \\
+UWave       & $3 \times 315$  & 806      & 3{,}582  & 8  & 4 & InstanceNorm \\
+DailySports & $45 \times 125$ & 6{,}480  & 2{,}160  & 18 & 9 & LayerNorm \\
+WISDM       & $3 \times 200$  & 18{,}184 & 6{,}062  & 18 & 9 & identity \\
+GrabMyo     & $28 \times 128$ & 36{,}120 & 12{,}040 & 16 & 8 & identity \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Metrics.}
+The primary metric is the TSCIL final accuracy $A_T$ (accuracy over all seen classes after the last task).
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && sed -n '535,575p' main.log; echo "=== bbl/refs"; grep -c "bibitem" main.bbl; echo "=== page8"; pdftotext -f 8 -l 8 -layout main.pdf - | head -8; echo "=== warnings count"; grep -c "LaTeX Warning" main.log
+\openout3 = `main.out'.
+
+Package caption Info: Begin \AtBeginDocument code.
+Package caption Info: End \AtBeginDocument code.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\\' on input line 34.
+
+\c@@affil@anon=\count313
+(/home/hadar/texmf/tex/latex/microtype/mt-cmr.cfg
+File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman 
+(RS)
+)
+LaTeX Font Info:    Trying to load font information for U+msa on input line 34.
+
+
+(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+(/home/hadar/texmf/tex/latex/microtype/mt-msa.cfg
+File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 34.
+
+
+(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+)
+(/home/hadar/texmf/tex/latex/microtype/mt-msb.cfg
+File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
+)
+
+Package hyperref Warning: Ignoring empty anchor on input line 36.
+
+LaTeX Font Info:    Trying to load font information for OML+ptm on input line 3
+6.
+(/usr/share/texlive/texmf-dist/tex/latex/psnfss/omlptm.fd
+File: omlptm.fd 
+)
+LaTeX Font Info:    Font shape `OML/ptm/m/n' in size <9> not available
+=== bbl/refs
+15
+=== page8
+                                       CICCIO: Closed-Form Time-Series Class-Incremental Learning
+
+385     Conference on Knowledge Discovery and Data Mining                        Data Mining and Knowledge Discovery, 36(5):1623–
+386     (KDD ’21), pp. 248–257, 2021. doi: 10.1145/3447548.                      1646, 2022. doi: 10.1007/s10618-022-00844-1. URL
+387     3467231. URL https://arxiv.org/abs/2012.                                 https://arxiv.org/abs/2102.00457.
+388     08791.
+389                                                                            Zhuang, H., Weng, Z., Wei, H., Xie, R., Toh, K.-A., and
+      Li, J., Fan, K., Lai, S., Lv, L., Xu, J., Tang, J., Liu, A., Song,         Lin, Z. Acil: Analytic class-incremental learning with
+=== warnings count
+1
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && sed -n '255,268p' main.log; echo "=== font shape warnings"; grep -c "Font shape.*not available\|Font Warning" main.log; echo "=== blg"; cat main.blg
+\f@nch@widthR=\skip64
+\@temptokenb=\toks18
+) (/tmp/opencode/deps2027/xcolor.sty
+
+LaTeX Warning: You have requested package `xcolor',
+               but the package provides `xcolor-2022-06-12'.
+
+Package: xcolor-2022-06-12 2022/06/12 v2.14 LaTeX color extensions (UK)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/color.cfg
+File: color.cfg 2016/01/02 v1.6 sample color configuration
+)
+Package xcolor Info: Driver file: pdftex.def on input line 227.
+Package xcolor Info: Model `cmy' substituted by `cmy0' on input line 1353.
+Package xcolor Info: Model `hsb' substituted by `rgb' on input line 1357.
+=== font shape warnings
+1
+=== blg
+This is BibTeX, Version 0.99d (TeX Live 2022/dev/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: icml2027.bst
+Database file #1: refs.bib
+You've used 15 entries,
+            2773 wiz_defined-function locations,
+            695 strings with 9085 characters,
+and the built_in function-call counts, 9535 in all, are:
+= -- 816
+> -- 765
+< -- 6
++ -- 255
+- -- 240
+* -- 856
+:= -- 1487
+add.period$ -- 65
+call.type$ -- 15
+change.case$ -- 125
+chr.to.int$ -- 15
+cite$ -- 30
+duplicate$ -- 359
+empty$ -- 629
+format.name$ -- 259
+if$ -- 1971
+int.to.chr$ -- 1
+int.to.str$ -- 1
+missing$ -- 14
+newline$ -- 103
+num.names$ -- 60
+pop$ -- 248
+preamble$ -- 1
+purify$ -- 110
+quote$ -- 0
+skip$ -- 314
+stack$ -- 0
+substring$ -- 268
+swap$ -- 56
+text.length$ -- 4
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 165
+warning$ -- 0
+while$ -- 62
+width$ -- 0
+write$ -- 235
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && pdftoppm -f 5 -l 7 -r 90 -png /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/main.pdf pg && ls pg*.png
+pg-5.png
+pg-6.png
+pg-7.png
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/pg-6.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/pg-5.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/pg-7.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && pdftoppm -f 4 -l 4 -r 90 -png /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/main.pdf p4 && ls p4*
+p4-4.png
+
+p4_smoke:
+p4_units.csv
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/p4-4.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && pdftoppm -f 4 -l 4 -r 200 -x 120 -y 480 -W 700 -H 400 -png /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/main.pdf zoom && ls zoom*
+zoom-4.png
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/zoom-4.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && grep -o "\\\\citation{[^}]*}" main.aux | sed 's/.*{//;s/}//' | tr ',' '\n' | sort -u > /tmp/opencode/cites.txt; grep -o "\\\\bibitem\[[^]]*\]{[^}]*}" main.bbl | sed 's/.*{//;s/}//' | sort -u > /tmp/opencode/bibs.txt; echo "cited:"; cat /tmp/opencode/cites.txt | tr '\n' ' '; echo; echo "in bbl:"; cat /tmp/opencode/bibs.txt | tr '\n' ' '; echo; echo "cited-not-in-bbl:"; comm -23 /tmp/opencode/cites.txt /tmp/opencode/bibs.txt; echo "bbl-not-cited:"; comm -13 /tmp/opencode/cites.txt /tmp/opencode/bibs.txt; echo; grep -c "Overfull" main.log
+cited:
+benkish2026lsl cho2009kernel craven1979smoothing dempster2020rocket dempster2021minirocket li2024tsacl liu2026hada mao2026trace mcdonnell2023ranpac momeni2025klda peng2025loranpac qiao2024tscil tan2022multirocket zhuang2022acil zhuang2024gacl 
+in bbl:
+cho2009kernel craven1979smoothing liu2026hada momeni2025klda tan2022multirocket 
+cited-not-in-bbl:
+benkish2026lsl
+dempster2020rocket
+dempster2021minirocket
+li2024tsacl
+mao2026trace
+mcdonnell2023ranpac
+peng2025loranpac
+qiao2024tscil
+zhuang2022acil
+zhuang2024gacl
+bbl-not-cited:
+
+11
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && for k in $(cat /tmp/opencode/cites.txt); do grep -q "{$k}" main.bbl || echo "MISSING: $k"; done; echo done; grep -o "{\([a-z0-9]*\)," main.bbl | wc -l; grep -c bibitem main.bbl
+done
+0
+15
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && grep -o "columnwidth=[0-9.]*pt\|textwidth=[0-9.]*pt" main.log | head; pdfinfo main.pdf | grep -i "pages\|page size"
+Pages:           8
+Page size:       612 x 792 pts (letter)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && sed -n '36,42p;74,80p;86,93p' sec_method.tex
+\paragraph{Class model.}
+When class $c$ arrives, its fitting rows are projected to $h$ and a Gaussian mixture with full covariances is fitted by EM (at most 10 iterations, tolerance $5\times10^{-4}$ on the log-likelihood, k-means++ initialisation, Ledoit--Wolf-shrunk covariances with a small diagonal jitter):
+\begin{equation}
+p(h\mid c)=\sum_{k=1}^{K_c}\pi_{ck}\,\mathcal N(h;\mu_{ck},\Sigma_{ck}),\qquad K_c=\min\!\big(32,\lfloor n_c/10\rfloor\big),
+\end{equation}
+with $n_c$ the number of fitting rows of class $c$. The class model is fitted once and never updated. The score is
+$s_G(h;c)=\log p(h\mid c)$. The state retained per class is the mixture parameters. Multimodality matters because a class
+The ridge strength $\lambda$ is re-chosen at every task over the grid $\mathrm{logspace}(-3,7,41)$ by minimising the generalised cross-validation criterion
+\citep{craven1979smoothing}
+\begin{equation}
+\mathrm{GCV}(\lambda)=\frac{n\,\|Y-\Phi B(\lambda)\|_F^2}{\big(n-\mathrm{tr}\,H(\lambda)\big)^2},\qquad H(\lambda)=\Phi(G+\lambda I)^{-1}\Phi^\top .
+\end{equation}
+The residual and the trace depend on the data only through $G$, $C$ and the counts: $\|Y-\Phi B\|_F^2=n-2\,\mathrm{tr}(B^\top C)+\mathrm{tr}(B^\top G B)$
+for one-hot $Y$, and $\mathrm{tr}\,H(\lambda)=\sum_i\ell_i/(\ell_i+\lambda)$ with $\ell_i$ the eigenvalues of $G$. The criterion is therefore
+The two scores have different scales (a log-likelihood and a regression output). For a test sample, let $\mathcal S_t$ be the set of
+classes seen so far and standardise each score over $\mathcal S_t$:
+\begin{equation}
+\zs(s)(c)=\frac{s(c)-\frac1{|\mathcal S_t|}\sum_{c'\in\mathcal S_t}s(c')}{\mathrm{sd}_{c'\in\mathcal S_t}\,s(c')},\qquad
+f(c)=w\,\zs(s_G)(c)+(1-w)\,\zs(s_R)(c).
+\end{equation}
+The standard deviation is the population SD (ddof $=0$); rows with SD below $10^{-12}$ are centred but not scaled. The class likelihood in branch G includes the mixture weights but no class prior. The prediction is $\arg\max_{c\in\mathcal S_t}f(c)$. The fusion weight $w=0.75$ is a hyperparameter fixed for all datasets.
+> build · deepseek-v4.1-flash
+Build completed: `paper/main.pdf` (8 pages) regenerated from clean aux state.
+
+**1) Errors / undefined refs** — 0 errors, 0 undefined references, 0 undefined citations. Note: the installed TeX Live lacks packages that `icml2027.sty` requires (`algorithm`, `algorithmic`, `eso-pic`, `forloop`, `caption`, `xcolor`, `pdftexcmds`) plus the Times/Courier TFMs; I supplied real CTAN copies via `TEXINPUTS=/tmp/opencode/deps2027` and `TEXFONTS=/tmp/opencode/texmf/fonts//` (no repo file touched). Only warnings: `xcolor` version request (env artifact), hyperref "Token not allowed in PDF string `\\`" (main.tex:34), "Ignoring empty anchor" (main.tex:36).
+
+**2) Pages** — 8 total; **Impact Statement starts on p.7** (Conclusion ends p.7) → body 7 pages, within the 8-page limit. References p.7–8.
+
+**3) Overfull \hbox > 1pt** (11)
+- `sec_method.tex:40` 31.5pt — display eq. (Branch-G mixture $p(h\mid c)$)
+- `sec_method.tex:78` 20.3pt — display eq. GCV
+- `sec_method.tex:91` 88.0pt — display eq. (6) score fusion
+- `sec_setup.tex:5–11` 10.7pt — inline `\texttt{np.random.RandomState(...)}`
+- `sec_setup.tex:16–27` 104.4pt — Table 1 (datasets)
+- `tab_main.tex:2–16` 116.5pt — Table 2
+- `tab_ablation.tex:3–15` 22.9pt — Table 5
+- `tab_wsens.tex:2–50` 47.6pt — Table 6
+- `tab_memory.tex:2–17` 181.1pt — Table 7
+- `tab_curve.tex:1–32` 104.8pt — Table 8
+- `tab_matched.tex:1–54` 66.2pt — Table 9
+
+**4) Floats** (column = 3.25in) — Fig 1 p2 ✓; Fig 2 p6 ✓; Fig 3 p7 ✓ (all `width=\linewidth`).
+Table 1 p4 ✗ 4.70in · T2 p5 ✗ 4.86in · T3 p5 ✓ · T4 p5 ✓ · T5 p5 ✗ 3.57in · T6 p6 ✗ 3.91in · T7 p6 ✗ 5.75in (`p{6.2cm}+p{4.5cm}`) · T8 p6 ✗ 4.70in · T9 p7 ✗ 4.17in.
+Consequence: rendered pages 5–7 are broken — wide tables spill into the facing column and overprint each other and body text (worst: Table 7 over Table 8/text on p6; Table 9 over the Impact Statement text on p7). Table 1 is clipped at the page edge. All need `\resizebox`/`tabular*` or column-spec fixes. `tab_drift.tex` and `tab_n4.tex` are unused.
+**5) BibTeX** — no warnings (15 entries used, `warning$ 0`).

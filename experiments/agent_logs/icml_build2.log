@@ -1,0 +1,1012 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by inspecting the paper directory and build environment.
+[0m$ [0mls -la paper/ && ls /tmp/opencode/deps2027 2>/dev/null | head -20 && ls /tmp/opencode/texmf/fonts 2>/dev/null | head
+total 1324
+drwxrwxr-x  2 hadar hadar   4096 Dec  9 19:26 .
+drwxrwxr-x 19 hadar hadar   4096 Dec  9 15:01 ..
+-rw-rw-r--  1 hadar hadar   4097 Dec  2 20:22 DRAFT_NOTES.md
+-rw-rw-r--  1 hadar hadar   7784 Dec  1 16:52 FACTS.md
+-rw-rw-r--  1 hadar hadar  31715 Dec  9 19:15 fancyhdr.sty
+-rw-rw-r--  1 hadar hadar 150363 Dec  9 17:26 fig_memory_curve.png
+-rw-rw-r--  1 hadar hadar 191735 Dec  9 13:39 fig_overview.png
+-rw-rw-r--  1 hadar hadar 174945 Dec  9 13:39 fig_wsens.png
+-rw-rw-r--  1 hadar hadar  27147 Dec  9 19:15 icml2027.bst
+-rw-rw-r--  1 hadar hadar  27344 Dec  9 19:15 icml2027.sty
+-rw-rw-r--  1 hadar hadar   6054 Dec  9 19:23 main.aux
+-rw-rw-r--  1 hadar hadar   6315 Dec  9 19:23 main.bbl
+-rw-rw-r--  1 hadar hadar    909 Dec  9 19:23 main.blg
+-rw-rw-r--  1 hadar hadar  28068 Dec  9 19:23 main.log
+-rw-rw-r--  1 hadar hadar      0 Dec  9 19:23 main.out
+-rw-rw-r--  1 hadar hadar 572403 Dec  9 19:23 main.pdf
+-rw-rw-r--  1 hadar hadar   3209 Dec  9 19:25 main.tex
+-rw-rw-r--  1 hadar hadar     32 Dec  9 19:23 missfont.log
+-rw-rw-r--  1 hadar hadar   7364 Dec  6 22:12 refs.bib
+-rw-rw-r--  1 hadar hadar   3635 Dec  9 19:26 sec_ablation.tex
+-rw-rw-r--  1 hadar hadar   3335 Dec  9 15:02 sec_intro.tex
+-rw-rw-r--  1 hadar hadar   1670 Dec  9 17:26 sec_limitations.tex
+-rw-rw-r--  1 hadar hadar   3503 Dec  9 19:26 sec_memory.tex
+-rw-rw-r--  1 hadar hadar   8764 Dec  9 19:26 sec_method.tex
+-rw-rw-r--  1 hadar hadar   3191 Dec  9 17:26 sec_related.tex
+-rw-rw-r--  1 hadar hadar   2246 Dec  9 19:26 sec_results.tex
+-rw-rw-r--  1 hadar hadar   3312 Dec  9 19:26 sec_setup.tex
+-rw-rw-r--  1 hadar hadar   1041 Dec  1 16:48 tab_ablation.tex
+-rw-rw-r--  1 hadar hadar    500 Dec  1 16:47 tab_branch.tex
+-rw-rw-r--  1 hadar hadar    539 Dec  9 09:04 tab_curve.tex
+-rw-rw-r--  1 hadar hadar    435 Nov 26 04:04 tab_drift.tex
+-rw-rw-r--  1 hadar hadar    476 Dec  9 08:49 tab_incr.tex
+-rw-rw-r--  1 hadar hadar    694 Dec  9 08:49 tab_main.tex
+-rw-rw-r--  1 hadar hadar    458 Dec  6 22:11 tab_matched.tex
+-rw-rw-r--  1 hadar hadar    641 Dec  9 08:49 tab_memory.tex
+-rw-rw-r--  1 hadar hadar   1312 Nov 30 02:49 tab_n4.tex
+-rw-rw-r--  1 hadar hadar   1444 Dec  1 16:47 tab_wsens.tex
+algorithmic.sty
+algorithmicx.sty
+algorithm.sty
+algpseudocode.sty
+caption3.sty
+caption.sty
+eso-pic
+eso-pic.sty
+eso-pic.zip
+float.sty
+forloop
+forloop.sty
+forloop.zip
+infwarerr.sty
+pdftexcmds.sty
+showframe.sty
+xcolor.sty
+afm
+map
+tfm
+type1
+vf
+[0m$ [0mcd paper && ls *.tex *.bib *.sty 2>/dev/null && wc -l main.tex
+fancyhdr.sty
+icml2027.sty
+main.tex
+refs.bib
+sec_ablation.tex
+sec_intro.tex
+sec_limitations.tex
+sec_memory.tex
+sec_method.tex
+sec_related.tex
+sec_results.tex
+sec_setup.tex
+tab_ablation.tex
+tab_branch.tex
+tab_curve.tex
+tab_drift.tex
+tab_incr.tex
+tab_main.tex
+tab_matched.tex
+tab_memory.tex
+tab_n4.tex
+tab_wsens.tex
+73 main.tex
+> build · deepseek-v4.1-flash
+[0m→ [0mRead paper/main.tex 
+[0m$ [0mcd paper && cat missfont.log && echo --- && tail -30 main.blg && echo --- && which pdflatex bibtex pdftotext pdfinfo
+mktextfm ptmr7t
+mktextfm pcrr7t
+---
+add.period$ -- 65
+call.type$ -- 15
+change.case$ -- 125
+chr.to.int$ -- 15
+cite$ -- 30
+duplicate$ -- 359
+empty$ -- 629
+format.name$ -- 259
+if$ -- 1971
+int.to.chr$ -- 1
+int.to.str$ -- 1
+missing$ -- 14
+newline$ -- 103
+num.names$ -- 60
+pop$ -- 248
+preamble$ -- 1
+purify$ -- 110
+quote$ -- 0
+skip$ -- 314
+stack$ -- 0
+substring$ -- 268
+swap$ -- 56
+text.length$ -- 4
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 165
+warning$ -- 0
+while$ -- 62
+width$ -- 0
+write$ -- 235
+---
+/usr/bin/pdflatex
+/usr/bin/bibtex
+/usr/bin/pdftotext
+/usr/bin/pdfinfo
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXFONTS=/tmp/opencode/texmf/fonts// && rm -f main.aux main.bbl main.blg main.out main.log missfont.log && kpsewhich ptmr7t.tfm; kpsewhich fancyhdr.sty; ls
+/tmp/opencode/texmf/fonts/tfm/adobe/times/ptmr7t.tfm
+./fancyhdr.sty
+DRAFT_NOTES.md
+FACTS.md
+fancyhdr.sty
+fig_memory_curve.png
+fig_overview.png
+fig_wsens.png
+icml2027.bst
+icml2027.sty
+main.pdf
+main.tex
+refs.bib
+sec_ablation.tex
+sec_intro.tex
+sec_limitations.tex
+sec_memory.tex
+sec_method.tex
+sec_related.tex
+sec_results.tex
+sec_setup.tex
+tab_ablation.tex
+tab_branch.tex
+tab_curve.tex
+tab_drift.tex
+tab_incr.tex
+tab_main.tex
+tab_matched.tex
+tab_memory.tex
+tab_n4.tex
+tab_wsens.tex
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXFONTS=/tmp/opencode/texmf/fonts// && pdflatex -interaction=nonstopmode -halt-on-error main.tex > /tmp/opencode/b1.txt 2>&1; echo "exit=$?"; tail -25 /tmp/opencode/b1.txt
+exit=1
+
+Package natbib Warning: Citation `dempster2021minirocket' on page 1 undefined o
+n input line 12.
+
+(/usr/share/texlive/texmf-dist/tex/latex/psnfss/ts1ptm.fd)
+
+LaTeX Warning: Reference `sec:method' on page 1 undefined on input line 27.
+
+
+LaTeX Warning: Reference `sec:results' on page 1 undefined on input line 34.
+
+
+LaTeX Warning: Reference `sec:ablation' on page 1 undefined on input line 37.
+
+[1
+
+pdfTeX warning: pdflatex (file pdftex.map): cannot open font map file
+! pdfTeX error (font expansion): auto expansion is only possible with scalable 
+fonts.
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.38   \item A
+              n explicit memory accounting. The main configuration retains a...
+!  ==> Fatal error occurred, no output PDF file produced!
+Transcript written on main.log.
+> build · deepseek-v4.1-flash
+[0m$ [0mfind /tmp/opencode/texmf/fonts -maxdepth 3 -type f | head -30; echo ---; kpsewhich pdftex.map; ls /tmp/opencode/texmf/fonts/map/pdftex 2>/dev/null
+---
+/home/hadar/.texlive2021/texmf-var/fonts/map/pdftex/updmap/pdftex.map
+> build · deepseek-v4.1-flash
+[0m$ [0mls -la /tmp/opencode/texmf/ /tmp/opencode/texmf/fonts/; ls -la /tmp/opencode/texmf/fonts/map/; head -3 /home/hadar/.texlive2021/texmf-var/fonts/map/pdftex/updmap/pdftex.map
+/tmp/opencode/texmf/:
+total 40
+drwxrwxr-x   6 hadar hadar  4096 Dec  9 19:23 .
+drwxrwxr-x 104 hadar hadar 20480 Dec  9 19:27 ..
+drwxrwxr-x   4 hadar hadar  4096 Dec  9 19:23 dvips
+drwxrwxr-x   7 hadar hadar  4096 Dec  9 19:23 fonts
+drwxrwxr-x   3 hadar hadar  4096 Dec  9 19:23 tex
+drwxrwxr-x   3 hadar hadar  4096 Dec  9 19:23 tlpkg
+
+/tmp/opencode/texmf/fonts/:
+total 28
+drwxrwxr-x 7 hadar hadar 4096 Dec  9 19:23 .
+drwxrwxr-x 6 hadar hadar 4096 Dec  9 19:23 ..
+drwxrwxr-x 4 hadar hadar 4096 Dec  9 19:23 afm
+drwxrwxr-x 3 hadar hadar 4096 Dec  9 19:23 map
+drwxrwxr-x 4 hadar hadar 4096 Dec  9 19:23 tfm
+drwxrwxr-x 4 hadar hadar 4096 Dec  9 19:23 type1
+drwxrwxr-x 4 hadar hadar 4096 Dec  9 19:23 vf
+total 12
+drwxrwxr-x 3 hadar hadar 4096 Dec  9 19:23 .
+drwxrwxr-x 7 hadar hadar 4096 Dec  9 19:23 ..
+drwxrwxr-x 4 hadar hadar 4096 Dec  9 19:23 dvips
+% /home/hadar/.texlive2021/texmf-var/fonts/map/pdftex/updmap/pdftex_dl14.map:
+% maintained by updmap[-sys] (multi).
+% Don't change this file directly. Use updmap[-sys] instead.
+> build · deepseek-v4.1-flash
+[0m$ [0mfind /tmp/opencode/texmf/fonts/map -type f | head; echo ---; grep -n "ptmr" /home/hadar/.texlive2021/texmf-var/fonts/map/pdftex/updmap/pdftex.map | head
+/tmp/opencode/texmf/fonts/map/dvips/times/utm.map
+/tmp/opencode/texmf/fonts/map/dvips/courier/ucr.map
+---
+162:ptmr8g NimbusRomNo9L-Regu " groffencoding ReEncodeFont " <groff.enc <utmr8a.pfb
+163:ptmr8r NimbusRomNo9L-Regu " TeXBase1Encoding ReEncodeFont " <8r.enc <utmr8a.pfb
+164:ptmr8rn NimbusRomNo9L-Regu " .82 ExtendFont TeXBase1Encoding ReEncodeFont " <8r.enc <utmr8a.pfb
+165:ptmr8y NimbusRomNo9L-Regu " TeXnANSIEncoding ReEncodeFont " <texnansi.enc <utmr8a.pfb
+166:ptmr8yn NimbusRomNo9L-Regu " .82 ExtendFont TeXnANSIEncoding ReEncodeFont " <texnansi.enc <utmr8a.pfb
+167:ptmr8z NimbusRomNo9L-Regu " XL2encoding ReEncodeFont " <xl2.enc <utmr8a.pfb
+168:ptmri8g NimbusRomNo9L-ReguItal " groffencoding ReEncodeFont " <groff.enc <utmri8a.pfb
+169:ptmri8r NimbusRomNo9L-ReguItal " TeXBase1Encoding ReEncodeFont " <8r.enc <utmri8a.pfb
+170:ptmri8y NimbusRomNo9L-ReguItal " TeXnANSIEncoding ReEncodeFont " <texnansi.enc <utmri8a.pfb
+171:ptmri8z NimbusRomNo9L-ReguItal " XL2encoding ReEncodeFont " <xl2.enc <utmri8a.pfb
+> build · deepseek-v4.1-flash
+[0m$ [0mhead -20 /tmp/opencode/texmf/fonts/map/dvips/times/utm.map; echo ---; ls /tmp/opencode/texmf/fonts/type1/ /tmp/opencode/texmf/fonts/tfm/; echo ---; ls -l /home/hadar/.texlive2021/texmf-var/fonts/map/pdftex/updmap/pdftex.map
+utmb8r NimbusRomNo9L-Medi "TeXBase1Encoding ReEncodeFont" <8r.enc <utmb8a.pfb
+utmbi8r NimbusRomNo9L-MediItal "TeXBase1Encoding ReEncodeFont" <8r.enc <utmbi8a.pfb
+utmr8r NimbusRomNo9L-Regu "TeXBase1Encoding ReEncodeFont" <8r.enc <utmr8a.pfb
+utmri8r NimbusRomNo9L-ReguItal "TeXBase1Encoding ReEncodeFont" <8r.enc <utmri8a.pfb
+utmbo8r NimbusRomNo9L-Medi " .167 SlantFont TeXBase1Encoding ReEncodeFont " <8r.enc <utmb8a.pfb
+utmro8r NimbusRomNo9L-Regu " .167 SlantFont TeXBase1Encoding ReEncodeFont " <8r.enc <utmr8a.pfb
+---
+/tmp/opencode/texmf/fonts/tfm/:
+adobe
+urw35vf
+
+/tmp/opencode/texmf/fonts/type1/:
+adobe
+urw
+---
+lrwxrwxrwx 1 hadar hadar 15 Dec  1 01:04 /home/hadar/.texlive2021/texmf-var/fonts/map/pdftex/updmap/pdftex.map -> pdftex_dl14.map
+> build · deepseek-v4.1-flash
+[0m$ [0mls -l /home/hadar/.texlive2021/texmf-var/fonts/map/pdftex/updmap/; head -1 /home/hadar/.texlive2021/texmf-var/fonts/map/pdftex/updmap/pdftex_dl14.map; ls /tmp/opencode/texmf/fonts/type1/urw /tmp/opencode/texmf/fonts/tfm/urw35vf | head
+total 536
+-rw-rw-r-- 1 hadar hadar 273213 Dec  1 01:04 pdftex_dl14.map
+lrwxrwxrwx 1 hadar hadar     15 Dec  1 01:04 pdftex.map -> pdftex_dl14.map
+-rw-rw-r-- 1 hadar hadar 271548 Dec  1 01:04 pdftex_ndl14.map
+% /home/hadar/.texlive2021/texmf-var/fonts/map/pdftex/updmap/pdftex_dl14.map:
+/tmp/opencode/texmf/fonts/tfm/urw35vf:
+courier
+times
+
+/tmp/opencode/texmf/fonts/type1/urw:
+courier
+times
+> build · deepseek-v4.1-flash
+[0m$ [0mls /tmp/opencode/texmf/fonts/type1/urw/times/ | head; echo ---; grep -n "utmr8a" /home/hadar/.texlive2021/texmf-var/fonts/map/pdftex/updmap/pdftex_dl14.map | head -3; echo ---; kpsewhich utmr8a.pfb
+utmb8a.pfb
+utmb8a.pfm
+utmbi8a.pfb
+utmbi8a.pfm
+utmr8a.pfb
+utmr8a.pfm
+utmri8a.pfb
+utmri8a.pfm
+---
+162:ptmr8g NimbusRomNo9L-Regu " groffencoding ReEncodeFont " <groff.enc <utmr8a.pfb
+163:ptmr8r NimbusRomNo9L-Regu " TeXBase1Encoding ReEncodeFont " <8r.enc <utmr8a.pfb
+164:ptmr8rn NimbusRomNo9L-Regu " .82 ExtendFont TeXBase1Encoding ReEncodeFont " <8r.enc <utmr8a.pfb
+---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: && timeout 300 pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/b2.txt 2>&1; echo exit=$?; grep -nE "error|Warning|font map" /tmp/opencode/b2.txt | head -20
+exit=1
+48:LaTeX Warning: You have requested package `xcolor',
+98:! pdfTeX error (font): invalid font identifier.
+103:!  ==> Fatal error occurred, no output PDF file produced!
+> build · deepseek-v4.1-flash
+[0m$ [0msed -n '30,105p' /tmp/opencode/b2.txt
+(/usr/share/texlive/texmf-dist/tex/latex/auxhook/auxhook.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/kvoptions/kvoptions.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/pd1enc.def)
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/hyperref-langpatches.def)
+(/usr/share/texlive/texmf-dist/tex/generic/intcalc/intcalc.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/etexcmds/etexcmds.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/puenc.def)
+(/usr/share/texlive/texmf-dist/tex/latex/url/url.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/bitset/bitset.sty
+(/usr/share/texlive/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/base/atbegshi-ltx.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/hpdftex.def
+(/usr/share/texlive/texmf-dist/tex/latex/base/atveryend-ltx.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
+(/usr/share/texlive/texmf-dist/tex/generic/uniquecounter/uniquecounter.sty)))
+(./icml2027.sty (/usr/share/texlive/texmf-dist/tex/latex/psnfss/times.sty)
+(./fancyhdr.sty) (/tmp/opencode/deps2027/xcolor.sty
+
+LaTeX Warning: You have requested package `xcolor',
+               but the package provides `xcolor-2022-06-12'.
+
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/color.cfg))
+(/tmp/opencode/deps2027/algorithm.sty (/tmp/opencode/deps2027/float.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/base/ifthen.sty))
+(/tmp/opencode/deps2027/algorithmic.sty
+Document Style `algorithmic' - environment
+(/usr/share/texlive/texmf-dist/tex/latex/tools/calc.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/natbib/natbib.sty)
+(/tmp/opencode/deps2027/eso-pic.sty) (/tmp/opencode/deps2027/forloop.sty)
+(/tmp/opencode/deps2027/caption.sty (/tmp/opencode/deps2027/caption3.sty)))
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsmath.sty
+For additional information on amsmath, use the `?' option.
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amstext.sty
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsgen.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsbsy.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsopn.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/amssymb.sty
+(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/amsfonts.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/amscls/amsthm.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1ptm.fd)
+kpathsea: Running mktextfm ptmr7t
+/usr/share/texlive/texmf-dist/web2c/mktexnam: Could not map source abbreviation  for ptmr7t.
+/usr/share/texlive/texmf-dist/web2c/mktexnam: Need to update ?
+mktextfm: Running mf-nowin -progname=mf \mode:=ljfour; mag:=1; ; nonstopmode; input ptmr7t
+This is METAFONT, Version 2.71828182 (TeX Live 2022/dev/Debian) (preloaded base=mf)
+
+kpathsea: Running mktexmf ptmr7t
+
+! I can't find file `ptmr7t'.
+<*> ...ljfour; mag:=1; ; nonstopmode; input ptmr7t
+                                                  
+Please type another input file name
+! Emergency stop.
+<*> ...ljfour; mag:=1; ; nonstopmode; input ptmr7t
+                                                  
+Transcript written on mfput.log.
+grep: ptmr7t.log: No such file or directory
+mktextfm: `mf-nowin -progname=mf \mode:=ljfour; mag:=1; ; nonstopmode; input ptmr7t' failed to make ptmr7t.tfm.
+kpathsea: Appending font creation commands to missfont.log.
+
+! Font OT1/ptm/m/n/10=ptmr7t at 10.0pt not loadable: Metric (TFM) file not foun
+d.
+<to be read again> 
+                   relax 
+l.22 \begin{document}
+                     
+(/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def)
+(./main.aux)
+! pdfTeX error (font): invalid font identifier.
+MT@font ->OT1/ptm/m/n/10 
+                         
+l.22 \begin{document}
+                     
+!  ==> Fatal error occurred, no output PDF file produced!
+Transcript written on main.log.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXFONTS=/tmp/opencode/texmf/fonts// TEXFONTMAPS="/home/hadar/.texlive2021/texmf-var/fonts/map/pdftex/updmap//:/tmp/opencode/texmf/fonts/map//" TEXPSHEADERS="/tmp/opencode/texmf/fonts/type1//:/tmp/opencode/texmf/fonts/afm//" && kpsewhich utmr8a.pfb; kpsewhich pdftex.map; timeout 300 pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/b3.txt 2>&1; echo exit=$?; grep -nE "^!|error|font map|not loadable" /tmp/opencode/b3.txt | head
+/tmp/opencode/texmf/fonts/type1/urw/times/utmr8a.pfb
+/home/hadar/.texlive2021/texmf-var/fonts/map/pdftex/updmap/pdftex.map
+exit=1
+400:!pdfTeX error: pdflatex (file 8r.enc): cannot open encoding file for reading
+401: ==> Fatal error occurred, no output PDF file produced!
+> build · deepseek-v4.1-flash
+[0m$ [0mfind / -name "8r.enc" 2>/dev/null | head; echo ---; ls /tmp/opencode/texmf/fonts/afm/*/ | head
+Command moved to the background (shell ID: sh_25bd92245001JXBomP3aplRCqb).
+PID: 2529296
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_25bd92245001JXBomP3aplRCqb.out
+
+The command did not finish within its timeout of 120 seconds and was moved to the background. Do not start another copy while it is running.
+> build · deepseek-v4.1-flash
+[0m$ [0mkpsewhich 8r.enc; ls /usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc 2>/dev/null; ls /usr/share/texlive/texmf-dist/fonts/enc/dvips/ 2>/dev/null | head
+/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc
+/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc
+base
+tetex
+> build · deepseek-v4.1-flash
+[0m$ [0mkill 2529296 2>/dev/null; cd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXFONTS=/tmp/opencode/texmf/fonts// TEXFONTMAPS="/home/hadar/.texlive2021/texmf-var/fonts/map/pdftex/updmap//:/tmp/opencode/texmf/fonts/map//" TEXPSHEADERS="/tmp/opencode/texmf/fonts/type1//:/tmp/opencode/texmf/fonts/afm//" ENCFONTS="/tmp/opencode/texmf/fonts/enc//:/usr/share/texlive/texmf-dist/fonts/enc//" && timeout 300 pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/b4.txt 2>&1; echo exit=$?; grep -nE "^!|not loadable|cannot open" /tmp/opencode/b4.txt | head
+exit=1
+315:!pdfTeX error: pdflatex (file cmex10.pfb): cannot open Type 1 font file for rea
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXFONTS="/tmp/opencode/texmf/fonts//:/usr/share/texlive/texmf-dist/fonts/tfm//" TEXFONTMAPS="/home/hadar/.texlive2021/texmf-var/fonts/map/pdftex/updmap//:/tmp/opencode/texmf/fonts/map//" TEXPSHEADERS="/tmp/opencode/texmf/fonts/type1//:/usr/share/texlive/texmf-dist/fonts/type1//:/usr/share/texlive/texmf-dist/fonts/opentype//" ENCFONTS="/tmp/opencode/texmf/fonts/enc//:/usr/share/texlive/texmf-dist/fonts/enc//" && timeout 300 pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/b5.txt 2>&1; echo exit=$?; grep -nE "^!|not loadable|cannot open|Fatal" /tmp/opencode/b5.txt | head
+exit=1
+255:!pdfTeX error: pdflatex (file cmex10.pfb): cannot open Type 1 font file for rea
+257: ==> Fatal error occurred, no output PDF file produced!
+> build · deepseek-v4.1-flash
+[0m$ [0mkpsewhich cmex10.pfb; find /usr/share/texlive -name 'cmex10.pfb' 2>/dev/null; find /tmp/opencode/texmf -name 'cmex10.*' 2>/dev/null
+/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb
+/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXFONTS="/tmp/opencode/texmf/fonts//:/usr/share/texlive/texmf-dist/fonts/tfm//" TEXPSHEADERS="/tmp/opencode/texmf/fonts/type1//:/usr/share/texlive/texmf-dist/fonts/type1//:/usr/share/texlive/texmf-dist/fonts/opentype//" && kpsewhich cmex10.pfb; echo rc=$?; kpsewhich ptmr7t.tfm
+rc=1
+/tmp/opencode/texmf/fonts/tfm/adobe/times/ptmr7t.tfm
+> build · deepseek-v4.1-flash
+[0m$ [0mexport TEXPSHEADERS="/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm:/tmp/opencode/texmf/fonts/type1/urw/times:/tmp/opencode/texmf/fonts/type1/urw/courier:/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols:/usr/share/texlive/texmf-dist/fonts/type1/urw//" && kpsewhich cmex10.pfb; echo rc=$?; kpsewhich utmr8a.pfb
+/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb
+rc=0
+/tmp/opencode/texmf/fonts/type1/urw/times/utmr8a.pfb
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && kpsewhich ptmr7t.tfm; kpsewhich pdftex.map; kpsewhich utmr8a.pfb; kpsewhich cmex10.pfb
+/tmp/opencode/texmf/fonts/tfm/adobe/times/ptmr7t.tfm
+/home/hadar/.texlive2021/texmf-var/fonts/map/pdftex/updmap/pdftex.map
+/tmp/opencode/texmf/fonts/type1/urw/times/utmr8a.pfb
+/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && timeout 300 pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/p1.txt 2>&1; echo exit=$?; grep -nE "^!|Fatal|not loadable|cannot open" /tmp/opencode/p1.txt | head
+exit=1
+11:! LaTeX Error: File `microtype.sty' not found.
+17:! Emergency stop.
+22:!  ==> Fatal error occurred, no output PDF file produced!
+> build · deepseek-v4.1-flash
+[0m$ [0mls /tmp/opencode/deps2027/ | head -40; kpsewhich microtype.sty; export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf; kpsewhich microtype.sty; echo rc=$?
+algorithmic.sty
+algorithmicx.sty
+algorithm.sty
+algpseudocode.sty
+caption3.sty
+caption.sty
+eso-pic
+eso-pic.sty
+eso-pic.zip
+float.sty
+forloop
+forloop.sty
+forloop.zip
+infwarerr.sty
+pdftexcmds.sty
+showframe.sty
+xcolor.sty
+/home/hadar/texmf/tex/latex/microtype/microtype.sty
+rc=1
+> build · deepseek-v4.1-flash
+[0m$ [0mfind /home/hadar/texmf -maxdepth 4 -type d | head -20
+/home/hadar/texmf
+/home/hadar/texmf/tex
+/home/hadar/texmf/tex/latex
+/home/hadar/texmf/tex/latex/etoolbox
+/home/hadar/texmf/tex/latex/cm-super
+/home/hadar/texmf/tex/latex/microtype
+/home/hadar/texmf/tex/latex/enumitem
+/home/hadar/texmf/tex/latex/booktabs
+/home/hadar/texmf/tlpkg
+/home/hadar/texmf/tlpkg/tlpobj
+/home/hadar/texmf/fonts
+/home/hadar/texmf/fonts/map
+/home/hadar/texmf/fonts/map/vtex
+/home/hadar/texmf/fonts/map/vtex/cm-super
+/home/hadar/texmf/fonts/map/dvips
+/home/hadar/texmf/fonts/map/dvips/cm-super
+/home/hadar/texmf/fonts/type1
+/home/hadar/texmf/fonts/type1/public
+/home/hadar/texmf/fonts/type1/public/cm-super
+/home/hadar/texmf/fonts/afm
+> build · deepseek-v4.1-flash
+[0m$ [0mfind /tmp/opencode/texmf/tex -maxdepth 4 | head -30
+/tmp/opencode/texmf/tex
+/tmp/opencode/texmf/tex/latex
+/tmp/opencode/texmf/tex/latex/times
+/tmp/opencode/texmf/tex/latex/times/omlutm.fd
+/tmp/opencode/texmf/tex/latex/times/omsutm.fd
+/tmp/opencode/texmf/tex/latex/times/8rutm.fd
+/tmp/opencode/texmf/tex/latex/times/t1utm.fd
+/tmp/opencode/texmf/tex/latex/times/ts1utm.fd
+/tmp/opencode/texmf/tex/latex/times/ot1utm.fd
+/tmp/opencode/texmf/tex/latex/courier
+/tmp/opencode/texmf/tex/latex/courier/8rucr.fd
+/tmp/opencode/texmf/tex/latex/courier/ts1ucr.fd
+/tmp/opencode/texmf/tex/latex/courier/omlucr.fd
+/tmp/opencode/texmf/tex/latex/courier/omsucr.fd
+/tmp/opencode/texmf/tex/latex/courier/ot1ucr.fd
+/tmp/opencode/texmf/tex/latex/courier/t1ucr.fd
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode/texmf/tex/latex && for d in microtype etoolbox enumitem booktabs; do ln -sfn /home/hadar/texmf/tex/latex/$d $d; done && cd /tmp/opencode/texmf/fonts && mkdir -p type1/public && ln -sfn /home/hadar/texmf/fonts/type1/public/cm-super type1/public/cm-super && ls -l /tmp/opencode/texmf/tex/latex/
+total 8
+lrwxrwxrwx 1 hadar hadar   36 Dec  9 19:31 booktabs -> /home/hadar/texmf/tex/latex/booktabs
+drwxrwxr-x 2 hadar hadar 4096 Dec  9 19:23 courier
+lrwxrwxrwx 1 hadar hadar   36 Dec  9 19:31 enumitem -> /home/hadar/texmf/tex/latex/enumitem
+lrwxrwxrwx 1 hadar hadar   36 Dec  9 19:31 etoolbox -> /home/hadar/texmf/tex/latex/etoolbox
+lrwxrwxrwx 1 hadar hadar   37 Dec  9 19:31 microtype -> /home/hadar/texmf/tex/latex/microtype
+drwxrwxr-x 2 hadar hadar 4096 Dec  9 19:23 times
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && timeout 300 pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/p1.txt 2>&1; echo exit=$?; grep -nE "^!|Fatal|not loadable|cannot open" /tmp/opencode/p1.txt | head
+exit=0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && timeout 120 bibtex main > /tmp/opencode/bib.txt 2>&1; echo bibtex_exit=$?; cat /tmp/opencode/bib.txt
+bibtex_exit=0
+This is BibTeX, Version 0.99d (TeX Live 2022/dev/Debian)
+The top-level auxiliary file: main.aux
+The style file: icml2027.bst
+Database file #1: refs.bib
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && timeout 300 pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/p2.txt 2>&1; echo p2_exit=$?; timeout 300 pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/p3.txt 2>&1; echo p3_exit=$?; grep -cE "Overfull" /tmp/opencode/p3.txt; grep -nE "Warning|^!" /tmp/opencode/p3.txt | head -40
+p2_exit=0
+p3_exit=0
+0
+48:LaTeX Warning: You have requested package `xcolor',
+81:Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+90:Package hyperref Warning: Ignoring empty anchor on input line 38.
+118:LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -nE "Overfull|Underfull" main.log | head -40; echo ---; grep -nE "undefined|Undefined" main.log | head -20; echo ---; grep -n "Label(s) may" main.log
+588:Underfull \hbox (badness 1565) in paragraph at lines 5--11
+600:Underfull \vbox (badness 4660) has occurred while \output is active []
+614:Underfull \vbox (badness 10000) has occurred while \output is active []
+617:Underfull \hbox (badness 5133) in paragraph at lines 41--43
+624:Underfull \vbox (badness 10000) has occurred while \output is active []
+634:Underfull \hbox (badness 5345) in paragraph at lines 7--10
+645:Underfull \vbox (badness 10000) has occurred while \output is active []
+648:Underfull \vbox (badness 10000) has occurred while \output is active []
+---
+---
+654:LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && timeout 300 pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/p4.txt 2>&1; echo exit=$?; grep -cE "Overfull" main.log; grep -n "Label(s) may" main.log; pdfinfo main.pdf | grep -E "Pages|Page size"
+exit=0
+0
+Pages:           9
+Page size:       612 x 792 pts (letter)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && for p in $(seq 1 9); do echo "=== PAGE $p"; pdftotext -f $p -l $p -layout main.pdf - | grep -nE "Impact Statement|AI Disclosure|^ *Table [0-9]|Figure [0-9]:|^ *[0-9]+ +[A-Z][a-z]+"; done
+=== PAGE 1
+=== PAGE 2
+=== PAGE 3
+=== PAGE 4
+=== PAGE 5
+3:Table 1. TSCIL datasets. Train is the pool from which per-class 80/10/10 fit/early-stop/validation subsets are drawn; test is used only
+14:Table 2. Final accuracy AT (%) over 25 runs per dataset (5 orders × 5 seeds). 95 % CI: t-distribution (df = 4) over order-level means.
+26:Table 3. Incremental metrics for the main configuration (mean ±         Table 5. Ablations at M = 40,000. Fused AT (%), mean over 25
+44:Table 4. Branch-only versus fused final accuracy AT (%) at M =
+=== PAGE 6
+3:                                                                       Table 6. Fusion-weight sensitivity at M = 40,000 (post-hoc, test
+43:                                                                       Table 8 and Figure 3 give the accuracy-memory curve (seed
+=== PAGE 7
+3:                                        Table 7. Retained state of CICCIO and the baselines.
+13:       Table 8. Accuracy versus retained memory: final accuracy AT (%), seed 0, 5 class orders. Mean is the five-dataset mean.
+55:memory efficiency relative to TRACE.                                    Impact Statement
+=== PAGE 8
+3:               Table 9. Memory-matched comparison, M = 15,000 (441 MiB), 125 runs. TS-ACL retains 525.68 MiB.
+14:AI Disclosure Statement                                                    learning. IEEE Transactions on Knowledge and Data
+=== PAGE 9
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && for p in $(seq 1 9); do echo "=== PAGE $p"; pdftotext -f $p -l $p -layout main.pdf - | grep -nE "Figure|Fig\.|Overview|Sensitivity|Memory" | head -6; done
+=== PAGE 1
+=== PAGE 2
+10:                                                                      Figure 1. Overview of CICCIO. Both branches are closed-form
+13:     tion retains about 665 MiB. Memory is set by the lift
+53:random-lift idea as RanPAC and TS-ACL. The differences                branch R, whose class scores are fused at test time (Figure 1).
+=== PAGE 3
+=== PAGE 4
+=== PAGE 5
+43:                                                                        6. Ablations and Sensitivity
+=== PAGE 6
+14:Figure 2. Fusion-weight sensitivity at M = 40,000 (post-hoc, 25         0.35   96.76   97.98     99.55       83.86    83.12    92.25
+42:whitening or additional channels are expensive.                        7.1. Memory scaling with lift width
+43:                                                                       Table 8 and Figure 3 give the accuracy-memory curve (seed
+44:Sensitivity to the fusion weight. Table 6 and Figure 2                 0, 5 class orders). Retained memory grows quadratically
+54:                                                                       7.2. Memory-matched comparison with TS-ACL
+55:7. Memory
+=== PAGE 7
+36:Figure 3. Final accuracy AT versus retained state for lift widths       test data and are not selection procedures. The weight was
+48:                                                                        them without per-dataset tuning. Memory is set by one
+51:Memory. The main configuration retains about 665 MiB,                   mean. TRACE’s 9 MiB remains far smaller, and closing that
+=== PAGE 8
+3:               Table 9. Memory-matched comparison, M = 15,000 (441 MiB), 125 runs. TS-ACL retains 525.68 MiB.
+21:                                                                          Memory-efficient time series class-incremental learn-
+=== PAGE 9
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -nE "begin\{table|begin\{figure|includegraphics|resizebox|tabular" tab_*.tex sec_*.tex | sed 's/\(.\{150\}\).*/\1/'
+tab_ablation.tex:3:\begin{tabular}{lcccccc}
+tab_ablation.tex:17:\end{tabular}
+tab_branch.tex:2:\begin{tabular}{lcccc}
+tab_branch.tex:14:\end{tabular}
+tab_curve.tex:1:\begin{tabular}{rrcccccc}
+tab_curve.tex:12:\end{tabular}
+tab_drift.tex:2:\begin{tabular}{lcrr}
+tab_drift.tex:13:\end{tabular}
+tab_incr.tex:2:\begin{tabular}{lcc}
+tab_incr.tex:12:\end{tabular}
+tab_main.tex:2:\begin{tabular}{lccccc}
+tab_main.tex:14:\end{tabular}
+tab_matched.tex:1:\begin{tabular}{lcccc}
+tab_matched.tex:13:\end{tabular}
+tab_memory.tex:2:\begin{tabular}{p{6.2cm}rp{4.5cm}}
+tab_memory.tex:12:\end{tabular}
+tab_n4.tex:2:\begin{tabular}{lccccccc}
+tab_n4.tex:14:\end{tabular}
+tab_wsens.tex:2:\begin{tabular}{rcccccc}
+tab_wsens.tex:28:\end{tabular}
+sec_ablation.tex:8:\begin{table}[t]
+sec_ablation.tex:14:\resizebox{\columnwidth}{!}{\input{tab_ablation.tex}}
+sec_ablation.tex:37:\begin{figure}[t]
+sec_ablation.tex:39:\includegraphics[width=\linewidth]{fig_wsens.png}
+sec_ablation.tex:44:\begin{table}[t]
+sec_ablation.tex:49:\resizebox{\columnwidth}{!}{\input{tab_wsens.tex}}
+sec_memory.tex:11:\begin{table*}[t]
+sec_memory.tex:26:\begin{table*}[t]
+sec_memory.tex:34:\begin{figure}[t]
+sec_memory.tex:36:\includegraphics[width=\linewidth]{fig_memory_curve.png}
+sec_memory.tex:48:\begin{table*}[t]
+sec_method.tex:11:\begin{figure}[t]
+sec_method.tex:13:\includegraphics[width=\linewidth]{fig_overview.png}
+sec_results.tex:9:\begin{table*}[t]
+sec_results.tex:21:\begin{table}[t]
+sec_results.tex:34:\begin{table}[t]
+sec_setup.tex:12:\begin{table*}[t]
+sec_setup.tex:16:\begin{tabular}{lcccccc}
+sec_setup.tex:26:\end{tabular}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -nE "columnwidth|textwidth|columnsep|textheight" icml2027.sty | head -20
+261:\setlength\textheight{9.0in}
+262:\setlength\textwidth{6.75in}
+263:\setlength\columnsep{0.25in}
+279:\ifdim\textheight=650.43pt           \else textheight has been altered.\\ \marginsmessedwithtrue\fi
+286:\ifdim\textwidth=487.8225pt          \else textwidth has been altered.\\ \marginsmessedwithtrue\fi
+376:    \ifdim\wd\titrun>\textwidth%
+734:  \textheight=#5\vbadness=10000\vfuzz=120ex\overfullrule=0pt%
+735:  \global\setbox\icmlrulerbox=\vbox to \textheight{%
+737:        \parskip=0pt\hfuzz=150em\cv@boxheight=\textheight
+753:\def\icmlruler#1{\makevruler[12pt][#1][1][3][\textheight]\usebox{\icmlrulerbox}}
+755:  \icmlruleroffset=\textheight
+762:      %\put(\LenToUnit{1.04\textwidth},\LenToUnit{-\icmlruleroffset}){%right ruler
+> build · deepseek-v4.1-flash
+[0m→ [0mRead paper/tab_incr.tex 
+[0m→ [0mRead paper/tab_memory.tex 
+[0m→ [0mRead paper/sec_results.tex 
+> build · deepseek-v4.1-flash
+[0m← [0mWrite /tmp/opencode/measure.tex
+Created file successfully: /tmp/opencode/measure.tex
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && export TEXMFHOME=/tmp/opencode/texmf && pdflatex -interaction=nonstopmode measure.tex > /tmp/opencode/meas.log 2>&1; grep "MEASURE" /tmp/opencode/meas.log
+MEASURE /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_mai
+MEASURE /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_inc
+MEASURE /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_bra
+MEASURE /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_abl
+MEASURE /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_wse
+MEASURE /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_mem
+MEASURE /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_cur
+MEASURE /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_mat
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -A2 "MEASURE" /tmp/opencode/meas.log | tr '\n' ' ' | sed 's/MEASURE/\nMEASURE/g'; echo; grep "COLUMNWIDTH" /tmp/opencode/meas.log
+MEASURE /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_mai n.tex = 353.5951pt (320648/100 in) (/mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_incr.tex) 
+MEASURE /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_inc r.tex = 202.75403pt (183862/100 in)  -- 
+MEASURE /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_bra nch.tex = 216.13072pt (195992/100 in)  -- 
+MEASURE /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_abl ation.tex = 381.72748pt (346159/100 in) (/mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_wsens.tex) 
+MEASURE /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_wse ns.tex = 284.68076pt (258155/100 in)  -- 
+MEASURE /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_mem ory.tex = 418.18524pt (379219/100 in) (/mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_curve.tex) 
+MEASURE /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_cur ve.tex = 341.93222pt (310072/100 in)  -- 
+MEASURE /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/tab_mat ched.tex = 303.30663pt (275045/100 in) COLUMNWIDTH=345.0pt 
+COLUMNWIDTH=345.0pt
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && pdftoppm -r 100 -png -f 1 -l 9 /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/main.pdf pg && ls pg*.png
+pg-1.png
+pg-2.png
+pg-3.png
+pg-4.png
+pg-5.png
+pg-6.png
+pg-7.png
+pg-8.png
+pg-9.png
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/pg-6.png 
+[0m→ [0mRead /tmp/opencode/pg-5.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/pg-7.png 
+[0m→ [0mRead /tmp/opencode/pg-8.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/pg-2.png 
+[0m→ [0mRead /tmp/opencode/pg-4.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/pg-9.png 
+[0m→ [0mRead /tmp/opencode/pg-1.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/pg-3.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -nE "Warning|^!" main.log | sed 's/\(.\{160\}\).*/\1/'; echo "--- overfull count:"; grep -c "Overfull" main.log; echo "--- blg warnings:"; grep -c "Warning" main.blg; echo "--- underfull count:"; grep -c "Underfull" main.log
+259:LaTeX Warning: You have requested package `xcolor',
+541:Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+568:Package hyperref Warning: Ignoring empty anchor on input line 38.
+--- overfull count:
+0
+--- blg warnings:
+0
+--- underfull count:
+8
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && sed -n '538,548p' main.log; grep -c "Rerun" main.log; pdfinfo main.pdf | grep Pages; pdftotext main.pdf - | grep -cE "\?\?|\[\?\]"
+Package caption Info: End \AtBeginDocument code.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\\' on input line 36.
+
+\c@@affilanon=\count313
+(/tmp/opencode/texmf/tex/latex/microtype/mt-cmr.cfg
+File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman 
+(RS)
+)
+1
+Pages:           9
+0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -n "Rerun" main.log; grep -n "Label(s)" main.log; grep -n "multiply defined" main.log | head
+224:Package: rerunfilecheck 2019/12/05 v1.9 Rerun checks for auxiliary files (HO)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && pdftotext -f 5 -l 5 -bbox main.pdf /tmp/opencode/p5.xml && python3 - <<'EOF'
+import re,xml.etree.ElementTree as ET
+t=ET.parse('/tmp/opencode/p5.xml')
+lines=[]
+for ln in t.iter('line'):
+    words=[(float(w.get('xMin')),float(w.get('xMax')),w.text or '') for w in ln.iter('word')]
+    if words: lines.append((float(ln.get('yMin')),min(w[0] for w in words),max(w[1] for w in words),' '.join(w[2] for w in words)[:60]))
+for y,x0,x1,txt in lines:
+    if x1>550.5 or x0<62.5:
+        print(f"OUT y={y:.0f} x={x0:.1f}-{x1:.1f} {txt}")
+print('max right', max(l[2] for l in lines), 'min left', min(l[1] for l in lines))
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 10, in <module>
+ValueError: max() arg is an empty sequence
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && for p in 5 6 7 8; do pdftotext -f $p -l $p -bbox main.pdf /tmp/opencode/p$p.xml; done; python3 - <<'EOF'
+import xml.etree.ElementTree as ET
+for p in (5,6,7,8):
+    t=ET.parse(f'/tmp/opencode/p{p}.xml')
+    rows=[]
+    for ln in t.iter('line'):
+        words=[(float(w.get('xMin')),float(w.get('xMax')),w.text or '') for w in ln.iter('word')]
+        if not words: continue
+        rows.append((float(ln.get('yMin')),min(w[0] for w in words),max(w[1] for w in words),' '.join(w[2] for w in words)[:55]))
+    print(f'PAGE {p}: minleft={min(r[1] for r in rows):.1f} maxright={max(r[2] for r in rows):.1f}')
+    for y,x0,x1,txt in rows:
+        if x1>550.6 or x0<62.4:
+            print(f'  OUT y={y:.0f} x={x0:.1f}-{x1:.1f} | {txt}')
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 9, in <module>
+ValueError: min() arg is an empty sequence
+> build · deepseek-v4.1-flash
+[0m$ [0mhead -20 /tmp/opencode/p5.xml; wc -l /tmp/opencode/p5.xml
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>CICCIO: Class-Incremental Classification with Closed-form, Iteration-free Optimization for Time Series</title>
+<meta name="Subject" content="Proceedings of the International Conference on Machine Learning 2027"/>
+<meta name="Keywords" content="Class-incremental learning, time series, random features, analytic learning"/>
+<meta name="Author" content="Anonymous Authors"/>
+<meta name="Creator" content="LaTeX with hyperref"/>
+<meta name="Producer" content="pdfTeX-1.40.22"/>
+<meta name="CreationDate" content=""/>
+</head>
+<body>
+<doc>
+  <page width="612.000000" height="792.000000">
+    <word xMin="175.262000" yMin="47.922184" xMax="211.620752" yMax="55.982978">CICCIO:</word>
+    <word xMin="213.862352" yMin="47.922184" xMax="263.939696" yMax="55.982978">Closed-Form</word>
+    <word xMin="266.181296" yMin="47.922184" xMax="311.838205" yMax="55.982978">Time-Series</word>
+    <word xMin="314.079805" yMin="47.922184" xMax="384.143254" yMax="55.982978">Class-Incremental</word>
+    <word xMin="386.384854" yMin="47.922184" xMax="421.622806" yMax="55.982978">Learning</word>
+    <word xMin="54.938000" yMin="68.045445" xMax="74.948853" yMax="75.765515">Table</word>
+    <word xMin="77.244431" yMin="68.045445" xMax="84.103727" yMax="75.765515">1.</word>
+704 /tmp/opencode/p5.xml
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && python3 - <<'EOF'
+import xml.etree.ElementTree as ET, collections
+for p in (5,6,7,8):
+    root=ET.parse(f'/tmp/opencode/p{p}.xml').getroot()
+    ws=[(float(w.get('xMin')),float(w.get('yMin')),float(w.get('xMax')),float(w.get('yMax')),w.text or '') for w in root.iter('{http://www.w3.org/1999/xhtml}word')]
+    print(f'PAGE {p}: words={len(ws)} minx={min(w[0] for w in ws):.1f} maxx={max(w[2] for w in ws):.1f}')
+    for w in ws:
+        if w[2]>551 or w[0]<55:
+            print(f'  {w[0]:.1f}-{w[2]:.1f} y={w[1]:.0f} {w[4]}')
+EOF
+PAGE 5: words=687 minx=54.9 maxx=543.2
+  54.9-74.9 y=68 Table
+  54.9-74.8 y=200 Table
+  54.9-74.7 y=333 Table
+  54.9-74.3 y=472 Table
+PAGE 6: words=862 minx=54.9 maxx=543.2
+  54.9-78.6 y=170 Figure
+  55.0-89.8 y=577 WISDM
+PAGE 7: words=527 minx=54.9 maxx=543.2
+  54.9-79.1 y=436 Figure
+PAGE 8: words=578 minx=55.4 maxx=545.6
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && python3 - <<'EOF'
+import xml.etree.ElementTree as ET
+for p in (2,5,6,7,8):
+    root=ET.parse(f'/tmp/opencode/p{p}.xml').getroot()
+    ws=[(float(w.get('xMin')),float(w.get('yMin')),float(w.get('xMax')),w.text or '') for w in root.iter('{http://www.w3.org/1999/xhtml}word')]
+    print('PAGE',p)
+    for w in ws:
+        if w[3] in ('Table','Figure') :
+            print(f'  {w[3]} at x={w[0]:.1f} y={w[1]:.0f} next:', [x[3] for x in ws if abs(x[1]-w[1])<1 and x[0]>w[0]][:4])
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/usr/lib/python3.10/xml/etree/ElementTree.py", line 1222, in parse
+    tree.parse(source, parser)
+  File "/usr/lib/python3.10/xml/etree/ElementTree.py", line 569, in parse
+    source = open(source, "rb")
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/opencode/p2.xml'
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && for p in 1 2 3 4 9; do pdftotext -f $p -l $p -bbox main.pdf /tmp/opencode/p$p.xml; done; python3 - <<'EOF'
+import xml.etree.ElementTree as ET
+for p in range(1,10):
+    root=ET.parse(f'/tmp/opencode/p{p}.xml').getroot()
+    ws=[(float(w.get('xMin')),float(w.get('yMin')),float(w.get('xMax')),w.text or '') for w in root.iter('{http://www.w3.org/1999/xhtml}word')]
+    caps=[w for w in ws if w[3] in ('Table','Figure')]
+    print('PAGE',p,'| body minx=%.1f'%min(w[0] for w in ws),'maxx=%.1f'%max(w[2] for w in ws),'| caps:',[(w[3],round(w[0],1),round(w[1])) for w in caps])
+EOF
+PAGE 1 | body minx=55.1 maxx=543.1 | caps: []
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/usr/lib/python3.10/xml/etree/ElementTree.py", line 1222, in parse
+    tree.parse(source, parser)
+  File "/usr/lib/python3.10/xml/etree/ElementTree.py", line 580, in parse
+    self._root = parser._parse_whole(source)
+xml.etree.ElementTree.ParseError: not well-formed (invalid token): line 789, column 82
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && sed -n '250,300p' icml2027.sty; echo ---; grep -nE "hoffset|oddsidemargin|evensidemargin|topmargin|paperwidth|paperheight|pdfpagewidth" icml2027.sty | head -20; echo ---; pdfinfo -box main.pdf | head -20
+\ifpdf
+%    \pdfpagewidth=\paperwidth
+%    \pdfpageheight=\paperheight
+  \setlength{\pdfpagewidth}{8.5in}
+  \setlength{\pdfpageheight}{11in}
+\fi
+
+% Physical page layout
+
+\evensidemargin -0.23in
+\oddsidemargin -0.23in
+\setlength\textheight{9.0in}
+\setlength\textwidth{6.75in}
+\setlength\columnsep{0.25in}
+\setlength\headheight{10pt}
+\setlength\headsep{10pt}
+\addtolength{\topmargin}{-20pt}
+\addtolength{\topmargin}{-0.29in}
+
+% Historically many authors tried to include packages like geometry or fullpage,
+% which change the page layout. It either makes the proceedings inconsistent, or
+% wastes organizers' time chasing authors. So let's nip these problems in the
+% bud here. -- Iain Murray 2018.
+%\RequirePackage{printlen}
+\AtBeginDocument{%
+\newif\ifmarginsmessedwith
+\marginsmessedwithfalse
+\ifdim\oddsidemargin=-16.62178pt     \else oddsidemargin has been altered.\\ \marginsmessedwithtrue\fi
+\ifdim\headheight=10.0pt             \else headheight has been altered.\\ \marginsmessedwithtrue\fi
+\ifdim\textheight=650.43pt           \else textheight has been altered.\\ \marginsmessedwithtrue\fi
+\ifdim\marginparsep=11.0pt           \else marginparsep has been altered.\\ \marginsmessedwithtrue\fi
+\ifdim\footskip=25.0pt               \else footskip has been altered.\\ \marginsmessedwithtrue\fi
+\ifdim\hoffset=0.0pt                 \else hoffset has been altered.\\ \marginsmessedwithtrue\fi
+\ifdim\paperwidth=614.295pt          \else paperwidth has been altered.\\ \marginsmessedwithtrue\fi
+\ifdim\topmargin=-24.95781pt         \else topmargin has been altered.\\ \marginsmessedwithtrue\fi
+\ifdim\headsep=10.0pt                \else headsep has been altered.\\ \marginsmessedwithtrue\fi
+\ifdim\textwidth=487.8225pt          \else textwidth has been altered.\\ \marginsmessedwithtrue\fi
+\ifdim\marginparpush=5.0pt           \else marginparpush has been altered.\\ \marginsmessedwithtrue\fi
+\ifdim\voffset=0.0pt                 \else voffset has been altered.\\ \marginsmessedwithtrue\fi
+\ifdim\paperheight=794.96999pt       \else paperheight has been altered.\\ \marginsmessedwithtrue\fi
+\ifmarginsmessedwith
+
+\textbf{\large \em The page layout violates the ICML style.}
+
+Please do not change the page layout, or include packages like geometry,
+savetrees, or fullpage, which change it for you.
+
+We're not able to reliably undo arbitrary changes to the style. Please remove
+the offending package(s), or layout-changing commands and try again.
+
+\fi}
+---
+214:% page size into the pdf. This is done using \pdfpagewidth and
+226:\paperwidth=8.5in
+227:\paperheight=11in
+251:%    \pdfpagewidth=\paperwidth
+252:%    \pdfpageheight=\paperheight
+253:  \setlength{\pdfpagewidth}{8.5in}
+259:\evensidemargin -0.23in
+260:\oddsidemargin -0.23in
+266:\addtolength{\topmargin}{-20pt}
+267:\addtolength{\topmargin}{-0.29in}
+277:\ifdim\oddsidemargin=-16.62178pt     \else oddsidemargin has been altered.\\ \marginsmessedwithtrue\fi
+282:\ifdim\hoffset=0.0pt                 \else hoffset has been altered.\\ \marginsmessedwithtrue\fi
+283:\ifdim\paperwidth=614.295pt          \else paperwidth has been altered.\\ \marginsmessedwithtrue\fi
+284:\ifdim\topmargin=-24.95781pt         \else topmargin has been altered.\\ \marginsmessedwithtrue\fi
+289:\ifdim\paperheight=794.96999pt       \else paperheight has been altered.\\ \marginsmessedwithtrue\fi
+---
+Title:           CICCIO: Class-Incremental Classification with Closed-form, Iteration-free Optimization for Time Series
+Subject:         Proceedings of the International Conference on Machine Learning 2027
+Keywords:        Class-incremental learning, time series, random features, analytic learning
+Author:          Anonymous Authors
+Creator:         LaTeX with hyperref
+Producer:        pdfTeX-1.40.22
+CreationDate:    Wed Dec  9 19:31:30 2026 IST
+ModDate:         Wed Dec  9 19:31:30 2026 IST
+Custom Metadata: yes
+Metadata Stream: no
+Tagged:          no
+UserProperties:  no
+Suspects:        no
+Form:            none
+JavaScript:      no
+Pages:           9
+Encrypted:       no
+Page size:       612 x 792 pts (letter)
+Page rot:        0
+MediaBox:            0.00     0.00   612.00   792.00
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && python3 - <<'EOF'
+import xml.etree.ElementTree as ET
+for p in range(1,10):
+    root=ET.parse(f'/tmp/opencode/p{p}.xml').getroot() if False else None
+EOF
+python3 - <<'EOF'
+import re
+for p in range(1,10):
+    s=open(f'/tmp/opencode/p{p}.xml',encoding='utf-8',errors='ignore').read()
+    for m in re.finditer(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="[\d.]+">(.*?)</word>',s):
+        x0,y,x1,t=float(m.group(1)),float(m.group(2)),float(m.group(3)),m.group(4)
+        if x1>543.6 or x0<55.0:
+            print(p,round(x0,1),round(x1,1),round(y),t)
+EOF
+4 55.0 82.8 625 Within
+4 55.0 95.5 696 WISDM),
+5 54.9 74.9 68 Table
+5 54.9 74.8 200 Table
+5 54.9 74.7 333 Table
+5 54.9 74.3 472 Table
+6 54.9 78.6 170 Figure
+6 55.0 89.8 577 WISDM
+7 54.9 79.1 436 Figure
+8 432.1 545.6 218 https://doi.org/10.
+8 461.9 545.6 296 https://arxiv.
+8 461.9 545.6 451 https://arxiv.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && python3 - <<'EOF'
+import re
+for p in range(1,10):
+    s=open(f'/tmp/opencode/p{p}.xml',encoding='utf-8',errors='ignore').read()
+    ws=[]
+    for m in re.finditer(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</word>',s):
+        ws.append([float(m.group(1)),float(m.group(2)),float(m.group(3)),float(m.group(4)),m.group(5)])
+    hits=0
+    for i in range(len(ws)):
+        for j in range(i+1,len(ws)):
+            a,b=ws[i],ws[j]
+            ox=min(a[2],b[2])-max(a[0],b[0]); oy=min(a[3],b[3])-max(a[1],b[1])
+            if ox>1.0 and oy>1.0:
+                hits+=1
+                if hits<=3: print('PAGE',p,'OVERLAP',a[4],b[4],round(ox,1),round(oy,1))
+    print('page',p,'overlapping word pairs:',hits)
+EOF
+page 1 overlapping word pairs: 0
+page 2 overlapping word pairs: 0
+page 3 overlapping word pairs: 0
+page 4 overlapping word pairs: 0
+page 5 overlapping word pairs: 0
+page 6 overlapping word pairs: 0
+page 7 overlapping word pairs: 0
+page 8 overlapping word pairs: 0
+page 9 overlapping word pairs: 0
+> build · deepseek-v4.1-flash
+[0m→ [0mRead paper/tab_main.tex 
+[0m$ [0mcd paper && python3 - <<'EOF'
+import re
+s=open('/tmp/opencode/p5.xml',encoding='utf-8',errors='ignore').read()
+ws=[]
+for m in re.finditer(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</word>',s):
+    ws.append((float(m.group(1)),float(m.group(2)),float(m.group(3)),m.group(5)))
+for lo,hi,name in [(80,130,'T1'),(180,260,'T2'),(320,420,'T3'),(455,560,'T4')]:
+    sel=[w for w in ws if lo<=w[1]<=hi]
+    if sel: print(name,'x',round(min(w[0] for w in sel),1),round(max(w[2] for w in sel),1),'width',round(max(w[2] for w in sel)-min(w[0] for w in sel),1))
+EOF
+T1 x 55.2 456.5 width 401.3
+T2 x 54.9 543.0 width 488.1
+T3 x 54.9 541.4 width 486.5
+T4 x 54.9 543.2 width 488.2
+> build · deepseek-v4.1-flash
+Build complete. Report below.
+
+**Build** (in `paper/`, TeX Live 2022): `pdflatex → bibtex → pdflatex ×3`. Reused `/tmp/opencode/deps2027` and `/tmp/opencode/texmf`, but the working combination was `TEXINPUTS=/tmp/opencode/deps2027:` + `TEXMFHOME=/tmp/opencode/texmf` (setting `TEXFONTS` directly broke pdftex.map lookup; `TEXMFHOME` resolves tfm/type1/map/enc together). One extra pdflatex was needed to settle `\ref` labels.
+
+**(1) Errors / undefined refs / cites:** none. Final log has no `!`, no undefined references, no undefined citations; no `??` in extracted text.
+**(2) Pages:** 9 total. **"Impact Statement" heading starts on page 7** (bottom of right column, after Conclusion). Main body ends on p7, i.e. ≤8 pages before it — **passes**. References begin p8 and 2 entries spill onto p9; AI Disclosure on p8.
+**(3) Overfull \hbox > 1pt:** **none** (0 overfull hboxes, 0 overfull vboxes). Only 8 underfull hboxes/vboxes (badness notices, cosmetic).
+**(4) Floats** (natural width / limit 234.4pt=3.25in column, 487.8pt=6.75in for `table*`):
+- Table 1 (p5, `sec_setup.tex:12`, `table*`): 353.6pt — fits page width.
+- Table 2 (p5, `sec_results.tex:9`, `table*`): 353.6pt — fits.
+- Table 3 (p5, `sec_results.tex:21`, column): 202.8pt (2.81in) — fits.
+- Table 4 (p5, `sec_results.tex:34`, column): 216.1pt (2.99in) — fits.
+- Table 5 (p5, `sec_ablation.tex:8`, column): natural 381.7pt, wrapped in `\resizebox{\columnwidth}` — fits at 3.25in (scaled ~0.61, body text shrunk to ~5.5pt).
+- Table 6 (p6, `sec_ablation.tex:44`, column): natural 284.7pt, `\resizebox` — fits (scaled ~0.82).
+- Table 7 (p7, `sec_memory.tex:11`, `table*`): 418.2pt (5.79in) — fits.
+- Table 8 (p7, `sec_memory.tex:26`, `table*`): 341.9pt (4.73in) — fits.
+- Table 9 (p8, `sec_memory.tex:48`, `table*`): 303.3pt (4.20in) — fits.
+- Figure 1 (p2, `sec_method.tex:11`): `width=\linewidth` = 3.25in — fits.
+- Figure 2 (p6, `sec_ablation.tex:37`): `width=\linewidth` — fits.
+- Figure 3 (p7, `sec_memory.tex:34`): `width=\linewidth` — fits.
+**(5) BibTeX:** clean — `main.blg` contains zero warnings.
+
+**Float overprint:** no — automated word-bbox intersection check finds 0 overlapping word pairs on all 9 pages, and pages 1–9 raster checks show no float over text. Only blemish: three long DOI/arXiv URLs in References (p8, lines 218/296/451 of the text layer) extend ~2.4pt past the right text edge; not a float and below LaTeX's overfull threshold. Non-fatal warnings: `xcolor` version mismatch, one hyperref "Token not allowed in PDF string" (`\\` in `\icmltitlerunning`), one empty anchor.

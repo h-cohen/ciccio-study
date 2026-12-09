@@ -6,14 +6,14 @@ Table~\ref{tab:main} gives final accuracy $A_T$ for the main configuration, lift
 Every dataset's 95\,\% CI lies above the TRACE value, and the five-dataset mean is 93.00 [92.73, 93.27], against 88.85 for TRACE and 84.61 for TS-ACL (pre-registered, 125 runs).
 TS-ACL is above TRACE on UWave and WISDM but below it on GrabMyo (61.80). The same configuration is used for all datasets.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \caption{Final accuracy $A_T$ (\%) over 25 runs per dataset (5 orders $\times$ 5 seeds). 95\,\% CI: $t$-distribution (df $=4$) over order-level means.
 TRACE and TS-ACL values are taken from the TRACE paper.}
 \label{tab:main}
 \small
 \input{tab_main.tex}
-\end{table}
+\end{table*}
 
 \paragraph{Incremental metrics.}
 Table~\ref{tab:incr} gives average incremental accuracy and forgetting. Forgetting is largest on WISDM, the hardest stream.
