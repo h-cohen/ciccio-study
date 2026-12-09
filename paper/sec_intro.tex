@@ -10,8 +10,8 @@ recursive ridge head on a random expansion in TS-ACL \citep{li2024tsacl}.
 
 Random convolutional kernels (ROCKET, MiniRocket) give strong time-series features without any
 training \citep{dempster2020rocket,dempster2021minirocket}. A frozen feature map removes feature drift, and closed-form heads remove
-gradient-based forgetting. A natural question is whether a method with \emph{no} learned encoder and \emph{no}
-SGD can match trained TSCIL systems.
+gradient-based forgetting. Can a method with \emph{no} learned encoder and \emph{no}
+SGD match trained TSCIL systems?
 A plain MiniRocket with a recursive ridge head does so on three datasets but fails on the
 long, noisy WISDM and GrabMyo streams. The two heads we combine fail on different datasets, and their fusion
 covers all five.

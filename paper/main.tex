@@ -26,8 +26,7 @@ with Random Convolutional Kernels and Closed-Form Heads}
 \begin{abstract}
 Time-series class-incremental learning (TSCIL) asks a model to learn new classes over time
 without storing past samples and without forgetting. Current state-of-the-art methods train a
-convolutional encoder on the first task and add a small trained or analytic head. We ask how far
-a method with no gradient-based training at all can go. \method{} fuses two closed-form heads
+convolutional encoder on the first task and add a small trained or analytic head. We test whether a method with no gradient-based training can match them. \method{} fuses two closed-form heads
 on frozen random-kernel (MiniRocket) features: a generative head that fits a per-class Gaussian mixture
 once when the class arrives, and a discriminative head that is an exact recursive ridge classifier on a
 random ReLU lift, with its regularisation chosen by generalised cross-validation from the stored
