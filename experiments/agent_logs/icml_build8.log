@@ -1,0 +1,938 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by looking at the paper directory and build setup.
+[0m$ [0mcd paper && head -40 main.tex
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+% arXiv preprint version. For the blind ICML submission use \usepackage{icml2027};
+% for camera-ready use \usepackage[accepted]{icml2027}.
+\usepackage[preprint]{icml2027}
+\usepackage{amsmath,amssymb}
+\usepackage{amsthm}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\NI}[1]{\textbf{[NEEDS INPUT: #1]}}
+\newcommand{\pending}{\textbf{[PENDING]}}
+\newcommand{\method}{CICCIO}
+% CICCIO = Class-Incremental Classification via Closed-form Inference \& Optimization
+\DeclareMathOperator{\zs}{z}
+
+\icmltitlerunning{\method{}: Training-Free Class-Incremental Time-Series Classification}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{\method{}: Training-Free Class-Incremental Time-Series Classification}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Hadar Cohen}{tau}
+    \icmlauthor{Raja Giryes}{tau}
+  \end{icmlauthorlist}
+  \icmlaffiliation{tau}{Tel Aviv University}
+  \icmlcorrespondingauthor{Hadar Cohen}{hal.nls@gmail.com}
+  \icmlkeywords{Class-incremental learning, time series, random features, analytic learning}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+[0m$ [0mls paper/ && ls /tmp/opencode/deps2027 2>/dev/null | head -20 && ls /tmp/opencode/texmf 2>/dev/null
+DRAFT_NOTES.md
+FACTS.md
+fancyhdr.sty
+fig_memory_curve.png
+fig_overview.pdf
+fig_overview.png
+fig_perclass.pdf
+fig_wsens.png
+icml2027.bst
+icml2027.sty
+main.aux
+main.bbl
+main.blg
+main.log
+main.out
+main.pdf
+main.tex
+missfont.log
+refs.bib
+sec_ablation.tex
+sec_intro.tex
+sec_limitations.tex
+sec_memory.tex
+sec_method.tex
+sec_related.tex
+sec_results.tex
+sec_setup.tex
+tab_ablation.tex
+tab_branch.tex
+tab_curve.tex
+tab_drift.tex
+tab_incr.tex
+tab_main.tex
+tab_matched.tex
+tab_memory.tex
+tab_n4.tex
+tab_wsens.tex
+algorithmic.sty
+algorithmicx.sty
+algorithm.sty
+algpseudocode.sty
+caption3.sty
+caption.sty
+eso-pic
+eso-pic.sty
+eso-pic.zip
+float.sty
+forloop
+forloop.sty
+forloop.zip
+infwarerr.sty
+pdftexcmds.sty
+showframe.sty
+xcolor.sty
+dvips
+fonts
+tex
+tlpkg
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && rm -f main.aux main.bbl main.blg main.out main.log main.pdf && pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/p1.txt 2>&1; echo "exit=$?"; tail -5 /tmp/opencode/p1.txt
+exit=0
+mp/opencode/texmf/fonts/type1/urw/times/utmb8a.pfb></tmp/opencode/texmf/fonts/t
+ype1/urw/times/utmr8a.pfb></tmp/opencode/texmf/fonts/type1/urw/times/utmri8a.pf
+b>
+Output written on main.pdf (10 pages, 494874 bytes).
+Transcript written on main.log.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && bibtex main > /tmp/opencode/b1.txt 2>&1; echo "bibtex exit=$?"; cat /tmp/opencode/b1.txt
+bibtex exit=0
+This is BibTeX, Version 0.99d (TeX Live 2022/dev/Debian)
+The top-level auxiliary file: main.aux
+The style file: icml2027.bst
+Database file #1: refs.bib
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && for i in 1 2 3; do pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/pr$i.txt 2>&1; echo "pass$i exit=$?"; done; tail -3 /tmp/opencode/pr3.txt
+pass1 exit=0
+pass2 exit=0
+pass3 exit=0
+b>
+Output written on main.pdf (11 pages, 512673 bytes).
+Transcript written on main.log.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -nE "^!|Undefined|undefined|Warning" main.log | head -40
+259:LaTeX Warning: You have requested package `xcolor',
+563:Package hyperref Warning: Ignoring empty anchor on input line 38.
+653:LaTeX Warning: `h' float specifier changed to `ht'.
+657:LaTeX Warning: `h' float specifier changed to `ht'.
+[0m$ [0mcd paper && grep -c "Overfull" main.log; grep -E "Overfull \\\\hbox \(([0-9]+\.[0-9]+)pt" -o main.log | sort -u | head -20
+0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -E "Overfull|Underfull" main.log | head -20; echo "---pages---"; pdfinfo main.pdf | grep Pages
+Underfull \hbox (badness 1565) in paragraph at lines 5--11
+Underfull \vbox (badness 10000) has occurred while \output is active []
+Underfull \vbox (badness 10000) has occurred while \output is active []
+Underfull \hbox (badness 5133) in paragraph at lines 42--44
+Underfull \vbox (badness 2221) has occurred while \output is active []
+Underfull \hbox (badness 5345) in paragraph at lines 7--10
+Underfull \vbox (badness 10000) has occurred while \output is active []
+Underfull \vbox (badness 10000) has occurred while \output is active []
+Underfull \vbox (badness 10000) has occurred while \output is active []
+---pages---
+Pages:           11
+[0m$ [0mcd paper && pdftotext main.pdf /tmp/opencode/main.txt && python3 - <<'EOF'
+import re
+txt=open('/tmp/opencode/main.txt').read()
+pages=txt.split('\f')
+for i,p in enumerate(pages,1):
+    for key in ["Impact Statement","References","Preprint","Hadar Cohen","Raja Giryes"]:
+        if key in p:
+            print(f"p{i}: {key}")
+print("npages",len(pages))
+EOF
+p1: Preprint
+p1: Hadar Cohen
+p1: Raja Giryes
+p8: Impact Statement
+p8: References
+p8: Preprint
+npages 12
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && python3 - <<'EOF'
+txt=open('/tmp/opencode/main.txt').read()
+pages=txt.split('\f')
+for i,p in enumerate(pages,1):
+    lines=[l.strip() for l in p.splitlines() if l.strip()]
+    hits=[l for l in lines if re.match(r'^(Table|Figure|Algorithm)\s*\d+',l)] if False else [l for l in lines if l.startswith(('Table ','Figure ','Algorithm '))]
+    print(f"=== page {i} ({len(lines)} lines) ===")
+    for l in hits: print("   ", l[:90])
+EOF
+=== page 1 (69 lines) ===
+=== page 2 (83 lines) ===
+=== page 3 (101 lines) ===
+    Figure 1. Overview of CICCIO. Both branches are closed-form and exemplar-free.
+=== page 4 (116 lines) ===
+=== page 5 (101 lines) ===
+=== page 6 (173 lines) ===
+    Table 1. TSCIL datasets. Train is the pool from which per-class 80/10/10 fit/early-stop/va
+    Table 2. Final accuracy AT (%) over 25 runs per dataset (5 orders × 5 seeds). 95 % CI: t-d
+    Table 3. Branch-only versus fused final accuracy AT (%) at M =
+=== page 7 (121 lines) ===
+    Table 4. Ablations at M = 40,000. Fused AT (%), mean over 25 runs, w = 0.75.
+    Table 5 shows that its five-dataset mean is 91.96 [89.44,
+    Table 9 and Figure 3 give the accuracy-memory curve (seed
+=== page 8 (82 lines) ===
+    Figure 2. Fusion-weight sensitivity at M = 40,000 (25 runs per dataset; data in Table 7). 
+    Table 5. Memory-matched comparison, M = 15,000 (441 MiB), 125 runs. TS-ACL retains 525.68 
+=== page 9 (45 lines) ===
+    Figure 3. Final accuracy AT versus retained state for lift widths M from 2,500 to 20,000 (
+=== page 10 (191 lines) ===
+    Table 6. Incremental metrics for the main configuration (mean ±
+    Table 7. Fusion-weight sensitivity at M = 40,000. Mean AT over
+=== page 11 (82 lines) ===
+    Table 8. Retained state of CICCIO and the baselines.
+    Table 9. Accuracy versus retained memory (data of Figure 3): final
+=== page 12 (0 lines) ===
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && python3 - <<'EOF'
+txt=open('/tmp/opencode/main.txt').read()
+pages=txt.split('\f')
+for i,p in enumerate(pages,1):
+    lines=[l.strip() for l in p.splitlines() if l.strip()]
+    for idx,l in enumerate(lines):
+        if l in ("Impact Statement","References","Conclusion","Limitations") or l.startswith(("Impact Statement","References")):
+            print(f"p{i}: {l!r} (line {idx+1}/{len(lines)})")
+EOF
+p8: 'References' (line 54/82)
+p8: 'Impact Statement' (line 64/82)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && python3 - <<'EOF'
+txt=open('/tmp/opencode/main.txt').read()
+p=txt.split('\f')[7]
+print(p[-2200:])
+EOF
+7.41
+80.22
+61.80
+
+5-dataset mean
+
+91.96
+
+[89.44, 94.47]
+
+88.85
+
+84.61
+
+Dataset
+
+9. Conclusion
+
+responsible for all content.
+
+A training-free, exemplar-free pair of closed-form heads on
+random-kernel features exceeds the trained state of the art on
+every TSCIL benchmark under the TRACE protocol, with
+a five-dataset mean of 93.00 [92.73, 93.27] against 88.85
+(TRACE) and 84.61 (TS-ACL) at a lift width of 18,500
+(about 665 MiB). The generative and discriminative heads
+fail on different datasets, and score standardisation fuses
+them without per-dataset tuning. Memory is set by one
+parameter, the lift width: at 441 MiB, below TS-ACL, the
+method still beats TS-ACL and TRACE on the five-dataset
+mean. TRACE’s 9 MiB remains far smaller, and closing that
+gap is the main open issue.
+
+References
+Ben-Kish, A., Kumar, A., Glass, J., and Giryes, R. Local
+support learning, 2026. Preprint.
+Cho, Y. and Saul, L. K. Kernel methods for deep learning.
+In Advances in Neural Information Processing Systems
+22 (NIPS 2009), 2009.
+Craven, P. and Wahba, G. Smoothing noisy data with spline
+functions: Estimating the correct degree of smoothing by
+the method of generalized cross-validation. Numerische
+Mathematik, 31:377–403, 1979.
+
+Impact Statement
+
+Dempster, A., Petitjean, F., and Webb, G. I. Rocket: Exceptionally fast and accurate time series classification
+using random convolutional kernels. Data Mining and
+Knowledge Discovery, 34(5):1454–1495, 2020. doi:
+10.1007/s10618-020-00701-z. URL https://arxiv.
+org/abs/1910.13051.
+
+This paper presents work whose goal is to advance the field
+of Machine Learning. There are many potential societal
+consequences of our work, none which we feel must be
+specifically highlighted here.
+
+Dempster, A., Schmidt, D. F., and Webb, G. I. Minirocket: A
+very fast (almost) deterministic transform for time series
+classification. In Proceedings of the 27th ACM SIGKDD
+Conference on Knowledge Discovery and Data Mining
+(KDD ’21), pp. 248–257, 2021. doi: 10.1145/3447548.
+
+AI Disclosure Statement
+AI assistants were used to help implement and run the experiments and to draft and edit the text. The authors designed
+the study, checked the results against run records, and are
+8
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -nE "ng2001|sec:why" main.tex sec_*.tex refs.bib | head; echo ---; grep -nE "\\\\section|\\\\bibliography|printAffiliations|input\{|include\{" main.tex
+sec_intro.tex:19:and without replay both remain exact (Section~\ref{sec:why}). They fail on different datasets, and their fusion covers all five.
+sec_intro.tex:22:a generative Gaussian-mixture head that captures within-class multimodality, and a discriminative recursive ridge head on an arc-cosine random lift that learns the decision boundary (Section~\ref{sec:why}).
+sec_method.tex:105:\label{sec:why}
+sec_method.tex:126:once samples are plentiful \citep{ng2001discriminative}.
+refs.bib:169:@inproceedings{ng2001discriminative,
+---
+38:\printAffiliationsAndNotice{}
+54:\input{sec_intro.tex}
+55:\input{sec_related.tex}
+56:\input{sec_method.tex}
+57:\input{sec_setup.tex}
+58:\input{sec_results.tex}
+59:\input{sec_ablation.tex}
+60:\input{sec_memory.tex}
+61:\input{sec_limitations.tex}
+63:\section*{Impact Statement}
+67:\section*{AI Disclosure Statement}
+71:\bibliographystyle{icml2027}
+72:\bibliography{refs}
+75:\section{Supplementary tables}
+83:\input{tab_incr.tex}
+91:\resizebox{\columnwidth}{!}{\input{tab_wsens.tex}}
+99:\input{tab_memory.tex}
+107:\resizebox{\columnwidth}{!}{\input{tab_curve.tex}}
+[0m$ [0mcd paper && grep -iE "citation|reference|undefined" main.log main.blg | head
+main.log:Package: refcount 2019/12/15 v3.6 Data extraction from label references (HO)
+main.log:Package: gettitlestring 2019/12/15 v1.6 Cleanup title references (HO)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -nE "\\\\begin\{(table|figure|algorithm)|\\\\caption|\\\\label" sec_*.tex tab_*.tex | sed 's/:.*caption{/: CAP /' | head -60
+sec_ablation.tex:2:\label{sec:ablation}
+sec_ablation.tex:7:\begin{table*}[t]
+sec_ablation.tex: CAP Ablations at $M=40{,}000$. Fused $A_T$ (\%), mean over 25 runs, $w=0.75$.}
+sec_ablation.tex:10:\label{tab:ablation}
+sec_ablation.tex:33:\begin{figure*}[t]
+sec_ablation.tex: CAP Fusion-weight sensitivity at $M=40{,}000$ (25 runs per dataset; data in Table~\ref{tab:wsens}). Left: five-dataset mean with TRACE and TS-ACL. Right: per dataset. Dashed orange: the fixed $w=0.75$.}
+sec_ablation.tex:37:\label{fig:wsens}
+sec_intro.tex:2:\label{sec:intro}
+sec_limitations.tex:2:\label{sec:limitations}
+sec_limitations.tex:14:\label{sec:conclusion}
+sec_memory.tex:2:\label{sec:memory}
+sec_memory.tex:12:\label{sec:memscale}
+sec_memory.tex:18:\begin{figure*}[t]
+sec_memory.tex: CAP Final accuracy $A_T$ versus retained state for lift widths $M$ from 2{,}500 to 20{,}000 (seed 0, 5 class orders; log memory axis). Orange: main configuration $M=18{,}500$. Dashed: TRACE.}
+sec_memory.tex:22:\label{fig:curve}
+sec_memory.tex:26:\label{sec:matched}
+sec_memory.tex:32:\begin{table*}[t]
+sec_memory.tex: CAP Memory-matched comparison, $M=15{,}000$ (441\,MiB), 125 runs. TS-ACL retains 525.68\,MiB.}
+sec_memory.tex:35:\label{tab:matched}
+sec_method.tex:2:\label{sec:method}
+sec_method.tex:11:\begin{figure*}[t]
+sec_method.tex: CAP Overview of \method{}. Both branches are closed-form and exemplar-free.}
+sec_method.tex:15:\label{fig:overview}
+sec_method.tex:19:\label{sec:branchG}
+sec_method.tex:49:\label{sec:branchR}
+sec_method.tex:90:\label{sec:fusion}
+sec_method.tex:105:\label{sec:why}
+sec_related.tex:2:\label{sec:related}
+sec_results.tex:2:\label{sec:results}
+sec_results.tex:9:\begin{table*}[t]
+sec_results.tex: CAP Final accuracy $A_T$ (\%) over 25 runs per dataset (5 orders $\times$ 5 seeds). 95\,\% CI: $t$-distribution (df $=4$) over order-level means.
+sec_results.tex:13:\label{tab:main}
+sec_results.tex:27:\begin{table}[t]
+sec_results.tex: CAP Branch-only versus fused final accuracy $A_T$ (\%) at $M=40{,}000$, mean over 25 runs. ``G only'' is $w=1$, ``R only'' is $w=0$.}
+sec_results.tex:30:\label{tab:branch}
+sec_setup.tex:2:\label{sec:setup}
+sec_setup.tex:12:\begin{table*}[t]
+sec_setup.tex: CAP TSCIL datasets. Train is the pool from which per-class 80/10/10 fit/early-stop/validation subsets are drawn; test is used only for evaluation. Norm.: per-sample input normalisation applied before \method{} (identity means none; for GrabMyo this differs from the TSCIL default, LayerNorm).}
+sec_setup.tex:15:\label{tab:data}
+[0m$ [0mcd paper && sed -n '60,115p' main.tex
+\input{sec_memory.tex}
+\input{sec_limitations.tex}
+
+\section*{Impact Statement}
+
+This paper presents work whose goal is to advance the field of Machine Learning. There are many potential societal consequences of our work, none which we feel must be specifically highlighted here.
+
+\section*{AI Disclosure Statement}
+
+AI assistants were used to help implement and run the experiments and to draft and edit the text. The authors designed the study, checked the results against run records, and are responsible for all content.
+
+\bibliographystyle{icml2027}
+\bibliography{refs}
+
+\appendix
+\section{Supplementary tables}
+\label{app:tables}
+
+\begin{table}[h]
+\centering
+\caption{Incremental metrics for the main configuration (mean $\pm$ SD over 25 runs).}
+\label{tab:incr}
+\small
+\input{tab_incr.tex}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Fusion-weight sensitivity at $M=40{,}000$. Mean $A_T$ over 25 runs; the bold row is the setting used.}
+\label{tab:wsens}
+\small
+\resizebox{\columnwidth}{!}{\input{tab_wsens.tex}}
+\end{table}
+
+\begin{table*}[h]
+\centering
+\caption{Retained state of \method{} and the baselines.}
+\label{tab:memory}
+\small
+\input{tab_memory.tex}
+\end{table*}
+
+\begin{table}[h]
+\centering
+\caption{Accuracy versus retained memory (data of Figure~\ref{fig:curve}): final accuracy $A_T$ (\%), seed 0, 5 class orders. Mean is the five-dataset mean.}
+\label{tab:curve}
+\scriptsize
+\resizebox{\columnwidth}{!}{\input{tab_curve.tex}}
+\end{table}
+
+\end{document}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && python3 - <<'EOF'
+txt=open('/tmp/opencode/main.txt').read()
+pages=txt.split('\f')
+for i in (6,7,8):
+    print(f"########## PAGE {i+1} ##########")
+    print(pages[i][:1800])
+    print("...[snip]..." if len(pages[i])>1800 else "")
+EOF
+########## PAGE 7 ##########
+CICCIO: Training-Free Class-Incremental Time-Series Classification
+Table 4. Ablations at M = 40,000. Fused AT (%), mean over 25 runs, w = 0.75.
+Variant
+
+HAR
+
+UWave
+
+DSports
+
+WISDM
+
+GrabMyo
+
+5-mean [95% CI]
+
+Full (CICCIO)
+
+95.84
+
+97.88
+
+99.52
+
+82.87
+
+90.89
+
+93.40 [93.07, 93.73]
+
+G with K=1
+G input: raw x only
+G input: no whitening
+G input: xw only
+Rank fusion
+
+96.68
+96.29
+96.24
+95.64
+84.61
+
+98.14
+97.94
+97.77
+97.95
+95.03
+
+99.50
+99.54
+99.53
+99.53
+96.78
+
+79.71
+82.33
+82.62
+82.38
+66.20
+
+67.38
+88.57
+89.51
+89.59
+89.86
+
+88.28 [87.89, 88.67]
+92.93 [92.70, 93.16]
+93.13 [92.80, 93.47]
+93.02 [92.76, 93.28]
+86.49
+
+TRACE (reference)
+
+90.06
+
+93.22
+
+98.52
+
+80.02
+
+82.46
+
+88.85
+
+beat simply using a smaller M at equal memory.
+
+Sensitivity to the fusion weight. Table 7 and Figure 2
+show accuracy as a function of w. The five-dataset mean
+is at least 92.93 for every w ∈ [0.50, 0.80], which is above
+TRACE (88.85). It peaks at 93.44 at w = 0.70, which is
+0.04 above the value at the setting used. At the extremes
+the mean falls to 90.77 (w = 0, R only) and 84.45 (w = 1,
+G only). The best w differs by dataset: GrabMyo prefers a
+high weight on G (best at 0.85), while HAR, DailySports
+and WISDM prefer a lower one.
+
+7.2. Memory-matched comparison with TS-ACL
+A pre-registered comparison (125 runs) uses M = 15,000,
+which retains 441 MiB, at most the 525.68 MiB of TS-ACL.
+Table 5 shows that its five-dataset mean is 91.96 [89.44,
+94.47], above TS-ACL (84.61) with the CI lower bound
+above it, and above TRACE (88.85) on the mean. Per dataset
+the CI lower bound is above TRACE on HAR, UWave, DailySports and GrabMyo. WISDM is the exception, 76.37
+with a wide interval [64.77, 87.98]. At M = 15,000 the
+roughly 14.5k WISDM training rows are close to M , the
+interpolation threshold, where GCV selection of λ is nu
+...[snip]...
+########## PAGE 8 ##########
+CICCIO: Training-Free Class-Incremental Time-Series Classification
+
+Figure 2. Fusion-weight sensitivity at M = 40,000 (25 runs per dataset; data in Table 7). Left: five-dataset mean with TRACE and
+TS-ACL. Right: per dataset. Dashed orange: the fixed w = 0.75.
+Table 5. Memory-matched comparison, M = 15,000 (441 MiB), 125 runs. TS-ACL retains 525.68 MiB.
+CICCIO M =15,000
+
+95 % CI
+
+TRACE
+
+TS-ACL
+
+HAR
+UWave
+DailySports
+WISDM
+GrabMyo
+
+95.77
+97.86
+99.47
+76.37
+90.30
+
+[95.11, 96.44]
+[97.75, 97.97]
+[99.39, 99.55]
+[64.77, 87.98]
+[89.38, 91.23]
+
+90.06
+93.22
+98.52
+80.02
+82.46
+
+89.81
+93.83
+97.41
+80.22
+61.80
+
+5-dataset mean
+
+91.96
+
+[89.44, 94.47]
+
+88.85
+
+84.61
+
+Dataset
+
+9. Conclusion
+
+responsible for all content.
+
+A training-free, exemplar-free pair of closed-form heads on
+random-kernel features exceeds the trained state of the art on
+every TSCIL benchmark under the TRACE protocol, with
+a five-dataset mean of 93.00 [92.73, 93.27] against 88.85
+(TRACE) and 84.61 (TS-ACL) at a lift width of 18,500
+(about 665 MiB). The generative and discriminative heads
+fail on different datasets, and score standardisation fuses
+them without per-dataset tuning. Memory is set by one
+parameter, the lift width: at 441 MiB, below TS-ACL, the
+method still beats TS-ACL and TRACE on the five-dataset
+mean. TRACE’s 9 MiB remains far smaller, and closing that
+gap is the main open issue.
+
+References
+Ben-Kish, A., Kumar, A., Glass, J., and Giryes, R. Local
+support learning, 2026. Preprint.
+Cho, Y. and Saul, L. K. Kernel methods for deep learning.
+In Advances in Neural Information Processing Systems
+22 (NIPS 2009), 2009.
+Craven, P. and Wahba, G. Smoothing noisy data with spline
+functions: Estimating the correct degree of smoothing by
+the method of generalized cross-validation. Numerische
+Mathematik, 31:377–403, 197
+...[snip]...
+########## PAGE 9 ##########
+CICCIO: Training-Free Class-Incremental Time-Series Classification
+
+Figure 3. Final accuracy AT versus retained state for lift widths M from 2,500 to 20,000 (seed 0, 5 class orders; log memory axis).
+Orange: main configuration M = 18,500. Dashed: TRACE.
+
+3467231. URL https://arxiv.org/abs/2012.
+08791.
+
+Momeni, S., Mazumder, S., and Liu, B. Continual learning using a kernel-based method over foundation models. In Proceedings of the AAAI Conference on Artificial
+Intelligence, volume 39, pp. 19528–19536, 2025. doi:
+10.1609/aaai.v39i18.34150. URL https://arxiv.
+org/abs/2412.15571.
+
+Li, J., Fan, K., Lai, S., Lv, L., Xu, J., Tang, J., Liu, A., Song,
+H. H., Yue, Y., Liu, Y., and Zhuang, H. Ts-acl: Closedform solution for time series-oriented continual learning.
+arXiv preprint arXiv:2410.15954, 2024. URL https:
+//arxiv.org/abs/2410.15954. v3, April 2025.
+
+Ng, A. Y. and Jordan, M. I. On discriminative vs. generative
+classifiers: A comparison of logistic regression and naive
+Bayes. In Advances in Neural Information Processing
+Systems 14 (NIPS 2001), pp. 841–848, 2001.
+
+Liu, H., Zhang, F., Huang, S., Gu, M., Li, R., Xi, L.,
+and Wang, R. Hada: Heteroscedastic-aware analytical dynamic adaptation for time series class-incremental
+learning. IEEE Transactions on Knowledge and Data
+Engineering, 38(12):8237–8249, 2026. doi: 10.1109/
+TKDE.2026.3730166. URL https://doi.org/10.
+1109/TKDE.2026.3730166.
+
+Peng, L., Elenter, J., Agterberg, J., Ribeiro, A., and Vidal,
+R. Loranpac: Low-rank random features and pre-trained
+models for bridging theory and practice in continual learning. In International Conference on Learning Representations (ICLR), 2025. URL https://arxiv.org/
+abs/2410.00645.
+
+Mao, J., Zhang, J., Ye, L., Peng, C., Shi, H., Tang, X.,
+Wang, B., Dou, B., Dong, Y., and Yu, H. Trace:
+Me
+...[snip]...
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && sed -n '40,62p' main.tex
+\begin{abstract}
+Time-series class-incremental learning (TSCIL) asks a model to learn new classes over time
+without storing past samples and without forgetting. Current state-of-the-art methods train a
+convolutional encoder on the first task. We show that a pure closed-form method on frozen random kernels
+can exceed them under the standard protocol. \method{} fuses a generative head, a per-class Gaussian mixture on MiniRocket features
+that captures within-class multimodality, with a discriminative head, an exact recursive ridge classifier on a random ReLU lift
+that learns the decision boundary. The two heads fail on different datasets, and their fusion covers both.
+All shared statistics are fitted on the first task or are data-free; no exemplars are stored.
+Under the TRACE protocol (5 class orders $\times$ 5 seeds), one configuration reaches 93.00 [92.73, 93.27] final accuracy on the five-dataset mean,
+against 88.85 for TRACE and 84.61 for TS-ACL, with each dataset's 95\,\% CI above the TRACE value.
+Memory is set by the lift width: a 441\,MiB configuration already beats both baselines on the mean.
+The main configuration retains about 665\,MiB, far above the 9\,MiB of TRACE, and closing this gap is the open question.
+\end{abstract}
+
+\input{sec_intro.tex}
+\input{sec_related.tex}
+\input{sec_method.tex}
+\input{sec_setup.tex}
+\input{sec_results.tex}
+\input{sec_ablation.tex}
+\input{sec_memory.tex}
+\input{sec_limitations.tex}
+[0m$ [0mcd paper && python3 - <<'EOF'
+txt=open('/tmp/opencode/main.txt').read()
+pages=txt.split('\f')
+for i in (8,9,10,11):
+    lines=[l.strip() for l in pages[i].splitlines() if l.strip()]
+    print(f"===== PAGE {i+1}: first 6 =====")
+    print("\n".join(lines[:6]))
+    print(f"----- last 6 -----")
+    print("\n".join(lines[-6:]))
+EOF
+===== PAGE 9: first 6 =====
+CICCIO: Training-Free Class-Incremental Time-Series Classification
+Figure 3. Final accuracy AT versus retained state for lift widths M from 2,500 to 20,000 (seed 0, 5 class orders; log memory axis).
+Orange: main configuration M = 18,500. Dashed: TRACE.
+3467231. URL https://arxiv.org/abs/2012.
+08791.
+Momeni, S., Mazumder, S., and Liu, B. Continual learning using a kernel-based method over foundation models. In Proceedings of the AAAI Conference on Artificial
+----- last 6 -----
+Advances in Neural Information Processing Systems 36
+(NeurIPS 2023), 2023. URL https://arxiv.org/
+abs/2307.02251.
+Tan, C. W., Dempster, A., Bergmeir, C., and Webb, G. I.
+Multirocket: multiple pooling operators and transformations for fast and effective time series classification.
+9
+===== PAGE 10: first 6 =====
+CICCIO: Training-Free Class-Incremental Time-Series Classification
+Data Mining and Knowledge Discovery, 36(5):1623–
+1646, 2022. doi: 10.1007/s10618-022-00844-1. URL
+https://arxiv.org/abs/2102.00457.
+Zhuang, H., Weng, Z., Wei, H., Xie, R., Toh, K.-A., and
+Lin, Z. Acil: Analytic class-incremental learning with
+----- last 6 -----
+93.23
+92.86
+92.06
+89.86
+84.45
+10
+===== PAGE 11: first 6 =====
+CICCIO: Training-Free Class-Incremental Time-Series Classification
+Table 8. Retained state of CICCIO and the baselines.
+Method / component
+Retained state (MiB)
+≈665
+CICCIO main, M =18,500: packed fp32 Gram,
+----- last 6 -----
+lift matrix regenerated from seed,
+not retained
+below TS-ACL
+curve point
+as measured in (Mao et al., 2026)
+as measured in (Mao et al., 2026)
+===== PAGE 12: first 6 =====
+
+----- last 6 -----
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && pdftotext -layout -f 8 -l 10 main.pdf - | head -120
+CICCIO: Training-Free Class-Incremental Time-Series Classification
+
+
+
+
+Figure 2. Fusion-weight sensitivity at M = 40,000 (25 runs per dataset; data in Table 7). Left: five-dataset mean with TRACE and
+TS-ACL. Right: per dataset. Dashed orange: the fixed w = 0.75.
+
+              Table 5. Memory-matched comparison, M = 15,000 (441 MiB), 125 runs. TS-ACL retains 525.68 MiB.
+
+                         Dataset           CICCIO M =15,000            95 % CI        TRACE     TS-ACL
+                         HAR                      95.77              [95.11, 96.44]   90.06         89.81
+                         UWave                    97.86              [97.75, 97.97]   93.22         93.83
+                         DailySports              99.47              [99.39, 99.55]   98.52         97.41
+                         WISDM                    76.37              [64.77, 87.98]   80.02         80.22
+                         GrabMyo                  90.30              [89.38, 91.23]   82.46         61.80
+                         5-dataset mean           91.96              [89.44, 94.47]   88.85         84.61
+
+
+9. Conclusion                                                        responsible for all content.
+A training-free, exemplar-free pair of closed-form heads on
+random-kernel features exceeds the trained state of the art on       References
+every TSCIL benchmark under the TRACE protocol, with                 Ben-Kish, A., Kumar, A., Glass, J., and Giryes, R. Local
+a five-dataset mean of 93.00 [92.73, 93.27] against 88.85              support learning, 2026. Preprint.
+(TRACE) and 84.61 (TS-ACL) at a lift width of 18,500
+(about 665 MiB). The generative and discriminative heads             Cho, Y. and Saul, L. K. Kernel methods for deep learning.
+fail on different datasets, and score standardisation fuses            In Advances in Neural Information Processing Systems
+them without per-dataset tuning. Memory is set by one                  22 (NIPS 2009), 2009.
+parameter, the lift width: at 441 MiB, below TS-ACL, the
+method still beats TS-ACL and TRACE on the five-dataset              Craven, P. and Wahba, G. Smoothing noisy data with spline
+mean. TRACE’s 9 MiB remains far smaller, and closing that              functions: Estimating the correct degree of smoothing by
+gap is the main open issue.                                            the method of generalized cross-validation. Numerische
+                                                                       Mathematik, 31:377–403, 1979.
+Impact Statement                                                     Dempster, A., Petitjean, F., and Webb, G. I. Rocket: Ex-
+                                                                       ceptionally fast and accurate time series classification
+This paper presents work whose goal is to advance the field
+                                                                       using random convolutional kernels. Data Mining and
+of Machine Learning. There are many potential societal
+                                                                       Knowledge Discovery, 34(5):1454–1495, 2020. doi:
+consequences of our work, none which we feel must be
+                                                                      10.1007/s10618-020-00701-z. URL https://arxiv.
+specifically highlighted here.
+                                                                       org/abs/1910.13051.
+
+AI Disclosure Statement                                              Dempster, A., Schmidt, D. F., and Webb, G. I. Minirocket: A
+                                                                       very fast (almost) deterministic transform for time series
+AI assistants were used to help implement and run the exper-           classification. In Proceedings of the 27th ACM SIGKDD
+iments and to draft and edit the text. The authors designed            Conference on Knowledge Discovery and Data Mining
+the study, checked the results against run records, and are            (KDD ’21), pp. 248–257, 2021. doi: 10.1145/3447548.
+
+                                                                 8
+                              CICCIO: Training-Free Class-Incremental Time-Series Classification
+
+
+
+
+Figure 3. Final accuracy AT versus retained state for lift widths M from 2,500 to 20,000 (seed 0, 5 class orders; log memory axis).
+Orange: main configuration M = 18,500. Dashed: TRACE.
+
+
+  3467231. URL https://arxiv.org/abs/2012.                               Momeni, S., Mazumder, S., and Liu, B. Continual learn-
+  08791.                                                                  ing using a kernel-based method over foundation mod-
+                                                                          els. In Proceedings of the AAAI Conference on Artificial
+Li, J., Fan, K., Lai, S., Lv, L., Xu, J., Tang, J., Liu, A., Song,        Intelligence, volume 39, pp. 19528–19536, 2025. doi:
+   H. H., Yue, Y., Liu, Y., and Zhuang, H. Ts-acl: Closed-                10.1609/aaai.v39i18.34150. URL https://arxiv.
+   form solution for time series-oriented continual learning.             org/abs/2412.15571.
+   arXiv preprint arXiv:2410.15954, 2024. URL https:
+  //arxiv.org/abs/2410.15954. v3, April 2025.                            Ng, A. Y. and Jordan, M. I. On discriminative vs. generative
+                                                                           classifiers: A comparison of logistic regression and naive
+Liu, H., Zhang, F., Huang, S., Gu, M., Li, R., Xi, L.,                     Bayes. In Advances in Neural Information Processing
+  and Wang, R. Hada: Heteroscedastic-aware analyti-                        Systems 14 (NIPS 2001), pp. 841–848, 2001.
+  cal dynamic adaptation for time series class-incremental
+  learning. IEEE Transactions on Knowledge and Data                      Peng, L., Elenter, J., Agterberg, J., Ribeiro, A., and Vidal,
+  Engineering, 38(12):8237–8249, 2026. doi: 10.1109/                       R. Loranpac: Low-rank random features and pre-trained
+  TKDE.2026.3730166. URL https://doi.org/10.                               models for bridging theory and practice in continual learn-
+  1109/TKDE.2026.3730166.                                                  ing. In International Conference on Learning Represen-
+                                                                           tations (ICLR), 2025. URL https://arxiv.org/
+Mao, J., Zhang, J., Ye, L., Peng, C., Shi, H., Tang, X.,                   abs/2410.00645.
+ Wang, B., Dou, B., Dong, Y., and Yu, H. Trace:
+ Memory-efficient time series class-incremental learn-                   Qiao, Z., Pham, Q., Cao, Z., Le, H. H., Suganthan, P. N.,
+ ing via temporal-spectral reconstruction. arXiv preprint                  Jiang, X., and Ramasamy, S. Class-incremental learning
+ arXiv:2610.35727, 2026. URL https://arxiv.                                for time series: Benchmark and evaluation. In Proceed-
+ org/abs/2610.35727.                                                       ings of the 30th ACM SIGKDD Conference on Knowl-
+                                                                           edge Discovery and Data Mining (KDD ’24), pp. 5613–
+McDonnell, M. D., Gong, D., Parveneh, A., Abbasnejad,                      5624, 2024. doi: 10.1145/3637528.3671581. URL
+ E., and van den Hengel, A. Ranpac: Random projec-                         https://arxiv.org/abs/2402.12035.
+ tions and pre-trained models for continual learning. In
+ Advances in Neural Information Processing Systems 36                    Tan, C. W., Dempster, A., Bergmeir, C., and Webb, G. I.
+ (NeurIPS 2023), 2023. URL https://arxiv.org/                              Multirocket: multiple pooling operators and transfor-
+ abs/2307.02251.                                                           mations for fast and effective time series classification.
+
+                                                                     9
+                                   CICCIO: Training-Free Class-Incremental Time-Series Classification
+
+  Data Mining and Knowledge Discovery, 36(5):1623–
+  1646, 2022. doi: 10.1007/s10618-022-00844-1. URL
+  https://arxiv.org/abs/2102.00457.
+Zhuang, H., Weng, Z., Wei, H., Xie, R., Toh, K.-A., and
+  Lin, Z. Acil: Analytic class-incremental learning with
+  absolute memorization and privacy protection. In Ad-
+  vances in Neural Information Processing Systems 35
+  (NeurIPS 2022), 2022. URL https://arxiv.org/
+  abs/2205.14922.
+Zhuang, H., Chen, Y., Fang, D., He, R., Tong, K., Wei,
+  H., Zeng, Z., and Chen, C. Gacl: Exemplar-free gen-
+  eralized analytic continual learning. arXiv preprint
+  arXiv:2403.15706, 2024. URL https://arxiv.
+  org/abs/2403.15706. v3, November 2024; no pub-
+  lished venue listed on arXiv.
+
+
+A. Supplementary tables
+Table 6. Incremental metrics for the main configuration (mean ±
+SD over 25 runs).
+
+        Dataset           Avg. incremental acc.   Forgetting
+        HAR                   95.51 ± 2.40        1.27 ± 1.00
+        UWave                 98.48 ± 0.36        0.60 ± 0.26
+        DailySports           99.31 ± 0.16        0.22 ± 0.09
+        WISDM                 87.39 ± 2.11        6.28 ± 0.90
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && rm -rf nocorr && mkdir nocorr && cp /mnt5/home/hadar/projects/minirocket-incremental/paper/*.tex /mnt5/home/hadar/projects/minirocket-incremental/paper/*.bib /mnt5/home/hadar/projects/minirocket-incremental/paper/*.sty /mnt5/home/hadar/projects/minirocket-incremental/paper/*.bst /mnt5/home/hadar/projects/minirocket-incremental/paper/*.pdf /mnt5/home/hadar/projects/minirocket-incremental/paper/*.png nocorr/ 2>/dev/null; cd nocorr && sed -i '/icmlcorrespondingauthor/d' main.tex && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && pdflatex -interaction=nonstopmode main.tex >/tmp/opencode/nc1.txt 2>&1; bibtex main >/dev/null 2>&1; for i in 1 2 3; do pdflatex -interaction=nonstopmode main.tex >/tmp/opencode/nc2.txt 2>&1; done; echo "exit=$?"; grep -E "^!|Undefined control|LaTeX Error" main.log | head; tail -2 /tmp/opencode/nc2.txt
+sed: can't read main.tex: No such file or directory
+exit=1
+grep: main.log: No such file or directory
+!  ==> Fatal error occurred, no output PDF file produced!
+Transcript written on texput.log.
+[0m$ [0mcd paper && for pg in $(seq 1 11); do pdftotext -layout -f $pg -l $pg main.pdf - | grep -oE "^ *(Table|Figure|Algorithm) [0-9]+\." | sed "s|^ *|p$pg: |"; done
+p3: Figure 1.
+p6: Table 1.
+p6: Table 2.
+p6: Table 3.
+p7: Table 4.
+p8: Figure 2.
+p8: Table 5.
+p9: Figure 3.
+p10: Table 6.
+p10: Table 7.
+p11: Table 8.
+p11: Table 9.
+> build · deepseek-v4.1-flash
+[0m$ [0mls /tmp/opencode/nocorr | head; cd /tmp/opencode/nocorr && ls *.tex 2>&1 | head
+texput.log
+ls: cannot access '*.tex': No such file or directory
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && rm -rf nocorr && mkdir nocorr && cp -a /mnt5/home/hadar/projects/minirocket-incremental/paper/. nocorr/ && ls nocorr/*.tex | wc -l
+cp: cannot stat '/mnt5/home/hadar/projects/minirocket-incremental/paper/.': No such file or directory
+> build · deepseek-v4.1-flash
+[0m$ [0mpwd; readlink -f paper
+/home/hadar/projects/minirocket-incremental-learning
+/mnt5/home/hadar/projects/minirocket-incremental-learning/paper
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && rm -rf nocorr && mkdir nocorr && cp -a /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/. nocorr/ && cd nocorr && sed -i '/icmlcorrespondingauthor/d' main.tex && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && pdflatex -interaction=nonstopmode main.tex >/tmp/opencode/nc1.txt 2>&1; bibtex main >/dev/null 2>&1; for i in 1 2 3; do pdflatex -interaction=nonstopmode main.tex >/tmp/opencode/nc2.txt 2>&1; done; echo "exit=$?"; grep -E "^!|Undefined control|LaTeX Error" main.log | head; tail -2 /tmp/opencode/nc2.txt
+exit=0
+Output written on main.pdf (11 pages, 515455 bytes).
+Transcript written on main.log.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && pdftotext -f 1 -l 1 main.pdf - | head -30
+CICCIO: Training-Free Class-Incremental Time-Series Classification
+
+Hadar Cohen 1 Raja Giryes 1
+
+Abstract
+
+Random convolutional kernels (ROCKET, MiniRocket) give
+strong time-series features without any training (Dempster
+et al., 2020; 2021). A frozen feature map removes feature
+drift, and closed-form heads remove gradient-based forgetting. Can a method with no learned encoder and no SGD
+match trained TSCIL systems? A plain MiniRocket with a
+recursive ridge head does so on three datasets but fails on the
+long, noisy WISDM and GrabMyo streams. The reason is
+that a class often covers several subjects or sessions, and one
+linear score per class cannot follow such a class. A generative head can: it fits one density per class, with one mixture
+component per mode, and never sees the other classes, so
+it learns no boundary between them. A ridge head learns
+that boundary. Each head thus supplies what the other lacks,
+and without replay both remain exact (Section 3.4). They
+fail on different datasets, and their fusion covers all five.
+
+Time-series class-incremental learning (TSCIL)
+asks a model to learn new classes over time without storing past samples and without forgetting.
+Current state-of-the-art methods train a convolutional encoder on the first task. We show that a
+pure closed-form method on frozen random kernels can exceed them under the standard protocol.
+CICCIO fuses a generative head, a per-class Gaussian mixture on MiniRocket features that captures
+within-class multimodality, with a discriminative
+head, an exact recursive ridge classifier on a random ReLU lift that learns the decision boundary.
+The two heads fail on different datasets, and their
+fusion covers both. All shared statistics are fitted
+[0m$ [0mcd paper && grep -E "Overfull" main.log | wc -l; grep -E "undefined|Rerun|multiply" main.log | head; echo ---; grep -E "Overfull \\\\hbox" main.log | awk -F'[()]' '{print $2}' | head
+0
+Package: rerunfilecheck 2019/12/05 v1.9 Rerun checks for auxiliary files (HO)
+---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && pdftotext -f 1 -l 1 main.pdf - | grep -n -i preprint
+80:Preprint. December 9, 2026.
+> build · deepseek-v4.1-flash
+Build complete (clean rebuild: pdflatex → bibtex → pdflatex ×3).
+
+**Report**
+- Errors: none. Undefined refs/citations: none (`ng2001discriminative` → Ng & Jordan, p9; `sec:why` → §3.4). No rerun/multiply-defined warnings.
+- Page count: **11** (main.pdf, 512,673 bytes).
+- Impact Statement: **p8**; References: **p8** (continues p9–p10). Appendix "A. Supplementary tables" starts p10.
+- Floats: Fig 1 p3; Tables 1–3 p6; Table 4 p7; **Fig 2 + Table 5 p8**; **Fig 3 p9**; Tables 6–7 p10; Tables 8–9 p11.
+- Overfull hbox >1pt: **none** (0 Overfull boxes of any kind; only Underfull h/vboxes, worst badness 10000).
+- Author block on p1: **yes** — "Hadar Cohen, Raja Giryes" (Tel Aviv University); footer reads "Preprint. December 9, 2026."
+- Compiles without `icmlcorrespondingauthor`: **yes** (tested on a copy; 11 pages, no errors).
+- Layout problems: Fig 3 is the last body float but lands on **p9**, after References began on p8; body floats Fig 2/Table 5 push Conclusion down and References split across three pages (p8–p10), interleaving with floats.

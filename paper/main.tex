@@ -40,14 +40,15 @@
 \begin{abstract}
 Time-series class-incremental learning (TSCIL) asks a model to learn new classes over time
 without storing past samples and without forgetting. Current state-of-the-art methods train a
-convolutional encoder on the first task and add a small trained or analytic head. We test whether a method with no gradient-based training can match them. \method{} fuses two closed-form heads
-on frozen random-kernel (MiniRocket) features: a generative head that fits a per-class Gaussian mixture
-once when the class arrives, and a discriminative head that is an exact recursive ridge classifier on a
-random ReLU lift, with its regularisation chosen by generalised cross-validation from the stored
-sufficient statistics. The density head captures within-class multimodality; the ridge head learns the decision boundary; their errors differ, and their fusion covers both. All shared statistics are fitted on the first task or are data-free; no exemplars are stored.
-Under the TRACE protocol (5 class orders $\times$ 5 seeds), a single configuration with a lift width of 18{,}500
-reaches 93.00 [92.73, 93.27] final accuracy on the five-dataset mean, against 88.85 for TRACE and 84.61 for TS-ACL, and exceeds
-TRACE on each of HAR, UWave, DailySports, WISDM and GrabMyo, with each 95\,\% CI above the TRACE value. We also report ablations of each component and the sensitivity to the fusion weight.
+convolutional encoder on the first task. We show that a pure closed-form method on frozen random kernels
+can exceed them under the standard protocol. \method{} fuses a generative head, a per-class Gaussian mixture on MiniRocket features
+that captures within-class multimodality, with a discriminative head, an exact recursive ridge classifier on a random ReLU lift
+that learns the decision boundary. The two heads fail on different datasets, and their fusion covers both.
+All shared statistics are fitted on the first task or are data-free; no exemplars are stored.
+Under the TRACE protocol (5 class orders $\times$ 5 seeds), one configuration reaches 93.00 [92.73, 93.27] final accuracy on the five-dataset mean,
+against 88.85 for TRACE and 84.61 for TS-ACL, with each dataset's 95\,\% CI above the TRACE value.
+Memory is set by the lift width: a 441\,MiB configuration already beats both baselines on the mean.
+The main configuration retains about 665\,MiB, far above the 9\,MiB of TRACE, and closing this gap is the open question.
 \end{abstract}
 
 \input{sec_intro.tex}
@@ -89,6 +90,13 @@ AI assistants were used to help implement and run the experiments and to draft a
 \small
 \resizebox{\columnwidth}{!}{\input{tab_wsens.tex}}
 \end{table}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_wsens.png}
+\caption{Fusion-weight sensitivity at $M=40{,}000$ (25 runs per dataset; data in Table~\ref{tab:wsens}). Left: five-dataset mean with TRACE and TS-ACL. Right: per dataset. Dashed orange: the fixed $w=0.75$.}
+\label{fig:wsens}
+\end{figure*}
 
 \begin{table*}[h]
 \centering

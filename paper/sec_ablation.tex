@@ -30,10 +30,4 @@ We keep the full stack as the main configuration because it has the highest mean
 Table~\ref{tab:wsens} and Figure~\ref{fig:wsens} show accuracy as a function of $w$. The five-dataset mean is at least 92.93 for every $w\in[0.50,0.80]$, which is above TRACE (88.85).
 It peaks at 93.44 at $w=0.70$, which is 0.04 above the value at the setting used. At the extremes the mean falls to 90.77 ($w=0$, R only) and 84.45 ($w=1$, G only).
 The best $w$ differs by dataset: GrabMyo prefers a high weight on G (best at 0.85), while HAR, DailySports and WISDM prefer a lower one.
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.85\textwidth]{fig_wsens.png}
-\caption{Fusion-weight sensitivity at $M=40{,}000$ (25 runs per dataset; data in Table~\ref{tab:wsens}). Left: five-dataset mean with TRACE and TS-ACL. Right: per dataset. Dashed orange: the fixed $w=0.75$.}
-\label{fig:wsens}
-\end{figure*}
 

@@ -16,8 +16,11 @@ after a task equals the joint solution on all data seen so far, with no stored s
 Gram-based ridge head, and LoRanPAC \citep{peng2025loranpac} studies low-rank random features for the same setting.
 KLDA \citep{momeni2025klda} uses a kernel-based discriminant head over foundation-model features.
 Our ridge branch uses the same recursive construction as ACIL and the same random-lift idea as RanPAC and
-TS-ACL. The differences are the random-kernel front end instead of a pretrained or trained network, and the
-per-task regularisation chosen from the stored statistics. We add a generative head to cover cases in which the ridge head is weak.
+TS-ACL. \method{} differs from these methods in three ways.
+(i)~\emph{Front end:} all of them rely on a backbone that is trained on the first task or pre-trained, whereas ours is a random-kernel feature map and has no trained component at all.
+(ii)~\emph{Regularisation:} the ridge strength is re-chosen at every task by exact generalised cross-validation from the stored statistics, with no validation rows or exemplars.
+(iii)~\emph{Generative head:} we add a per-class mixture head and fuse it with the ridge head, to cover classes with several modes where one ridge score is weak.
+To our knowledge, no analytic CIL method combines a generative head with a recursive ridge head in this way.
 
 Local Support Learning (LSL) \citep{benkish2026lsl} fits Gaussian-mixture gates by EM on current-phase data to route gradient-trained LoRA adapters in large language models.
 Our GMM branch uses the same local-support idea as class evidence, but is fully training-free.

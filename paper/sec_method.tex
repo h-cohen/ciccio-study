@@ -97,7 +97,9 @@ classes seen so far and standardise each score over $\mathcal S_t$:
 f(c)&=w\,\zs(s_G)(c)+(1-w)\,\zs(s_R)(c).
 \end{split}
 \end{equation}
-The standard deviation is the population SD (ddof $=0$); rows with SD below $10^{-12}$ are centred but not scaled. The class likelihood in branch G includes the mixture weights but no class prior. The prediction is $\arg\max_{c\in\mathcal S_t}f(c)$. The fusion weight $w=0.75$ is a hyperparameter fixed for all datasets.
+The standard deviation is the population SD (ddof $=0$); rows with SD below $10^{-12}$ are centred but not scaled. The class likelihood in branch G includes the mixture weights but no class prior. The prediction is $\arg\max_{c\in\mathcal S_t}f(c)$. The fusion weight is selected once per run on task-0 validation rows from $\{0,0.25,0.5,0.75,1\}$, with ties broken toward the smaller value, and then frozen.
+It returned $w=0.75$ in all 125 runs of the pre-registered selection study; the validation accuracy of $0.75$ and $1$ coincided, so the validation rows pin down only that $w\ge 0.75$.
+$w=0.75$ is therefore fixed for all datasets in the later runs.
 
 \subsection{Why the two heads complement each other}
 \label{sec:why}

@@ -7,7 +7,7 @@
 
 \paragraph{Baselines.} TRACE and TS-ACL numbers are taken from the TRACE paper and were not re-run in our environment. Differences in hardware or implementation are not controlled.
 
-\paragraph{Fusion weight.} The weight $w=0.75$ is fixed in the pre-registration for all datasets and is not tuned per dataset. The ablations and the $w$-sensitivity analysis were run at $M=40{,}000$, not at the main width.
+\paragraph{Fusion weight.} The weight $w=0.75$ is the value selected on task-0 validation rows (Section~\ref{sec:method}), fixed for all datasets and not tuned per dataset. The validation rows cannot separate $0.75$ from $1$. The ablations and the $w$-sensitivity analysis were run at $M=40{,}000$, not at the main width.
 
 
 \section{Conclusion}

@@ -13,8 +13,10 @@ training \citep{dempster2020rocket,dempster2021minirocket}. A frozen feature map
 gradient-based forgetting. Can a method with \emph{no} learned encoder and \emph{no}
 SGD match trained TSCIL systems?
 A plain MiniRocket with a recursive ridge head does so on three datasets but fails on the
-long, noisy WISDM and GrabMyo streams. The two heads we combine fail on different datasets, and their fusion
-covers all five.
+long, noisy WISDM and GrabMyo streams. The reason is that a class often covers several subjects or sessions,
+and one linear score per class cannot follow such a class. A generative head can: it fits one density per class, with one mixture component per mode,
+and never sees the other classes, so it learns no boundary between them. A ridge head learns that boundary. Each head thus supplies what the other lacks,
+and without replay both remain exact (Section~\ref{sec:why}). They fail on different datasets, and their fusion covers all five.
 
 We present \method{} (Class-Incremental Classification via Closed-form Inference \& Optimization), a training-free, exemplar-free method for time-series class-incremental learning, with two closed-form heads on random-kernel features:
 a generative Gaussian-mixture head that captures within-class multimodality, and a discriminative recursive ridge head on an arc-cosine random lift that learns the decision boundary (Section~\ref{sec:why}).
@@ -36,6 +38,7 @@ are fitted on task-0 data only or are data-free.
   \item Ablations showing that per-class multimodality (a Gaussian mixture, $K{=}32$, instead of $K{=}1$) is essential, that
         the generative head tolerates simpler inputs, and that $z$-score fusion is robust in the fusion weight and far
         better than rank fusion (Section~\ref{sec:ablation}).
-  \item An explicit memory accounting. The main configuration retains about 665\,MiB. Memory is set by the lift width $M$: at $M=15{,}000$
-        \method{} retains 441\,MiB, less than TS-ACL (525\,MiB), and still beats TS-ACL and TRACE on the five-dataset mean (Section~\ref{sec:memory}).
+  \item An explicit memory accounting. The main configuration retains about 665\,MiB, far above TRACE (about 9\,MiB), and we state this as the open question.
+        Memory is set by the lift width $M$: at $M=15{,}000$ \method{} retains 441\,MiB, less than TS-ACL (525\,MiB), and still beats TS-ACL and TRACE on the five-dataset mean (pre-registered, 125 runs).
+        On the accuracy-memory curve (seed 0), even $M=2{,}500$ (22\,MiB) gives a five-dataset mean of 90.25, above TRACE's 88.85, although WISDM stays below TRACE at that width (Section~\ref{sec:memory}).
 \end{itemize}
