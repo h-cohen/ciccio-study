@@ -6,7 +6,7 @@ rendering them intractable for resource-constrained edge architectures'' \citep{
 and which beats TS-ACL at lower memory.
 
 Branch R retains the Gram matrix $G\in\R^{(M+1)\times(M+1)}$, stored as a packed symmetric fp32 triangle with $(M{+}1)(M{+}2)/2$ entries, plus $C$ and the class counts. Branch G retains the per-class mixtures, PCA and standardiser (1.4--9.5\,MiB by dataset).
-The random lift matrix is data-free and regenerated from its seed, so it is not retained. For the main configuration $M=18{,}500$ the retained state is about 653\,MiB.
+The random lift matrix is data-free and regenerated from its seed, so it is not retained. For the main configuration $M=18{,}500$ the retained state is about 665\,MiB.
 TRACE retains about 9\,MiB and TS-ACL about 525\,MiB \citep{mao2026trace}. The retained state does not grow with the number of tasks, classes or samples, and holds no exemplar. Table~\ref{tab:memory} lists the components.
 
 \begin{table}[t]

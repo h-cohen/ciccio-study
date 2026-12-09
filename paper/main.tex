@@ -32,8 +32,8 @@ once when the class arrives, and a discriminative head that is an exact recursiv
 random ReLU lift, with its regularisation chosen by generalised cross-validation from the stored
 sufficient statistics. All shared statistics are fitted on the first task or are data-free; no exemplars are stored.
 Under the TRACE protocol (5 class orders $\times$ 5 seeds), a single configuration with a lift width of 18{,}500
-reaches \pending{} final accuracy on the five-dataset mean, against 88.85 for TRACE and 84.61 for TS-ACL, and exceeds
-TRACE on each of HAR, UWave, DailySports, WISDM and GrabMyo (\pending{}). It retains about 653\,MiB, as the lift matrix is regenerated from a seed.
+reaches 93.00 [92.73, 93.27] final accuracy on the five-dataset mean, against 88.85 for TRACE and 84.61 for TS-ACL, and exceeds
+TRACE on each of HAR, UWave, DailySports, WISDM and GrabMyo, with each 95\,\% CI above the TRACE value. It retains about 665\,MiB, as the lift matrix is regenerated from a seed.
 A smaller configuration of 441\,MiB, below the 525\,MiB of TS-ACL, reaches a pre-registered five-dataset mean of 91.96 [89.44, 94.47],
 above both TRACE and TS-ACL (about 9\,MiB for TRACE). Memory is chosen by one parameter, the lift width. We also report ablations of each component and the fusion-weight sensitivity.
 \end{abstract}

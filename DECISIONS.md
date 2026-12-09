@@ -265,3 +265,10 @@ primal-route results only (main N10 M=18500, memory-matched M=15000, curve 2.5k-
 The dual-route N4 M=40000 table (93.40) is dropped from the paper and the public repo. Main = N10 M=18500;
 memory-matched = N5 M=15000; curve = N5 2.5k-20k. Open consequence: the ablations (K=1 N6, G-input N7, fusion /
 w-sensitivity) were run at dual M=40000 and need primal reruns at M=18500 (proposal after N10).
+
+## D41 — 2026-12-09: N10 confirmatory verdicts (main paper result, M=18500)
+PREREG_N10, 125 runs (`results/raw_n10/m18500/`), primal, guard n5b, lift regenerated. Final A_T, 95% CI t(df=4):
+HAR 95.78 [95.13, 96.44], UWave 97.87 [97.80, 97.94], DailySports 99.50 [99.42, 99.59], WISDM 81.37 [80.70, 82.03],
+GrabMyo 90.49 [89.51, 91.46]: H1 WIN on all five vs TRACE. H2: 5-dataset mean 93.00 [92.73, 93.27], WIN vs TRACE
+88.85 and TS-ACL 84.61. Retained state (mib_total_state) 656-666 MiB (above TS-ACL ~525; M=15000 at 441 MiB stays the
+memory-matched point). Wall-clock times not reported (shared node, concurrent load). Paper placeholders filled.
