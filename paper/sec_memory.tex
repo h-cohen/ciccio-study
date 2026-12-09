@@ -19,7 +19,7 @@ TRACE retains about 9\,MiB and TS-ACL about 525\,MiB \citep{mao2026trace}. The r
 
 \subsection{Memory scaling with lift width}
 \label{sec:memscale}
-Table~\ref{tab:curve} gives the accuracy-memory curve (seed 0, 5 class orders). Retained memory grows quadratically in $M$, while accuracy saturates:
+Table~\ref{tab:curve} and Figure~\ref{fig:curve} give the accuracy-memory curve (seed 0, 5 class orders). Retained memory grows quadratically in $M$, while accuracy saturates:
 the five-dataset mean rises from 90.25 at 22\,MiB to 92.88 at 441\,MiB and 93.16 at 776\,MiB. Already at $M=2{,}500$ (22\,MiB, about 2.4 times TRACE) the mean is above TRACE (88.85), and from $M=5{,}000$ (58\,MiB) it is above both baselines on every dataset except WISDM,
 where the gain with $M$ is largest (71.05 to 82.23).
 Frequent-Directions sketches of the Gram did not beat simply using a smaller $M$ at equal memory.
@@ -31,6 +31,13 @@ Frequent-Directions sketches of the Gram did not beat simply using a smaller $M$
 \small
 \input{tab_curve.tex}
 \end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_memory_curve.png}
+\caption{Final accuracy $A_T$ versus retained state for lift widths $M$ from 2{,}500 to 20{,}000 (seed 0, 5 class orders; log memory axis). Orange: main configuration $M=18{,}500$. Dashed: TRACE.}
+\label{fig:curve}
+\end{figure}
 
 \subsection{Memory-matched comparison with TS-ACL}
 \label{sec:matched}
