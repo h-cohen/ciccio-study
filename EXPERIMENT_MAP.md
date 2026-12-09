@@ -58,3 +58,5 @@ run records in `experiments/results.jsonl` (exp_id in parentheses) or `results/r
 | N6 | branch G K=1 (`PREREG_N6.md`) | done, confirmatory | (n6) 125 runs | 88.28 [87.89, 88.67] LOSS; GrabMyo 67.38 | KEEP K=32 |
 | N7 | branch G input simplification (`PREREG_N7.md`) | done, confirmatory | (n7_AB/A/B) 375 runs | AB 92.93, A 93.13, B 93.02, all WIN 5/5 | ablation only (D21: main = N4 full) |
 | N5 | memory scaling M (`PREREG_N5.md` draft) | not launched | — | — | after review r2 |
+| N9 | `experiments/specs/n9_block_ensemble.md` | stopped (D36) | seed-0 pilot | best 2x11000 WISDM 80.19 < 80.52 adopt bar | not adopted |
+| N10 | `PREREG_N10.md` | done, confirmatory | n10 (125), `results/raw_n10/m18500/` | **WIN 5/5**; mean 93.00 [92.73, 93.27]; 656-666 MiB | main paper result (D41) |

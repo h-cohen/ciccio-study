@@ -21,3 +21,4 @@ This table is a quick index of the confirmatory line and its direct precursors.
 | N6 | `PREREG_N6.md` | done | n6 (125), `results/raw_n6/` | K=1 88.28 LOSS -> KEEP K=32 (`experiments/reports/n6_report.md`) |
 | N7 | `PREREG_N7.md` | done | n7_AB/A/B (375), `results/raw_n7/` | AB 92.93 / A 93.13 / B 93.02, all WIN; ablation (D21) (`experiments/reports/n7_report.md`) |
 | N5 | `PREREG_N5.md` (draft) | code review r2 pending | dev checks `results/raw_n5_e1*/`, `raw_n5_e2/` | memory-scaling study, not launched |
+| N10 | `PREREG_N10.md` | done | n10 (125), `results/raw_n10/m18500/` | **WIN 5/5** vs TRACE at M=18500; 5-mean 93.00 [92.73, 93.27]; retained 656-666 MiB (D41) |
