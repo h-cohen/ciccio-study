@@ -1,0 +1,237 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m$ [0mls paper/ && ls paper/*.tex paper/*.bib 2>/dev/null
+DRAFT_NOTES.md
+FACTS.md
+fancyhdr.sty
+fig_memory_curve.png
+fig_overview.pdf
+fig_overview.png
+fig_wsens.png
+icml2027.bst
+icml2027.sty
+main.aux
+main.bbl
+main.blg
+main.log
+main.out
+main.pdf
+main.tex
+missfont.log
+refs.bib
+sec_ablation.tex
+sec_intro.tex
+sec_limitations.tex
+sec_memory.tex
+sec_method.tex
+sec_related.tex
+sec_results.tex
+sec_setup.tex
+tab_ablation.tex
+tab_branch.tex
+tab_curve.tex
+tab_drift.tex
+tab_incr.tex
+tab_main.tex
+tab_matched.tex
+tab_memory.tex
+tab_n4.tex
+tab_wsens.tex
+paper/main.tex
+paper/refs.bib
+paper/sec_ablation.tex
+paper/sec_intro.tex
+paper/sec_limitations.tex
+paper/sec_memory.tex
+paper/sec_method.tex
+paper/sec_related.tex
+paper/sec_results.tex
+paper/sec_setup.tex
+paper/tab_ablation.tex
+paper/tab_branch.tex
+paper/tab_curve.tex
+paper/tab_drift.tex
+paper/tab_incr.tex
+paper/tab_main.tex
+paper/tab_matched.tex
+paper/tab_memory.tex
+paper/tab_n4.tex
+paper/tab_wsens.tex
+[0m$ [0mls /tmp/opencode/deps2027 /tmp/opencode/texmf 2>/dev/null | head -50
+/tmp/opencode/deps2027:
+algorithmic.sty
+algorithmicx.sty
+algorithm.sty
+algpseudocode.sty
+caption3.sty
+caption.sty
+eso-pic
+eso-pic.sty
+eso-pic.zip
+float.sty
+forloop
+forloop.sty
+forloop.zip
+infwarerr.sty
+pdftexcmds.sty
+showframe.sty
+xcolor.sty
+
+/tmp/opencode/texmf:
+dvips
+fonts
+tex
+tlpkg
+> build · deepseek-v4.1-flash
+[0m→ [0mRead paper/main.tex 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/build1.out 2>&1; echo exit=$?; tail -5 /tmp/opencode/build1.out
+exit=0
+mp/opencode/texmf/fonts/type1/urw/times/utmb8a.pfb></tmp/opencode/texmf/fonts/t
+ype1/urw/times/utmr8a.pfb></tmp/opencode/texmf/fonts/type1/urw/times/utmri8a.pf
+b>
+Output written on main.pdf (11 pages, 509832 bytes).
+Transcript written on main.log.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && bibtex main > /tmp/opencode/bib.out 2>&1; echo bibexit=$?; cat /tmp/opencode/bib.out
+bibexit=0
+This is BibTeX, Version 0.99d (TeX Live 2022/dev/Debian)
+The top-level auxiliary file: main.aux
+The style file: icml2027.bst
+Database file #1: refs.bib
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && for i in 1 2 3; do pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/build_$i.out 2>&1; echo "pass$i exit=$?"; done; grep -c "Output written" /tmp/opencode/build_3.out
+pass1 exit=0
+pass2 exit=0
+pass3 exit=0
+1
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && echo "=== errors ==="; grep -n "^!" main.log | head -30; echo "=== undefined ==="; grep -n "undefined" main.log | head -40; echo "=== warnings ==="; grep -n "Warning" main.log | head -30; echo "=== overfull >1pt ==="; grep -n "Overfull" main.log | head -40; echo "=== pages ==="; grep "Output written" main.log
+=== errors ===
+=== undefined ===
+=== warnings ===
+259:LaTeX Warning: You have requested package `xcolor',
+563:Package hyperref Warning: Ignoring empty anchor on input line 38.
+654:LaTeX Warning: `h' float specifier changed to `ht'.
+658:LaTeX Warning: `h' float specifier changed to `ht'.
+662:LaTeX Warning: `h' float specifier changed to `ht'.
+666:LaTeX Warning: `h' float specifier changed to `ht'.
+=== overfull >1pt ===
+=== pages ===
+Output written on main.pdf (11 pages, 509832 bytes).
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && for p in $(seq 1 11); do echo "--- PAGE $p ---"; pdftotext -f $p -l $p -layout main.pdf - 2>/dev/null | grep -nE "Impact Statement|References|Table [0-9]+|Figure [0-9]+|Preprint|Hadar Cohen|Raja Giryes|@|gmail" | head -20; done
+--- PAGE 1 ---
+4:                                                  Hadar Cohen 1 Raja Giryes 1
+65:    Tel Aviv University. Correspondence to: Hadar Cohen
+66:<hal.nls@gmail.com>.                                                     marks (HAR, UWave, DailySports, WISDM, Grab-
+68:Preprint. December 9, 2026.                                              TRACE with a confidence-interval lower bound above
+--- PAGE 2 ---
+36:                                                                      branch R, whose class scores are fused at test time (Figure 1).
+--- PAGE 3 ---
+27:                         Figure 1. Overview of CICCIO. Both branches are closed-form and exemplar-free.
+--- PAGE 4 ---
+71:                                                                     models. The branch-only results agree with it (Table 3): the
+--- PAGE 5 ---
+25:benchmark (Qiao et al., 2024) with its official preprocess-            Main result. Table 2 gives final accuracy AT for the main
+26:ing and train/test splits (Table 1), and the TRACE protocol            configuration, lift width M = 18,500. The configuration
+35:sample normalisation (LayerNorm over channels for HAR                  Incremental metrics. Table 6 gives average incremental
+41:Metrics. The primary metric is the TSCIL final accuracy                The two branches are complementary. Table 3 reports
+58:DailySports, WISDM, GrabMyo): TRACE 90.06, 93.22,                      reference row is the full method at that width. Table 4
+--- PAGE 6 ---
+3:Table 1. TSCIL datasets. Train is the pool from which per-class 80/10/10 fit/early-stop/validation subsets are drawn; test is used only
+14:Table 2. Final accuracy AT (%) over 25 runs per dataset (5 orders × 5 seeds). 95 % CI: t-distribution (df = 4) over order-level means.
+26:Table 3. Branch-only versus fused final accuracy AT (%) at M =          Simpler generative inputs cost little. Removing task-0
+41:                                                                        Sensitivity to the fusion weight. Table 7 and Figure 2
+--- PAGE 7 ---
+3:                         Table 4. Ablations at M = 40,000. Fused AT (%), mean over 25 runs, w = 0.75.
+17:Figure 2. Fusion-weight sensitivity at M = 40,000 (25 runs per dataset; data in Table 7). Left: five-dataset mean with TRACE and
+27:                                                                      Table 5 shows that its five-dataset mean is 91.96 [89.44,
+38:holds no exemplar. Table 8 lists the components.
+43:Table 9 and Figure 3 give the accuracy-memory curve (seed             tion keeps rows/M away from 1 (Section 3.2). The curve
+44:0, 5 class orders). Retained memory grows quadratically               value of 80.97 in Table 9 is seed 0 only, so it differs from
+--- PAGE 8 ---
+6:Figure 3. Final accuracy AT versus retained state for lift widths M from 2,500 to 20,000 (seed 0, 5 class orders; log memory axis).
+9:              Table 5. Memory-matched comparison, M = 15,000 (441 MiB), 125 runs. TS-ACL retains 525.68 MiB.
+28:Fusion weight. The weight w = 0.75 is fixed in the pre-              Impact Statement
+--- PAGE 9 ---
+5:References                                                                els. In Proceedings of the AAAI Conference on Artificial
+8:  support learning, 2026. Preprint.                                       org/abs/2412.15571.
+--- PAGE 10 ---
+6:Table 6. Incremental metrics for the main configuration (mean ±
+19:Table 7. Fusion-weight sensitivity at M = 40,000. Mean AT over
+--- PAGE 11 ---
+3:                                                       Table 8. Retained state of CICCIO and the baselines.
+16:Table 9. Accuracy versus retained memory (data of Figure 3): final
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -rn "ng2001discriminative\|sec:why" *.tex *.bib refs.bib 2>/dev/null | head; echo "---sty---"; grep -n "icmlcorrespondingauthor" icml2027.sty
+sec_intro.tex:20:a generative Gaussian-mixture head that captures within-class multimodality, and a discriminative recursive ridge head on an arc-cosine random lift that learns the decision boundary (Section~\ref{sec:why}).
+sec_method.tex:103:\label{sec:why}
+sec_method.tex:124:once samples are plentiful \citep{ng2001discriminative}.
+refs.bib:169:@inproceedings{ng2001discriminative,
+refs.bib:169:@inproceedings{ng2001discriminative,
+---sty---
+490:\newcommand{\icmlcorrespondingauthor}[2]{%
+492:    \ifdefined\icmlcorrespondingauthor@text
+493:      \g@addto@macro\icmlcorrespondingauthor@text{, #1 \textless{}#2\textgreater{}}
+495:      \gdef\icmlcorrespondingauthor@text{#1 \textless{}#2\textgreater{}}
+498:    \gdef\icmlcorrespondingauthor@text{Anonymous Author \textless{}anon.email@domain.com\textgreater{}}
+529:      \ifdefined\icmlcorrespondingauthor@text
+530:         { }Correspondence to: \icmlcorrespondingauthor@text.
+532:        {\bf AUTHORERR: Missing \textbackslash{}icmlcorrespondingauthor.}
+[0m$ [0mmkdir -p /tmp/claude-1040/-mnt5-home-hadar-projects-minirocket-incremental-learning/bf482403-8364-4c7f-86a4-ab0d32a98530/scratchpad/pages2/ && cd paper && pdftoppm -r 110 -png -f 1 -l 10 main.pdf /tmp/claude-1040/-mnt5-home-hadar-projects-minirocket-incremental-learning/bf482403-8364-4c7f-86a4-ab0d32a98530/scratchpad/pages2/page && ls /tmp/claude-1040/-mnt5-home-hadar-projects-minirocket-incremental-learning/bf482403-8364-4c7f-86a4-ab0d32a98530/scratchpad/pages2/
+page-01.png
+page-02.png
+page-03.png
+page-04.png
+page-05.png
+page-06.png
+page-07.png
+page-08.png
+page-09.png
+page-10.png
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -n "ng2001discriminative" main.bbl | head; grep -c "bibitem" main.bbl; echo "--- floats per page ---"; for p in $(seq 1 11); do pdftotext -f $p -l $p -layout main.pdf - 2>/dev/null | grep -oE "^(Table|Figure) [0-9]+\." | sed "s/^/p$p: /"; done
+93:\bibitem[Ng \& Jordan(2001)Ng and Jordan]{ng2001discriminative}
+16
+--- floats per page ---
+p6: Table 1.
+p6: Table 2.
+p6: Table 3.
+p7: Figure 2.
+p8: Figure 3.
+p10: Table 6.
+p10: Table 7.
+p11: Table 9.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && for p in $(seq 1 11); do pdftotext -f $p -l $p main.pdf - 2>/dev/null | grep -oE "(Table|Figure) [0-9]+\." | sort -u | sed "s/^/p$p: /"; done
+p3: Figure 1.
+p6: Table 1.
+p6: Table 2.
+p6: Table 3.
+p7: Figure 2.
+p7: Table 4.
+p8: Figure 3.
+p8: Table 5.
+p10: Table 6.
+p10: Table 7.
+p11: Table 8.
+p11: Table 9.
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/claude-1040/-mnt5-home-hadar-projects-minirocket-incremental-learning/bf482403-8364-4c7f-86a4-ab0d32a98530/scratchpad/pages2/page-01.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mrm -rf /tmp/opencode/noauth && cp -r paper /tmp/opencode/noauth && cd /tmp/opencode/noauth && sed -i '/icmlcorrespondingauthor/d' main.tex && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && pdflatex -interaction=nonstopmode main.tex >/tmp/opencode/noauth.out 2>&1; echo exit=$?; grep -n "AUTHORERR\|^!" main.log | head; grep -o "Correspondence to[^.]*\." main.log | head
+exit=0
+> build · deepseek-v4.1-flash
+Build and render complete.
+
+**Build report (`paper/main.tex`, ICML 2027 preprint)**
+- Errors: none. Undefined refs/citations: none — `ng2001discriminative` (Ng & Jordan 2001, in `main.bbl`) and `\ref{sec:why}` (sec_method.tex:103) both resolve.
+- Total pages: 11.
+- Impact Statement: page 8. References: page 9.
+- Floats: Fig 1 p3; Tables 1–3 p6; Fig 2 + Table 4 p7; Fig 3 + Table 5 p8; Tables 6–7 p10; Tables 8–9 p11. Last body float = **Table 5, p8** (Figure 3 also p8, above it).
+- Overfull hboxes >1pt: none (only benign warnings: `h`→`ht` float specifier on p8/p10/p11, hyperref empty-anchor).
+- Author block shows "Hadar Cohen, Raja Giryes" and "Preprint. December 9, 2026." on page 1: yes.
+- Compiles without `\icmlcorrespondingauthor`: yes (falls back to "Anonymous Author <anon.email@domain.com>"); page-1 footnote currently reads "Correspondence to: Hadar Cohen <hal.nls@gmail.com>" — confirmed visually.
+
+Rendered pages 1–10 at 110 dpi: `.../scratchpad/pages2/page-01.png` … `page-10.png` (10 files).

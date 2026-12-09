@@ -8,12 +8,12 @@ whose class scores are fused at test time (Figure~\ref{fig:overview}).
 Everything shared across tasks is fitted on the task-0 fitting data or is data-free. We call such a quantity \emph{task-0 frozen}.
 No parameter is updated by gradient descent.
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{fig_overview.png}
+\includegraphics[width=0.9\textwidth]{fig_overview.pdf}
 \caption{Overview of \method{}. Both branches are closed-form and exemplar-free.}
 \label{fig:overview}
-\end{figure}
+\end{figure*}
 
 \subsection{Branch G: per-class Gaussian mixtures on whitened MiniRocket features}
 \label{sec:branchG}
@@ -106,7 +106,8 @@ The standard deviation is the population SD (ddof $=0$); rows with SD below $10^
 Without replay, forgetting arises when a head fitted on a new task overwrites what it learned before. Neither head can do this.
 In branch G, $p(h\mid c)$ depends only on the fitting rows of class $c$ and on the task-0 frozen map $h$, so adding a class never changes the score of another class.
 In branch R, $G_t$ and $C_t$ are sums over rows, so $B_t(\lambda)$ is the ridge solution on all rows seen so far (Section~\ref{sec:branchR}).
-The fused predictor after task $T$ therefore equals the one an offline learner would obtain from all data with the same task-0 frozen statistics.
+The fused predictor after task $T$ therefore equals the one an offline learner would obtain from the data of all classes seen up to task $T$ with the same task-0 frozen statistics.
+The score standardisation depends only on the set of classes seen so far, not on stored samples.
 The only remaining source of drift is those frozen statistics.
 
 \paragraph{They estimate the same posterior with different errors.}

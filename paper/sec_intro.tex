@@ -16,7 +16,7 @@ A plain MiniRocket with a recursive ridge head does so on three datasets but fai
 long, noisy WISDM and GrabMyo streams. The two heads we combine fail on different datasets, and their fusion
 covers all five.
 
-We present \method{} (TRaining-free Incremental Mixture-and-ridge learner), a training-free, exemplar-free TSCIL method with two closed-form heads on random-kernel features:
+We present \method{} (Class-Incremental Classification via Closed-form Inference \& Optimization), a training-free, exemplar-free method for time-series class-incremental learning, with two closed-form heads on random-kernel features:
 a generative Gaussian-mixture head that captures within-class multimodality, and a discriminative recursive ridge head on an arc-cosine random lift that learns the decision boundary (Section~\ref{sec:why}).
 All statistics shared across tasks (whitening, kernel biases, standardisation, PCA, regularisation selection data)
 are fitted on task-0 data only or are data-free.

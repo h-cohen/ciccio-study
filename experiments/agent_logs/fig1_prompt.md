@@ -1,0 +1,10 @@
+Objective: re-create paper Figure 1 (method overview) as a crisp vector figure, then rebuild the paper and render pages to PNG for visual review.
+Task 1: write scripts/make_fig_overview.py (matplotlib only, no new dependencies) that writes paper/fig_overview.pdf (vector, fonts embedded as TrueType/Type 42 via rcParams pdf.fonttype=42) and paper/fig_overview.png (300 dpi). Figure width 7.0 in, height ~2.6 in, sans-serif font >= 8 pt, no overlapping text, rounded boxes with arrows, colors: Branch G blue, Branch R red/salmon, fusion orange. Layout (left to right):
+- Input box "x\n(time series)".
+- Top row "Branch G (generative)": box "whitened channels\n[x_w, |x|, MA8(|x|)]" -> box "MiniRocket MPV\n(random kernels)" -> box "standardize + PCA-64\n(task 0)" -> box "per-class GMM\nK = 32, fitted once" ; below last box small note "retained: GMM parameters". Output label s_G.
+- Bottom row "Branch R (discriminative)": box "MiniRocket PPV+MPV\n+ EMG + covariance" -> box "standardize\n(task 0)" -> box "random ReLU lift\nwidth M, from seed" -> box "recursive ridge\nGram G, C, GCV lambda"; below last box note "retained: packed Gram, C, counts". Output label s_R.
+- Right: box "z-score fusion\nw z(s_G) + (1-w) z(s_R)" then "class prediction". Use mathtext for symbols (e.g. $x_w$, $|x|$, $\mathrm{MA}_8$, $\lambda$).
+Branch labels in matching colors above each row. Allowed: scripts/make_fig_overview.py, paper/fig_overview.pdf, paper/fig_overview.png. Do not touch results/ or any .tex.
+Task 2: in paper/, build main.tex: TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf; pdflatex, bibtex, pdflatex x3 (main.tex will be switched to use fig_overview.pdf by the orchestrator right after you finish Task 1: if main/sec_method.tex still says fig_overview.png, tell me, do not edit it).
+Task 3: render pages 1-9 of paper/main.pdf to PNG at 110 dpi into /tmp/claude-1040/-mnt5-home-hadar-projects-minirocket-incremental-learning/bf482403-8364-4c7f-86a4-ab0d32a98530/scratchpad/pages/ (pdftoppm -r 110 -png) and list the files.
+Report (<=12 lines): script path, files written, build errors/undefined refs, page of Impact Statement, overfull boxes.

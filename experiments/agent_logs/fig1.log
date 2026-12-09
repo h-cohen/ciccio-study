@@ -1,0 +1,578 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls && echo "---paper---" && ls paper/ && echo "---scripts---" && ls scripts/ | head -50
+AGENT_ROUTING.md
+cache
+CLAUDE.md
+configs
+data
+DECISIONS.md
+EXPERIMENT_MAP.md
+experiments
+gpu
+HANDOFF.md
+paper
+PAPER_EVIDENCE.md
+pitch
+PREREG.md
+PREREG_N10.md
+PREREG_N2.md
+PREREG_N3_WISDM.md
+PREREG_N4.md
+PREREG_N5b.md
+PREREG_N5.md
+PREREG_N6.md
+PREREG_N7.md
+PROMPTS
+pyproject.toml
+README.md
+RESEARCH_BRIEF.md
+research_log.md
+RESEARCH_STATE.md
+results
+rolling_status.html
+rolling_status.md
+RUNBOOK_AGENT.md
+scripts
+src
+tests
+third_party
+uv.lock
+WORKFLOWS
+---paper---
+DRAFT_NOTES.md
+FACTS.md
+fancyhdr.sty
+fig_memory_curve.png
+fig_overview.png
+fig_wsens.png
+icml2027.bst
+icml2027.sty
+main.aux
+main.bbl
+main.blg
+main.log
+main.out
+main.pdf
+main.tex
+missfont.log
+refs.bib
+sec_ablation.tex
+sec_intro.tex
+sec_limitations.tex
+sec_memory.tex
+sec_method.tex
+sec_related.tex
+sec_results.tex
+sec_setup.tex
+tab_ablation.tex
+tab_branch.tex
+tab_curve.tex
+tab_drift.tex
+tab_incr.tex
+tab_main.tex
+tab_matched.tex
+tab_memory.tex
+tab_n4.tex
+tab_wsens.tex
+---scripts---
+download_tscil_data.sh
+make_fig_memory_curve.py
+make_tables_n4.py
+make_tables.py
+n10_launch.sh
+n2_grabmyo.sh
+n3w_finish.sh
+n3w_launch.sh
+n4_det_driver.py
+n4_launch.sh
+n4_posthoc.py
+n5b_diag.py
+n5_dup_audit.py
+n5_launch.sh
+n5_tables.py
+n6_run.py
+n7_run.py
+n8_launch.sh
+n8_run.py
+n9_launch.sh
+__pycache__
+reference_numbers.py
+run_x4.sh
+sweep_c2.sh
+sweep_c3.sh
+sweep_n1.sh
+x13_launch.sh
+x13_wave.sh
+x25_stage1.sh
+x9_rest.sh
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && grep -n "fig_overview" -r paper/ | head -20
+paper/sec_method.tex:13:\includegraphics[width=\linewidth]{fig_overview.png}
+paper/main.log:594:<fig_overview.png, id=68, 1724.4425pt x 516.93124pt>
+paper/main.log:595:File: fig_overview.png Graphic file (type png)
+paper/main.log:596:<use fig_overview.png>
+paper/main.log:597:Package pdftex.def Info: fig_overview.png  used on input line 13.
+paper/main.log:599: [2 <./fig_overview.png>] [3]) (./sec_setup.tex
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n '1,40p' paper/sec_method.tex && echo "=== main.tex ===" && sed -n '1,60p' paper/main.tex
+\section{Method}
+\label{sec:method}
+
+\method{} processes a stream of tasks $t=0,\dots,T-1$, each adding two classes. An input is a multichannel
+series $x\in\R^{C\times L}$ after the benchmark's non-trainable per-sample normalisation. At each task the method sees only that task's
+training data, with no stored samples of earlier classes. It has two branches, a generative branch G and a discriminative branch R,
+whose class scores are fused at test time (Figure~\ref{fig:overview}).
+Everything shared across tasks is fitted on the task-0 fitting data or is data-free. We call such a quantity \emph{task-0 frozen}.
+No parameter is updated by gradient descent.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_overview.png}
+\caption{Overview of \method{}. Both branches are closed-form and exemplar-free.}
+\label{fig:overview}
+\end{figure}
+
+\subsection{Branch G: per-class Gaussian mixtures on whitened MiniRocket features}
+\label{sec:branchG}
+
+\paragraph{Input channels.}
+Let $\mu_0,\Sigma_0$ be the channel mean and covariance on task-0 fitting data, and $W=\Sigma_0^{-1/2}$ the ZCA
+whitening matrix, with $\Sigma_0$ a Ledoit--Wolf estimate (regularised as $\Sigma_0+sI$). With $x_w = W(x-\mu_0)$ applied per time step, the branch stacks
+\begin{equation}
+u(x) = \big[\,x_w,\ |x|,\ \mathrm{MA}_8(|x|)\,\big]\in\R^{3C\times L},
+\end{equation}
+where $\mathrm{MA}_8$ is a length-8 moving average. The envelope channels use the unwhitened $x$.
+Whitening decorrelates the channels, so that each MiniRocket kernel sees less redundant signals. The envelope channels $|x|$ and
+$\mathrm{MA}_8(|x|)$ expose signal amplitude and activity level, which oscillating signals such as muscle recordings carry mainly in their magnitude.
+
+\paragraph{Features.}
+The 84 fixed MiniRocket kernels (length 9, weights $-1$ at six and $+2$ at three positions) \citep{dempster2021minirocket} are applied to $u(x)$ with up to 32 dilations
+(parameters fitted by the reference implementation with 10{,}000 requested features). Each (kernel, dilation) response is pooled by $\frac1L\sum_t\max(\cdot,0)$, i.e.\ MPV with zero bias, which gives a feature vector $\phi_G(x)\in\R^{d_G}$ with $d_G=84\times n_{\text{dil}}$ ($d_G$ = 1260, 1764, 1176, 1512, 1260 for HAR, UWave, DailySports, WISDM, GrabMyo). We standardise with task-0 statistics, $\tilde\phi = (\phi_G - m_0)/s_0$, and project onto the top-64
+principal components of the task-0 features, $h = P^\top\tilde\phi\in\R^{64}$. The projection keeps the mixture covariances small enough to be estimated from the few fitting rows of a single class.
+
+\paragraph{Class model.}
+When class $c$ arrives, its fitting rows are projected to $h$ and a Gaussian mixture with full covariances is fitted by EM (at most 10 iterations, tolerance $5\times10^{-4}$ on the log-likelihood, k-means++ initialisation, Ledoit--Wolf-shrunk covariances with a small diagonal jitter):
+\begin{equation}
+\begin{split}
+p(h\mid c)&=\sum_{k=1}^{K_c}\pi_{ck}\,\mathcal N(h;\mu_{ck},\Sigma_{ck}),\\
+=== main.tex ===
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+% arXiv preprint version. For the blind ICML submission use \usepackage{icml2027};
+% for camera-ready use \usepackage[accepted]{icml2027}.
+\usepackage[preprint]{icml2027}
+\usepackage{amsmath,amssymb}
+\usepackage{amsthm}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\NI}[1]{\textbf{[NEEDS INPUT: #1]}}
+\newcommand{\pending}{\textbf{[PENDING]}}
+\newcommand{\method}{TRIM}
+% TRIM = TRaining-free Incremental Mixture-and-ridge learner
+\DeclareMathOperator{\zs}{z}
+
+\icmltitlerunning{\method{}: Training-Free Class-Incremental Learning for Time Series}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{\method{}: Training-Free Class-Incremental Learning for Time Series\\
+    with Random Kernels and Complementary Closed-Form Heads}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Hadar Cohen}{tau}
+    \icmlauthor{Raja Giryes}{tau}
+  \end{icmlauthorlist}
+  \icmlaffiliation{tau}{Tel Aviv University}
+  \icmlcorrespondingauthor{Hadar Cohen}{hal.nls@gmail.com}
+  \icmlkeywords{Class-incremental learning, time series, random features, analytic learning}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Time-series class-incremental learning (TSCIL) asks a model to learn new classes over time
+without storing past samples and without forgetting. Current state-of-the-art methods train a
+convolutional encoder on the first task and add a small trained or analytic head. We test whether a method with no gradient-based training can match them. \method{} fuses two closed-form heads
+on frozen random-kernel (MiniRocket) features: a generative head that fits a per-class Gaussian mixture
+once when the class arrives, and a discriminative head that is an exact recursive ridge classifier on a
+random ReLU lift, with its regularisation chosen by generalised cross-validation from the stored
+sufficient statistics. The density head captures within-class multimodality; the ridge head learns the decision boundary; their errors differ, and their fusion covers both. All shared statistics are fitted on the first task or are data-free; no exemplars are stored.
+Under the TRACE protocol (5 class orders $\times$ 5 seeds), a single configuration with a lift width of 18{,}500
+reaches 93.00 [92.73, 93.27] final accuracy on the five-dataset mean, against 88.85 for TRACE and 84.61 for TS-ACL, and exceeds
+TRACE on each of HAR, UWave, DailySports, WISDM and GrabMyo, with each 95\,\% CI above the TRACE value. We also report ablations of each component and the sensitivity to the fusion weight.
+\end{abstract}
+
+\input{sec_intro.tex}
+\input{sec_related.tex}
+\input{sec_method.tex}
+\input{sec_setup.tex}
+\input{sec_results.tex}
+\input{sec_ablation.tex}
+\input{sec_memory.tex}
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && cat pyproject.toml && which python python3 pdflatex bibtex pdftoppm && python3 -c "import matplotlib; print(matplotlib.__version__)"
+[project]
+name = "minirocket-incremental-learning"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "aeon>=1.6",
+    "lightgbm>=4.7.0",
+    "numpy>=2.4.6",
+    "pandas>=2.0,<3.1",
+    "pytest>=9.2.0",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+    "xgboost>=3.2.0",
+]
+
+[project.optional-dependencies]
+baseline = [
+    "ipython>=9.19.1",
+    "matplotlib>=3.11.2",
+    "numba>=0.68.1",
+    "psutil>=7.2.2",
+    "pytz>=2026.6",
+    "seaborn>=0.13.2",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "tsai>=0.2.17,<0.3",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv]
+# aeon 1.6 caps numba<0.64; the baseline extra pins numba>=0.68.1 for TSCIL soft-DTW.
+# numba is backward compatible, so override the cap instead of downgrading.
+override-dependencies = ["numba>=0.68.1"]
+/usr/bin/python3
+/usr/bin/pdflatex
+/usr/bin/bibtex
+/usr/bin/pdftoppm
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n '1,40p' scripts/make_fig_memory_curve.py
+"""Regenerate ``paper/fig_memory_curve.png``: final accuracy $A_T$ vs retained state.
+
+Read-only over the raw run records:
+
+* accuracy per dataset = mean of ``rules.R3.final_acc`` over class orders 0-4, seed 0;
+* retained state = **max** over the five datasets of ``rules.R3.retained_mib``
+  (branch R + branch G; the data-free lift weights are excluded), i.e. the
+  worst-case dataset, which is the MiB column of ``paper/tab_curve.tex``.
+
+M = 18500 is the main configuration and is highlighted.  The plotted numbers
+are exactly those of ``paper/tab_curve.tex`` (seed 0, five class orders); this
+script only redraws the figure and changes no data.
+
+Usage::
+
+    uv run python scripts/make_fig_memory_curve.py            # writes the paper PNG
+    uv run python scripts/make_fig_memory_curve.py --check    # print the numbers only
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+import sys
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.ticker import FixedLocator, NullFormatter
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import reference_numbers as ref  # noqa: E402
+
+DATASETS = ref.DATASETS
+DATASET_LABEL = {
+    "har": "HAR",
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls -d .venv 2>/dev/null; uv run --extra baseline python -c "import matplotlib, numpy; print(matplotlib.__version__, numpy.__version__)" 2>&1 | tail -3
+.venv
+3.11.2 2.4.6
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && sed -n '60,200p' paper/main.tex
+\input{sec_memory.tex}
+\input{sec_limitations.tex}
+
+\section*{Impact Statement}
+
+This paper presents work whose goal is to advance the field of Machine Learning. There are many potential societal consequences of our work, none which we feel must be specifically highlighted here.
+
+\section*{AI Disclosure Statement}
+
+AI assistants were used to help implement and run the experiments and to draft and edit the text. The authors designed the study, checked the results against run records, and are responsible for all content.
+
+\bibliographystyle{icml2027}
+\bibliography{refs}
+
+\appendix
+\section{Supplementary tables}
+\label{app:tables}
+
+\begin{table}[h]
+\centering
+\caption{Incremental metrics for the main configuration (mean $\pm$ SD over 25 runs).}
+\label{tab:incr}
+\small
+\input{tab_incr.tex}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Fusion-weight sensitivity at $M=40{,}000$. Mean $A_T$ over 25 runs; the bold row is the setting used.}
+\label{tab:wsens}
+\small
+\resizebox{\columnwidth}{!}{\input{tab_wsens.tex}}
+\end{table}
+
+\begin{table*}[h]
+\centering
+\caption{Retained state of \method{} and the baselines.}
+\label{tab:memory}
+\small
+\input{tab_memory.tex}
+\end{table*}
+
+\begin{table}[h]
+\centering
+\caption{Accuracy versus retained memory (data of Figure~\ref{fig:curve}): final accuracy $A_T$ (\%), seed 0, 5 class orders. Mean is the five-dataset mean.}
+\label{tab:curve}
+\scriptsize
+\resizebox{\columnwidth}{!}{\input{tab_curve.tex}}
+\end{table}
+
+\end{document}
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && ls -la paper/fig_overview.png && file paper/fig_overview.png && grep -n "Impact Statement\|impact" paper/*.tex | head
+-rw-rw-r-- 1 hadar hadar 191735 Dec  9 13:39 paper/fig_overview.png
+paper/fig_overview.png: PNG image data, 1718 x 515, 16-bit/color RGBA, non-interlaced
+paper/main.tex:63:\section*{Impact Statement}
+> build · deepseek-v4.1-flash
+[0m$ [0mls -d /tmp/opencode/deps2027 /tmp/opencode/texmf 2>&1; ls /tmp/opencode/deps2027 2>/dev/null | head; kpsewhich --var-value TEXMFHOME 2>/dev/null
+/tmp/opencode/deps2027
+/tmp/opencode/texmf
+algorithmic.sty
+algorithmicx.sty
+algorithm.sty
+algpseudocode.sty
+caption3.sty
+caption.sty
+eso-pic
+eso-pic.sty
+eso-pic.zip
+float.sty
+/home/hadar/texmf
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/make_fig_overview.py
+Created file successfully: scripts/make_fig_overview.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run --extra baseline python scripts/make_fig_overview.py && ls -la paper/fig_overview.pdf paper/fig_overview.png && file paper/fig_overview.pdf paper/fig_overview.png
+wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/fig_overview.pdf
+wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/fig_overview.png
+-rw-rw-r-- 1 hadar hadar  38936 Dec  9 20:01 paper/fig_overview.pdf
+-rw-rw-r-- 1 hadar hadar 178526 Dec  9 20:01 paper/fig_overview.png
+paper/fig_overview.pdf: PDF document, version 1.4, 1 pages
+paper/fig_overview.png: PNG image data, 2100 x 780, 8-bit/color RGBA, non-interlaced
+> build · deepseek-v4.1-flash
+[0m→ [0mRead paper/fig_overview.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run --extra baseline python - <<'PY'
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+plt.rcParams.update({"font.family":"sans-serif","font.sans-serif":["DejaVu Sans"],"font.size":8,"mathtext.fontset":"dejavusans"})
+fig=plt.figure(figsize=(7,2.6),dpi=100)
+r=fig.canvas.get_renderer()
+tests=[
+ "whitened channels", "[$x_w$, $|x|$, $\\mathrm{MA}_8(|x|)$]",
+ "MiniRocket MPV","(random kernels)","standardize + PCA-64","(task 0)",
+ "per-class GMM","$K=32$, fitted once","MiniRocket PPV+MPV","+ EMG + covariance",
+ "standardize","random ReLU lift","width $M$, from seed","recursive ridge",
+ "Gram $G$, $C$, GCV $\\lambda$","z-score fusion","$w\\,z(s_G)+(1-w)\\,z(s_R)$",
+ "class prediction","x","(time series)","retained: GMM parameters","retained: packed Gram, $C$, counts"]
+for s in tests:
+    t=fig.text(0.1,0.5,s,fontsize=8)
+    bb=t.get_window_extent(renderer=r)
+    print(f"{bb.width/100:5.2f} in  {bb.height/100:4.2f}  {s!r}")
+    t.remove()
+PY
+1.05 in  0.12  'whitened channels'
+ 0.96 in  0.12  '[$x_w$, $|x|$, $\\mathrm{MA}_8(|x|)$]'
+ 0.87 in  0.12  'MiniRocket MPV'
+ 0.96 in  0.12  '(random kernels)'
+ 1.24 in  0.12  'standardize + PCA-64'
+ 0.42 in  0.12  '(task 0)'
+ 0.81 in  0.12  'per-class GMM'
+ 1.03 in  0.12  '$K=32$, fitted once'
+ 1.18 in  0.12  'MiniRocket PPV+MPV'
+ 1.17 in  0.11  '+ EMG + covariance'
+ 0.66 in  0.12  'standardize'
+ 0.94 in  0.12  'random ReLU lift'
+ 1.07 in  0.12  'width $M$, from seed'
+ 0.86 in  0.12  'recursive ridge'
+ 0.99 in  0.12  'Gram $G$, $C$, GCV $\\lambda$'
+ 0.79 in  0.12  'z-score fusion'
+ 1.18 in  0.12  '$w\\,z(s_G)+(1-w)\\,z(s_R)$'
+ 0.88 in  0.12  'class prediction'
+ 0.07 in  0.11  'x'
+ 0.71 in  0.12  '(time series)'
+ 1.52 in  0.12  'retained: GMM parameters'
+ 1.88 in  0.12  'retained: packed Gram, $C$, counts'
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/make_fig_overview.py
+Wrote file successfully: scripts/make_fig_overview.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run --extra baseline python scripts/make_fig_overview.py
+wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/fig_overview.pdf
+wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/fig_overview.png
+> build · deepseek-v4.1-flash
+[0m→ [0mRead paper/fig_overview.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/make_fig_overview.py
+Index: scripts/make_fig_overview.py
+===================================================================
+--- scripts/make_fig_overview.py
++++ scripts/make_fig_overview.py
+@@ -101,13 +101,13 @@
+ 
+ 
+ # ------------------------------------------------------------------- geometry
+ IX, IW = 0.05, 0.75
+-C1X, C1W = 0.88, 1.30
+-C2X, C2W = 2.24, 1.08
+-C3X, C3W = 3.38, 0.94
+-C4X, C4W = 4.38, 1.16
+-FX, FW = 5.70, 1.25
++C1X, C1W = 0.86, 1.28
++C2X, C2W = 2.20, 1.06
++C3X, C3W = 3.32, 1.06
++C4X, C4W = 4.44, 1.14
++FX, FW = 5.74, 1.21
+ BOX_H = 0.60
+ GY, RY = 1.62, 0.62
+ GCY, RCY = GY + BOX_H / 2, RY + BOX_H / 2
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/make_fig_overview.py
+Index: scripts/make_fig_overview.py
+===================================================================
+--- scripts/make_fig_overview.py
++++ scripts/make_fig_overview.py
+@@ -142,9 +142,9 @@
+ )
+ box(C2X, RY, C2W, BOX_H, "standardize\n(task 0)", RED_EDGE, RED_FILL)
+ box(
+     C3X, RY, C3W, BOX_H,
+-    "random ReLU lift\nwidth $M$, from seed",
++    "random ReLU lift\nwidth $M$,\nfrom seed",
+     RED_EDGE, RED_FILL,
+ )
+ box(
+     C4X, RY, C4W, BOX_H,
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && uv run --extra baseline python scripts/make_fig_overview.py
+wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/fig_overview.pdf
+wrote /mnt5/home/hadar/projects/minirocket-incremental-learning/paper/fig_overview.png
+> build · deepseek-v4.1-flash
+[0m→ [0mRead paper/fig_overview.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && pdffonts fig_overview.pdf
+name                                 type              encoding         emb sub uni object ID
+------------------------------------ ----------------- ---------------- --- --- --- ---------
+BYJCCO+DejaVuSans-Bold               CID TrueType      Identity-H       yes yes yes     15  0
+HINWSS+DejaVuSans-Oblique            CID TrueType      Identity-H       yes yes yes     22  0
+ERMJKK+DejaVuSans                    CID TrueType      Identity-H       yes yes yes     29  0
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && pdflatex -interaction=nonstopmode -halt-on-error main.tex > /tmp/opencode/build1.log 2>&1; echo "pdflatex1=$?"; bibtex main > /tmp/opencode/bibtex.log 2>&1; echo "bibtex=$?"; pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/build2.log 2>&1; echo "pdflatex2=$?"; pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/build3.log 2>&1; echo "pdflatex3=$?"; pdflatex -interaction=nonstopmode main.tex > /tmp/opencode/build4.log 2>&1; echo "pdflatex4=$?"
+pdflatex1=0
+bibtex=0
+pdflatex2=0
+pdflatex3=0
+pdflatex4=0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && grep -nE "Warning|undefined|Overfull|Underfull|Error" main.log | grep -vE "Font Warning|microtype" | head -40; echo "---"; grep -c "Overfull" main.log; grep -c "undefined" main.log; echo "--- pages ---"; grep -n "Impact Statement" main.log; pdfinfo main.pdf | grep -E "Pages|Page size"
+259:LaTeX Warning: You have requested package `xcolor',
+541:Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+568:Package hyperref Warning: Ignoring empty anchor on input line 39.
+588:Underfull \hbox (badness 1565) in paragraph at lines 5--11
+600:Underfull \vbox (badness 10000) has occurred while \output is active []
+614:Underfull \vbox (badness 3861) has occurred while \output is active []
+617:Underfull \hbox (badness 5133) in paragraph at lines 42--44
+630:Underfull \vbox (badness 2556) has occurred while \output is active []
+633:Underfull \hbox (badness 5345) in paragraph at lines 7--10
+638:Underfull \vbox (badness 1406) has occurred while \output is active []
+647:Underfull \vbox (badness 10000) has occurred while \output is active []
+651:Underfull \vbox (badness 10000) has occurred while \output is active []
+657:LaTeX Warning: `h' float specifier changed to `ht'.
+661:LaTeX Warning: `h' float specifier changed to `ht'.
+---
+0
+0
+--- pages ---
+Pages:           10
+Page size:       612 x 792 pts (letter)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && for p in $(seq 1 10); do if pdftotext -f $p -l $p main.pdf - 2>/dev/null | grep -q "Impact Statement"; then echo "Impact Statement on page $p"; fi; done; grep -nE "LaTeX Warning: (Reference|Citation)" main.log | head
+Impact Statement on page 7
+[0m$ [0mmkdir -p /tmp/claude-1040/-mnt5-home-hadar-projects-minirocket-incremental-learning/bf482403-8364-4c7f-86a4-ab0d32a98530/scratchpad/pages && cd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && pdftoppm -r 110 -png -f 1 -l 9 main.pdf /tmp/claude-1040/-mnt5-home-hadar-projects-minirocket-incremental-learning/bf482403-8364-4c7f-86a4-ab0d32a98530/scratchpad/pages/page && ls -la /tmp/claude-1040/-mnt5-home-hadar-projects-minirocket-incremental-learning/bf482403-8364-4c7f-86a4-ab0d32a98530/scratchpad/pages/
+total 3188
+drwxrwxr-x 2 hadar hadar   4096 Dec  9 20:04 .
+drwx------ 4 hadar hadar   4096 Dec  9 20:04 ..
+-rw-rw-r-- 1 hadar hadar 332960 Dec  9 20:04 page-01.png
+-rw-rw-r-- 1 hadar hadar 397597 Dec  9 20:04 page-02.png
+-rw-rw-r-- 1 hadar hadar 412447 Dec  9 20:04 page-03.png
+-rw-rw-r-- 1 hadar hadar 394519 Dec  9 20:04 page-04.png
+-rw-rw-r-- 1 hadar hadar 432123 Dec  9 20:04 page-05.png
+-rw-rw-r-- 1 hadar hadar 324763 Dec  9 20:04 page-06.png
+-rw-rw-r-- 1 hadar hadar 336021 Dec  9 20:04 page-07.png
+-rw-rw-r-- 1 hadar hadar 267833 Dec  9 20:04 page-08.png
+-rw-rw-r-- 1 hadar hadar 332170 Dec  9 20:04 page-09.png
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && git status --short | head -20 && grep -n "fig_overview" paper/main.log | head -5 && grep -nE "Rerun|undefined references|There were undefined" paper/main.log | head
+M paper/fig_overview.png
+ M paper/main.pdf
+ M paper/main.tex
+ M paper/sec_intro.tex
+ M paper/sec_method.tex
+ M paper/sec_setup.tex
+?? experiments/agent_logs/fig1.log
+?? experiments/agent_logs/fig1_prompt.md
+?? paper/fig_overview.pdf
+?? scripts/make_fig_overview.py
+594:<fig_overview.png, id=68, 505.89pt x 187.902pt>
+595:File: fig_overview.png Graphic file (type png)
+596:<use fig_overview.png>
+597:Package pdftex.def Info: fig_overview.png  used on input line 13.
+602: [2 <./fig_overview.png>] [3]) (./sec_setup.tex
+224:Package: rerunfilecheck 2019/12/05 v1.9 Rerun checks for auxiliary files (HO)
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/claude-1040/-mnt5-home-hadar-projects-minirocket-incremental-learning/bf482403-8364-4c7f-86a4-ab0d32a98530/scratchpad/pages/page-02.png 
+> build · deepseek-v4.1-flash
+**Report**
+
+- Script: `scripts/make_fig_overview.py` (matplotlib only; TrueType/Type 42 fonts confirmed embedded via `pdffonts`).
+- Wrote: `paper/fig_overview.pdf` (vector), `paper/fig_overview.png` (300 dpi, 2100×780), `paper/main.pdf`; pages `page-01.png` … `page-09.png` in the scratchpad `pages/` dir (110 dpi).
+- Layout: 7.0×2.6 in, 8–8.5 pt sans-serif, blue G row, salmon R row, orange fusion, rounded boxes, mathtext symbols; visually checked with no text overflow.
+- Build: `pdflatex` + `bibtex` + 3×`pdflatex` with the given `TEXINPUTS`/`TEXMFHOME`; all exits 0.
+- Errors: none. Undefined refs/citations: none. Overfull boxes: 0. Underfull warnings only (cosmetic, 8).
+- Impact Statement: page 7 of `main.pdf` (10 pages).
+- Note: `paper/sec_method.tex` **still uses `fig_overview.png`** (line 13); I did not edit any `.tex`. Page 2 already shows the new PNG (via `\includegraphics`), but switching to `fig_overview.pdf` is still needed for the vector version.
+- No changes to `results/`; only the script, the two figure files (and the rebuild artifacts `main.pdf`/aux/log) changed.
