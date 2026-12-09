@@ -10,10 +10,7 @@ No parameter is updated by gradient descent.
 
 \begin{figure}[t]
 \centering
-\fbox{\parbox{0.92\linewidth}{\centering\small
-\textbf{[Overview diagram stub]} $x \to$ (G) whitened channels $\to$ MiniRocket MPV $\to$ std+PCA-64 $\to$ per-class GMM $\to s_G$;
-\ $x \to$ (R) MiniRocket PPV+MPV + EMG + covariance $\to$ std $\to$ ReLU lift $\to$ recursive ridge $\to s_R$;
-\ $f=w\,\zs(s_G)+(1-w)\,\zs(s_R)$.}}
+\includegraphics[width=\linewidth]{fig_overview.png}
 \caption{Overview of \method{}. Both branches are closed-form and exemplar-free.}
 \label{fig:overview}
 \end{figure}
