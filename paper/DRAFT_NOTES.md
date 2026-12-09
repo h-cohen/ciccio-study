@@ -40,3 +40,4 @@ Obsolete, not \input: tab_n4.tex, tab_drift.tex.
 | Protocol (orders, splits, tasks 3/4/9/9/8) | sec_setup | PREREG_N4.md; ATTEMPTS.md |
 | Dataset table | sec_setup | old skeleton sec_setup.tex (unchanged) |
 | ~37 GB RAM per GrabMyo run | limitations | CLAUDE.md compute note |
+- ng2001discriminative: written from memory (NIPS 14, pp 841-848); verify before submission.

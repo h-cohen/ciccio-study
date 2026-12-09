@@ -1,0 +1,664 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by exploring the paper directory structure and the build environment.
+[0m$ [0mls -la paper/ && echo "---" && ls /tmp/opencode/deps2027/ 2>/dev/null | head -30 && echo "---TEXMF" && ls /tmp/opencode/texmf 2>/dev/null
+total 1336
+drwxrwxr-x  2 hadar hadar   4096 Dec  9 19:50 .
+drwxrwxr-x 19 hadar hadar   4096 Dec  9 15:01 ..
+-rw-rw-r--  1 hadar hadar   4190 Dec  9 19:48 DRAFT_NOTES.md
+-rw-rw-r--  1 hadar hadar   7784 Dec  1 16:52 FACTS.md
+-rw-rw-r--  1 hadar hadar  31715 Dec  9 19:15 fancyhdr.sty
+-rw-rw-r--  1 hadar hadar 150363 Dec  9 17:26 fig_memory_curve.png
+-rw-rw-r--  1 hadar hadar 191735 Dec  9 13:39 fig_overview.png
+-rw-rw-r--  1 hadar hadar 174945 Dec  9 13:39 fig_wsens.png
+-rw-rw-r--  1 hadar hadar  27147 Dec  9 19:15 icml2027.bst
+-rw-rw-r--  1 hadar hadar  27344 Dec  9 19:15 icml2027.sty
+-rw-rw-r--  1 hadar hadar   6282 Dec  9 19:49 main.aux
+-rw-rw-r--  1 hadar hadar   6631 Dec  9 19:48 main.bbl
+-rw-rw-r--  1 hadar hadar    910 Dec  9 19:48 main.blg
+-rw-rw-r--  1 hadar hadar  26075 Dec  9 19:49 main.log
+-rw-rw-r--  1 hadar hadar      0 Dec  9 19:49 main.out
+-rw-rw-r--  1 hadar hadar 580941 Dec  9 19:49 main.pdf
+-rw-rw-r--  1 hadar hadar   4231 Dec  9 19:50 main.tex
+-rw-rw-r--  1 hadar hadar     16 Dec  9 19:27 missfont.log
+-rw-rw-r--  1 hadar hadar   7702 Dec  9 19:48 refs.bib
+-rw-rw-r--  1 hadar hadar   3096 Dec  9 19:50 sec_ablation.tex
+-rw-rw-r--  1 hadar hadar   3462 Dec  9 19:48 sec_intro.tex
+-rw-rw-r--  1 hadar hadar   1570 Dec  9 19:48 sec_limitations.tex
+-rw-rw-r--  1 hadar hadar   3144 Dec  9 19:50 sec_memory.tex
+-rw-rw-r--  1 hadar hadar  12088 Dec  9 19:48 sec_method.tex
+-rw-rw-r--  1 hadar hadar   3191 Dec  9 17:26 sec_related.tex
+-rw-rw-r--  1 hadar hadar   2018 Dec  9 19:50 sec_results.tex
+-rw-rw-r--  1 hadar hadar   3506 Dec  9 19:48 sec_setup.tex
+-rw-rw-r--  1 hadar hadar   1036 Dec  9 19:48 tab_ablation.tex
+-rw-rw-r--  1 hadar hadar    500 Dec  1 16:47 tab_branch.tex
+-rw-rw-r--  1 hadar hadar    539 Dec  9 09:04 tab_curve.tex
+-rw-rw-r--  1 hadar hadar    435 Nov 26 04:04 tab_drift.tex
+-rw-rw-r--  1 hadar hadar    476 Dec  9 08:49 tab_incr.tex
+-rw-rw-r--  1 hadar hadar    694 Dec  9 08:49 tab_main.tex
+-rw-rw-r--  1 hadar hadar    458 Dec  6 22:11 tab_matched.tex
+-rw-rw-r--  1 hadar hadar    641 Dec  9 08:49 tab_memory.tex
+-rw-rw-r--  1 hadar hadar   1312 Nov 30 02:49 tab_n4.tex
+-rw-rw-r--  1 hadar hadar   1444 Dec  1 16:47 tab_wsens.tex
+---
+algorithmic.sty
+algorithmicx.sty
+algorithm.sty
+algpseudocode.sty
+caption3.sty
+caption.sty
+eso-pic
+eso-pic.sty
+eso-pic.zip
+float.sty
+forloop
+forloop.sty
+forloop.zip
+infwarerr.sty
+pdftexcmds.sty
+showframe.sty
+xcolor.sty
+---TEXMF
+dvips
+fonts
+tex
+tlpkg
+[0m$ [0mls paper/*.tex paper/*.bib paper/*.sty 2>/dev/null; echo "---"; wc -l paper/main.tex 2>/dev/null
+paper/fancyhdr.sty
+paper/icml2027.sty
+paper/main.tex
+paper/refs.bib
+paper/sec_ablation.tex
+paper/sec_intro.tex
+paper/sec_limitations.tex
+paper/sec_memory.tex
+paper/sec_method.tex
+paper/sec_related.tex
+paper/sec_results.tex
+paper/sec_setup.tex
+paper/tab_ablation.tex
+paper/tab_branch.tex
+paper/tab_curve.tex
+paper/tab_drift.tex
+paper/tab_incr.tex
+paper/tab_main.tex
+paper/tab_matched.tex
+paper/tab_memory.tex
+paper/tab_n4.tex
+paper/tab_wsens.tex
+---
+110 paper/main.tex
+> build · deepseek-v4.1-flash
+[0m→ [0mRead paper/main.tex 
+[0m→ [0mRead paper/DRAFT_NOTES.md 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -n "preprint\|correspondingauthor\|icmlcorrespondingauthor\|printAffiliationsAndNotice\|Notice" icml2027.sty | head -60
+9:% - Added preprint version
+13:%      (2) At end of document, emits a package warning if \printAffiliationsAndNotice{...} was never called.
+14:%   2. \printAffiliationsAndNotice now sets the flag when called: Begins with \global\icml@noticeprintedtrue.
+131:  \renewcommand{\Notice@String}{\ICML@appearing}
+136:\DeclareOption{preprint}{%%
+137:  \renewcommand{\Notice@String}{\ICML@preprint}%%
+138:  \gdef\ispreprint{1}%%
+141:% Distinct preprint footer text
+142:\newcommand{\ICML@preprint}{%
+150:% Helper flag: show real authors for accepted or preprint
+169:\newcommand{\Notice@String}{Preliminary work.  Under review by the
+177:\ifdefined\ispreprint \icmlshowauthorstrue \fi
+179:\ifdefined\isaccepted\else\ifdefined\ispreprint\else\ifdefined\hypersetup
+205:%\typeout{>> Notice string='\Notice@String'}
+327:\put(0,0){\parbox[b]{19.75pc}{\small \Notice@String}}
+490:\newcommand{\icmlcorrespondingauthor}[2]{%
+492:    \ifdefined\icmlcorrespondingauthor@text
+493:      \g@addto@macro\icmlcorrespondingauthor@text{, #1 \textless{}#2\textgreater{}}
+495:      \gdef\icmlcorrespondingauthor@text{#1 \textless{}#2\textgreater{}}
+498:    \gdef\icmlcorrespondingauthor@text{Anonymous Author \textless{}anon.email@domain.com\textgreater{}}
+511:      You did not call \string\printAffiliationsAndNotice{}. If you have no notice,%
+512:      call \string\printAffiliationsAndNotice\string{} (empty braces).%
+519:\newcommand{\printAffiliationsAndNotice}[1]{\global\icml@noticeprintedtrue%
+529:      \ifdefined\icmlcorrespondingauthor@text
+530:         { }Correspondence to: \icmlcorrespondingauthor@text.
+532:        {\bf AUTHORERR: Missing \textbackslash{}icmlcorrespondingauthor.}
+536:      \Notice@String
+[0m$ [0mcd paper && grep -rn "ng2001discriminative\|sec:why" *.tex *.bib; echo "--- refs/cites"; grep -o "\\\\ref{[^}]*}\|\\\\eqref{[^}]*}\|\\\\cite{[^}]*}\|\\\\citep{[^}]*}\|\\\\citet{[^}]*}" *.tex | sort | uniq
+sec_intro.tex:20:a generative Gaussian-mixture head that captures within-class multimodality, and a discriminative recursive ridge head on an arc-cosine random lift that learns the decision boundary (Section~\ref{sec:why}).
+sec_method.tex:103:\label{sec:why}
+sec_method.tex:123:once samples are plentiful \citep{ng2001discriminative}.
+refs.bib:169:@inproceedings{ng2001discriminative,
+--- refs/cites
+main.tex:\ref{fig:curve}
+sec_ablation.tex:\ref{fig:wsens}
+sec_ablation.tex:\ref{tab:ablation}
+sec_ablation.tex:\ref{tab:wsens}
+sec_intro.tex:\citep{dempster2020rocket,dempster2021minirocket}
+sec_intro.tex:\citep{li2024tsacl}
+sec_intro.tex:\citep{mao2026trace}
+sec_intro.tex:\citep{qiao2024tscil}
+sec_intro.tex:\ref{sec:ablation}
+sec_intro.tex:\ref{sec:memory}
+sec_intro.tex:\ref{sec:method}
+sec_intro.tex:\ref{sec:results}
+sec_intro.tex:\ref{sec:why}
+sec_limitations.tex:\ref{sec:memscale}
+sec_memory.tex:\citep{mao2026trace}
+sec_memory.tex:\ref{fig:curve}
+sec_memory.tex:\ref{sec:branchR}
+sec_memory.tex:\ref{tab:curve}
+sec_memory.tex:\ref{tab:matched}
+sec_memory.tex:\ref{tab:memory}
+sec_method.tex:\citep{craven1979smoothing}
+sec_method.tex:\citep{dempster2021minirocket}
+sec_method.tex:\citep{mcdonnell2023ranpac,li2024tsacl}
+sec_method.tex:\citep{ng2001discriminative}
+sec_method.tex:\citep{zhuang2022acil}
+sec_method.tex:\ref{fig:overview}
+sec_method.tex:\ref{sec:ablation}
+sec_method.tex:\ref{sec:branchR}
+sec_method.tex:\ref{sec:related}
+sec_method.tex:\ref{tab:branch}
+sec_related.tex:\citep{benkish2026lsl}
+sec_related.tex:\citep{cho2009kernel}
+sec_related.tex:\citep{craven1979smoothing}
+sec_related.tex:\citep{dempster2020rocket}
+sec_related.tex:\citep{dempster2021minirocket}
+sec_related.tex:\citep{li2024tsacl}
+sec_related.tex:\citep{liu2026hada}
+sec_related.tex:\citep{mao2026trace}
+sec_related.tex:\citep{mcdonnell2023ranpac}
+sec_related.tex:\citep{momeni2025klda}
+sec_related.tex:\citep{peng2025loranpac}
+sec_related.tex:\citep{tan2022multirocket}
+sec_related.tex:\citep{zhuang2022acil,zhuang2024gacl}
+sec_related.tex:\citet{qiao2024tscil}
+sec_results.tex:\ref{tab:branch}
+sec_results.tex:\ref{tab:incr}
+sec_results.tex:\ref{tab:main}
+sec_setup.tex:\citep{li2024tsacl}
+sec_setup.tex:\citep{mao2026trace}
+sec_setup.tex:\citep{qiao2024tscil}
+sec_setup.tex:\ref{tab:data}
+tab_memory.tex:\citep{mao2026trace}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -rn "tab:data\|fig:overview\|fig:wsens\|fig:curve\|tab:branch\|tab:matched\|tab:main\|tab:memory" *.tex | grep label
+main.tex:97:\label{tab:memory}
+sec_ablation.tex:37:\label{fig:wsens}
+sec_memory.tex:22:\label{fig:curve}
+sec_memory.tex:35:\label{tab:matched}
+sec_method.tex:15:\label{fig:overview}
+sec_results.tex:13:\label{tab:main}
+sec_results.tex:30:\label{tab:branch}
+sec_setup.tex:15:\label{tab:data}
+[0m$ [0mcd paper && grep -n "benkish2026lsl" refs.bib; echo "---sty preprint section"; sed -n 140,185p icml2027.sty; sed -n 480,545p icml2027.sty
+160:@misc{benkish2026lsl,
+---sty preprint section
+
+% Distinct preprint footer text
+\newcommand{\ICML@preprint}{%
+  \textit{Preprint. \today.}%
+}
+
+\DeclareOption{nohyperref}{%
+  \gdef\nohyperref{1}
+}
+
+% Helper flag: show real authors for accepted or preprint
+\newif\ificmlshowauthors
+\icmlshowauthorsfalse
+
+%%%%%%%%%%%%%%%%%%%%
+% This string is printed at the bottom of the page for the
+% final/accepted version of the ``appearing in'' note.  Modify it to
+% change that text.
+%%%%%%%%%%%%%%%%%%%%
+\newcommand{\ICML@appearing}{\textit{Proceedings of the
+$\mathit{43}^{rd}$ International Conference on Machine Learning},
+Seoul, South Korea. PMLR 306, 2027.
+Copyright 2027 by the author(s).}
+
+%%%%%%%%%%%%%%%%%%%%
+% This string is printed at the bottom of the page for the draft/under
+% review version of the ``appearing in'' note.  Modify it to change
+% that text.
+%%%%%%%%%%%%%%%%%%%%
+\newcommand{\Notice@String}{Preliminary work.  Under review by the
+International Conference on Machine Learning (ICML)\@.  Do not distribute.}
+
+% Cause the declared options to actually be parsed and activated
+\ProcessOptions\relax
+
+% After options are processed, decide if authors should be visible
+\ifdefined\isaccepted \icmlshowauthorstrue \fi
+\ifdefined\ispreprint \icmlshowauthorstrue \fi
+
+\ifdefined\isaccepted\else\ifdefined\ispreprint\else\ifdefined\hypersetup
+  \hypersetup{pdfauthor={Anonymous Authors}}
+\fi\fi\fi
+
+\ifdefined\nohyperref\else\ifdefined\hypersetup
+  \definecolor{mydarkblue}{rgb}{0,0.08,0.45}
+  \hypersetup{ %
+      \typeout{all of \string\icmlauthor\space commands}%
+      \typeout{*******************************************************}%
+      \typeout{}%
+      \typeout{}%
+    \fi
+  \else
+    \expandafter\gdef\csname @affilname1\endcsname{Anonymous Institution, Anonymous City, Anonymous Region, Anonymous Country}
+  \fi
+}
+
+\newcommand{\icmlcorrespondingauthor}[2]{%
+  \ificmlshowauthors
+    \ifdefined\icmlcorrespondingauthor@text
+      \g@addto@macro\icmlcorrespondingauthor@text{, #1 \textless{}#2\textgreater{}}
+    \else
+      \gdef\icmlcorrespondingauthor@text{#1 \textless{}#2\textgreater{}}
+    \fi
+  \else
+    \gdef\icmlcorrespondingauthor@text{Anonymous Author \textless{}anon.email@domain.com\textgreater{}}
+  \fi
+}
+
+\newcommand{\icmlEqualContribution}{\textsuperscript{*}Equal contribution }
+
+
+% --- ICML 2027: ensure authors do not omit the affiliations/notice footnote ---
+\newif\ificml@noticeprinted
+\icml@noticeprintedfalse
+\AtEndDocument{%
+  \ificml@noticeprinted\relax\else
+    \PackageWarningNoLine{icml2027}{%
+      You did not call \string\printAffiliationsAndNotice{}. If you have no notice,%
+      call \string\printAffiliationsAndNotice\string{} (empty braces).%
+    }%
+  \fi
+}
+
+
+\newcounter{@affilnum}
+\newcommand{\printAffiliationsAndNotice}[1]{\global\icml@noticeprintedtrue%
+  \stepcounter{@affiliationcounter}%
+  {\let\thefootnote\relax\footnotetext{\hspace*{-\footnotesep}\ificmlshowauthors #1\fi%
+      \forloop{@affilnum}{1}{\value{@affilnum} < \value{@affiliationcounter}}{
+        \textsuperscript{\arabic{@affilnum}}\ifcsname @affilname\the@affilnum\endcsname%
+          \csname @affilname\the@affilnum\endcsname%
+        \else
+          {\bf AUTHORERR: Missing \textbackslash{}icmlaffiliation.}
+        \fi
+      }.%
+      \ifdefined\icmlcorrespondingauthor@text
+         { }Correspondence to: \icmlcorrespondingauthor@text.
+      \else
+        {\bf AUTHORERR: Missing \textbackslash{}icmlcorrespondingauthor.}
+      \fi
+
+      \ \\
+      \Notice@String
+    }
+  }
+}
+
+\long\def\icmladdress#1{%
+  {\bf The \textbackslash{}icmladdress command is no longer used.  See the example\_paper PDF .tex for usage of \textbackslash{}icmlauther and \textbackslash{}icmlaffiliation.}
+}
+
+%% keywords as first class citizens
+> build · deepseek-v4.1-flash
+Now let me build the document with the known-good environment.
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && pdflatex -interaction=nonstopmode -halt-on-error main.tex >/tmp/opencode/build1.log 2>&1; echo "pass1=$?"; tail -25 /tmp/opencode/build1.log
+pass1=0
+pdfTeX warning (dest): name{table.caption.9} has been referenced but does not e
+xist, replaced by a fixed one
+
+pdfTeX warning (dest): name{table.caption.6} has been referenced but does not e
+xist, replaced by a fixed one
+
+{/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc}</usr/share/texlive/
+texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-
+dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/f
+onts/type1/public/amsfonts/cm/cmmi5.pfb></usr/share/texlive/texmf-dist/fonts/ty
+pe1/public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/pub
+lic/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/ams
+fonts/cm/cmmi9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/c
+m/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.
+pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></us
+r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/shar
+e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb></usr/share/texli
+ve/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texm
+f-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/share/texlive/texmf-dist/
+fonts/type1/public/amsfonts/symbols/msbm10.pfb></tmp/opencode/texmf/fonts/type1
+/urw/courier/ucrr8a.pfb></tmp/opencode/texmf/fonts/type1/urw/times/utmb8a.pfb><
+/tmp/opencode/texmf/fonts/type1/urw/times/utmr8a.pfb></tmp/opencode/texmf/fonts
+/type1/urw/times/utmri8a.pfb>
+Output written on main.pdf (10 pages, 577860 bytes).
+Transcript written on main.log.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && bibtex main >/tmp/opencode/bib.log 2>&1; echo "bibtex=$?"; cat /tmp/opencode/bib.log
+bibtex=0
+This is BibTeX, Version 0.99d (TeX Live 2022/dev/Debian)
+The top-level auxiliary file: main.aux
+The style file: icml2027.bst
+Database file #1: refs.bib
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && for i in 2 3 4; do pdflatex -interaction=nonstopmode main.tex >/tmp/opencode/build$i.log 2>&1; echo "pass$i=$?"; done; grep -c "Output written" /tmp/opencode/build4.log; tail -3 /tmp/opencode/build4.log
+pass2=0
+pass3=0
+pass4=0
+1
+b>
+Output written on main.pdf (10 pages, 577786 bytes).
+Transcript written on main.log.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -n "Warning\|Error\|^!" main.log | grep -v "Font Warning\|pdfTeX warning (ext4)\|Package hyperref Warning: Token not allowed" | head -60
+259:LaTeX Warning: You have requested package `xcolor',
+568:Package hyperref Warning: Ignoring empty anchor on input line 39.
+650:LaTeX Warning: `h' float specifier changed to `ht'.
+654:LaTeX Warning: `h' float specifier changed to `ht'.
+658:LaTeX Warning: `h' float specifier changed to `ht'.
+662:LaTeX Warning: `h' float specifier changed to `ht'.
+[0m$ [0mcd paper && grep -n "Overfull\|Underfull" main.log | head -40; echo "=== overfull count"; grep -c "Overfull" main.log
+588:Underfull \hbox (badness 1565) in paragraph at lines 5--11
+611:Underfull \vbox (badness 3861) has occurred while \output is active []
+614:Underfull \hbox (badness 5133) in paragraph at lines 42--44
+627:Underfull \hbox (badness 5345) in paragraph at lines 7--10
+632:Underfull \vbox (badness 1009) has occurred while \output is active []
+641:Underfull \vbox (badness 10000) has occurred while \output is active []
+645:Underfull \vbox (badness 5260) has occurred while \output is active []
+=== overfull count
+0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -in "undefined\|multiply defined\|did not call\|AUTHORERR\|Rerun" main.log | head; echo "=== dest warnings in final pass:"; grep -c "name{" /tmp/opencode/build4.log; echo "=== warnings summary final"; grep -n "LaTeX Warning" main.log
+223:(/usr/share/texlive/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
+224:Package: rerunfilecheck 2019/12/05 v1.9 Rerun checks for auxiliary files (HO)
+229:Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
+667:Package rerunfilecheck Info: File `main.out' has not changed.
+668:(rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
+=== dest warnings in final pass:
+0
+=== warnings summary final
+259:LaTeX Warning: You have requested package `xcolor',
+650:LaTeX Warning: `h' float specifier changed to `ht'.
+654:LaTeX Warning: `h' float specifier changed to `ht'.
+658:LaTeX Warning: `h' float specifier changed to `ht'.
+662:LaTeX Warning: `h' float specifier changed to `ht'.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && pdftotext -layout main.pdf /tmp/opencode/main.txt && python3 - <<'EOF'
+import re
+pages=open('/tmp/opencode/main.txt').read().split('\f')
+for i,p in enumerate(pages,1):
+    lines=[l.strip() for l in p.splitlines() if l.strip()]
+    for l in lines:
+        if re.match(r'^(Figure|Table)\s+\d+[:.]', l):
+            print(f"p{i}: {l[:90]}")
+print('---sections---')
+for i,p in enumerate(pages,1):
+    for l in p.splitlines():
+        s=l.strip()
+        if s in ('Impact Statement','References','AI Disclosure Statement') or s.startswith('References'):
+            print(f"p{i}: SECTION {s[:60]}")
+EOF
+p6: Table 1. TSCIL datasets. Train is the pool from which per-class 80/10/10 fit/early-stop/va
+p6: Table 2. Final accuracy AT (%) over 25 runs per dataset (5 orders × 5 seeds). 95 % CI: t-d
+p6: Table 3. Branch-only versus fused final accuracy AT (%) at M =
+p7: Table 4. Ablations at M = 40,000. Fused AT (%), mean over 25 runs, w = 0.75.
+p8: Figure 3. Final accuracy AT versus retained state for lift widths M from 2,500 to 20,000 (
+p8: Table 5. Memory-matched comparison, M = 15,000 (441 MiB), 125 runs. TS-ACL retains 525.68 
+p10: Table 8. Retained state of TRIM and the baselines.
+p10: Table 9. Accuracy versus retained memory (data of Figure 3): final
+---sections---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && python3 - <<'EOF'
+import re
+pages=open('/tmp/opencode/main.txt').read().split('\f')
+for i,p in enumerate(pages,1):
+    for kw in ('impact','references','AI Disclosure','Figure 1','Figure 2','Figure 3'):
+        for l in p.splitlines():
+            if kw.lower() in l.lower():
+                print(f"p{i} [{kw}]: {l.strip()[:100]}")
+EOF
+p2 [Figure 1]: pre-registration.                                                Figure 1. Overview of TRIM. Both br
+p2 [Figure 1]: are the random-kernel front end instead of a pretrained or            (Figure 1). Everything shared 
+p6 [Figure 2]: 5-dataset mean     84.45        90.77     93.40   88.85              Figure 2. Fusion-weight sensiti
+p6 [Figure 2]: Sensitivity to the fusion weight. Table 7 and Figure 2                   Branch R retains the Gram m
+p6 [Figure 3]: trices demands hundreds of megabytes of persistent memory,               Table 9 and Figure 3 give t
+p7 [impact]: ically fragile in some runs. This is why the main configura-       Impact Statement
+p7 [references]: Compute. GrabMyo is by far the slowest dataset (branch             References
+p7 [AI Disclosure]: Memory. The main configuration retains about 665 MiB,              AI Disclosure Statement
+p8 [Figure 3]: Figure 3. Final accuracy AT versus retained state for lift widths M from 2,500 to 20,000 (seed 0, 5 
+p10 [Figure 3]: Table 9. Accuracy versus retained memory (data of Figure 3): final
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && python3 - <<'EOF'
+import re
+pages=open('/tmp/opencode/main.txt').read().split('\f')
+for i,p in enumerate(pages,1):
+    t=re.sub(r'\s+',' ',p)
+    for m in re.finditer(r'(Figure|Table)\s+(\d+)\.', t):
+        print(f"p{i}: {m.group(0)} :: {t[m.start():m.start()+80]}")
+EOF
+p2: Figure 1. :: Figure 1. Overview of TRIM. Both branches are closed-form and exemplar-free. • A
+p6: Table 1. :: Table 1. TSCIL datasets. Train is the pool from which per-class 80/10/10 fit/ear
+p6: Table 2. :: Table 2. Final accuracy AT (%) over 25 runs per dataset (5 orders × 5 seeds). 95
+p6: Table 3. :: Table 3. Branch-only versus fused final accuracy AT (%) at M = 40,000, mean over
+p6: Figure 2. :: Figure 2. Fusion-weight sensitivity at M = 40,000 (25 runs per dataset; data in 
+p7: Table 4. :: Table 4. Ablations at M = 40,000. Fused AT (%), mean over 25 runs, w = 0.75. Var
+p8: Figure 3. :: Figure 3. Final accuracy AT versus retained state for lift widths M from 2,500 t
+p8: Table 5. :: Table 5. Memory-matched comparison, M = 15,000 (441 MiB), 125 runs. TS-ACL retai
+p9: Table 6. :: Table 6. Incremental metrics for the main configuration (mean ± els. In Proceedi
+p9: Table 7. :: Table 7. Fusion-weight sensitivity at M = 40,000. Mean AT over https://arxiv.org
+p10: Table 8. :: Table 8. Retained state of TRIM and the baselines. Method / component Retained s
+p10: Table 9. :: Table 9. Accuracy versus retained memory (data of Figure 3): final accuracy AT (
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && python3 - <<'EOF'
+pages=open('/tmp/opencode/main.txt').read().split('\f')
+print("=== PAGE 1 ===")
+print(pages[0][:2500])
+EOF
+=== PAGE 1 ===
+          TRIM: Training-Free Class-Incremental Learning for Time Series
+           with Random Kernels and Complementary Closed-Form Heads
+
+
+                                                Hadar Cohen 1 Raja Giryes 1
+
+
+                         Abstract                                   retained and the model runs on constrained devices. Re-
+                                                                    cent TSCIL methods freeze a convolutional encoder after
+     Time-series class-incremental learning (TSCIL)                 training it on the first task. They then attach a light head:
+     asks a model to learn new classes over time with-              per-class autoencoders in TRACE (Mao et al., 2026), or
+     out storing past samples and without forgetting.               an analytic recursive ridge head on a random expansion in
+     Current state-of-the-art methods train a convolu-              TS-ACL (Li et al., 2024).
+     tional encoder on the first task and add a small
+     trained or analytic head. We test whether a                    Random convolutional kernels (ROCKET, MiniRocket) give
+     method with no gradient-based training can match               strong time-series features without any training (Dempster
+     them. TRIM fuses two closed-form heads on                      et al., 2020; 2021). A frozen feature map removes feature
+     frozen random-kernel (MiniRocket) features: a                  drift, and closed-form heads remove gradient-based forget-
+     generative head that fits a per-class Gaussian mix-            ting. Can a method with no learned encoder and no SGD
+     ture once when the class arrives, and a discrimina-            match trained TSCIL systems? A plain MiniRocket with a
+     tive head that is an exact recursive ridge classifier          recursive ridge head does so on three datasets but fails on
+     on a random ReLU lift, with its regularisation                 the long, noisy WISDM and GrabMyo streams. The two
+     chosen by generalised cross-validation from the                heads we combine fail on different datasets, and their fusion
+     stored sufficient statistics. The density head cap-            covers all five.
+     tures within-class multimodality; the ridge head               We present TRIM (TRaining-free Incremental Mixture-and-
+     learns the decision boundary; their errors differ,             ridge learner), a training-free, exemplar-free TSCIL method
+     and their fusion covers both. All shar
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && python3 - <<'EOF'
+pages=open('/tmp/opencode/main.txt').read().split('\f')
+p1=pages[0]
+print("=== PAGE 1 TAIL ===")
+print(p1[-1800:])
+print("PREPRINT in p1:", 'preprint' in p1.lower())
+EOF
+=== PAGE 1 TAIL ===
+ributions.
+     95 % CI above the TRACE value. We also report
+     ablations of each component and the sensitivity
+                                                                       • A dual-head TSCIL method on MiniRocket features
+     to the fusion weight.
+                                                                         with no gradient-based training and no stored exem-
+                                                                         plars: a per-class Gaussian-mixture head fitted once per
+                                                                         class, and an exact recursive ridge head on a random
+1. Introduction                                                          ReLU lift, fused by per-sample score standardisation
+Class-incremental learning (CIL) for time series receives                (Section 3).
+new classes in sequential tasks and must classify among all            • An exemplar-free recursive ridge with per-task regu-
+classes seen so far, without task identity at test time (Qiao            larisation chosen by exact generalised cross-validation
+et al., 2024). Wearable sensing and human-activity recog-                computed from the stored sufficient statistics, inter-
+nition are typical settings. There, data cannot always be                preted as a random-feature approximation of arc-cosine
+   1
+     Tel Aviv University. Correspondence to: Hadar Cohen                 kernel ridge regression.
+<[email address]>.
+                                                                       • A pre-registered evaluation on the five TSCIL bench-
+Preprint. December 9, 2026.                                              marks (HAR, UWave, DailySports, WISDM, Grab-
+
+                                                                1
+
+PREPRINT in p1: True
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && python3 - <<'EOF'
+import re
+pages=open('/tmp/opencode/main.txt').read().split('\f')
+for i in (7,8,9):
+    print(f"===== PAGE {i} (first 700 chars) =====")
+    print(pages[i-1][:700])
+EOF
+===== PAGE 7 (first 700 chars) =====
+                              TRIM: Training-Free Class-Incremental Learning for Time Series
+
+                         Table 4. Ablations at M = 40,000. Fused AT (%), mean over 25 runs, w = 0.75.
+
+               Variant                 HAR     UWave     DSports     WISDM       GrabMyo      5-mean [95% CI]
+               Full (TRIM)             95.84    97.88     99.52        82.87       90.89     93.40 [93.07, 93.73]
+               G with K=1              96.68    98.14     99.50        79.71       67.38     88.28 [87.89, 88.67]
+               G input: raw x only     96.29    97.94     99.54        82.33       88.57     92.93 [92.70, 93.16]
+               G input: no whitening   96.24    97.
+===== PAGE 8 (first 700 chars) =====
+                                TRIM: Training-Free Class-Incremental Learning for Time Series
+
+
+
+
+Figure 3. Final accuracy AT versus retained state for lift widths M from 2,500 to 20,000 (seed 0, 5 class orders; log memory axis).
+Orange: main configuration M = 18,500. Dashed: TRACE.
+
+               Table 5. Memory-matched comparison, M = 15,000 (441 MiB), 125 runs. TS-ACL retains 525.68 MiB.
+
+                            Dataset            TRIM M =15,000              95 % CI        TRACE   TS-ACL
+                            HAR                      95.77               [95.11, 96.44]   90.06     89.81
+                            UWave                    97.86               [97.75, 97.97]   93
+===== PAGE 9 (first 700 chars) =====
+                              TRIM: Training-Free Class-Incremental Learning for Time Series
+
+  E., and van den Hengel, A. Ranpac: Random projec-
+  tions and pre-trained models for continual learning. In
+  Advances in Neural Information Processing Systems 36
+  (NeurIPS 2023), 2023. URL https://arxiv.org/
+  abs/2307.02251.
+Momeni, S., Mazumder, S., and Liu, B. Continual learn-
+ ing using a kernel-based method over foundation mod-               Table 6. Incremental metrics for the main configuration (mean ±
+ els. In Proceedings of the AAAI Conference on Artificial           SD over 25 runs).
+ Intelligence, volume 39, pp. 19528–19536, 2025. doi:
+> build · deepseek-v4.1-flash
+[0m$ [0mrm -rf /tmp/opencode/nocorr && mkdir -p /tmp/opencode/nocorr && cd paper && cp *.tex *.bib *.sty *.png /tmp/opencode/nocorr/ && cd /tmp/opencode/nocorr && sed -i '/icmlcorrespondingauthor/d' main.tex && grep -c "icmlcorrespondingauthor" main.tex; export TEXINPUTS=/tmp/opencode/deps2027: TEXMFHOME=/tmp/opencode/texmf && for i in 1 2 3; do pdflatex -interaction=nonstopmode main.tex >/tmp/opencode/nc$i.log 2>&1; echo "pass$i=$?"; done; tail -3 /tmp/opencode/nc3.log; grep -c "AUTHORERR" main.log
+0
+pass1=0
+pass2=0
+pass3=0
+>
+Output written on main.pdf (9 pages, 563331 bytes).
+Transcript written on main.log.
+0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode/nocorr && pdftotext -layout main.pdf - | sed -n '1,200p' | grep -in "correspond\|AUTHORERR\|Preprint" ; echo "=== ng2001 / Section 3.x refs"; cd /mnt5/home/hadar/projects/minirocket-incremental-learning/paper && pdftotext -layout main.pdf - | grep -n "Ng & Jordan\|Ng and Jordan\|2001" | head
+49:        Tel  Aviv   University.AUTHORERR:              Missing
+50:\icmlcorrespondingauthor.                                                   Myo; 125 runs): one fixed configuration exceeds
+52:Preprint. December 9, 2026.                                                 the TRACE value on every dataset, and reaches a five-
+=== ng2001 / Section 3.x refs
+208:                                                                     error once samples are plentiful (Ng & Jordan, 2001).
+500:  Systems 14 (NIPS 2001), pp. 841–848, 2001.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && pdftotext -layout main.pdf - > /tmp/opencode/final.txt; grep -n "??" /tmp/opencode/final.txt | head; echo "--- profile/why"; grep -n "Section 3\|Section~3\|Section 4\|(Section" /tmp/opencode/final.txt | head -20; echo "--- headings"; grep -nE "^[0-9]+\. [A-Z]" /tmp/opencode/final.txt | head -20
+--- profile/why
+31:     with a lift width of 18,500 reaches 93.00 [92.73,              (Section 3.4). All statistics shared across tasks (whitening,
+44:Class-incremental learning (CIL) for time series receives                (Section 3).
+62:     (TRACE) and 84.61 (TS-ACL) (Section 5). The config-
+70:     and far better than rank fusion (Section 6).
+76:     TRACE on the five-dataset mean (Section 7).                      MultiRocket (Tan et al., 2022) adds pooling operators and
+179:(Section 6).                                                           Gt is symmetric and is stored as a packed triangle. The
+229:rows with SD below 10−12 are centred but not scaled. The             over the classes seen so far (Section 3.3) keeps the two on
+244:on all rows seen so far (Section 3.2). The fused predictor           and no backpropagation, and the feature extractors are ran-
+417:tion keeps rows/M away from 1 (Section 3.2). The curve             This paper presents work whose goal is to advance the field
+425:but not TRACE’s memory (Section 7.1). We do not claim              the study, checked the results against run records, and are
+--- headings
+43:1. Introduction                                                          ReLU lift, fused by per-sample score standardisation
+79:2. Related Work                                                       with statistics (biases, standardisation) fixed on the first task.
+308:5. Results
+373:7. Memory                                                                holds no exemplar. Table 8 lists the components.
+421:8. Limitations
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && grep -n "3\.4\|3\.1\|3\.2" /tmp/opencode/final.txt | head; echo "=== method headings"; sed -n '95,125p' sec_method.tex
+31:     with a lift width of 18,500 reaches 93.00 [92.73,              (Section 3.4). All statistics shared across tasks (whitening,
+32:     93.27] final accuracy on the five-dataset mean,                kernel biases, standardisation, PCA, regularisation selection
+61:     dataset mean of 93.00 [92.73, 93.27] against 88.85
+108:                                                                      3.1. Branch G: per-class Gaussian mixtures on whitened
+181:3.2. Branch R: random ReLU lift with exact recursive                   retained memory, quadratic in M . We choose M so that
+235:3.4. Why the two heads complement each other                         the better head on every dataset.
+244:on all rows seen so far (Section 3.2). The fused predictor           and no backpropagation, and the feature extractors are ran-
+275:also report average incremental accuracy, forgetting, and              90.77 (R) and 84.45 (G) to 93.40 in this setting. Fusion is
+289:DailySports, WISDM, GrabMyo): TRACE 90.06, 93.22,                      weight are unchanged. The K=1 and input ablations were
+295:Pre-registration. The confirmatory runs were pre-                      dataset mean from the full-method reference 93.40 to 88.28
+=== method headings
+\begin{split}
+\zs(s)(c)&=\frac{s(c)-\frac1{|\mathcal S_t|}\sum_{c'\in\mathcal S_t}s(c')}{\mathrm{sd}_{c'\in\mathcal S_t}\,s(c')},\\
+f(c)&=w\,\zs(s_G)(c)+(1-w)\,\zs(s_R)(c).
+\end{split}
+\end{equation}
+The standard deviation is the population SD (ddof $=0$); rows with SD below $10^{-12}$ are centred but not scaled. The class likelihood in branch G includes the mixture weights but no class prior. The prediction is $\arg\max_{c\in\mathcal S_t}f(c)$. The fusion weight $w=0.75$ is a hyperparameter fixed for all datasets.
+
+\subsection{Why the two heads complement each other}
+\label{sec:why}
+
+\paragraph{Both heads equal their offline counterparts.}
+Without replay, forgetting arises when a head fitted on a new task overwrites what it learned before. Neither head can do this.
+In branch G, $p(h\mid c)$ depends only on the fitting rows of class $c$ and on the task-0 frozen map $h$, so adding a class never changes the score of another class.
+In branch R, $G_t$ and $C_t$ are sums over rows, so $B_t(\lambda)$ is the ridge solution on all rows seen so far (Section~\ref{sec:branchR}).
+The fused predictor after task $T$ therefore equals the one an offline learner would obtain from all data with the same task-0 frozen statistics.
+The only remaining source of drift is those frozen statistics.
+
+\paragraph{They estimate the same posterior with different errors.}
+Both scores are estimates of how likely class $c$ is given the input. Branch G models the class-conditional density,
+$s_G(c)=\log p(h\mid c)$, which equals $\log P(c\mid h)$ up to a term shared by all classes and the class prior.
+Branch R regresses one-hot labels on the lift, which estimates $\mathbb E[y_c\mid\varphi(x)]=P(c\mid\varphi(x))$ within the span of the lift.
+Their weaknesses differ.
+\emph{Density head.} It describes where each class lives and sees no other class, so it knows no decision boundary: it errs when two classes overlap in the PCA space.
+Its strength is multimodality. A class that is a union of subject or session clusters gets one mixture component per cluster, and
+$\log p(h\mid c)=\log\sum_k\pi_{ck}\mathcal N(h;\mu_{ck},\Sigma_{ck})$ scores a sample by its nearest mode instead of by a single class mean.
+\emph{Ridge head.} It fits the boundary directly and uses all classes through $G$, but each class has one linear score on the lift. Far-apart modes of one class must share
+one smooth function whose capacity is limited by $M$ and by a single $\lambda$ chosen for all classes, and the estimate becomes unstable when the number of rows approaches $M$.
+This matches the classical contrast between generative and discriminative classifiers: the generative one reaches its error with fewer samples, the discriminative one has the lower error
+once samples are plentiful \citep{ng2001discriminative}.
+
+\paragraph{Fusion helps when neither head dominates.}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd paper && echo "Overfull hbox lines:"; grep -n "Overfull \\\\hbox" main.log; echo "count=$(grep -c 'Overfull \\hbox' main.log)"; echo "pages=$(pdfinfo main.pdf | grep Pages)"; echo "--- unterminated/errors"; grep -cE "^!" main.log; rm -rf /tmp/opencode/nocorr
+Overfull hbox lines:
+count=0
+pages=Pages:           10
+--- unterminated/errors
+0
+> build · deepseek-v4.1-flash
+Build done (pdflatex → bibtex → pdflatex ×3, `main.pdf` rebuilt in place; no source files touched).
+
+**Build report**
+
+1. Errors: none. Exit 0 on all passes; bibtex clean.
+2. Undefined refs/citations: none. `ng2001discriminative` resolves (Ng & Jordan, 2001, in refs, p9); `sec:why` → "Section 3.4", which exists. No `??` in the PDF.
+3. Total pages: **10**.
+4. "Impact Statement": **p7**. "References": **p7** (AI Disclosure also p7). Requirement (both by p8) met.
+5. Floats: Fig 1 p2 · Tab 1, 2, 3 p6 · Fig 2 p6 · Tab 4 p7 · Fig 3 p8 · Tab 5 p8. Appendix: Tab 6, 7 p9 · Tab 8, 9 p10.
+6. **Last main-body float: Table 5 (memory-matched), page 8** — same page as Fig 3. All body floats on pages ≤ 8 ✓.
+7. Overfull hbox: **none** (0 overfull boxes at any size, so none >1pt). Warnings only: 4× "`h' float specifier changed to `ht'", hyperref empty-anchor (line 39), underfull hboxes/vboxes.
+8. Page 1 author block shows **"Hadar Cohen¹ Raja Giryes¹"** (Tel Aviv University) and footer **"Preprint. December 9, 2026."** ✓. Correspondence footnote currently reads "Hadar Cohen <[email address]>" — placeholder.
+9. Without `\icmlcorrespondingauthor`: **compiles** (exit 0, 9 pp), but the footnote prints "AUTHORERR: Missing \icmlcorrespondingauthor." and mangles the affiliation line — so it does not compile *cleanly*.
+10. Not requested but visible: abstract/`sec_results` use 93.00 [92.73, 93.27] while Table 4/`tab_main` show 93.40 — likely two different configurations; worth reconciling before submission.
+
+Layout meets the requested constraints: all body floats ≤ p8, Impact Statement and References start on p7.

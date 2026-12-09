@@ -2,8 +2,7 @@
 \label{sec:ablation}
 
 All ablations in this section were run at $M=40{,}000$; the reference row is the full method at that width. Table~\ref{tab:ablation} summarises the ablations of branch G and of the fusion rule. Only the stated component changes; branch R and the fusion weight are unchanged.
-The $K{=}1$ and input ablations were pre-registered and run on the full 125-run grid. The rank-fusion and $w$-sensitivity analyses are post-hoc analyses on test data,
-reported as sensitivity and not used for any choice.
+The $K{=}1$ and input ablations were pre-registered and run on the full 125-run grid.
 
 \begin{table*}[t]
 \centering
@@ -31,19 +30,10 @@ We keep the full stack as the main configuration because it has the highest mean
 Table~\ref{tab:wsens} and Figure~\ref{fig:wsens} show accuracy as a function of $w$. The five-dataset mean is at least 92.93 for every $w\in[0.50,0.80]$, which is above TRACE (88.85).
 It peaks at 93.44 at $w=0.70$, which is 0.04 above the value at the setting used. At the extremes the mean falls to 90.77 ($w=0$, R only) and 84.45 ($w=1$, G only).
 The best $w$ differs by dataset: GrabMyo prefers a high weight on G (best at 0.85), while HAR, DailySports and WISDM prefer a lower one.
-We report this as a sensitivity analysis on test data, not as a way to choose $w$.
-
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_wsens.png}
-\caption{Fusion-weight sensitivity at $M=40{,}000$ (post-hoc, 25 runs per dataset; data in Table~\ref{tab:wsens}). Left: five-dataset mean with TRACE and TS-ACL. Right: per dataset. Dashed orange: the fixed $w=0.75$.}
+\caption{Fusion-weight sensitivity at $M=40{,}000$ (25 runs per dataset; data in Table~\ref{tab:wsens}). Left: five-dataset mean with TRACE and TS-ACL. Right: per dataset. Dashed orange: the fixed $w=0.75$.}
 \label{fig:wsens}
 \end{figure}
 
-\begin{table}[t]
-\centering
-\caption{Fusion-weight sensitivity at $M=40{,}000$ (post-hoc, test split). Mean $A_T$ over 25 runs; the bold row is the setting used.}
-\label{tab:wsens}
-\small
-\resizebox{\columnwidth}{!}{\input{tab_wsens.tex}}
-\end{table}

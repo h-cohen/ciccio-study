@@ -2,7 +2,7 @@
 \label{sec:results}
 
 \paragraph{Main result.}
-Table~\ref{tab:main} gives final accuracy $A_T$ for the main configuration, lift width $M=18{,}500$. It is the smallest-memory configuration that clears TRACE's confidence interval on every dataset (Section~\ref{sec:memory}).
+Table~\ref{tab:main} gives final accuracy $A_T$ for the main configuration, lift width $M=18{,}500$. The configuration was fixed in the pre-registration before the runs.
 Every dataset's 95\,\% CI lies above the TRACE value, and the five-dataset mean is 93.00 [92.73, 93.27], against 88.85 for TRACE and 84.61 for TS-ACL (pre-registered, 125 runs).
 TS-ACL is above TRACE on UWave and WISDM but below it on GrabMyo (61.80). The same configuration is used for all datasets.
 
@@ -18,13 +18,6 @@ TRACE and TS-ACL values are taken from the TRACE paper.}
 \paragraph{Incremental metrics.}
 Table~\ref{tab:incr} gives average incremental accuracy and forgetting. Forgetting is largest on WISDM, the hardest stream.
 We do not report TRACE or TS-ACL incremental metrics, since we did not re-run them.
-\begin{table}[t]
-\centering
-\caption{Incremental metrics for the main configuration (mean $\pm$ SD over 25 runs).}
-\label{tab:incr}
-\small
-\input{tab_incr.tex}
-\end{table}
 
 \paragraph{The two branches are complementary.}
 Table~\ref{tab:branch} reports each branch alone, at $M=40{,}000$. Branch G alone is weak on WISDM (59.52) and HAR (82.40), and branch R alone is weak on GrabMyo

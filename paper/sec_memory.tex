@@ -8,14 +8,6 @@ Branch R retains the Gram matrix $G\in\R^{(M+1)\times(M+1)}$, stored as a packed
 The random lift matrix is data-free and regenerated from its seed, so it is not retained. For the main configuration $M=18{,}500$ the retained state is about 665\,MiB.
 TRACE retains about 9\,MiB and TS-ACL about 525\,MiB \citep{mao2026trace}. The retained state does not grow with the number of tasks, classes or samples, and holds no exemplar. Table~\ref{tab:memory} lists the components.
 
-\begin{table*}[t]
-\centering
-\caption{Retained state of \method{} and the baselines.}
-\label{tab:memory}
-\small
-\input{tab_memory.tex}
-\end{table*}
-
 \subsection{Memory scaling with lift width}
 \label{sec:memscale}
 Table~\ref{tab:curve} and Figure~\ref{fig:curve} give the accuracy-memory curve (seed 0, 5 class orders). Retained memory grows quadratically in $M$, while accuracy saturates:

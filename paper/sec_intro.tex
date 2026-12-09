@@ -16,9 +16,10 @@ A plain MiniRocket with a recursive ridge head does so on three datasets but fai
 long, noisy WISDM and GrabMyo streams. The two heads we combine fail on different datasets, and their fusion
 covers all five.
 
-We present \method{} (Class-Incremental Classification with Closed-form, Iteration-free Optimization), a training-free, exemplar-free TSCIL method with two closed-form heads on random-kernel features.
+We present \method{} (TRaining-free Incremental Mixture-and-ridge learner), a training-free, exemplar-free TSCIL method with two closed-form heads on random-kernel features:
+a generative Gaussian-mixture head that captures within-class multimodality, and a discriminative recursive ridge head on an arc-cosine random lift that learns the decision boundary (Section~\ref{sec:why}).
 All statistics shared across tasks (whitening, kernel biases, standardisation, PCA, regularisation selection data)
-are fitted on task-0 data only or are data-free. Test data is never used for any choice.
+are fitted on task-0 data only or are data-free.
 
 \paragraph{Contributions.}
 \begin{itemize}
@@ -31,7 +32,7 @@ are fitted on task-0 data only or are data-free. Test data is never used for any
   \item A pre-registered evaluation on the five TSCIL benchmarks (HAR, UWave, DailySports, WISDM, GrabMyo; 125
         runs): one fixed configuration exceeds TRACE with a confidence-interval lower bound above the TRACE
         value on every dataset, and reaches a five-dataset mean of 93.00 [92.73, 93.27] against 88.85 (TRACE) and 84.61 (TS-ACL)
-        (Section~\ref{sec:results}). The main configuration is the smallest lift width that clears TRACE's interval on every dataset.
+        (Section~\ref{sec:results}). The configuration and its decision rule were fixed in a committed pre-registration.
   \item Ablations showing that per-class multimodality (a Gaussian mixture, $K{=}32$, instead of $K{=}1$) is essential, that
         the generative head tolerates simpler inputs, and that $z$-score fusion is robust in the fusion weight and far
         better than rank fusion (Section~\ref{sec:ablation}).

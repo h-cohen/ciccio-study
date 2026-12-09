@@ -13,23 +13,24 @@
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\NI}[1]{\textbf{[NEEDS INPUT: #1]}}
 \newcommand{\pending}{\textbf{[PENDING]}}
-\newcommand{\method}{CICCIO}
-% CICCIO = Class-Incremental Classification with Closed-form, Iteration-free Optimization
+\newcommand{\method}{TRIM}
+% TRIM = TRaining-free Incremental Mixture-and-ridge learner
 \DeclareMathOperator{\zs}{z}
 
-\icmltitlerunning{\method{}: Closed-Form Time-Series Class-Incremental Learning}
+\icmltitlerunning{\method{}: Training-Free Class-Incremental Learning for Time Series}
 
 \begin{document}
 
 \twocolumn[
-  \icmltitle{\method{}: Class-Incremental Classification with\\
-    Closed-form, Iteration-free Optimization for Time Series}
+  \icmltitle{\method{}: Training-Free Class-Incremental Learning for Time Series\\
+    with Random Kernels and Complementary Closed-Form Heads}
 
   \begin{icmlauthorlist}
-    \icmlauthor{Anonymous Authors}{anon}
+    \icmlauthor{Hadar Cohen}{tau}
+    \icmlauthor{Raja Giryes}{tau}
   \end{icmlauthorlist}
-  \icmlaffiliation{anon}{Anonymous Institution}
-  \icmlcorrespondingauthor{Anonymous Authors}{anonymous@example.com}
+  \icmlaffiliation{tau}{Tel Aviv University}
+  \icmlcorrespondingauthor{Hadar Cohen}{[email address]}
   \icmlkeywords{Class-incremental learning, time series, random features, analytic learning}
 
   \vskip 0.3in
@@ -44,10 +45,10 @@ convolutional encoder on the first task and add a small trained or analytic head
 on frozen random-kernel (MiniRocket) features: a generative head that fits a per-class Gaussian mixture
 once when the class arrives, and a discriminative head that is an exact recursive ridge classifier on a
 random ReLU lift, with its regularisation chosen by generalised cross-validation from the stored
-sufficient statistics. All shared statistics are fitted on the first task or are data-free; no exemplars are stored.
+sufficient statistics. The density head captures within-class multimodality; the ridge head learns the decision boundary; their errors differ, and their fusion covers both. All shared statistics are fitted on the first task or are data-free; no exemplars are stored.
 Under the TRACE protocol (5 class orders $\times$ 5 seeds), a single configuration with a lift width of 18{,}500
 reaches 93.00 [92.73, 93.27] final accuracy on the five-dataset mean, against 88.85 for TRACE and 84.61 for TS-ACL, and exceeds
-TRACE on each of HAR, UWave, DailySports, WISDM and GrabMyo, with each 95\,\% CI above the TRACE value. We also report ablations of each component and the fusion-weight sensitivity.
+TRACE on each of HAR, UWave, DailySports, WISDM and GrabMyo, with each 95\,\% CI above the TRACE value. We also report ablations of each component and the sensitivity to the fusion weight.
 \end{abstract}
 
 \input{sec_intro.tex}
@@ -65,14 +66,38 @@ This paper presents work whose goal is to advance the field of Machine Learning.
 
 \section*{AI Disclosure Statement}
 
-\NI{authors to confirm wording} AI assistants were used to help implement and run the experiments and to draft and edit the text. The authors designed the study, checked the results against run records, and are responsible for all content.
+AI assistants were used to help implement and run the experiments and to draft and edit the text. The authors designed the study, checked the results against run records, and are responsible for all content.
 
 \bibliographystyle{icml2027}
 \bibliography{refs}
 
 \appendix
-\section{Accuracy versus retained memory}
-\label{app:curve}
+\section{Supplementary tables}
+\label{app:tables}
+
+\begin{table}[h]
+\centering
+\caption{Incremental metrics for the main configuration (mean $\pm$ SD over 25 runs).}
+\label{tab:incr}
+\small
+\input{tab_incr.tex}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Fusion-weight sensitivity at $M=40{,}000$. Mean $A_T$ over 25 runs; the bold row is the setting used.}
+\label{tab:wsens}
+\small
+\resizebox{\columnwidth}{!}{\input{tab_wsens.tex}}
+\end{table}
+
+\begin{table*}[h]
+\centering
+\caption{Retained state of \method{} and the baselines.}
+\label{tab:memory}
+\small
+\input{tab_memory.tex}
+\end{table*}
 
 \begin{table}[h]
 \centering

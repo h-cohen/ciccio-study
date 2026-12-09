@@ -99,6 +99,36 @@ f(c)&=w\,\zs(s_G)(c)+(1-w)\,\zs(s_R)(c).
 \end{equation}
 The standard deviation is the population SD (ddof $=0$); rows with SD below $10^{-12}$ are centred but not scaled. The class likelihood in branch G includes the mixture weights but no class prior. The prediction is $\arg\max_{c\in\mathcal S_t}f(c)$. The fusion weight $w=0.75$ is a hyperparameter fixed for all datasets.
 
+\subsection{Why the two heads complement each other}
+\label{sec:why}
+
+\paragraph{Both heads equal their offline counterparts.}
+Without replay, forgetting arises when a head fitted on a new task overwrites what it learned before. Neither head can do this.
+In branch G, $p(h\mid c)$ depends only on the fitting rows of class $c$ and on the task-0 frozen map $h$, so adding a class never changes the score of another class.
+In branch R, $G_t$ and $C_t$ are sums over rows, so $B_t(\lambda)$ is the ridge solution on all rows seen so far (Section~\ref{sec:branchR}).
+The fused predictor after task $T$ therefore equals the one an offline learner would obtain from all data with the same task-0 frozen statistics.
+The only remaining source of drift is those frozen statistics.
+
+\paragraph{They estimate the same posterior with different errors.}
+Both scores are estimates of how likely class $c$ is given the input. Branch G models the class-conditional density,
+$s_G(c)=\log p(h\mid c)$, which equals $\log P(c\mid h)$ up to a term shared by all classes and the class prior.
+Branch R regresses one-hot labels on the lift, which estimates $\mathbb E[y_c\mid\varphi(x)]=P(c\mid\varphi(x))$ within the span of the lift.
+Their weaknesses differ.
+\emph{Density head.} It describes where each class lives and sees no other class, so it knows no decision boundary: it errs when two classes overlap in the PCA space.
+Its strength is multimodality. A class that is a union of subject or session clusters gets one mixture component per cluster, and
+$\log p(h\mid c)=\log\sum_k\pi_{ck}\mathcal N(h;\mu_{ck},\Sigma_{ck})$ scores a sample by its nearest mode instead of by a single class mean.
+\emph{Ridge head.} It fits the boundary directly and uses all classes through $G$, but each class has one linear score on the lift. Far-apart modes of one class must share
+one smooth function whose capacity is limited by $M$ and by a single $\lambda$ chosen for all classes, and the estimate becomes unstable when the number of rows approaches $M$.
+This matches the classical contrast between generative and discriminative classifiers: the generative one reaches its error with fewer samples, the discriminative one has the lower error
+once samples are plentiful \citep{ng2001discriminative}.
+
+\paragraph{Fusion helps when neither head dominates.}
+Model the standardised true-class score of each head as the same signal plus an error, with error variances $\sigma_G^2,\sigma_R^2$ and correlation $\rho$.
+The fused error variance is $v(w)=w^2\sigma_G^2+(1-w)^2\sigma_R^2+2w(1-w)\rho\sigma_G\sigma_R$. It is minimised at
+$w^\star=(\sigma_R^2-\rho\sigma_G\sigma_R)/(\sigma_G^2+\sigma_R^2-2\rho\sigma_G\sigma_R)$, and $v(w^\star)<\min(\sigma_G^2,\sigma_R^2)$ if and only if $\rho<\min(\sigma_G/\sigma_R,\ \sigma_R/\sigma_G)$.
+Fusion thus pays off exactly when the heads have comparable errors that are weakly correlated. Standardising each score over the classes seen so far (Section 3.3) keeps the two on one scale while the class set grows, so one $w$ serves all tasks.
+This is a standard variance argument, not a bound for our models. The branch-only results agree with it (Table~\ref{tab:branch}): the ridge head is weak on GrabMyo and the density head on HAR and WISDM, and the fused score is close to or above the better head on every dataset.
+
 \subsection{Exemplar-free and training-free properties}
 No stored raw sample or feature of a past class is retained: branch G keeps per-class mixture parameters, and branch R keeps $(G,C,\text{counts})$,
 which are sums over rows and do not contain individual samples. Fitting uses EM for the mixtures and linear algebra for the ridge. There is no SGD and no backpropagation, and the
