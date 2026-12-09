@@ -20,8 +20,7 @@
 | Ablations (M=40000, labelled) | K=1 88.28 LOSS (N6); G-input variants all WIN (N7); w robust [0.5, 0.8]; rank fusion -6.91 | n6/n7/n4_posthoc reports |
 
 ## Open items
-1. Opencode automation `aut_22e955ef1001PvhfYDYk45hzT6`: verify deleted.
-2. Paper polish / venue choice (user).
+1. Paper polish / venue choice (user).
 
 ## Decisions
 D28-D41 this period (public release, band avoidance D35, main = smallest all-win D37, M*=18500 D38, primal-only

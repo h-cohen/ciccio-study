@@ -13,8 +13,8 @@
 ## Next actions (user to choose; none authorized yet)
 1. Paper polish / submission target (venue, page limit); internal read-through.
 2. Optional (not required, D40 + finalize ruling): ablations remain at M=40000 dual route, labelled as such.
-3. Housekeeping: check the opencode automation `aut_22e955ef1001PvhfYDYk45hzT6` (created by a worker on
-   2026-12-01) is deleted.
+3. (done 2026-12-09) Stray opencode automation `aut_22e955ef1001PvhfYDYk45hzT6` deleted via
+   `opencode api DELETE /api/experimental/automation/<id>`; list with `opencode api GET /api/experimental/automation`.
 
 ## Rules to keep
 Paper: primal-route results only (D40); lambda-guard amendment not described (D31); w=0.75 is a hyperparameter.
