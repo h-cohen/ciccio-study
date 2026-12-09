@@ -1,0 +1,1085 @@
+[0m
+> build · glm-5.3
+[0m→ [0mRead experiments/reports/n5b_diag.md 
+[0m$ [0mls /mnt5/home/hadar/projects/minirocket-incremental-learning
+AGENT_ROUTING.md
+cache
+CLAUDE.md
+configs
+data
+DECISIONS.md
+EXPERIMENT_MAP.md
+experiments
+gpu
+HANDOFF.md
+paper
+PAPER_EVIDENCE.md
+pitch
+PREREG.md
+PREREG_N2.md
+PREREG_N3_WISDM.md
+PREREG_N4.md
+PREREG_N5.md
+PREREG_N6.md
+PREREG_N7.md
+PROMPTS
+pyproject.toml
+README.md
+RESEARCH_BRIEF.md
+research_log.md
+RESEARCH_STATE.md
+results
+rolling_status.html
+rolling_status.md
+RUNBOOK_AGENT.md
+scripts
+src
+tests
+third_party
+uv.lock
+WORKFLOWS
+> build · glm-5.3
+[0m→ [0mRead scripts/n5b_diag.py 
+[0m→ [0mRead experiments/specs/n5b_lambda_rule.md 
+> build · glm-5.3
+I'll start by exploring the record structures I need to evaluate.
+[0m$ [0mpython -c "
+import json
+p='/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/m15000/wisdm_o0_s0/metrics.json'
+m=json.load(open(p))
+print('top keys:', sorted(m.keys()))
+g=m['gcv_diags']
+print('n_tasks diags:', len(g))
+print('diag[0] keys:', sorted(g[0].keys()))
+print(json.dumps(g[0], indent=1)[:800])
+print('last diag:', json.dumps(g[-1], indent=1)[:800])
+"
+/bin/bash: line 1: python: command not found
+[0m$ [0mls /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/ && ls /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/m15000/ | head -30 && ls /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4/ | head -30
+jobs_n5_prereg.json
+m10000
+m15000
+m20000
+m2500
+m5000
+dailysports_o0_s0
+dailysports_o0_s1
+dailysports_o0_s2
+dailysports_o0_s3
+dailysports_o0_s4
+dailysports_o1_s0
+dailysports_o1_s1
+dailysports_o1_s2
+dailysports_o1_s3
+dailysports_o1_s4
+dailysports_o2_s0
+dailysports_o2_s1
+dailysports_o2_s2
+dailysports_o2_s3
+dailysports_o2_s4
+dailysports_o3_s0
+dailysports_o3_s1
+dailysports_o3_s2
+dailysports_o3_s3
+dailysports_o3_s4
+dailysports_o4_s0
+dailysports_o4_s1
+dailysports_o4_s2
+dailysports_o4_s3
+dailysports_o4_s4
+grabmyo_o0_s0
+grabmyo_o0_s1
+grabmyo_o0_s2
+grabmyo_o0_s3
+grabmyo_o0_s4
+dailysports_o0_s0
+dailysports_o0_s1
+dailysports_o0_s2
+dailysports_o0_s3
+dailysports_o0_s4
+dailysports_o1_s0
+dailysports_o1_s1
+dailysports_o1_s2
+dailysports_o1_s3
+dailysports_o1_s4
+dailysports_o2_s0
+dailysports_o2_s1
+dailysports_o2_s2
+dailysports_o2_s3
+dailysports_o2_s4
+dailysports_o3_s0
+dailysports_o3_s1
+dailysports_o3_s2
+dailysports_o3_s3
+dailysports_o3_s4
+dailysports_o4_s0
+dailysports_o4_s1
+dailysports_o4_s2
+dailysports_o4_s3
+dailysports_o4_s4
+grabmyo_o0_s0
+grabmyo_o0_s1
+grabmyo_o0_s2
+grabmyo_o0_s3
+grabmyo_o0_s4
+> build · glm-5.3
+[0m$ [0mls -a /mnt5/home/hadar/projects/minirocket-incremental-learning | head -20; which python3 uv 2>/dev/null; ls /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin 2>/dev/null | head -10
+.
+..
+AGENT_ROUTING.md
+cache
+CLAUDE.md
+configs
+data
+DECISIONS.md
+EXPERIMENT_MAP.md
+experiments
+.git
+.gitignore
+gpu
+HANDOFF.md
+paper
+PAPER_EVIDENCE.md
+pitch
+PREREG.md
+PREREG_N2.md
+PREREG_N3_WISDM.md
+/usr/bin/python3
+/home/hadar/.local/bin/uv
+activate
+activate.bat
+activate.csh
+activate.fish
+activate.nu
+activate.ps1
+activate_this.py
+activate.xsh
+configure_accelerate
+dask
+> build · glm-5.3
+[0m$ [0mls /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python* 2>/dev/null; /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -c "import numpy; print(numpy.__version__)"
+/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python
+/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python3
+/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python3.11
+2.4.6
+> build · glm-5.3
+The repo venv works. Now let me inspect the record structures (N5 `gcv_diags` and N4 branch records).
+[0m$ [0m/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python - <<'EOF'
+import json, glob
+ps=sorted(glob.glob('/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4/*/metrics.json'))
+print(len(ps), 'n4 metrics')
+m=json.load(open(ps[0]))
+print('cell:', ps[0])
+print('top keys:', sorted(m.keys()))
+br=m['branches']['B-R']
+print('B-R keys:', sorted(br.keys()))
+for k,v in br.items():
+    if isinstance(v,list): print(' ',k,'list len',len(v), 'eg', v[:3])
+    else: print(' ',k,'=',v)
+EOF
+125 n4 metrics
+cell: /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4/dailysports_o0_s0/metrics.json
+top keys: ['branches', 'class_order', 'dataset', 'device', 'dry', 'exp_id', 'git_hash', 'm_br', 'n4', 'n_classes', 'n_kernels', 'n_tasks', 'n_test', 'order', 'p_bg', 'reused_from', 'reused_note', 'rules', 'run_id', 'seed', 'selection', 'source', 'status', 'tasks', 'tau', 'time_sec', 'timestamp', 'val_labels', 'val_rows', 'val_seen']
+B-R keys: ['A_T', 'branch', 'cache_hit', 'd_raw', 'feature', 'g_accumulated', 'lambdas', 'm', 'n_fit', 'n_task0_fit', 'n_tst', 'retained_mib', 'tau', 'time_feat_sec', 'time_head_sec', 'time_sec']
+  branch = B-R
+  A_T = {'final_acc': 99.62962962962962, 'avg_inc_acc': 99.95884773662551, 'forgetting': 0.23148148148148254}
+  d_raw = 21387
+  feature = F2
+  m = 40000
+  lambdas list len 9 eg [316.2277660168379, 100.0, 0.001]
+  tau = 0.49993674804501803
+  retained_mib = 6103.820804595947
+  n_fit = 5184
+  n_tst = 2160
+  n_task0_fit = 576
+  cache_hit = False
+  g_accumulated = True
+  time_feat_sec = 21.900980915874243
+  time_head_sec = 85.56461348384619
+  time_sec = 136.64568515121937
+[0m$ [0m/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python - <<'EOF'
+import json
+p='/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/m15000/wisdm_o0_s0/metrics.json'
+m=json.load(open(p))
+print('top keys:', sorted(m.keys()))
+g=m['gcv_diags']
+print('n diags:', len(g))
+print('diag keys:', sorted(g[0].keys()))
+print('diag[8]:', json.dumps(g[-1]))
+print('branch B-R keys:', sorted(m['branches']['B-R'].keys()))
+EOF
+top keys: ['branches', 'class_order', 'cpu_fallback', 'd_raw', 'dataset', 'device', 'device_requested', 'dry', 'exp_id', 'feature', 'g_input', 'gcv_diags', 'git_dirty', 'git_hash', 'lambdas', 'm', 'memory', 'n_classes', 'n_fit', 'n_kernels', 'n_task0_fit', 'n_tasks', 'n_test', 'order', 'p_bg', 'peak_rss_mib', 'rule', 'rules', 'run_id', 'seed', 'solver', 'state_mib', 'state_mib_dense', 'status', 'tasks', 'tau', 'time_sec', 'timestamp', 'w']
+n diags: 9
+diag keys: ['G_packed_mib', 'G_solve_mib', 'df', 'dup_rows_in_task', 'eigenvalues', 'eigh_device', 'eigh_driver', 'eigh_dtype', 'estimator', 'gcv_min', 'gram_dtype', 'gram_storage', 'lambda', 'lambda_idx', 'n', 'n_seen', 'rank', 'rank_deficient_evidence', 'rss', 'rss0', 'rss0_mode', 'rss0_reason']
+diag[8]: {"lambda": 1000.0, "lambda_idx": 24, "gcv_min": 0.5484011146689463, "rss": 3858.4286453470268, "df": 4426.947474704253, "rss0": 0.0, "rss0_mode": "zero-identity", "rss0_reason": "n<=d, no-dup-evidence", "dup_rows_in_task": 0, "rank_deficient_evidence": false, "n": 14542, "n_seen": 18, "rank": 14514, "eigenvalues": 15001, "estimator": "primal", "eigh_dtype": "float64", "eigh_driver": "evr", "eigh_device": "cpu", "gram_dtype": "float32", "G_solve_mib": 858.421329498291, "G_packed_mib": 429.2392768859863, "gram_storage": "packed_upper_fp32"}
+branch B-R keys: ['branch', 'cache_hit', 'd_raw', 'dup_rows', 'g_accumulated', 'gram_storage', 'lambdas', 'm', 'n_fit', 'n_tst', 'rank_deficient_evidence', 'retained_mib', 'rss0_modes', 'solver', 'state_bytes', 'tau', 'time_feat_sec', 'time_head_sec', 'time_sec']
+> build · glm-5.3
+I have the record shapes. Now let me read the solver source to understand the RSS paths, `||Y||_F^2`, and the GCV forms.
+[0m→ [0mRead src/n5_primal.py 
+> build · glm-5.3
+Now let me read the N4-era GCV code (`src/x9_gcv.py`, `src/x25_heads.py`) to understand which RSS path N4's dual route used.
+[0m→ [0mRead src/x9_gcv.py 
+[0m$ [0msed -n 1,140p /mnt5/home/hadar/projects/minirocket-incremental-learning/src/x25_heads.py
+"""Spec x25_wisdm Stage 1 heads: exact recursive ridge on ReLU lifts.
+
+H1  one lift, M = 20 000          (the x9 reference head on the F block)
+H2  K independent lifts of width M (K = 4, 8), each carrying its own exact
+    recursive ridge and its own per-task GCV lambda; class logits averaged
+H3  one lift, M = 40 000
+
+Per member the head is the x9 method on the member's own lift
+``phi(x) = [relu(z R_k), 1]`` (``z`` = task-0-standardised feature block, R_k
+seeded, N(0, 1/d), ``src.x2_probe.random_projection``):
+
+    G = sum_i phi_i phi_i^T   (d' x d', d' = M + 1, fp32, the retained state)
+    C = sum_i phi_i y_i^T     (columns appended per task, label expansion)
+
+and after every task the lambda is re-selected by exact GCV from the fit
+statistics only (logspace(-3, 7, 41), ``src.x9_gcv`` formulas), then the ridge
+is solved and earlier tasks are re-evaluated with the new weights.  Because the
+solve is the exact joint ridge on all data seen so far at that lambda, no
+parameter overwriting happens: forgetting can only come from the functional
+(lift) capacity, not from the lambda schedule.
+
+Computation route.  For every config here the cumulative number of fit rows
+stays below d' (WISDM: at most ~14.5k rows vs d' >= 20 001), so the nonzero
+spectrum of G equals that of the n x n dual Gram ``K = Phi Phi^T``.  GCV and the
+weights are therefore computed from K (``src.x9_gcv._curves_from_spectrum`` is
+imported for the stable RSS/df algebra) with a float32 GPU eigensolve, and the
+d' x d' state G is nevertheless accumulated exactly as specified, in float32,
+one task block per update:
+
+    G += Phi_t^T Phi_t   (GPU float32) -> CPU float32 state
+
+so the retained state is ``K (M+1)^2 * 4`` bytes and membership in the
+recursive/joint equality test is checked against a float64 joint solve
+(tests/test_x25.py).  No optimizer, no autograd, no gradient step anywhere.
+
+The per-task solve in float64: ``W = Phi^T V (V^T Y) / (s + lambda)``.
+"""
+
+from __future__ import annotations
+
+import time
+
+import numpy as np
+import torch
+
+from src import x2_probe as x2
+from src import x6_incremental as x6
+from src import x9_gcv as x9
+
+GCV_GRID = x9.GCV_GRID
+LIFT_M = 20_000
+LIFT_M_WIDE = 40_000
+HEAD_SPECS = {
+    "H1": {"k": 1, "m": LIFT_M},
+    "H2K4": {"k": 4, "m": LIFT_M},
+    "H2K8": {"k": 8, "m": LIFT_M},
+    "H3": {"k": 1, "m": LIFT_M_WIDE},
+}
+HEADS = tuple(HEAD_SPECS)
+LIFT_CHUNK = 2048
+W_CHUNK = 2048
+
+
+def one_hot(labels: np.ndarray, n_seen: int) -> np.ndarray:
+    return x6.one_hot(labels, n_seen)
+
+
+def gcv_curves_gv(S, Gv, n: int, grid, device="cpu") -> dict:
+    r"""Exact GCV from the dual spectrum in its eigenvalue-free form.
+
+    With ``K = Phi Phi^T = V diag(s) V^T``, ``Gv = V^T Y`` and ``s >= 0`` the
+    x9 formulas (:func:`src.x9_gcv._curves_from_spectrum`) are
+
+        RSS(lam) = RSS_0 + sum_k Gv_k^2 lam^2 / (s_k + lam)^2,
+        RSS_0    = n - sum_k Gv_k^2,
+        n-df(lam)= (n - rank) + sum_k lam / (s_k + lam),
+        GCV(lam) = n RSS(lam) / (n-df(lam))^2,
+
+    because ``B_ik^2 / s_i = Gv_ik^2``.  Written this way no division by ``s``
+    appears, so numerical null directions (``s = 0`` from an exactly deficient
+    lift, or fp32 eigensolver noise clamped to 0) contribute their exact limits
+    ``Gv^2`` to RSS and ``1`` to ``n - df`` -- i.e. the rank term -- instead of
+    needing a relative eigenvalue cut whose choice biases the selected lambda.
+    ``Gv`` carries ``sum_k Gv_k^2 = ||Y||_F^2 = n`` when ``Y`` lies in the span.
+    """
+    import torch as _t
+
+    grid = np.asarray(grid, dtype=np.float64).reshape(-1)
+    assert grid.size > 0 and (grid > 0).all() and n > 1
+    S = (S.double() if _t.is_tensor(S)
+         else _t.as_tensor(np.array(S, dtype=np.float64, copy=True)))
+    Gv = (Gv.double() if _t.is_tensor(Gv)
+          else _t.as_tensor(np.array(Gv, dtype=np.float64, copy=True)))
+    dev = _t.device(device) if str(device) != "cpu" else _t.device("cpu")
+    S = S.to(dev)
+    Gv = Gv.to(dev)
+    assert S.ndim == 1 and Gv.shape[0] == S.numel() and S.min() >= 0.0
+    Gv2 = Gv * Gv
+    rss0 = max(float(n) - float(Gv2.sum()), 0.0)
+    lams = _t.as_tensor(grid, dtype=_t.float64, device=dev)
+    inv = 1.0 / (S.unsqueeze(0) + lams.unsqueeze(1))       # (G, n)
+    damp = (lams.unsqueeze(1) * inv).unsqueeze(-1)        # (G, n, 1)
+    rss = rss0 + (Gv2.unsqueeze(0) * damp ** 2).sum(dim=(1, 2))
+    gap = (lams.unsqueeze(1) * inv).sum(1)
+    rss = rss.cpu().numpy()
+    gap = gap.cpu().numpy()
+    assert np.isfinite(rss).all() and (rss >= 0.0).all()
+    assert np.isfinite(gap).all() and (gap > 0.0).all()
+    df = float(n) - gap
+    gcv = float(n) * rss / gap ** 2
+    assert np.isfinite(gcv).all()
+    return {"rss": rss, "df": df, "gcv": gcv, "rss0": float(rss0)}
+
+
+def lift_seed(seed: int, member: int) -> int:
+    """Member 0 reuses the single-lift seed, so H1 == member 0 of H2/H3."""
+    return int(seed) + int(member)
+
+
+class MemberLiftRidge:
+    """One exact-recursive-ridge member over its own fixed ReLU lift."""
+
+    def __init__(self, in_dim: int, n_classes: int, m: int, seed: int,
+                 n_fit_max: int, grid=GCV_GRID, device="cpu",
+                 eigh_dtype=torch.float32, gram_dtype=torch.float32):
+        assert in_dim > 0 and n_classes > 0 and m > 0 and n_fit_max > 0
+        assert n_fit_max < 2 ** 31
+        self.in_dim = int(in_dim)
+        self.n_classes = int(n_classes)
+        self.m = int(m)
+        self.seed = int(seed)
+        self.d = self.m + 1
+        self.grid = np.asarray(grid, dtype=np.float64)
+        self.device = torch.device(device)
+        self.eigh_dtype = eigh_dtype
+        self.gram_dtype = gram_dtype
+        R = x2.random_projection(self.in_dim, self.m, self.seed)
+        self.R = torch.from_numpy(R.astype(np.float32)).to(self.device)
+        del R
+        self.phi = torch.zeros((int(n_fit_max), self.d), dtype=torch.float32,
+> build · glm-5.3
+The GCV algebra is clear. Now let me confirm N4's branch-R GCV path in `src/x26_br.py` (does it have a zero-identity exemption?), and check the AGENT_STATUS format.
+[0m✱ [0mGrep "gcv_curves_gv|zero.identity|rss0|_curves_from_spectrum|MemberLiftRidge" [90min src/x26_br.py · 1 match[0m
+[0m$ [0mtail -n 8 /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/AGENT_STATUS.md
+5. Verdict: still degenerate at production scale -- fd1024 lambda 1.8e4..5.6e5, rfd1024 1.8e3..1e6, i.e. 2-3 orders above the exact arm's 1e-3..562, R-only 44.9-48.6 vs exact 82.6 (old rule: fd 35.3, rfd1024 69.8, i.e. FD +13, RFD -25).
+6. Cause (fd l=1024, per task, experiments/logs/n8_fix_lambda_diag_wisdm_o0_s0_m40000.log): T_perp = 7.8e5..6.7e7, k_perp = 582..13519, a_perp = 1.3e3..5.1e3, c_perp_sq = 1.1e4..3.6e7, and the closed-form RSS(0) is NEGATIVE at all 9 tasks (-5.5e2..-2.2e4), so the floor at 0 leaves lambda chosen by the df/gap term alone (df 53..499, gap 1418..14270). The full-space residual cannot discriminate lambda on a sketch state that under-estimates the Gram eigenvalues while its C mass outside the span dwarfs ||Y||^2. Pilot not launched.
+2026-12-02 07:16 | N8-FIX | STATUS failed | fd1024 R-only 48.56 / fused 59.98 (lambda 1.8e4..5.6e5), rfd1024 44.87 / 58.53 (1.8e3..1e6) vs exact 82.6 -- new full-space GCV still over-regularises at M=40k (RSS0 closed form negative at all 9 tasks, floored; a_perp 1.3e3..5.1e3), pilot stays blocked; --no-exact launcher flag + --print-cmd done, 328 fast tests + dry-run ok | NEXT orchestrator
+2026-12-02 18:49 | N8-DIAG | STATUS ok | oracle fused A_T at l=1024: FD 74.05 / RFD 72.57 (GCV 59.98/58.53, exact 83.13); best single and per-task lambda identical, still -9.1/-10.6 fused at l=1024 -- no lambda closes the gap, l=2048 79.37/78.45 (-3.8/-4.7) at 319 MiB, GCV 19-29 pt off the optimum; Delta_eff/lambda 4.7-4.95 (FD), Delta_eff/trace(G) <= 2.9e-5; first sweep pass discarded (arrival-order column bug, fixed + regression test, 16 n8 tests pass); `experiments/reports/n8_diag.md` | NEXT orchestrator
+2026-12-03 06:18 | PUBLIC-RESUME | STATUS ok | repo /mnt5/home/hadar/projects/ciccio: pytest 17 passed; make_tables --check reproduces M=40k means HAR 95.84 UWave 97.88 DSports 99.52 WISDM 82.87 GrabMyo 90.89 mean 93.40 (results/ CSVs verified line-by-line vs study raw_n4/n6/n7/raw_n5_prereg); acceptance grep (incl rkf) empty; e2e WISDM o0 s0 M=10000 A_T 78.677 vs study 78.629 (+0.048, CPU vs study cuda:0, lambdas 8/9 identical); M=40000 launched pid 2593862, log /tmp/ciccio_e2e/wisdm_o0_s0_m40000.log, out /tmp/ciccio_e2e/runs40k -- CPU-only torch pin makes one cell ~4 h (10k), so the 40k cell is unlikely to finish inside its 4 h timeout; no 40k diff yet | NEXT orchestrator
+2026-12-03 17:05 | PUBLIC-E2E40K | STATUS ok | pid 3151060 (relaunch r2; needs CICCIO_DATA_ROOT=/mnt5/home/hadar/projects/minirocket-incremental-learning/data/processed -- ciccio's default data/tscil is empty, first launch died with FileNotFoundError), log /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log | NEXT orchestrator waits; process alive 5.7 min, ~12 cores, 846 MB RSS, detached (nohup nice 15, no timeout wrapper) but log still empty (no [G] t1/9 line yet; node load 64, M=40k cell likely hours)
+2026-12-05 04:29 | N5-ANALYSIS | STATUS ok | H1 WIN mean 91.80 [88.87, 94.74] MiB 437.5 (<= 525); H2 har WIN uwave WIN dailysports WIN wisdm TIE grabmyo WIN mean WIN (CI low 88.87 vs TRACE 88.85, +0.02); wisdm TIE driven by order-0 mean 55.87 (orders 1-4 80.07-81.16); m15000 125/125 valid, 0 gaps, 0 anomalies; curve seed-0 5-ds mean m2500 90.25 m5000 91.37 m10000 92.35 m15000 92.88 m20000 6/25 partial (2/5 ds) m40000 (N4 R3) 93.52 | scripts/n5_tables.py -> results/n5_tables.json, results/n5_tables.md, experiments/reports/n5_report.md | NEXT orchestrator
+2026-12-05 06:07 | N5B-DIAG | STATUS ok | CONFIRMED: dup-guard(t5)-switched x9-stable difference form RSS_0 hits fp32 noise floor at n~M (df->n, n-df~100) so edge GCV ~ n*noise/1e4 wins grid; band n/M[0.8,1.25] edge cells: m15000 wisdm_o0_s1/s2/s4 t8 (A_T 43.24/38.36/38.41) + m10000 wisdm_o4_s0 t5 (78.82, recovered t6); 681 edge picks total, all low edge, N4 m40000 252 picks max n/M 0.163 (band rule leaves N4 + 425/429 N5 picks unchanged); full per-lambda curves BLOCKED: eigh d=15001 ~2-8 h each at nice 10 under load 78 (5-cell last-task replay ~10x over 3 h budget), replay tool dry-validated (3/3 idx, R 6e-8, A_T exact) -> rerun when node frees or authorize GPU | NEXT orchestrator
+> build · glm-5.3
+[0m$ [0msed -n 140,260p /mnt5/home/hadar/projects/minirocket-incremental-learning/src/x25_heads.py
+self.phi = torch.zeros((int(n_fit_max), self.d), dtype=torch.float32,
+                              device=self.device)
+        self.labels = np.zeros(int(n_fit_max), dtype=np.int64)
+        self.G = np.zeros((self.d, self.d), dtype=np.float32)   # CPU state
+        self.n_samples = 0
+        self.n_seen = 0
+        self.lambdas: list[float] = []
+        self.gcv_diags: list[dict] = []
+        self.sec = {"lift": 0.0, "gram": 0.0, "solve": 0.0}
+
+    # ---- features ------------------------------------------------------- #
+    def lift(self, Z: np.ndarray) -> torch.Tensor:
+        """``[relu(z R), 1]`` float32 on the device."""
+        Z = np.asarray(Z, dtype=np.float32)
+        assert Z.ndim == 2 and Z.shape[1] == self.in_dim, Z.shape
+        out = torch.empty((Z.shape[0], self.d), dtype=torch.float32,
+                          device=self.device)
+        for i0 in range(0, Z.shape[0], LIFT_CHUNK):
+            i1 = min(i0 + LIFT_CHUNK, Z.shape[0])
+            Zb = torch.from_numpy(np.ascontiguousarray(Z[i0:i1])).to(self.device)
+            out[i0:i1, :self.m] = torch.relu(Zb @ self.R)
+            out[i0:i1, self.m] = 1.0
+        assert out.shape == (Z.shape[0], self.d)
+        assert bool(torch.isfinite(out).all())
+        return out
+
+    def lift_into(self, Z: np.ndarray, start: int) -> int:
+        """Lift rows into the pre-allocated fit buffer; returns the end row."""
+        start = int(start)
+        end = start + int(Z.shape[0])
+        assert 0 <= start < end <= self.phi.shape[0], (start, end)
+        t0 = time.perf_counter()
+        self.phi[start:end] = self.lift(Z)
+        self.sec["lift"] += time.perf_counter() - t0
+        return end
+
+    def free_projection(self) -> None:
+        """Drop the projection matrix once every row of this member is lifted."""
+        self.R = torch.zeros((0, 0), dtype=torch.float32, device=self.device)
+        if self.device.type == "cuda":
+            torch.cuda.empty_cache()
+
+    # ---- incremental state --------------------------------------------- #
+    def add_task(self, start: int, end: int, labels: np.ndarray,
+                 n_seen_after: int) -> None:
+        """Accumulate one task's rows into the fp32 Gram G and record labels."""
+        start, end = int(start), int(end)
+        labels = np.asarray(labels, dtype=np.int64).reshape(-1)
+        assert 0 <= start < end <= self.phi.shape[0]
+        assert labels.shape == (end - start,), (labels.shape, end - start)
+        n_seen_after = int(n_seen_after)
+        assert n_seen_after >= self.n_seen
+        assert labels.min() >= 0 and labels.max() < n_seen_after
+        t0 = time.perf_counter()
+        block = self.phi[start:end]
+        self.G += (block.T @ block).cpu().numpy()
+        self.labels[start:end] = labels
+        self.sec["gram"] += time.perf_counter() - t0
+        self.n_samples = end
+        self.n_seen = n_seen_after
+
+    def labels_seen(self) -> np.ndarray:
+        return self.labels[:self.n_samples]
+
+    # ---- GCV + solve (dual route) --------------------------------------- #
+    def solve(self, grid=None) -> tuple[float, np.ndarray, dict]:
+        """Choose lambda by exact GCV, return float64 weights (d' x n_seen)."""
+        grid = self.grid if grid is None else np.asarray(grid, dtype=np.float64)
+        n = int(self.n_samples)
+        assert n > 1 and self.n_seen > 0
+        t0 = time.perf_counter()
+        Phi = self.phi[:n]
+        if self.gram_dtype == torch.float64:
+            Kd = Phi.double() @ Phi.double().T
+            K = Kd
+        else:
+            K = Phi @ Phi.T
+            Kd = K.to(self.eigh_dtype)
+        S, U = torch.linalg.eigh(Kd)
+        S = S.clamp(min=0.0)
+        assert float(S.max()) > 0.0
+        Y = torch.from_numpy(one_hot(self.labels_seen(), self.n_seen)).to(
+            self.device)
+        Gv = U.double().T @ Y                      # V^T Y
+        Sd = S.double()
+        curves = gcv_curves_gv(Sd, Gv, n, grid, device=self.device)
+        idx = int(np.argmin(curves["gcv"]))
+        lam = float(grid[idx])
+        coef = U.double() @ (Gv / (Sd + lam).unsqueeze(1))
+        W = torch.zeros((self.d, self.n_seen), dtype=torch.float64,
+                        device=self.device)
+        for i0 in range(0, n, W_CHUNK):
+            i1 = min(i0 + W_CHUNK, n)
+            W += Phi[i0:i1].double().T @ coef[i0:i1]
+        diag = {
+            "lambda": lam, "lambda_idx": idx,
+            "gcv_min": float(curves["gcv"][idx]),
+            "rss": float(curves["rss"][idx]), "df": float(curves["df"][idx]),
+            "n": n, "n_seen": int(self.n_seen),
+            "rank": int((Sd > 0).sum()),
+            "estimator": "dual_gv",
+            "eigh_dtype": str(self.eigh_dtype).split(".")[-1],
+            "gram_dtype": str(self.gram_dtype).split(".")[-1],
+            "K_solve_mib": float(K.numel() * K.element_size() / 2 ** 20),
+        }
+        self.sec["solve"] += time.perf_counter() - t0
+        self.lambdas.append(lam)
+        self.gcv_diags.append(diag)
+        assert np.isfinite(W.cpu().numpy()).all()
+        return lam, W.cpu().numpy(), diag
+
+    # ---- joint (non-incremental) reference for the equality test -------- #
+    def C_matrix(self, n_seen: int) -> np.ndarray:
+        """``C = Phi^T Y`` in float64 (test / diagnostics only)."""
+        n = int(self.n_samples)
+        Y = torch.from_numpy(one_hot(self.labels_seen(), int(n_seen))).to(
+            self.device)
+        C = torch.zeros((self.d, int(n_seen)), dtype=torch.float64,
+                        device=self.device)
+        for i0 in range(0, n, W_CHUNK):
+            i1 = min(i0 + W_CHUNK, n)
+[0m$ [0mgrep -n "solve\|gcv" /mnt5/home/hadar/projects/minirocket-incremental-learning/src/x26_br.py | head -20
+21:(same member, same seeds, same order of lift / add_task / solve / score) so
+165:    Scores are unaffected: ``solve`` reads ``Phi`` and the labels only.
+250:        lam, W, _diag = mem.solve()
+> build · glm-5.3
+N4's dual route (`MemberLiftRidge.solve` → `gcv_curves_gv`) uses the difference form everywhere — no zero-identity path exists in N4's code. Now let me check the current N5 record tree state and the N4 split cache availability.
+[0m$ [0m.venv/bin/python - <<'EOF'
+import json, glob, collections
+root='results/raw_n5_prereg'
+stat=collections.Counter(); solver=collections.Counter(); bad_d=[]; nr=0; nt=0
+modes=collections.Counter()
+for mp in sorted(glob.glob(root+'/m*/*/metrics.json')):
+    m=json.load(open(mp))
+    stat[m.get('status')]+=1; solver[m.get('solver')]+=1; nr+=1
+    if m.get('status')=='ok' and m.get('solver')=='primal':
+        M=int(m['m']); nt+=len(m['gcv_diags'])
+        for g in m['gcv_diags']:
+            if int(g['eigenvalues'])!=M+1: bad_d.append((mp,M,g['eigenvalues']))
+            modes[g['rss0_mode']]+=1
+print('runs:',nr,'tasks:',nt)
+print('status:',dict(stat)); print('solver:',dict(solver))
+print('bad d:',bad_d[:5]); print('rss0_modes:',dict(modes))
+# m20000 partial state
+import os
+for md in sorted(glob.glob(root+'/m*')):
+    n=len(glob.glob(md+'/*/metrics.json')); print(os.path.basename(md), n)
+EOF
+runs: 206 tasks: 1369
+status: {'ok': 206}
+solver: {'primal': 206}
+bad d: []
+rss0_modes: {'zero-identity': 855, 'x9-stable': 514}
+m10000 25
+m15000 125
+m20000 6
+m2500 25
+m5000 25
+[0m$ [0m.venv/bin/python - <<'EOF'
+import sys; sys.path.insert(0,'.')
+from src import x25_feats as xf
+import json, glob
+for ds in ['dailysports','uwave','har','wisdm','grabmyo']:
+    sp = xf.cache_dir(ds, 0, 0, 10000)/'split.json'
+    print(ds, 'split.json exists:', sp.is_file(), str(sp))
+EOF
+dailysports split.json exists: False /tmp/opencode/x25_cache/dailysports_o0_s0_full_10000/split.json
+uwave split.json exists: False /tmp/opencode/x25_cache/uwave_o0_s0_full_10000/split.json
+har split.json exists: False /tmp/opencode/x25_cache/har_o0_s0_full_10000/split.json
+wisdm split.json exists: True /tmp/opencode/x25_cache/wisdm_o0_s0_full_10000/split.json
+grabmyo split.json exists: False /tmp/opencode/x25_cache/grabmyo_o0_s0_full_10000/split.json
+> build · glm-5.3
+All 206 N5 runs are `ok`/`primal` with consistent `d` stored as `eigenvalues = M+1`. The N4 cache split fallback would need dataset loading, but the validated `scan_edges.json` already holds the N4 edge picks with per-task `n`. Let me do a quick read-only preview of the rule outcomes before writing the subcommand.
+[0m$ [0m.venv/bin/python - <<'EOF'
+import json, glob, collections
+FLOORS={'10u32':10*2**-24,'1e-6':1e-6,'1e-5':1e-5}
+cntA={k:collections.Counter() for k in FLOORS}
+cntB=collections.Counter(); cellsA={k:set() for k in FLOORS}; cellsB=set()
+small=[]  # x9-stable tasks with small rss/n
+for mp in sorted(glob.glob('results/raw_n5_prereg/m*/*/metrics.json')):
+    m=json.load(open(mp)); M=int(m['m']); cell=mp.split('/')[-2]; ds=m['dataset']
+    T=len(m['gcv_diags'])
+    for t,g in enumerate(m['gcv_diags']):
+        n=int(g['n']); d=int(g['eigenvalues']); rss=float(g['rss']); idx=int(g['lambda_idx'])
+        ratio=rss/n
+        if g['rss0_mode']!='zero-identity' and ratio<1e-4:
+            small.append((M,cell,t,idx,g['rss0_mode'],round(ratio,10),round(g['gcv_min'],6)))
+        for k,f in FLOORS.items():
+            if g['rss0_mode']!='zero-identity' and ratio<f:
+                cntA[k][(M,ds)]+=1; cellsA[k].add(cell)
+        if idx==0 and 0.8<=n/d<=1.25:
+            cntB[(M,ds)]+=1; cellsB.add(cell)
+print('x9-stable small-rss tasks (rss/n<1e-4):')
+for s in small: print('  ',s)
+for k in FLOORS:
+    print('A floor',k, dict(cntA[k]), 'cells:', sorted(cellsA[k]))
+print('B', dict(cntB), 'cells:', sorted(cellsB))
+# how many x9-stable tasks total, and min ratio above the 3 collapsed ones
+ratios=[]
+for mp in sorted(glob.glob('results/raw_n5_prereg/m*/*/metrics.json')):
+    m=json.load(open(mp))
+    for g in m['gcv_diags']:
+        if g['rss0_mode']!='zero-identity': ratios.append(g['rss']/g['n'])
+import numpy as np
+r=np.array(ratios); print('x9-stable tasks:',len(r),'ratio quantiles:', np.quantile(r,[0,.01,.02,.05,.1,.5]))
+EOF
+x9-stable small-rss tasks (rss/n<1e-4):
+   (10000, 'wisdm_o2_s0', 0, 0, 'x9-stable', 0.0, 0.000112)
+   (10000, 'wisdm_o3_s0', 2, 0, 'x9-stable', 2e-10, 0.242147)
+   (10000, 'wisdm_o4_s0', 5, 0, 'x9-stable', 1.648e-07, 0.001057)
+   (15000, 'wisdm_o0_s1', 8, 0, 'x9-stable', 1.006e-07, 0.002494)
+   (15000, 'wisdm_o0_s2', 8, 0, 'x9-stable', 9.56e-08, 0.001604)
+   (15000, 'wisdm_o0_s4', 8, 0, 'x9-stable', 8.39e-08, 0.001459)
+   (15000, 'wisdm_o2_s0', 0, 0, 'x9-stable', 0.0, 8.8e-05)
+   (15000, 'wisdm_o2_s1', 0, 11, 'x9-stable', 7.3e-09, 0.000367)
+   (15000, 'wisdm_o2_s3', 0, 0, 'x9-stable', 0.0, 0.000154)
+   (15000, 'wisdm_o2_s3', 1, 13, 'x9-stable', 2.29112e-05, 0.08831)
+   (15000, 'wisdm_o3_s0', 2, 0, 'x9-stable', 0.0, 0.180489)
+   (15000, 'wisdm_o3_s3', 2, 0, 'x9-stable', 0.0, 0.175114)
+   (5000, 'wisdm_o2_s0', 0, 11, 'x9-stable', 1.484e-07, 0.000629)
+A floor 10u32 {(10000, 'wisdm'): 3, (15000, 'wisdm'): 8, (5000, 'wisdm'): 1} cells: ['wisdm_o0_s1', 'wisdm_o0_s2', 'wisdm_o0_s4', 'wisdm_o2_s0', 'wisdm_o2_s1', 'wisdm_o2_s3', 'wisdm_o3_s0', 'wisdm_o3_s3', 'wisdm_o4_s0']
+A floor 1e-6 {(10000, 'wisdm'): 3, (15000, 'wisdm'): 8, (5000, 'wisdm'): 1} cells: ['wisdm_o0_s1', 'wisdm_o0_s2', 'wisdm_o0_s4', 'wisdm_o2_s0', 'wisdm_o2_s1', 'wisdm_o2_s3', 'wisdm_o3_s0', 'wisdm_o3_s3', 'wisdm_o4_s0']
+A floor 1e-5 {(10000, 'wisdm'): 3, (15000, 'wisdm'): 8, (5000, 'wisdm'): 1} cells: ['wisdm_o0_s1', 'wisdm_o0_s2', 'wisdm_o0_s4', 'wisdm_o2_s0', 'wisdm_o2_s1', 'wisdm_o2_s3', 'wisdm_o3_s0', 'wisdm_o3_s3', 'wisdm_o4_s0']
+B {(10000, 'wisdm'): 1, (15000, 'wisdm'): 3} cells: ['wisdm_o0_s1', 'wisdm_o0_s2', 'wisdm_o0_s4', 'wisdm_o4_s0']
+x9-stable tasks: 514 ratio quantiles: [1.98107877e-14 1.15612694e-09 1.52661273e-07 4.15382468e-03
+ 1.09573869e-02 2.23624843e-01]
+> build · glm-5.3
+The preview is clear. Now let me verify the `scan_edges.json` artifact (for the N4 `n` values) and cross-check it against the current N4 records.
+[0m$ [0m.venv/bin/python - <<'EOF'
+import json, glob, collections
+p='results/raw_n5b_diag/scan_edges.json'
+s=json.load(open(p))
+n4=[e for e in s['edges'] if e['exp']=='n4']
+print('scan n4 edge entries:', len(n4), 'in_band:', sum(e['in_band'] for e in n4))
+c=collections.Counter((e['dataset'], e['lambda_idx']) for e in n4)
+print('by ds/idx:', dict(c))
+print('max n/M:', max(e['n_over_M'] for e in n4), 'max n/d:', max(e['n_rows']/40001 for e in n4))
+missing=[e for e in n4 if e.get('n_rows') is None]
+print('entries missing n_rows:', len(missing))
+# cross-check vs current N4 records: recompute low-edge picks directly
+cur=collections.Counter(); tot=0
+for mp in sorted(glob.glob('results/raw_n4/*/metrics.json')):
+    m=json.load(open(mp)); tot+=1
+    assert int(m['branches']['B-R']['m'])==40000 and m.get('status')=='ok'
+    for t,lam in enumerate(m['branches']['B-R']['lambdas']):
+        if lam<=1.0001e-3 or lam>=0.9999e7: cur[m['dataset']]+=1
+print('current n4 cells:', tot, 'edge picks by ds:', dict(cur), 'total:', sum(cur.values()))
+# do scan n4 cells match current cells?
+scan_cells={e['cell'] for e in n4}
+cur_cells={mp.split('/')[-2] for mp in glob.glob('results/raw_n4/*/metrics.json')}
+print('scan cells == current cells:', scan_cells==cur_cells, len(scan_cells), len(cur_cells))
+EOF
+scan n4 edge entries: 252 in_band: 0
+by ds/idx: {('dailysports', 0): 120, ('har', 0): 23, ('uwave', 0): 89, ('wisdm', 0): 20}
+max n/M: 0.162775 max n/d: 0.16277093072673182
+entries missing n_rows: 0
+current n4 cells: 125 edge picks by ds: {'dailysports': 120, 'har': 23, 'uwave': 89, 'wisdm': 20} total: 252
+scan cells == current cells: False 81 125
+> build · glm-5.3
+All cross-checks pass: the validated `scan_edges.json` N4 rows match the current records exactly (252 low-edge picks, max n/d 0.163, none in band). Now I'll extend `scripts/n5b_diag.py` with the `footprint` subcommand. First the docstring:
+[0m← [0mEdit scripts/n5b_diag.py
+Index: scripts/n5b_diag.py
+===================================================================
+--- scripts/n5b_diag.py
++++ scripts/n5b_diag.py
+@@ -41,8 +41,18 @@
+                    kernels, M=400, results/raw_n5_dry/m400/har_o0_s0_dry): the
+                    recorded dry run is a CPU run, so this validates the whole
+                    replay machinery end-to-end (lambda_idx per task, chosen
+                    diagnostics, R scores, fused final_acc) at negligible cost.
++
++  --mode footprint  N5B-FOOT: record-level footprint of the two candidate
++                   lambda-rule amendments.  For every task of every N5 run
++                   (results/raw_n5_prereg/m*/) and every N4 M=40000 run: is
++                   the CHOSEN grid point inadmissible under rule A
++                   (RSS/||Y||^2 < floor on any path except the analytic
++                   zero-identity one; floors 10*2^-24 ~ 6e-7, 1e-6, 1e-5) or
++                   rule B (low grid edge idx 0 with n/d in [0.8, 1.25])?
++                   Records only, no curves, no model runs: where a pick is
++                   inadmissible the new pick is unknown.  -> footprint.json
+ """
+ 
+ from __future__ import annotations
+ 
+
+> build · glm-5.3
+Now the footprint implementation itself:
+[0m← [0mEdit scripts/n5b_diag.py
+Index: scripts/n5b_diag.py
+===================================================================
+--- scripts/n5b_diag.py
++++ scripts/n5b_diag.py
+@@ -477,8 +477,264 @@
+                        "dry_har_o0_s0_m400_all")
+ 
+ 
+ # --------------------------------------------------------------------------- #
++# footprint: record-level footprint of the candidate rule amendments (N5B-FOOT)
++# --------------------------------------------------------------------------- #
++FLOORS_A = (("6e-7", 10.0 * 2.0 ** -24), ("1e-6", 1.0e-6), ("1e-5", 1.0e-5))
++N4_D = 40_001                                    # d = M + 1 at M = 40 000
++
++
++def _n4_edge_rows(entries: list[dict]) -> dict[tuple[str, int], int]:
++    """Cumulative fit rows at every (cell, task) of the N4 edge picks.
++
++    Prefers the validated ``scan_edges.json`` (mode scan: split-cache-derived
++    n rows, complete for the finished N4 tree); if it is absent or misses a
++    key, every n row is recomputed from the split cache exactly as mode_scan
++    does (``split.json``, with the label route for cache dirs that predate
++    it).  Read-only either way.  Returns ``{(cell, task): n}``.
++    """
++    sp = OUT_DIR / "scan_edges.json"
++    if sp.is_file():
++        have = {(e["cell"], int(e["task"])): int(e["n_rows"])
++                for e in json.loads(sp.read_text())["edges"]
++                if e.get("exp") == "n4"}
++        if all((e["cell"], e["task"]) in have for e in entries):
++            return {(e["cell"], e["task"]): have[(e["cell"], e["task"])]
++                    for e in entries}
++    from src.tscil_data import load_dataset as _load
++
++    by_ds: dict[str, list[dict]] = {}
++    for e in entries:
++        by_ds.setdefault(e["dataset"], []).append(e)
++    out: dict[tuple[str, int], int] = {}
++    for ds, items in sorted(by_ds.items()):
++        y_cache = None
++        for e in items:
++            ns = n_rows_per_task(ds, e["order"], e["seed"])
++            if ns is None:                       # cache dir predates split.json
++                if y_cache is None:
++                    X_tr, y_tr, X_te, y_te = _load(ds)
++                    y_cache = [y_tr, y_te, X_tr, X_te]
++                ns = n_rows_per_task_from_data(ds, e["order"], e["seed"],
++                                               y_cache[0], y_cache[1])
++            out[(e["cell"], e["task"])] = int(ns[e["task"]])
++        y_cache = None
++        print(f"[n5b] n4 split rows (recomputed): {ds} done", flush=True)
++    return out
++
++
++def mode_footprint() -> dict:
++    """Rule A / rule B inadmissibility of every recorded CHOSEN point.
++
++    Rule A (round-off floor): a grid point is inadmissible if
++    ``RSS(lambda)/||Y||_F^2 < floor``, EXCEPT on the zero-identity rss0 path
++    where RSS is analytic.  ``||Y||_F^2`` is not stored; it equals ``n``
++    exactly (0/1 one-hot targets, asserted in ``src.n5_primal.add_task``), so
++    the ratio is the stored ``rss/n``.  All three floors (10*2^-24 ~ 6e-7,
++    1e-6, 1e-5) are reported.
++
++    Rule B (band): the low grid edge (idx 0) is inadmissible iff ``n/d`` is in
++    [0.8, 1.25] with ``d = M + 1`` (the stored eigensystem size).
++
++    Chosen-point records only -- no curves, no model runs: where a pick is
++    inadmissible it would move, and the new pick is unknown without the
++    deferred replay.
++    """
++    n5_runs = n5_skipped = n5_tasks = 0
++    runs_by_M: dict[int, int] = {}
++    paths: dict[str, int] = {}
++    flag_a: dict[str, list] = {name: [] for name, _ in FLOORS_A}
++    by_a: dict[str, dict[str, int]] = {name: {} for name, _ in FLOORS_A}
++    flag_b: list[dict] = []
++    by_b: dict[str, int] = {}
++    zi_below = 0            # zero-identity picks below the tightest floor (exempt)
++    x9_ratios: list[float] = []
++
++    for mdir in sorted(N5_ROOT.glob("m*")):
++        M = int(mdir.name[1:])
++        for mp in sorted(mdir.glob("*/metrics.json")):
++            m = load_metrics(mp)
++            if m.get("status") != "ok" or m.get("solver") != "primal":
++                n5_skipped += 1
++                continue
++            assert int(m["m"]) == M
++            cell, ds = mp.parent.name, m["dataset"]
++            fa = float(m["rules"]["R3"]["final_acc"])
++            T = len(m["gcv_diags"])
++            n5_runs += 1
++            runs_by_M[M] = runs_by_M.get(M, 0) + 1
++            n5_tasks += T
++            for t, g in enumerate(m["gcv_diags"]):
++                n, d = int(g["n"]), int(g["eigenvalues"])
++                assert d == M + 1, (cell, t, d, M)   # "eigenvalues" = eig size
++                path = str(g["rss0_mode"])
++                idx = int(g["lambda_idx"])
++                ratio = float(g["rss"]) / float(n)   # ||Y||_F^2 = n (one-hot)
++                paths[path] = paths.get(path, 0) + 1
++                base = {
++                    "cell": cell, "dataset": ds, "M": M, "task": t,
++                    "final_task": t == T - 1, "lambda_idx": idx,
++                    "lambda": float(g["lambda"]), "n": n, "d": d,
++                    "n_over_d": n / d, "path": path,
++                    "rss_over_yty": ratio, "gcv_min": float(g["gcv_min"]),
++                    "final_acc": fa,
++                }
++                if path == "zero-identity":
++                    if ratio < FLOORS_A[0][1]:
++                        zi_below += 1               # exempt: RSS analytic there
++                    continue
++                x9_ratios.append(ratio)
++                for name, floor in FLOORS_A:
++                    if ratio < floor:
++                        flag_a[name].append({**base, "floor": floor})
++                        k = f"m{M}/{ds}"
++                        by_a[name][k] = by_a[name].get(k, 0) + 1
++                if idx == 0 and BAND[0] <= n / d <= BAND[1]:
++                    flag_b.append({**base})
++                    k = f"m{M}/{ds}"
++                    by_b[k] = by_b.get(k, 0) + 1
++
++    x9_ratios.sort()
++    tight, wide = FLOORS_A[0][1], FLOORS_A[-1][1]
++    max_flagged = max((r for r in x9_ratios if r < tight), default=None)
++    min_free = min((r for r in x9_ratios if r >= wide), default=None)
++
++    def _m15000_cells(flagged: list[dict]) -> dict:
++        cells: dict[str, dict] = {}
++        for e in flagged:
++            if e["M"] != 15000:
++                continue
++            c = cells.setdefault(e["cell"], {"tasks": [], "final_task_hit":
++                                             False})
++            c["tasks"].append(e["task"])
++            c["final_task_hit"] = c["final_task_hit"] or e["final_task"]
++        return {k: {"tasks": sorted(v["tasks"]),
++                    "final_task_hit": v["final_task_hit"]}
++                for k, v in sorted(cells.items())}
++
++    m15 = {f"A@{name}": _m15000_cells(flag_a[name]) for name, _ in FLOORS_A}
++    m15["B"] = _m15000_cells(flag_b)
++
++    # ---- N4 M=40000: chosen lambdas are stored, chosen-point RSS is not --- #
++    n4_runs, n4_edges = 0, []
++    for mp in sorted(N4_ROOT.glob("*/metrics.json")):
++        m = load_metrics(mp)
++        if m.get("status") != "ok":
++            continue
++        br = m["branches"]["B-R"]
++        assert int(br["m"]) == 40000, (mp, br["m"])
++        n4_runs += 1
++        for t, lam in enumerate(br["lambdas"]):
++            lam = float(lam)
++            if not (lam <= 1.0001 * EDGE_LO or lam >= 0.9999 * EDGE_HI):
++                continue
++            n4_edges.append({
++                "cell": mp.parent.name, "dataset": m["dataset"],
++                "order": m["order"], "seed": m["seed"], "task": t,
++                "lambda_idx": (0 if lam <= 1.0001 * EDGE_LO else 40),
++            })
++    rows = _n4_edge_rows(n4_edges)
++    n4_low = [e for e in n4_edges if e["lambda_idx"] == 0]
++    n4_by_ds: dict[str, int] = {}
++    for e in n4_low:
++        n4_by_ds[e["dataset"]] = n4_by_ds.get(e["dataset"], 0) + 1
++    n4_b, n4_max_nd = [], 0.0
++    for e in n4_low:
++        n = rows[(e["cell"], e["task"])]
++        nd = n / N4_D
++        n4_max_nd = max(n4_max_nd, nd)
++        if BAND[0] <= nd <= BAND[1]:
++            n4_b.append({**e, "n": n, "d": N4_D, "n_over_d": nd})
++
++    out = {
++        "rules": {
++            "A": "grid point inadmissible if RSS(lambda)/||Y||_F^2 < floor, "
++                 "EXCEPT on the zero-identity rss0 path (RSS analytic there); "
++                 "floors 10*2^-24 (~6e-7), 1e-6, 1e-5",
++            "B": f"low grid edge (idx 0) inadmissible iff n/d in "
++                 f"[{BAND[0]}, {BAND[1]}] (d = M + 1)",
++        },
++        "yty_note": "||Y||_F^2 is not stored; it equals n exactly (0/1 one-hot "
++                    "targets, asserted in src/n5_primal.add_task), so A's "
++                    "ratio is the stored rss/n",
++        "n5": {
++            "runs": n5_runs, "runs_skipped": n5_skipped, "tasks": n5_tasks,
++            "runs_by_M": {f"m{k}": v for k, v in sorted(runs_by_M.items())},
++            "rss0_paths": paths,
++            "zero_identity_below_tightest_floor_exempt": zi_below,
++            "A": {name: {
++                "floor": floor, "n_tasks": len(flag_a[name]),
++                "by_M_dataset": dict(sorted(by_a[name].items())),
++                "tasks": flag_a[name],
++            } for name, floor in FLOORS_A},
++            "A_floor_gap": {
++                "max_flagged_x9_ratio": max_flagged,
++                "min_unflagged_x9_ratio": min_free,
++                "note": "the three floors coincide iff no x9-stable ratio "
++                        "lies in [6e-7, 1e-5)",
++            },
++            "B": {"n_tasks": len(flag_b),
++                  "by_M_dataset": dict(sorted(by_b.items())),
++                  "tasks": flag_b},
++        },
++        "n4": {
++            "runs": n4_runs, "M": 40000, "d": N4_D,
++            "low_edge_picks": {"n": len(n4_low), "by_dataset": n4_by_ds,
++                               "high_edge_picks": len(n4_edges) - len(n4_low)},
++            "max_n_over_d_at_low_edge": n4_max_nd,
++            "A": {
++                "evaluable_from_records": False,
++                "rss_stored_in_records": False,
++                "yty_available": "yes (= n, one-hot invariant; n rows via "
++                                  "the split cache)",
++                "path_n4_used": "dual difference form at every task "
++                                 "(src/x25_heads.gcv_curves_gv: rss0 = "
++                                 "max(n - sum Gv^2, 0)); N4's code has no "
++                                 "zero-identity path, so A's exemption never "
++                                 "applies",
++                "at_risk_tasks": len(n4_low), "at_risk_by_dataset": n4_by_ds,
++                "verdict": "can bind on N4's path (exemption never applies "
++                           "there) but is NOT decidable from records: the "
++                           "chosen-point RSS is absent. At-risk set = the "
++                           "low-edge picks, where the interpolating residual "
++                           "is round-off-dominated; interior picks lie far "
++                           "above the floor in every N5 analogue but are "
++                           "equally unverifiable. Needs the deferred replay "
++                           "or a scoping amendment before PREREG_N5b (spec "
++                           "Phase 2: N4 choices must stay unchanged).",
++            },
++            "B": {"evaluable_from_records": True,
++                  "n_tasks_inadmissible": len(n4_b), "tasks": n4_b,
++                  "verdict": f"cannot bind: max n/d at the low edge is "
++                             f"{n4_max_nd:.4f}; no N4 task in band"},
++        },
++        "m15000_rerun_cells": m15,
++        "note": "if a pick is inadmissible it would move; the new pick is "
++                "unknown without per-lambda curves (deferred replay). The "
++                "ridge state is lambda-independent, so A_T moves only on "
++                "final-task hits; intermediate hits move that step's scores "
++                "(avg_inc_acc), not the final head.",
++    }
++    p = out_json("footprint.json", out)
++    print(f"[n5b] footprint: N5 {n5_tasks} tasks in {n5_runs} runs "
++          f"({n5_skipped} skipped); N4 {n4_runs} runs, low-edge picks "
++          f"{len(n4_low)}", flush=True)
++    for name, _ in FLOORS_A:
++        print(f"[n5b]   A@{name}: {len(flag_a[name])} tasks "
++              f"{dict(sorted(by_a[name].items()))}; m15000 cells "
++              f"{len(m15[f'A@{name}'])}", flush=True)
++    print(f"[n5b]   B: {len(flag_b)} tasks {dict(sorted(by_b.items()))}; "
++          f"m15000 cells {len(m15['B'])}; N4 inadmissible {len(n4_b)} "
++          f"(max n/d {n4_max_nd:.4f})", flush=True)
++    print(f"[n5b]   floor gap: max flagged {max_flagged:.3g}, min unflagged "
++          f"{min_free:.3g}; zero-identity exempt below tightest floor: "
++          f"{zi_below}", flush=True)
++    print(f"[n5b]   -> {p.name}", flush=True)
++    return out
++
++
++# --------------------------------------------------------------------------- #
+ def main(argv=None) -> int:
+     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+     ap.add_argument("--mode", required=True,
+                     choices=("scan", "records", "replay", "dry"))
+
+> build · glm-5.3
+Now wire the CLI:
+[0m← [0mEdit scripts/n5b_diag.py
+Index: scripts/n5b_diag.py
+===================================================================
+--- scripts/n5b_diag.py
++++ scripts/n5b_diag.py
+@@ -736,9 +736,9 @@
+ # --------------------------------------------------------------------------- #
+ def main(argv=None) -> int:
+     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+     ap.add_argument("--mode", required=True,
+-                    choices=("scan", "records", "replay", "dry"))
++                    choices=("scan", "records", "replay", "dry", "footprint"))
+     ap.add_argument("--cell", default="wisdm_o0_s1")
+     ap.add_argument("--m", type=int, default=15000)
+     ap.add_argument("--n-kernels", type=int, default=10000)
+     ap.add_argument("--recorded-dir", default=None,
+
+[0m← [0mEdit scripts/n5b_diag.py
+Index: scripts/n5b_diag.py
+===================================================================
+--- scripts/n5b_diag.py
++++ scripts/n5b_diag.py
+@@ -752,8 +752,10 @@
+     elif args.mode == "records":
+         mode_records()
+     elif args.mode == "dry":
+         mode_dry()
++    elif args.mode == "footprint":
++        mode_footprint()
+     else:
+         recorded = Path(args.recorded_dir) if args.recorded_dir else \
+             N5_ROOT / f"m{args.m}" / args.cell
+         assert recorded.is_dir(), recorded
+
+> build · glm-5.3
+Now run it (records only, logging per repo convention):
+[0m$ [0mnice -n 10 .venv/bin/python scripts/n5b_diag.py --mode footprint 2>&1 | tee experiments/logs/n5b_footprint.log
+[n5b] footprint: N5 1369 tasks in 206 runs (0 skipped); N4 125 runs, low-edge picks 252
+[n5b]   A@6e-7: 12 tasks {'m10000/wisdm': 3, 'm15000/wisdm': 8, 'm5000/wisdm': 1}; m15000 cells 8
+[n5b]   A@1e-6: 12 tasks {'m10000/wisdm': 3, 'm15000/wisdm': 8, 'm5000/wisdm': 1}; m15000 cells 8
+[n5b]   A@1e-5: 12 tasks {'m10000/wisdm': 3, 'm15000/wisdm': 8, 'm5000/wisdm': 1}; m15000 cells 8
+[n5b]   B: 4 tasks {'m10000/wisdm': 1, 'm15000/wisdm': 3}; m15000 cells 3; N4 inadmissible 0 (max n/d 0.1628)
+[n5b]   floor gap: max flagged 1.65e-07, min unflagged 2.29e-05; zero-identity exempt below tightest floor: 427
+[n5b]   -> footprint.json
+> build · glm-5.3
+All floors coincide (12 tasks, gap 1.65e-7 → 2.29e-5). Let me inspect the JSON details for the report:
+[0m$ [0m.venv/bin/python - <<'EOF'
+import json
+o=json.load(open('results/raw_n5b_diag/footprint.json'))
+print('runs_by_M:', o['n5']['runs_by_M'], 'paths:', o['n5']['rss0_paths'])
+print('m15000 rerun cells A@6e-7:')
+for k,v in o['m15000_rerun_cells']['A@6e-7'].items(): print('  ',k,v)
+print('m15000 rerun cells B:')
+for k,v in o['m15000_rerun_cells']['B'].items(): print('  ',k,v)
+print('\nA tasks (6e-7):')
+for t in o['n5']['A']['6e-7']['tasks']:
+    print(f"  m{t['M']}/{t['cell']} t{t['task']} idx={t['lambda_idx']} lam={t['lambda']:.3g} n={t['n']} n/d={t['n_over_d']:.3f} rss/||Y||^2={t['rss_over_yty']:.3g} final={t['final_task']} A_T={t['final_acc']:.2f}")
+print('\nB tasks:')
+for t in o['n5']['B']['tasks']:
+    print(f"  m{t['M']}/{t['cell']} t{t['task']} idx={t['lambda_idx']} n={t['n']} n/d={t['n_over_d']:.3f} rss/||Y||^2={t['rss_over_yty']:.3g} final={t['final_task']} A_T={t['final_acc']:.2f}")
+print('\nA subset check: B cells subset of A?', {tuple(sorted(v['tasks'])) for v in o['m15000_rerun_cells']['B'].items()})
+print('n4:', o['n4']['low_edge_picks'], 'max n/d', round(o['n4']['max_n_over_d_at_low_edge'],4))
+print('gap:', o['n5']['A_floor_gap'])
+EOF
+runs_by_M: {'m2500': 25, 'm5000': 25, 'm10000': 25, 'm15000': 125, 'm20000': 6} paths: {'zero-identity': 855, 'x9-stable': 514}
+m15000 rerun cells A@6e-7:
+   wisdm_o0_s1 {'tasks': [8], 'final_task_hit': True}
+   wisdm_o0_s2 {'tasks': [8], 'final_task_hit': True}
+   wisdm_o0_s4 {'tasks': [8], 'final_task_hit': True}
+   wisdm_o2_s0 {'tasks': [0], 'final_task_hit': False}
+   wisdm_o2_s1 {'tasks': [0], 'final_task_hit': False}
+   wisdm_o2_s3 {'tasks': [0], 'final_task_hit': False}
+   wisdm_o3_s0 {'tasks': [2], 'final_task_hit': False}
+   wisdm_o3_s3 {'tasks': [2], 'final_task_hit': False}
+m15000 rerun cells B:
+   wisdm_o0_s1 {'tasks': [8], 'final_task_hit': True}
+   wisdm_o0_s2 {'tasks': [8], 'final_task_hit': True}
+   wisdm_o0_s4 {'tasks': [8], 'final_task_hit': True}
+
+A tasks (6e-7):
+  m10000/wisdm_o2_s0 t0 idx=0 lam=0.001 n=1594 n/d=0.159 rss/||Y||^2=5.64e-14 final=False A_T=78.67
+  m10000/wisdm_o3_s0 t2 idx=0 lam=0.001 n=4876 n/d=0.488 rss/||Y||^2=2.33e-10 final=False A_T=78.80
+  m10000/wisdm_o4_s0 t5 idx=0 lam=0.001 n=9691 n/d=0.969 rss/||Y||^2=1.65e-07 final=False A_T=78.82
+  m15000/wisdm_o0_s1 t8 idx=0 lam=0.001 n=14542 n/d=0.969 rss/||Y||^2=1.01e-07 final=True A_T=43.24
+  m15000/wisdm_o0_s2 t8 idx=0 lam=0.001 n=14542 n/d=0.969 rss/||Y||^2=9.56e-08 final=True A_T=38.36
+  m15000/wisdm_o0_s4 t8 idx=0 lam=0.001 n=14542 n/d=0.969 rss/||Y||^2=8.39e-08 final=True A_T=38.41
+  m15000/wisdm_o2_s0 t0 idx=0 lam=0.001 n=1594 n/d=0.106 rss/||Y||^2=1.98e-14 final=False A_T=81.88
+  m15000/wisdm_o2_s1 t0 idx=11 lam=0.562 n=1594 n/d=0.106 rss/||Y||^2=7.33e-09 final=False A_T=81.27
+  m15000/wisdm_o2_s3 t0 idx=0 lam=0.001 n=1594 n/d=0.106 rss/||Y||^2=3.67e-14 final=False A_T=79.57
+  m15000/wisdm_o3_s0 t2 idx=0 lam=0.001 n=4876 n/d=0.325 rss/||Y||^2=4.58e-11 final=False A_T=80.88
+  m15000/wisdm_o3_s3 t2 idx=0 lam=0.001 n=4876 n/d=0.325 rss/||Y||^2=4.66e-11 final=False A_T=80.53
+  m5000/wisdm_o2_s0 t0 idx=11 lam=0.562 n=1594 n/d=0.319 rss/||Y||^2=1.48e-07 final=False A_T=76.17
+
+B tasks:
+  m10000/wisdm_o4_s0 t5 idx=0 n=9691 n/d=0.969 rss/||Y||^2=1.65e-07 final=False A_T=78.82
+  m15000/wisdm_o0_s1 t8 idx=0 n=14542 n/d=0.969 rss/||Y||^2=1.01e-07 final=True A_T=43.24
+  m15000/wisdm_o0_s2 t8 idx=0 n=14542 n/d=0.969 rss/||Y||^2=9.56e-08 final=True A_T=38.36
+  m15000/wisdm_o0_s4 t8 idx=0 n=14542 n/d=0.969 rss/||Y||^2=8.39e-08 final=True A_T=38.41
+Traceback (most recent call last):
+  File "<stdin>", line 14, in <module>
+  File "<stdin>", line 14, in <setcomp>
+TypeError: tuple indices must be integers or slices, not str
+> build · glm-5.3
+The JSON has everything I need. Let me quickly confirm which datasets the partial m20000 arm covers (so the report's coverage note is accurate), and get the current time:
+[0m$ [0m.venv/bin/python -c "
+import json,glob,collections
+c=collections.Counter()
+for mp in sorted(glob.glob('results/raw_n5_prereg/m20000/*/metrics.json')):
+    c[json.load(open(mp))['dataset']]+=1
+print('m20000:',dict(c))
+" && date '+%Y-%m-%d %H:%M'
+m20000: {'grabmyo': 5, 'wisdm': 1}
+2026-12-05 06:15
+> build · glm-5.3
+[0m$ [0mls results/raw_n5_prereg/m20000/
+grabmyo_o0_s0
+grabmyo_o1_s0
+grabmyo_o2_s0
+grabmyo_o3_s0
+grabmyo_o4_s0
+wisdm_o0_s0
+> build · glm-5.3
+m20000 is 6/25 (grabmyo o0–o4 s0 + wisdm_o0_s0), no hits. Now I'll write the report:
+[0m← [0mWrite experiments/reports/n5b_footprint.md
+Created file successfully: experiments/reports/n5b_footprint.md
+> build · glm-5.3
+[0m$ [0mwc -l experiments/reports/n5b_footprint.md && cat >> experiments/AGENT_STATUS.md <<'EOF'
+2026-12-05 06:15 | N5B-FOOT | STATUS ok | A(6e-7): 12 wisdm picks (m5000 1, m10000 3, m15000 8; floors 1e-6/1e-5 identical -- flagged <=1.65e-7 vs unflagged min 2.29e-5), N4 hit NOT decidable from records (chosen-point rss absent; N4 dual difference path has no zero-identity exemption; at-risk 252 low-edge picks), m15000 rerun 8 cells (o0_s1/s2/s4 final-task A_T-direct + o2_s0/s1/s3, o3_s0/s3 early-task, A_T 79.6-81.9); B: 4 wisdm picks (m15000 3 + m10000 1, subset of A), N4 hit n (0 tasks, max n/d 0.163), m15000 rerun 3 cells (o0_s1/s2/s4) | NEXT orchestrator
+EOF
+tail -n 1 experiments/AGENT_STATUS.md
+14 experiments/reports/n5b_footprint.md
+2026-12-05 06:15 | N5B-FOOT | STATUS ok | A(6e-7): 12 wisdm picks (m5000 1, m10000 3, m15000 8; floors 1e-6/1e-5 identical -- flagged <=1.65e-7 vs unflagged min 2.29e-5), N4 hit NOT decidable from records (chosen-point rss absent; N4 dual difference path has no zero-identity exemption; at-risk 252 low-edge picks), m15000 rerun 8 cells (o0_s1/s2/s4 final-task A_T-direct + o2_s0/s1/s3, o3_s0/s3 early-task, A_T 79.6-81.9); B: 4 wisdm picks (m15000 3 + m10000 1, subset of A), N4 hit n (0 tasks, max n/d 0.163), m15000 rerun 3 cells (o0_s1/s2/s4) | NEXT orchestrator
+> build · glm-5.3
+Done. All four deliverables are in place, well within budget (~25 min, records only, no model runs, no git):
+
+## N5B-FOOT results
+
+**Rule A (round-off floor, `RSS/||Y||² < floor`, exempt on the analytic zero-identity path):**
+- **12 picks become inadmissible, all wisdm, all dup-guard-switched x9-stable**: m5000 1, m10000 3, m15000 8. **All three floors (6e-7, 1e-6, 1e-5) flag the identical 12** — flagged ratios ≤ 1.65e-7, smallest unflagged x9-stable ratio 2.29e-5 (~140× gap), so the footprint is floor-insensitive.
+- **M=15000 cells needing rerun: 8** — the 3 collapsed cells (o0_s1/s2/s4, final-task hits, A_T-direct) **plus 5 healthy cells** (o2_s0/s1/s3, o3_s0/s3, A_T 79.6–81.9) whose t0–t2 picks move (avg_inc_acc only — the ridge state is λ-independent).
+- **N4: not decidable from records** — `||Y||²` is available (= n, one-hot invariant) but the chosen-point **RSS is not stored** in N4 records. N4's dual route ran the difference form at *every* task with **no zero-identity exemption** (`src/x25_heads.gcv_curves_gv`), so A *can* bind on N4's path; at-risk = the 252 low-edge picks (dailysports 120 / uwave 89 / har 23 / wisdm 20). N5's own records show the difference form hits the floor in the interpolating regime n≪M (n/d 0.11–0.49) — which is N4's regime at every task (n/d ≤ 0.163) — so A's N4 footprint is plausibly non-zero **[NEEDS INPUT]**: deferred replay or a scoping amendment before PREREG_N5b.
+
+**Rule B (band n/d ∈ [0.8, 1.25] + low edge idx 0):**
+- **4 picks, all wisdm x9-stable** (m15000 o0_s1/s2/s4 t8 + m10000 o4_s0 t5) — an exact **subset of A's 12**. M=15000 rerun cells: **3** (all final-task).
+- **N4: verifiably clean from records** — 0 tasks inadmissible (252 low-edge picks, max n/d 0.1628, none in band), so B leaves the N4 headline arm untouched.
+
+Also noted: A's exemption is load-bearing for N5 itself — 427 zero-identity picks have rss/n < 6e-7 (the harmless t0 interpolating shape) and would move without it.
+
+**Artifacts:** `scripts/n5b_diag.py` (`--mode footprint`, new subcommand only), `results/raw_n5b_diag/footprint.json`, `experiments/reports/n5b_footprint.md` (14 lines), status line in `experiments/AGENT_STATUS.md`, log `experiments/logs/n5b_footprint.log`. **Fields assumed:** `||Y||² = n` (one-hot invariant, not stored); N4 `lambda_idx` not stored (low edge by value 1e-3); N4 n rows from the validated `scan_edges.json` (re-verified against the 125 current records); N4 rss0 path from code, not records.

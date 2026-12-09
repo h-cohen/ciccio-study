@@ -1,0 +1,249 @@
+{
+  "run_id": "har_o0_s1",
+  "exp_id": "n5",
+  "dataset": "har",
+  "order": 0,
+  "seed": 1,
+  "dry": false,
+  "status": "ok",
+  "device": "cuda:0",
+  "device_requested": "cuda:0",
+  "cpu_fallback": false,
+  "m": 15000,
+  "solver": "primal",
+  "rule": "R3",
+  "w": 0.75,
+  "g_input": "n4",
+  "git_hash": "a01b21ff4ac100cca34a616454de2eb8106abd53",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T11:54:37",
+  "n_kernels": 10000,
+  "p_bg": 64,
+  "feature": "F2",
+  "d_raw": 20109,
+  "n_classes": 6,
+  "n_tasks": 3,
+  "class_order": [
+    2,
+    1,
+    5,
+    0,
+    4,
+    3
+  ],
+  "tasks": [
+    [
+      2,
+      1
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      4,
+      3
+    ]
+  ],
+  "n_test": 2947,
+  "n_fit": 5291,
+  "n_task0_fit": 1487,
+  "tau": 0.49999998586754624,
+  "lambdas": [
+    0.001,
+    0.001,
+    1000.0
+  ],
+  "gcv_diags": [
+    {
+      "lambda": 0.001,
+      "lambda_idx": 0,
+      "gcv_min": 0.012926728385345703,
+      "rss": 8.491896548532561e-12,
+      "df": 1486.999011643734,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 1487,
+      "n_seen": 2,
+      "rank": 1487,
+      "eigenvalues": 15001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 858.421329498291,
+      "G_packed_mib": 429.2392768859863,
+      "gram_storage": "packed_upper_fp32"
+    },
+    {
+      "lambda": 0.001,
+      "lambda_idx": 0,
+      "gcv_min": 0.0032113468532198814,
+      "rss": 8.957554094599872e-11,
+      "df": 3386.9902801690805,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 3387,
+      "n_seen": 4,
+      "rank": 3387,
+      "eigenvalues": 15001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 858.421329498291,
+      "G_packed_mib": 429.2392768859863,
+      "gram_storage": "packed_upper_fp32"
+    },
+    {
+      "lambda": 1000.0,
+      "lambda_idx": 24,
+      "gcv_min": 0.041320955781917065,
+      "rss": 73.73847250905044,
+      "df": 2218.2249346533818,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 5291,
+      "n_seen": 6,
+      "rank": 5291,
+      "eigenvalues": 15001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 858.421329498291,
+      "G_packed_mib": 429.2392768859863,
+      "gram_storage": "packed_upper_fp32"
+    }
+  ],
+  "rules": {
+    "R3": {
+      "final_acc": 96.1516576907598,
+      "avg_inc_acc": 95.88280657164269,
+      "forgetting": 0.1613423685059653,
+      "per_task_final": [
+        99.66329966329967,
+        96.61181026137464,
+        92.17986314760508
+      ],
+      "acc_matrix": [
+        [
+          93.93939393939394,
+          NaN,
+          NaN
+        ],
+        [
+          98.4287317620651,
+          97.09583736689254,
+          NaN
+        ],
+        [
+          99.66329966329967,
+          96.61181026137464,
+          92.17986314760508
+        ]
+      ],
+      "pooled_steps": [
+        93.93939393939394,
+        97.71309771309772,
+        95.99592806243638
+      ],
+      "retained_mib": 433.8164825439453,
+      "note": "w = 0.75 fixed (no VAL selection)"
+    }
+  },
+  "branches": {
+    "B-G": {
+      "branch": "B-G",
+      "g_input": "n4",
+      "retained_mib": 3.364837646484375,
+      "d_raw": 1260,
+      "n_kernels": 10000,
+      "n_ch": null,
+      "K_mean": 32.0,
+      "n_fit": 5291,
+      "n_tst": 2947,
+      "time_feat_sec": 8.165506016463041,
+      "time_head_sec": 18.758768569678068,
+      "time_sec": 27.255772426724434
+    },
+    "B-R": {
+      "branch": "B-R",
+      "solver": "primal",
+      "m": 15000,
+      "retained_mib": 429.9260139465332,
+      "state_bytes": 450810100,
+      "gram_storage": "packed_upper_fp32",
+      "d_raw": 20109,
+      "tau": 0.49999998586754624,
+      "lambdas": [
+        0.001,
+        0.001,
+        1000.0
+      ],
+      "rss0_modes": [
+        "zero-identity",
+        "zero-identity",
+        "zero-identity"
+      ],
+      "dup_rows": [
+        0,
+        0,
+        0
+      ],
+      "rank_deficient_evidence": false,
+      "n_fit": 5291,
+      "n_tst": 2947,
+      "cache_hit": false,
+      "g_accumulated": true,
+      "time_feat_sec": 31.57952531054616,
+      "time_head_sec": 2952.97268775478,
+      "time_sec": 2972.093965765089
+    }
+  },
+  "memory": {
+    "solver": "primal",
+    "gram_storage": "packed_upper_fp32",
+    "mib_G": 429.2392768859863,
+    "mib_C": 0.6866912841796875,
+    "mib_standardizer": 0.3068389892578125,
+    "mib_minirocket": 0.21851730346679688,
+    "mib_labels_counts": 0.0003204345703125,
+    "mib_state_R": 430.45164489746094,
+    "mib_state_R_complete": true,
+    "standardizer_source": "measured",
+    "minirocket_source": "measured (fitted Params)",
+    "mib_lift_weights": 1150.6462097167969,
+    "mib_G_branch": 3.364837646484375,
+    "mib_total_state": 433.8164825439453,
+    "mib_total_deployment": 1584.4626922607422,
+    "mib_rows_retained": 0.0,
+    "state_mib": 429.2392768859863,
+    "state_mib_dense": 858.421329498291,
+    "mib_G_dense": 858.421329498291,
+    "d": 15001,
+    "n_classes": 6,
+    "d_raw": 20109
+  },
+  "state_mib": 429.2392768859863,
+  "state_mib_dense": 858.421329498291,
+  "peak_rss_mib": 7749.49609375,
+  "time_sec": {
+    "branch_G": 27.259272143244743,
+    "branch_R": 3003.8092066571116,
+    "fuse": 0.02647801861166954,
+    "total": 3031.099381070584
+  }
+}

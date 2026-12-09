@@ -1,0 +1,958 @@
+{
+ "rules": {
+  "A": "grid point inadmissible if RSS(lambda)/||Y||_F^2 < floor, EXCEPT on the zero-identity rss0 path (RSS analytic there); floors 10*2^-24 (~6e-7), 1e-6, 1e-5",
+  "B": "low grid edge (idx 0) inadmissible iff n/d in [0.8, 1.25] (d = M + 1)"
+ },
+ "yty_note": "||Y||_F^2 is not stored; it equals n exactly (0/1 one-hot targets, asserted in src/n5_primal.add_task), so A's ratio is the stored rss/n",
+ "n5": {
+  "runs": 206,
+  "runs_skipped": 0,
+  "tasks": 1369,
+  "runs_by_M": {
+   "m2500": 25,
+   "m5000": 25,
+   "m10000": 25,
+   "m15000": 125,
+   "m20000": 6
+  },
+  "rss0_paths": {
+   "zero-identity": 855,
+   "x9-stable": 514
+  },
+  "zero_identity_below_tightest_floor_exempt": 427,
+  "A": {
+   "6e-7": {
+    "floor": 5.960464477539062e-07,
+    "n_tasks": 12,
+    "by_M_dataset": {
+     "m10000/wisdm": 3,
+     "m15000/wisdm": 8,
+     "m5000/wisdm": 1
+    },
+    "tasks": [
+     {
+      "cell": "wisdm_o2_s0",
+      "dataset": "wisdm",
+      "M": 10000,
+      "task": 0,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 1594,
+      "d": 10001,
+      "n_over_d": 0.1593840615938406,
+      "path": "x9-stable",
+      "rss_over_yty": 5.6372134982760295e-14,
+      "gcv_min": 0.00011187997388883645,
+      "final_acc": 78.67290828567714,
+      "floor": 5.960464477539062e-07
+     },
+     {
+      "cell": "wisdm_o3_s0",
+      "dataset": "wisdm",
+      "M": 10000,
+      "task": 2,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 4876,
+      "d": 10001,
+      "n_over_d": 0.48755124487551244,
+      "path": "x9-stable",
+      "rss_over_yty": 2.328765329936303e-10,
+      "gcv_min": 0.2421471728112157,
+      "final_acc": 78.79727184768049,
+      "floor": 5.960464477539062e-07
+     },
+     {
+      "cell": "wisdm_o4_s0",
+      "dataset": "wisdm",
+      "M": 10000,
+      "task": 5,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 9691,
+      "d": 10001,
+      "n_over_d": 0.969003099690031,
+      "path": "x9-stable",
+      "rss_over_yty": 1.6478223148888033e-07,
+      "gcv_min": 0.001056564245045703,
+      "final_acc": 78.81514982919539,
+      "floor": 5.960464477539062e-07
+     },
+     {
+      "cell": "wisdm_o0_s1",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 8,
+      "final_task": true,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 14542,
+      "d": 15001,
+      "n_over_d": 0.9694020398640091,
+      "path": "x9-stable",
+      "rss_over_yty": 1.006133138475345e-07,
+      "gcv_min": 0.002494462795150544,
+      "final_acc": 43.23915967786223,
+      "floor": 5.960464477539062e-07
+     },
+     {
+      "cell": "wisdm_o0_s2",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 8,
+      "final_task": true,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 14542,
+      "d": 15001,
+      "n_over_d": 0.9694020398640091,
+      "path": "x9-stable",
+      "rss_over_yty": 9.556606234914028e-08,
+      "gcv_min": 0.0016035617983066108,
+      "final_acc": 38.35646857229614,
+      "floor": 5.960464477539062e-07
+     },
+     {
+      "cell": "wisdm_o0_s4",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 8,
+      "final_task": true,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 14542,
+      "d": 15001,
+      "n_over_d": 0.9694020398640091,
+      "path": "x9-stable",
+      "rss_over_yty": 8.386625256819741e-08,
+      "gcv_min": 0.001459368959963957,
+      "final_acc": 38.41413741207381,
+      "floor": 5.960464477539062e-07
+     },
+     {
+      "cell": "wisdm_o2_s0",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 0,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 1594,
+      "d": 15001,
+      "n_over_d": 0.10625958269448703,
+      "path": "x9-stable",
+      "rss_over_yty": 1.981078765086455e-14,
+      "gcv_min": 8.803739670099672e-05,
+      "final_acc": 81.87575925925073,
+      "floor": 5.960464477539062e-07
+     },
+     {
+      "cell": "wisdm_o2_s1",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 0,
+      "final_task": false,
+      "lambda_idx": 11,
+      "lambda": 0.5623413251903491,
+      "n": 1594,
+      "d": 15001,
+      "n_over_d": 0.10625958269448703,
+      "path": "x9-stable",
+      "rss_over_yty": 7.334802706984626e-09,
+      "gcv_min": 0.00036735755908542906,
+      "final_acc": 81.26832455604092,
+      "floor": 5.960464477539062e-07
+     },
+     {
+      "cell": "wisdm_o2_s3",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 0,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 1594,
+      "d": 15001,
+      "n_over_d": 0.10625958269448703,
+      "path": "x9-stable",
+      "rss_over_yty": 3.670375478017121e-14,
+      "gcv_min": 0.00015389002677968245,
+      "final_acc": 79.57472979108609,
+      "floor": 5.960464477539062e-07
+     },
+     {
+      "cell": "wisdm_o3_s0",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 2,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 4876,
+      "d": 15001,
+      "n_over_d": 0.3250449970002,
+      "path": "x9-stable",
+      "rss_over_yty": 4.579238982467144e-11,
+      "gcv_min": 0.1804890816602516,
+      "final_acc": 80.88202685979896,
+      "floor": 5.960464477539062e-07
+     },
+     {
+      "cell": "wisdm_o3_s3",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 2,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 4876,
+      "d": 15001,
+      "n_over_d": 0.3250449970002,
+      "path": "x9-stable",
+      "rss_over_yty": 4.660500344978403e-11,
+      "gcv_min": 0.1751142155127722,
+      "final_acc": 80.53280557858186,
+      "floor": 5.960464477539062e-07
+     },
+     {
+      "cell": "wisdm_o2_s0",
+      "dataset": "wisdm",
+      "M": 5000,
+      "task": 0,
+      "final_task": false,
+      "lambda_idx": 11,
+      "lambda": 0.5623413251903491,
+      "n": 1594,
+      "d": 5001,
+      "n_over_d": 0.3187362527494501,
+      "path": "x9-stable",
+      "rss_over_yty": 1.484025577963395e-07,
+      "gcv_min": 0.0006292690111738108,
+      "final_acc": 76.16824271518615,
+      "floor": 5.960464477539062e-07
+     }
+    ]
+   },
+   "1e-6": {
+    "floor": 1e-06,
+    "n_tasks": 12,
+    "by_M_dataset": {
+     "m10000/wisdm": 3,
+     "m15000/wisdm": 8,
+     "m5000/wisdm": 1
+    },
+    "tasks": [
+     {
+      "cell": "wisdm_o2_s0",
+      "dataset": "wisdm",
+      "M": 10000,
+      "task": 0,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 1594,
+      "d": 10001,
+      "n_over_d": 0.1593840615938406,
+      "path": "x9-stable",
+      "rss_over_yty": 5.6372134982760295e-14,
+      "gcv_min": 0.00011187997388883645,
+      "final_acc": 78.67290828567714,
+      "floor": 1e-06
+     },
+     {
+      "cell": "wisdm_o3_s0",
+      "dataset": "wisdm",
+      "M": 10000,
+      "task": 2,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 4876,
+      "d": 10001,
+      "n_over_d": 0.48755124487551244,
+      "path": "x9-stable",
+      "rss_over_yty": 2.328765329936303e-10,
+      "gcv_min": 0.2421471728112157,
+      "final_acc": 78.79727184768049,
+      "floor": 1e-06
+     },
+     {
+      "cell": "wisdm_o4_s0",
+      "dataset": "wisdm",
+      "M": 10000,
+      "task": 5,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 9691,
+      "d": 10001,
+      "n_over_d": 0.969003099690031,
+      "path": "x9-stable",
+      "rss_over_yty": 1.6478223148888033e-07,
+      "gcv_min": 0.001056564245045703,
+      "final_acc": 78.81514982919539,
+      "floor": 1e-06
+     },
+     {
+      "cell": "wisdm_o0_s1",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 8,
+      "final_task": true,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 14542,
+      "d": 15001,
+      "n_over_d": 0.9694020398640091,
+      "path": "x9-stable",
+      "rss_over_yty": 1.006133138475345e-07,
+      "gcv_min": 0.002494462795150544,
+      "final_acc": 43.23915967786223,
+      "floor": 1e-06
+     },
+     {
+      "cell": "wisdm_o0_s2",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 8,
+      "final_task": true,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 14542,
+      "d": 15001,
+      "n_over_d": 0.9694020398640091,
+      "path": "x9-stable",
+      "rss_over_yty": 9.556606234914028e-08,
+      "gcv_min": 0.0016035617983066108,
+      "final_acc": 38.35646857229614,
+      "floor": 1e-06
+     },
+     {
+      "cell": "wisdm_o0_s4",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 8,
+      "final_task": true,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 14542,
+      "d": 15001,
+      "n_over_d": 0.9694020398640091,
+      "path": "x9-stable",
+      "rss_over_yty": 8.386625256819741e-08,
+      "gcv_min": 0.001459368959963957,
+      "final_acc": 38.41413741207381,
+      "floor": 1e-06
+     },
+     {
+      "cell": "wisdm_o2_s0",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 0,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 1594,
+      "d": 15001,
+      "n_over_d": 0.10625958269448703,
+      "path": "x9-stable",
+      "rss_over_yty": 1.981078765086455e-14,
+      "gcv_min": 8.803739670099672e-05,
+      "final_acc": 81.87575925925073,
+      "floor": 1e-06
+     },
+     {
+      "cell": "wisdm_o2_s1",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 0,
+      "final_task": false,
+      "lambda_idx": 11,
+      "lambda": 0.5623413251903491,
+      "n": 1594,
+      "d": 15001,
+      "n_over_d": 0.10625958269448703,
+      "path": "x9-stable",
+      "rss_over_yty": 7.334802706984626e-09,
+      "gcv_min": 0.00036735755908542906,
+      "final_acc": 81.26832455604092,
+      "floor": 1e-06
+     },
+     {
+      "cell": "wisdm_o2_s3",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 0,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 1594,
+      "d": 15001,
+      "n_over_d": 0.10625958269448703,
+      "path": "x9-stable",
+      "rss_over_yty": 3.670375478017121e-14,
+      "gcv_min": 0.00015389002677968245,
+      "final_acc": 79.57472979108609,
+      "floor": 1e-06
+     },
+     {
+      "cell": "wisdm_o3_s0",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 2,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 4876,
+      "d": 15001,
+      "n_over_d": 0.3250449970002,
+      "path": "x9-stable",
+      "rss_over_yty": 4.579238982467144e-11,
+      "gcv_min": 0.1804890816602516,
+      "final_acc": 80.88202685979896,
+      "floor": 1e-06
+     },
+     {
+      "cell": "wisdm_o3_s3",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 2,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 4876,
+      "d": 15001,
+      "n_over_d": 0.3250449970002,
+      "path": "x9-stable",
+      "rss_over_yty": 4.660500344978403e-11,
+      "gcv_min": 0.1751142155127722,
+      "final_acc": 80.53280557858186,
+      "floor": 1e-06
+     },
+     {
+      "cell": "wisdm_o2_s0",
+      "dataset": "wisdm",
+      "M": 5000,
+      "task": 0,
+      "final_task": false,
+      "lambda_idx": 11,
+      "lambda": 0.5623413251903491,
+      "n": 1594,
+      "d": 5001,
+      "n_over_d": 0.3187362527494501,
+      "path": "x9-stable",
+      "rss_over_yty": 1.484025577963395e-07,
+      "gcv_min": 0.0006292690111738108,
+      "final_acc": 76.16824271518615,
+      "floor": 1e-06
+     }
+    ]
+   },
+   "1e-5": {
+    "floor": 1e-05,
+    "n_tasks": 12,
+    "by_M_dataset": {
+     "m10000/wisdm": 3,
+     "m15000/wisdm": 8,
+     "m5000/wisdm": 1
+    },
+    "tasks": [
+     {
+      "cell": "wisdm_o2_s0",
+      "dataset": "wisdm",
+      "M": 10000,
+      "task": 0,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 1594,
+      "d": 10001,
+      "n_over_d": 0.1593840615938406,
+      "path": "x9-stable",
+      "rss_over_yty": 5.6372134982760295e-14,
+      "gcv_min": 0.00011187997388883645,
+      "final_acc": 78.67290828567714,
+      "floor": 1e-05
+     },
+     {
+      "cell": "wisdm_o3_s0",
+      "dataset": "wisdm",
+      "M": 10000,
+      "task": 2,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 4876,
+      "d": 10001,
+      "n_over_d": 0.48755124487551244,
+      "path": "x9-stable",
+      "rss_over_yty": 2.328765329936303e-10,
+      "gcv_min": 0.2421471728112157,
+      "final_acc": 78.79727184768049,
+      "floor": 1e-05
+     },
+     {
+      "cell": "wisdm_o4_s0",
+      "dataset": "wisdm",
+      "M": 10000,
+      "task": 5,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 9691,
+      "d": 10001,
+      "n_over_d": 0.969003099690031,
+      "path": "x9-stable",
+      "rss_over_yty": 1.6478223148888033e-07,
+      "gcv_min": 0.001056564245045703,
+      "final_acc": 78.81514982919539,
+      "floor": 1e-05
+     },
+     {
+      "cell": "wisdm_o0_s1",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 8,
+      "final_task": true,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 14542,
+      "d": 15001,
+      "n_over_d": 0.9694020398640091,
+      "path": "x9-stable",
+      "rss_over_yty": 1.006133138475345e-07,
+      "gcv_min": 0.002494462795150544,
+      "final_acc": 43.23915967786223,
+      "floor": 1e-05
+     },
+     {
+      "cell": "wisdm_o0_s2",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 8,
+      "final_task": true,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 14542,
+      "d": 15001,
+      "n_over_d": 0.9694020398640091,
+      "path": "x9-stable",
+      "rss_over_yty": 9.556606234914028e-08,
+      "gcv_min": 0.0016035617983066108,
+      "final_acc": 38.35646857229614,
+      "floor": 1e-05
+     },
+     {
+      "cell": "wisdm_o0_s4",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 8,
+      "final_task": true,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 14542,
+      "d": 15001,
+      "n_over_d": 0.9694020398640091,
+      "path": "x9-stable",
+      "rss_over_yty": 8.386625256819741e-08,
+      "gcv_min": 0.001459368959963957,
+      "final_acc": 38.41413741207381,
+      "floor": 1e-05
+     },
+     {
+      "cell": "wisdm_o2_s0",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 0,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 1594,
+      "d": 15001,
+      "n_over_d": 0.10625958269448703,
+      "path": "x9-stable",
+      "rss_over_yty": 1.981078765086455e-14,
+      "gcv_min": 8.803739670099672e-05,
+      "final_acc": 81.87575925925073,
+      "floor": 1e-05
+     },
+     {
+      "cell": "wisdm_o2_s1",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 0,
+      "final_task": false,
+      "lambda_idx": 11,
+      "lambda": 0.5623413251903491,
+      "n": 1594,
+      "d": 15001,
+      "n_over_d": 0.10625958269448703,
+      "path": "x9-stable",
+      "rss_over_yty": 7.334802706984626e-09,
+      "gcv_min": 0.00036735755908542906,
+      "final_acc": 81.26832455604092,
+      "floor": 1e-05
+     },
+     {
+      "cell": "wisdm_o2_s3",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 0,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 1594,
+      "d": 15001,
+      "n_over_d": 0.10625958269448703,
+      "path": "x9-stable",
+      "rss_over_yty": 3.670375478017121e-14,
+      "gcv_min": 0.00015389002677968245,
+      "final_acc": 79.57472979108609,
+      "floor": 1e-05
+     },
+     {
+      "cell": "wisdm_o3_s0",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 2,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 4876,
+      "d": 15001,
+      "n_over_d": 0.3250449970002,
+      "path": "x9-stable",
+      "rss_over_yty": 4.579238982467144e-11,
+      "gcv_min": 0.1804890816602516,
+      "final_acc": 80.88202685979896,
+      "floor": 1e-05
+     },
+     {
+      "cell": "wisdm_o3_s3",
+      "dataset": "wisdm",
+      "M": 15000,
+      "task": 2,
+      "final_task": false,
+      "lambda_idx": 0,
+      "lambda": 0.001,
+      "n": 4876,
+      "d": 15001,
+      "n_over_d": 0.3250449970002,
+      "path": "x9-stable",
+      "rss_over_yty": 4.660500344978403e-11,
+      "gcv_min": 0.1751142155127722,
+      "final_acc": 80.53280557858186,
+      "floor": 1e-05
+     },
+     {
+      "cell": "wisdm_o2_s0",
+      "dataset": "wisdm",
+      "M": 5000,
+      "task": 0,
+      "final_task": false,
+      "lambda_idx": 11,
+      "lambda": 0.5623413251903491,
+      "n": 1594,
+      "d": 5001,
+      "n_over_d": 0.3187362527494501,
+      "path": "x9-stable",
+      "rss_over_yty": 1.484025577963395e-07,
+      "gcv_min": 0.0006292690111738108,
+      "final_acc": 76.16824271518615,
+      "floor": 1e-05
+     }
+    ]
+   }
+  },
+  "A_floor_gap": {
+   "max_flagged_x9_ratio": 1.6478223148888033e-07,
+   "min_unflagged_x9_ratio": 2.291120288531657e-05,
+   "note": "the three floors coincide iff no x9-stable ratio lies in [6e-7, 1e-5)"
+  },
+  "B": {
+   "n_tasks": 4,
+   "by_M_dataset": {
+    "m10000/wisdm": 1,
+    "m15000/wisdm": 3
+   },
+   "tasks": [
+    {
+     "cell": "wisdm_o4_s0",
+     "dataset": "wisdm",
+     "M": 10000,
+     "task": 5,
+     "final_task": false,
+     "lambda_idx": 0,
+     "lambda": 0.001,
+     "n": 9691,
+     "d": 10001,
+     "n_over_d": 0.969003099690031,
+     "path": "x9-stable",
+     "rss_over_yty": 1.6478223148888033e-07,
+     "gcv_min": 0.001056564245045703,
+     "final_acc": 78.81514982919539
+    },
+    {
+     "cell": "wisdm_o0_s1",
+     "dataset": "wisdm",
+     "M": 15000,
+     "task": 8,
+     "final_task": true,
+     "lambda_idx": 0,
+     "lambda": 0.001,
+     "n": 14542,
+     "d": 15001,
+     "n_over_d": 0.9694020398640091,
+     "path": "x9-stable",
+     "rss_over_yty": 1.006133138475345e-07,
+     "gcv_min": 0.002494462795150544,
+     "final_acc": 43.23915967786223
+    },
+    {
+     "cell": "wisdm_o0_s2",
+     "dataset": "wisdm",
+     "M": 15000,
+     "task": 8,
+     "final_task": true,
+     "lambda_idx": 0,
+     "lambda": 0.001,
+     "n": 14542,
+     "d": 15001,
+     "n_over_d": 0.9694020398640091,
+     "path": "x9-stable",
+     "rss_over_yty": 9.556606234914028e-08,
+     "gcv_min": 0.0016035617983066108,
+     "final_acc": 38.35646857229614
+    },
+    {
+     "cell": "wisdm_o0_s4",
+     "dataset": "wisdm",
+     "M": 15000,
+     "task": 8,
+     "final_task": true,
+     "lambda_idx": 0,
+     "lambda": 0.001,
+     "n": 14542,
+     "d": 15001,
+     "n_over_d": 0.9694020398640091,
+     "path": "x9-stable",
+     "rss_over_yty": 8.386625256819741e-08,
+     "gcv_min": 0.001459368959963957,
+     "final_acc": 38.41413741207381
+    }
+   ]
+  }
+ },
+ "n4": {
+  "runs": 125,
+  "M": 40000,
+  "d": 40001,
+  "low_edge_picks": {
+   "n": 252,
+   "by_dataset": {
+    "dailysports": 120,
+    "har": 23,
+    "uwave": 89,
+    "wisdm": 20
+   },
+   "high_edge_picks": 0
+  },
+  "max_n_over_d_at_low_edge": 0.16277093072673182,
+  "A": {
+   "evaluable_from_records": false,
+   "rss_stored_in_records": false,
+   "yty_available": "yes (= n, one-hot invariant; n rows via the split cache)",
+   "path_n4_used": "dual difference form at every task (src/x25_heads.gcv_curves_gv: rss0 = max(n - sum Gv^2, 0)); N4's code has no zero-identity path, so A's exemption never applies",
+   "at_risk_tasks": 252,
+   "at_risk_by_dataset": {
+    "dailysports": 120,
+    "har": 23,
+    "uwave": 89,
+    "wisdm": 20
+   },
+   "verdict": "can bind on N4's path (exemption never applies there) but is NOT decidable from records: the chosen-point RSS is absent. At-risk set = the low-edge picks, where the interpolating residual is round-off-dominated; interior picks lie far above the floor in every N5 analogue but are equally unverifiable. Needs the deferred replay or a scoping amendment before PREREG_N5b (spec Phase 2: N4 choices must stay unchanged)."
+  },
+  "B": {
+   "evaluable_from_records": true,
+   "n_tasks_inadmissible": 0,
+   "tasks": [],
+   "verdict": "cannot bind: max n/d at the low edge is 0.1628; no N4 task in band"
+  }
+ },
+ "m15000_rerun_cells": {
+  "A@6e-7": {
+   "wisdm_o0_s1": {
+    "tasks": [
+     8
+    ],
+    "final_task_hit": true
+   },
+   "wisdm_o0_s2": {
+    "tasks": [
+     8
+    ],
+    "final_task_hit": true
+   },
+   "wisdm_o0_s4": {
+    "tasks": [
+     8
+    ],
+    "final_task_hit": true
+   },
+   "wisdm_o2_s0": {
+    "tasks": [
+     0
+    ],
+    "final_task_hit": false
+   },
+   "wisdm_o2_s1": {
+    "tasks": [
+     0
+    ],
+    "final_task_hit": false
+   },
+   "wisdm_o2_s3": {
+    "tasks": [
+     0
+    ],
+    "final_task_hit": false
+   },
+   "wisdm_o3_s0": {
+    "tasks": [
+     2
+    ],
+    "final_task_hit": false
+   },
+   "wisdm_o3_s3": {
+    "tasks": [
+     2
+    ],
+    "final_task_hit": false
+   }
+  },
+  "A@1e-6": {
+   "wisdm_o0_s1": {
+    "tasks": [
+     8
+    ],
+    "final_task_hit": true
+   },
+   "wisdm_o0_s2": {
+    "tasks": [
+     8
+    ],
+    "final_task_hit": true
+   },
+   "wisdm_o0_s4": {
+    "tasks": [
+     8
+    ],
+    "final_task_hit": true
+   },
+   "wisdm_o2_s0": {
+    "tasks": [
+     0
+    ],
+    "final_task_hit": false
+   },
+   "wisdm_o2_s1": {
+    "tasks": [
+     0
+    ],
+    "final_task_hit": false
+   },
+   "wisdm_o2_s3": {
+    "tasks": [
+     0
+    ],
+    "final_task_hit": false
+   },
+   "wisdm_o3_s0": {
+    "tasks": [
+     2
+    ],
+    "final_task_hit": false
+   },
+   "wisdm_o3_s3": {
+    "tasks": [
+     2
+    ],
+    "final_task_hit": false
+   }
+  },
+  "A@1e-5": {
+   "wisdm_o0_s1": {
+    "tasks": [
+     8
+    ],
+    "final_task_hit": true
+   },
+   "wisdm_o0_s2": {
+    "tasks": [
+     8
+    ],
+    "final_task_hit": true
+   },
+   "wisdm_o0_s4": {
+    "tasks": [
+     8
+    ],
+    "final_task_hit": true
+   },
+   "wisdm_o2_s0": {
+    "tasks": [
+     0
+    ],
+    "final_task_hit": false
+   },
+   "wisdm_o2_s1": {
+    "tasks": [
+     0
+    ],
+    "final_task_hit": false
+   },
+   "wisdm_o2_s3": {
+    "tasks": [
+     0
+    ],
+    "final_task_hit": false
+   },
+   "wisdm_o3_s0": {
+    "tasks": [
+     2
+    ],
+    "final_task_hit": false
+   },
+   "wisdm_o3_s3": {
+    "tasks": [
+     2
+    ],
+    "final_task_hit": false
+   }
+  },
+  "B": {
+   "wisdm_o0_s1": {
+    "tasks": [
+     8
+    ],
+    "final_task_hit": true
+   },
+   "wisdm_o0_s2": {
+    "tasks": [
+     8
+    ],
+    "final_task_hit": true
+   },
+   "wisdm_o0_s4": {
+    "tasks": [
+     8
+    ],
+    "final_task_hit": true
+   }
+  }
+ },
+ "note": "if a pick is inadmissible it would move; the new pick is unknown without per-lambda curves (deferred replay). The ridge state is lambda-independent, so A_T moves only on final-task hits; intermediate hits move that step's scores (avg_inc_acc), not the final head."
+}

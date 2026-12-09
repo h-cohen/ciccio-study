@@ -1,0 +1,79 @@
+{
+ "jobs": [
+  {
+   "dataset": "wisdm",
+   "order": 0,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 0,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 1,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 1,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 2,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 2,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 3,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 3,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 4,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 4,
+   "out_dir": "results/raw_n10/m18500"
+  }
+ ]
+}

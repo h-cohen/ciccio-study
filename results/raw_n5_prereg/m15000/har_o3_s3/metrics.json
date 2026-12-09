@@ -1,0 +1,249 @@
+{
+  "run_id": "har_o3_s3",
+  "exp_id": "n5",
+  "dataset": "har",
+  "order": 3,
+  "seed": 3,
+  "dry": false,
+  "status": "ok",
+  "device": "cuda:0",
+  "device_requested": "cuda:0",
+  "cpu_fallback": false,
+  "m": 15000,
+  "solver": "primal",
+  "rule": "R3",
+  "w": 0.75,
+  "g_input": "n4",
+  "git_hash": "a01b21ff4ac100cca34a616454de2eb8106abd53",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T16:52:51",
+  "n_kernels": 10000,
+  "p_bg": 64,
+  "feature": "F2",
+  "d_raw": 20109,
+  "n_classes": 6,
+  "n_tasks": 3,
+  "class_order": [
+    5,
+    4,
+    2,
+    0,
+    1,
+    3
+  ],
+  "tasks": [
+    [
+      5,
+      4
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      1,
+      3
+    ]
+  ],
+  "n_test": 2947,
+  "n_fit": 5291,
+  "n_task0_fit": 2004,
+  "tau": 0.49999999822842933,
+  "lambdas": [
+    0.001,
+    0.001,
+    177.82794100389228
+  ],
+  "gcv_diags": [
+    {
+      "lambda": 0.001,
+      "lambda_idx": 0,
+      "gcv_min": 0.00026804924630027653,
+      "rss": 4.980553352063937e-12,
+      "df": 2003.9938978853702,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 2004,
+      "n_seen": 2,
+      "rank": 2004,
+      "eigenvalues": 15001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 858.421329498291,
+      "G_packed_mib": 429.2392768859863,
+      "gram_storage": "packed_upper_fp32"
+    },
+    {
+      "lambda": 0.001,
+      "lambda_idx": 0,
+      "gcv_min": 0.0008306407809955833,
+      "rss": 1.2273276531897974e-11,
+      "df": 3602.9927036481927,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 3603,
+      "n_seen": 4,
+      "rank": 3603,
+      "eigenvalues": 15001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 858.421329498291,
+      "G_packed_mib": 429.2392768859863,
+      "gram_storage": "packed_upper_fp32"
+    },
+    {
+      "lambda": 177.82794100389228,
+      "lambda_idx": 21,
+      "gcv_min": 0.061268541526031485,
+      "rss": 14.49239045095596,
+      "df": 4172.283296028471,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 5291,
+      "n_seen": 6,
+      "rank": 5291,
+      "eigenvalues": 15001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 858.421329498291,
+      "G_packed_mib": 429.2392768859863,
+      "gram_storage": "packed_upper_fp32"
+    }
+  ],
+  "rules": {
+    "R3": {
+      "final_acc": 97.0166341539416,
+      "avg_inc_acc": 98.74076256976538,
+      "forgetting": 0.7223894782564884,
+      "per_task_final": [
+        97.75491113189896,
+        98.90829694323145,
+        94.38669438669439
+      ],
+      "acc_matrix": [
+        [
+          99.81290926099157,
+          NaN,
+          NaN
+        ],
+        [
+          99.71936389148736,
+          99.0174672489083,
+          NaN
+        ],
+        [
+          97.75491113189896,
+          98.90829694323145,
+          94.38669438669439
+        ]
+      ],
+      "pooled_steps": [
+        99.81290926099157,
+        99.39546599496222,
+        97.01391245334237
+      ],
+      "retained_mib": 433.816650390625,
+      "note": "w = 0.75 fixed (no VAL selection)"
+    }
+  },
+  "branches": {
+    "B-G": {
+      "branch": "B-G",
+      "g_input": "n4",
+      "retained_mib": 3.364837646484375,
+      "d_raw": 1260,
+      "n_kernels": 10000,
+      "n_ch": null,
+      "K_mean": 32.0,
+      "n_fit": 5291,
+      "n_tst": 2947,
+      "time_feat_sec": 9.305462032556534,
+      "time_head_sec": 19.608738034963608,
+      "time_sec": 29.239106137305498
+    },
+    "B-R": {
+      "branch": "B-R",
+      "solver": "primal",
+      "m": 15000,
+      "retained_mib": 429.9260139465332,
+      "state_bytes": 450810100,
+      "gram_storage": "packed_upper_fp32",
+      "d_raw": 20109,
+      "tau": 0.49999999822842933,
+      "lambdas": [
+        0.001,
+        0.001,
+        177.82794100389228
+      ],
+      "rss0_modes": [
+        "zero-identity",
+        "zero-identity",
+        "zero-identity"
+      ],
+      "dup_rows": [
+        0,
+        0,
+        0
+      ],
+      "rank_deficient_evidence": false,
+      "n_fit": 5291,
+      "n_tst": 2947,
+      "cache_hit": false,
+      "g_accumulated": true,
+      "time_feat_sec": 28.338564064353704,
+      "time_head_sec": 3738.732423696667,
+      "time_sec": 3754.635865457356
+    }
+  },
+  "memory": {
+    "solver": "primal",
+    "gram_storage": "packed_upper_fp32",
+    "mib_G": 429.2392768859863,
+    "mib_C": 0.6866912841796875,
+    "mib_standardizer": 0.3068389892578125,
+    "mib_minirocket": 0.21868515014648438,
+    "mib_labels_counts": 0.0003204345703125,
+    "mib_state_R": 430.4518127441406,
+    "mib_state_R_complete": true,
+    "standardizer_source": "measured",
+    "minirocket_source": "measured (fitted Params)",
+    "mib_lift_weights": 1150.6462097167969,
+    "mib_G_branch": 3.364837646484375,
+    "mib_total_state": 433.816650390625,
+    "mib_total_deployment": 1584.4628601074219,
+    "mib_rows_retained": 0.0,
+    "state_mib": 429.2392768859863,
+    "state_mib_dense": 858.421329498291,
+    "mib_G_dense": 858.421329498291,
+    "d": 15001,
+    "n_classes": 6,
+    "d_raw": 20109
+  },
+  "state_mib": 429.2392768859863,
+  "state_mib_dense": 858.421329498291,
+  "peak_rss_mib": 7789.96484375,
+  "time_sec": {
+    "branch_G": 29.24250803515315,
+    "branch_R": 3783.0386068224907,
+    "fuse": 0.018682919442653656,
+    "total": 3812.3043111637235
+  }
+}

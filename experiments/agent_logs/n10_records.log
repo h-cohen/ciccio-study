@@ -1,0 +1,798 @@
+[0m
+> build · glm-5.3
+[0m$ [0mwc -l experiments/results.jsonl && ls results/raw_n10/m18500 | head -5 && ls results/raw_n10/m18500 | wc -l
+1869 experiments/results.jsonl
+dailysports_o0_s0
+dailysports_o0_s1
+dailysports_o0_s2
+dailysports_o0_s3
+dailysports_o0_s4
+125
+[0m$ [0mtail -n 3 experiments/results.jsonl
+{"run_id": "grabmyo_o4_s2", "exp_id": "n7_B", "gpu": "cpu", "status": "ok", "timestamp": "2026-12-01T08:03:30", "scores": "scores_G.npz", "models": {"impl": "opencode-go/deepseek-v4.1-flash"}, "params": {"dataset": "grabmyo", "order": 4, "seed": 2, "K": 32, "n_kernels": 10000, "p_bg": 64, "n_ch": 28, "w": 0.75}, "metrics": {"A_T_R3": 90.18286448261054, "A_T_G_only": 88.99553722505422, "retained_mib_G": 8.444183349609375}, "duration_sec": 209.01214427128434, "notes": "n7 arm B (G input only, K=32); R from raw_n4"}
+{"run_id": "grabmyo_o4_s3", "exp_id": "n7_B", "gpu": "cpu", "status": "ok", "timestamp": "2026-12-01T08:04:06", "scores": "scores_G.npz", "models": {"impl": "opencode-go/deepseek-v4.1-flash"}, "params": {"dataset": "grabmyo", "order": 4, "seed": 3, "K": 32, "n_kernels": 10000, "p_bg": 64, "n_ch": 28, "w": 0.75}, "metrics": {"A_T_R3": 89.74282509051, "A_T_G_only": 88.89577566597961, "retained_mib_G": 8.444183349609375}, "duration_sec": 209.91737357154489, "notes": "n7 arm B (G input only, K=32); R from raw_n4"}
+{"run_id": "grabmyo_o4_s4", "exp_id": "n7_B", "gpu": "cpu", "status": "ok", "timestamp": "2026-12-01T08:04:42", "scores": "scores_G.npz", "models": {"impl": "opencode-go/deepseek-v4.1-flash"}, "params": {"dataset": "grabmyo", "order": 4, "seed": 4, "K": 32, "n_kernels": 10000, "p_bg": 64, "n_ch": 28, "w": 0.75}, "metrics": {"A_T_R3": 89.49373826352891, "A_T_G_only": 88.42252463925547, "retained_mib_G": 8.444183349609375}, "duration_sec": 195.44559865817428, "notes": "n7 arm B (G input only, K=32); R from raw_n4"}
+> build · glm-5.3
+Now let me find the latest N5 lines to copy the schema:
+[0m$ [0mgrep -c '"exp_id": "n5"' experiments/results.jsonl; grep '"exp_id": "n5"' experiments/results.jsonl | tail -n 2
+0
+[0m$ [0mgrep -c '"exp_id": "n10"' experiments/results.jsonl; cat results/raw_n10/m18500/har_o0_s0/metrics.json 2>/dev/null | head -c 2000
+0
+{
+  "run_id": "har_o0_s0",
+  "exp_id": "n5",
+  "dataset": "har",
+  "order": 0,
+  "seed": 0,
+  "dry": false,
+  "status": "ok",
+  "device": "cuda:0",
+  "device_requested": "cuda:0",
+  "cpu_fallback": false,
+  "m": 18500,
+  "solver": "primal",
+  "rule": "R3",
+  "w": 0.75,
+  "g_input": "n4",
+  "git_hash": "663bd934e9e94499ed22976b47b307fdc84fad73",
+  "git_dirty": true,
+  "timestamp": "2026-12-08T05:37:59",
+  "n_kernels": 10000,
+  "p_bg": 64,
+  "feature": "F2",
+  "d_raw": 20109,
+  "n_classes": 6,
+  "n_tasks": 3,
+  "class_order": [
+    2,
+    1,
+    5,
+    0,
+    4,
+    3
+  ],
+  "tasks": [
+    [
+      2,
+      1
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      4,
+      3
+    ]
+  ],
+  "n_test": 2947,
+  "n_fit": 5291,
+  "n_task0_fit": 1487,
+  "tau": 0.4999999899582127,
+  "lambdas": [
+    0.001,
+    0.001,
+    1000.0
+  ],
+  "gcv_diags": [
+    {
+      "lambda": 0.001,
+      "lambda_idx": 0,
+      "gcv_min": 0.012331728190813528,
+      "rss": 5.1882288322354665e-12,
+      "df": 1486.9992090426358,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 1487,
+      "n_seen": 2,
+      "rank": 1487,
+      "eigenvalues": 18501,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 1305.7212867736816,
+      "G_packed_mib": 652.8959312438965,
+      "gram_storage": "packed_upper_fp32",
+      "guard_band": false,
+      "guard_bound": false,
+      "guard_fallback": false,
+      "n_inadmissible": 0,
+      "guard_lambda_idx_orig": 0
+    },
+    {
+      "lambda": 0.001,
+      "lambda_idx": 0,
+      "gcv_min": 0.0026718251307347282,
+      "rss": 4.5638865693821095e-11,
+      "df": 3386.9923937428453,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_eviden
+> build · glm-5.3
+No `n5` or `n10` lines yet. Let me check what exp_ids exist and find the N5 lines:
+[0m$ [0mgrep -o '"exp_id": "[^"]*"' experiments/results.jsonl | sort | uniq -c | sort -rn
+255 "exp_id": "n1"
+    250 "exp_id": "n2"
+    125 "exp_id": "n7_B"
+    125 "exp_id": "n7_AB"
+    125 "exp_id": "n7_A"
+    125 "exp_id": "n6"
+    125 "exp_id": "n4"
+     82 "exp_id": "x14_nonlinear_heads"
+     68 "exp_id": "x22_freerocket"
+     52 "exp_id": "x10_mrh"
+     47 "exp_id": "x13_novel"
+     45 "exp_id": "x16_rosa"
+     42 "exp_id": "x25_wisdm"
+     40 "exp_id": "x18_clean"
+     38 "exp_id": "x24_combo"
+     37 "exp_id": "x1_offline"
+     32 "exp_id": "x2_probe"
+     28 "exp_id": "x26"
+     27 "exp_id": "x9_gcv"
+     25 "exp_id": "n3w"
+     21 "exp_id": "x19_calibration"
+     21 "exp_id": "x17_gmm_incr"
+     20 "exp_id": "x23_l2_incr"
+     18 "exp_id": "x21_trainfree_adapt"
+     16 "exp_id": "x4_grabmyo"
+     14 "exp_id": "x7_kernel_ceiling"
+     13 "exp_id": "x3_wide_lift"
+     12 "exp_id": "x8_width_curve"
+     12 "exp_id": "x6_incremental"
+      8 "exp_id": "x5_perchannel"
+      7 "exp_id": "x11_rocket"
+      5 "exp_id": "x12_gpu"
+      4 "exp_id": "x15_trees"
+      4 "exp_id": "x10b_fast"
+      1 "exp_id": "n4_det"
+> build · glm-5.3
+There are no `n5` exp_id lines in results.jsonl. Let me check the experiments directory and PREREG_N10 for context:
+[0m✱ [0mGlob "PREREG*.md" [90m9 matches[0m
+[0m$ [0mls experiments/ && ls results/ && ls results/raw_n10/ 2>/dev/null
+agent_logs
+AGENT_STATUS.md
+ATTEMPTS.md
+configs
+locks
+logs
+n4_det_results.jsonl
+pids
+reports
+results.jsonl
+results.jsonl.lock
+reviews
+specs
+SUMMARY.md
+agg
+n4_det
+n4_posthoc
+n5_tables.json
+n5_tables.md
+raw
+raw_n10
+raw_n2
+raw_n2_dry
+raw_n3w
+raw_n4
+raw_n4_dry
+raw_n5
+raw_n5_abcheck
+raw_n5b
+raw_n5b_cpu
+raw_n5b_ctrl
+raw_n5b_diag
+raw_n5_check
+raw_n5_dry
+raw_n5_e1b
+raw_n5_e2
+raw_n5_pack
+raw_n5_prereg
+raw_n5_rank
+raw_n5_rfix
+raw_n6
+raw_n6_sanity
+raw_n7
+raw_n7_sanity
+raw_n8
+raw_n8_diag
+raw_n8_dry
+raw_n8_smoke
+raw_n9
+raw_n9_smoke
+raw_x1
+raw_x10
+raw_x10b
+raw_x10b_dry
+raw_x11
+raw_x12
+raw_x13
+raw_x14
+raw_x16
+raw_x17
+raw_x18
+raw_x19
+raw_x19_dry
+raw_x2
+raw_x21
+raw_x21_dry
+raw_x22
+raw_x23
+raw_x24
+raw_x25
+raw_x26
+raw_x26_cpu_o0
+raw_x3
+raw_x4
+raw_x5
+raw_x6
+raw_x7
+raw_x8
+raw_x9
+registry.csv
+x21_feats
+x21_feats_dry
+jobs_n10_confirm.json
+jobs_n10_pilot.json
+m18500
+> build · glm-5.3
+PREREG_N10.md exists. Let me read it and search for how N5-like runs were recorded:
+[0m→ [0mRead PREREG_N10.md 
+[0m$ [0mgrep -n '"n5' experiments/results.jsonl | tail -3; grep -n 'm18500\|"m": 18500\|18500' experiments/results.jsonl | tail -3
+942:{"run_id": "wisdm_o0_s0", "exp_id": "x26", "timestamp": "2026-11-27T14:41:41", "gpu": "cpu", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "order": 0, "seed": 0, "n_kernels": 10000, "p_bg": 64, "m_br": 40000}, "metrics": {"A_T": {"R0a": 60.05308417253874, "R0b": 83.26497542523154, "R1": 60.05308417253874, "R2": 84.21618500321051, "R3": 83.90516134101259, "R4": 76.65455416250599, "R5": 61.27554434311813}, "B_G_A_T": null, "B_R_A_T": null}, "duration_sec": 1019.7345700934529, "status": "ok", "notes": "x26_dualhead"}
+> build · glm-5.3
+Let me look at how N-series lines with `m` fields are recorded, and inspect the full raw N10 metrics structure:
+[0m$ [0mgrep -n '"m":' experiments/results.jsonl | tail -n 2
+1247:{"run_id": "wisdm_F2_H3_o4_s3", "exp_id": "n3w", "timestamp": "2026-11-27T07:36:25", "gpu": 2, "models": {"impl": null, "review": null}, "params": {"dataset": "wisdm", "feature": "F2", "head": "H3", "K": 1, "m": 40000, "d": 40001, "d_raw": 20022, "n_kernels": 10000, "order_idx": 4, "seed": 3, "threads": 7}, "metrics": {"final_acc": 81.24213413496253, "avg_inc_acc": 88.11857871429905, "avg_forgetting": 8.34232471526793, "lambda_final": [1000.0], "state_mib": 6103.820804595947}, "duration_sec": 452.42089607939124, "status": "ok", "notes": "backfill"}
+1248:{"run_id": "wisdm_F2_H3_o4_s4", "exp_id": "n3w", "timestamp": "2026-11-27T07:54:11", "gpu": 3, "models": {"impl": null, "review": null}, "params": {"dataset": "wisdm", "feature": "F2", "head": "H3", "K": 1, "m": 40000, "d": 40001, "d_raw": 20022, "n_kernels": 10000, "order_idx": 4, "seed": 4, "threads": 7}, "metrics": {"final_acc": 81.98689180698696, "avg_inc_acc": 88.3404159976248, "avg_forgetting": 7.622469309100751, "lambda_final": [1000.0], "state_mib": 6103.820804595947}, "duration_sec": 141.12666120752692, "status": "ok", "notes": "backfill"}
+[0m$ [0mpython3 -c "import json; d=json.load(open('results/raw_n10/m18500/har_o0_s0/metrics.json')); print(list(d.keys())); print({k:v for k,v in d.items() if not isinstance(v,(list,dict))})" 2>&1 | head -40
+['run_id', 'exp_id', 'dataset', 'order', 'seed', 'dry', 'status', 'device', 'device_requested', 'cpu_fallback', 'm', 'solver', 'rule', 'w', 'g_input', 'git_hash', 'git_dirty', 'timestamp', 'n_kernels', 'p_bg', 'feature', 'd_raw', 'n_classes', 'n_tasks', 'class_order', 'tasks', 'n_test', 'n_fit', 'n_task0_fit', 'tau', 'lambdas', 'gcv_diags', 'rules', 'branches', 'memory', 'state_mib', 'state_mib_dense', 'peak_rss_mib', 'time_sec', 'lambda_guard']
+{'run_id': 'har_o0_s0', 'exp_id': 'n5', 'dataset': 'har', 'order': 0, 'seed': 0, 'dry': False, 'status': 'ok', 'device': 'cuda:0', 'device_requested': 'cuda:0', 'cpu_fallback': False, 'm': 18500, 'solver': 'primal', 'rule': 'R3', 'w': 0.75, 'g_input': 'n4', 'git_hash': '663bd934e9e94499ed22976b47b307fdc84fad73', 'git_dirty': True, 'timestamp': '2026-12-08T05:37:59', 'n_kernels': 10000, 'p_bg': 64, 'feature': 'F2', 'd_raw': 20109, 'n_classes': 6, 'n_tasks': 3, 'n_test': 2947, 'n_fit': 5291, 'n_task0_fit': 1487, 'tau': 0.4999999899582127, 'state_mib': 652.8959312438965, 'state_mib_dense': 1305.7212867736816, 'peak_rss_mib': 10667.51953125, 'lambda_guard': 'n5b'}
+> build · glm-5.3
+No `n5` exp_id exists in results.jsonl. Let me check how N4/N6/N7 lines were built from their raw metrics to find the right schema:
+[0m$ [0mgrep '"exp_id": "n4"' experiments/results.jsonl | tail -n 2
+{"run_id": "grabmyo_o4_s0", "exp_id": "n4", "timestamp": "2026-11-28T16:24:36", "gpu": "cpu", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "order": 4, "seed": 0, "n_kernels": 10000, "p_bg": 64, "m_br": 40000}, "metrics": {"A_T": {"R0a": 90.86425896253584, "R0b": 77.27626445515034, "R1": 90.86425896253584, "R2": 87.35916401897886, "R3": 91.29595408685935, "R4": 83.13184735287778, "R5": 91.17157357234899}, "B_G_A_T": null, "B_R_A_T": null}, "duration_sec": 17618.611469265074, "status": "ok", "notes": "x26_dualhead"}
+{"run_id": "grabmyo_o2_s0", "exp_id": "n4", "timestamp": "2026-11-29T01:07:46", "gpu": "cuda:0", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "grabmyo", "order": 2, "seed": 0, "n_kernels": 10000, "p_bg": 64, "m_br": 40000}, "metrics": {"A_T": {"R0a": 91.28742875421102, "R0b": 75.70593032842592, "R1": 91.28742875421102, "R2": 86.51991382682085, "R3": 91.52829247558199, "R4": 82.75744903330062, "R5": 91.66116642792417}, "B_G_A_T": null, "B_R_A_T": null}, "duration_sec": 23721.778522267938, "status": "ok", "notes": "x26_dualhead"}
+[0m$ [0mls results/raw_n4/ | head -n 3; ls results/raw_n4/har_o0_s0/ 2>/dev/null; ls results/raw_n5_prereg/ 2>/dev/null | head -n 3
+dailysports_o0_s0
+dailysports_o0_s1
+dailysports_o0_s2
+metrics.json
+scores.npz
+jobs_n5_prereg.json
+m10000
+m15000
+> build · glm-5.3
+[0m$ [0mgrep '"exp_id": "n6"' experiments/results.jsonl | tail -n 2
+{"run_id": "grabmyo_o4_s4", "exp_id": "n6", "gpu": "cpu", "timestamp": "2026-12-01T04:12:17", "status": "ok", "models": {"impl": "opencode-go/deepseek-v4.1-flash"}, "params": {"dataset": "grabmyo", "order": 4, "seed": 4, "K": 1, "n_kernels": 10000, "p_bg": 64, "w": 0.75}, "metrics": {"A_T_R3": 67.9795369530924, "A_T_G_only": 47.28990165636317, "retained_mib_G": 0.571197509765625}, "duration_sec": 291.8495528884232, "notes": "n6 branch-G-only K=1; R reused from raw_n4"}
+{"run_id": "grabmyo_o4_s3", "exp_id": "n6", "gpu": "cpu", "timestamp": "2026-12-01T04:12:21", "status": "ok", "models": {"impl": "opencode-go/deepseek-v4.1-flash"}, "params": {"dataset": "grabmyo", "order": 4, "seed": 3, "K": 1, "n_kernels": 10000, "p_bg": 64, "w": 0.75}, "metrics": {"A_T_R3": 67.88000171593966, "A_T_G_only": 47.38940390595907, "retained_mib_G": 0.571197509765625}, "duration_sec": 299.0750924833119, "notes": "n6 branch-G-only K=1; R reused from raw_n4"}
+[0m$ [0mls results/raw_n5_prereg/m10000 | head; find results/raw_n5_prereg -name metrics.json | head -n 3
+dailysports_o0_s0
+dailysports_o1_s0
+dailysports_o2_s0
+dailysports_o3_s0
+dailysports_o4_s0
+grabmyo_o0_s0
+grabmyo_o1_s0
+grabmyo_o2_s0
+grabmyo_o3_s0
+grabmyo_o4_s0
+results/raw_n5_prereg/m2500/dailysports_o2_s0/metrics.json
+results/raw_n5_prereg/m2500/uwave_o0_s0/metrics.json
+results/raw_n5_prereg/m2500/grabmyo_o1_s0/metrics.json
+> build · glm-5.3
+The n6/n7 lines are branch-reuse lines, not the N5 code path. Let me inspect the full raw N10 metrics structure (rules/branches/memory) and the raw_n5 prereg format:
+[0m$ [0mpython3 -c "
+import json
+d=json.load(open('results/raw_n10/m18500/har_o0_s0/metrics.json'))
+print('rules keys:', list(d['rules'].keys()))
+print('branches keys:', list(d['branches'].keys()))
+print('memory:', d['memory'])
+print('rules[R3]:', json.dumps(d['rules']['R3'])[:600])
+"
+rules keys: ['R3']
+branches keys: ['B-G', 'B-R']
+memory: {'solver': 'primal', 'gram_storage': 'packed_upper_fp32', 'mib_G': 652.8959312438965, 'mib_C': 0.8469085693359375, 'mib_standardizer': 0.3068389892578125, 'mib_minirocket': 0.21857070922851562, 'mib_labels_counts': 0.0003204345703125, 'mib_state_R': 654.2685699462891, 'mib_state_R_complete': True, 'standardizer_source': 'measured', 'minirocket_source': 'measured (fitted Params)', 'mib_lift_weights': 1419.1303253173828, 'mib_G_branch': 3.364837646484375, 'mib_total_state': 657.6334075927734, 'mib_total_deployment': 2076.7637329101562, 'mib_rows_retained': 0.0, 'state_mib': 652.8959312438965, 'state_mib_dense': 1305.7212867736816, 'mib_G_dense': 1305.7212867736816, 'd': 18501, 'n_classes': 6, 'd_raw': 20109}
+rules[R3]: {"final_acc": 95.36702476950285, "avg_inc_acc": 95.52471898077597, "forgetting": 0.03741114852226227, "per_task_final": [99.55106621773288, 95.93417231364957, 90.6158357771261], "acc_matrix": [[93.93939393939394, NaN, NaN], [99.66329966329967, 95.54695062923524, NaN], [99.55106621773288, 95.93417231364957, 90.6158357771261]], "pooled_steps": [93.93939393939394, 97.45322245322245, 95.18154054971157], "retained_mib": 657.6334075927734, "note": "w = 0.75 fixed (no VAL selection)"}
+[0m$ [0mpython3 -c "
+import json
+d=json.load(open('results/raw_n5_prereg/m2500/dailysports_o2_s0/metrics.json'))
+print('exp_id:', d.get('exp_id'), 'm:', d.get('m'))
+print(sorted(d.keys()))
+"
+exp_id: n5 m: 2500
+['branches', 'class_order', 'cpu_fallback', 'd_raw', 'dataset', 'device', 'device_requested', 'dry', 'exp_id', 'feature', 'g_input', 'gcv_diags', 'git_dirty', 'git_hash', 'lambdas', 'm', 'memory', 'n_classes', 'n_fit', 'n_kernels', 'n_task0_fit', 'n_tasks', 'n_test', 'order', 'p_bg', 'peak_rss_mib', 'rule', 'rules', 'run_id', 'seed', 'solver', 'state_mib', 'state_mib_dense', 'status', 'tasks', 'tau', 'time_sec', 'timestamp', 'w']
+> build · glm-5.3
+Raw N5 prereg files have the identical schema to raw N10 (same code path). Now let me check AGENT_STATUS.md, ATTEMPTS.md and any other results files to see how N5 runs were recorded:
+[0m→ [0mRead experiments/AGENT_STATUS.md [90m[limit=40][0m
+[0m$ [0mfind . -name "*results*.jsonl" -not -path "./.git/*" 2>/dev/null
+./experiments/n4_det_results.jsonl
+./experiments/results.jsonl
+> build · glm-5.3
+Let me read the rest of AGENT_STATUS.md to find how N5 runs were recorded:
+[0m$ [0mgrep -n "N5-\|RECORDS\|results.jsonl" experiments/AGENT_STATUS.md | tail -n 20
+40:2026-12-01 00:30 | N5-IMPL | STATUS ok | src/n5_primal.py (state-only primal solver: G,C,counts only, fp64 evr eigh, same GCV grid/formula), src/n5_run.py (--m/--solver/--out-dir/--job-file/--job-list, R3 w=0.75 fixed, metrics+scores.npz, 9-field memory block incl. state_mib), tests/test_n5.py (6 fast tests: primal==dual 1e-6, no row buffers, --m/--out-dir, w fixed), scripts/n5_launch.sh; 294 fast tests pass, N4 untouched (8 pass); E1 M=10000 o0 s0 primal vs dual: A_T har 95.22/95.22, uwave 97.98/98.01, dailysports 99.49/99.49, wisdm 78.63/78.70, grabmyo 88.30/88.30 (mean |diff| 0.02, max 0.07); grabmyo primal 2522s/15.8GiB vs dual 6525s/28.8GiB; lambda flips 17/33 tasks, all in n<d regime, one wisdm t6 grid-edge pick (avg-inc -4.4 at that step, final A_T unaffected) due to ill-conditioned primal rss0 = n - sum B^2/s in fp32; see experiments/logs/n5_e1_gcv_curves.txt | NEXT review
+43:2026-12-01 15:12 | N5-FIX | STATUS ok | root cause confirmed bitwise (ill-conditioned rss0=n-sum B^2/s on fp32 Gram, wisdm o0s0 t6 95x spurious GCV edge dip, cond~1e14); fix = exact identity rss0:=0 whenever n<=d (full-row-rank regime, clipped dirs kept via n-rank gap term), x9-stable form unchanged for n>d (grabmyo bit-identical); evidence: threshold policies rejected (thr4 6/25, thr16 dangerous 1.07x edge margin at t6), identity regime rule 16/25 on bitwise-reproduced E1 states vs cur 12/25; tests: 295 fast pass incl. new synthetic n<d near-rank-deficient regression (old policy flips vs production dual, fixed matches), N4 8/8; E1b (M=10000 o0s0): A_T diff vs dual +0.00/-0.03/+0.00/-0.07/+0.00, wisdm avg-inc recovered 78.69->83.01 (dual 83.13), lambda agreement 24/33 vs pre-fix 20/33, remaining 9 flips flat-curve (wisdm t6 adjacent, gcv reldiff 0.96%; others gcv reldiff 1.7e-3..0.22, A_T unaffected), wisdm A_T -0.07 pre-existing fp32-state-vs-K route noise (same pre-fix); E2 (M=40000): har A_T 95.64 == N4 95.64 (target met), wisdm 83.81 vs N4 83.13 (+0.68 > 0.10 target, favorable direction: final-task lambda 562.3 vs dual 1000 one grid step, wisdm head lambda-sensitive there) -- not a technical failure, clean deterministic runs | NEXT review
+44:2026-12-01 15:18 | N5-AB | STATUS ok | src/n5_run.py --g-input {n4,AB} default AB (propagated to job dicts/job-lists, g_input + B-G n_ch recorded in metrics.json, is_done gated on it), new src/n5_ginput.py (AB = C normalised [x] channels, no whitening fitted; n4 = single delegation to x26_bg.run_bg, no monkeypatching), new src/n5_abcheck.py; 298 fast tests pass (10 in test_n5, incl. AB gets exactly C channels with fit_whitening forced to fail and n4 delegation), --dry-run ok (AB n_ch=9 d_raw=504 A_T=93.22); AB branch-G scores vs results/raw_n7/AB o0s0: har max_rel 5.4e-8, uwave 4.6e-8 (tol 1e-4) -> results/raw_n5_abcheck/ | NEXT review
+45:2026-12-01 16:03 | N5-RFIX | STATUS ok | review r1 fixes applied: BLOCKER-1 rss0 identity now keyed on Sp.size==n (else x9 stable form), rss0_mode per task in metrics; MINOR-2 --out-dir verbatim in all 4 modes (no doubled m<M>); MINOR-3 log/pid tag += g_input; MINOR-4 scores.npz (tmp+rename) before metrics.json; MINOR-5 device_requested + cpu_fallback per run (dispatcher flags CPU retries); MINOR-6 launcher comments fixed; 304 fast tests pass (16 in test_n5), --dry-run ok A_T 93.22; wisdm o0s0 M=10000 primal --g-input n4 -> results/raw_n5_rfix/wisdm_o0_s0 A_T 78.629175 == e1b (diff 0.000000), modes t1-5 zero-identity / t6-9 x9-stable; t6 rank 9711 < n 9740 (fp32 loss, n<=d) flips to x9 form -> lambda 1000 -> 1e-3, t6 row 41-55% vs 75-97%, avg-inc 83.01 -> 78.69, A_T unchanged; other 4 E1b cells: 0 flips predicted from retained diags | NEXT review r2
+46:2026-12-01 22:42 | N5-RANK | STATUS stopped by orchestrator (user: no time on irrelevant tasks) | code fix + dev run 17:44 + audit HAR/UWave/DSports/WISDM done; GrabMyo audit skipped (irrelevant to guard) | NEXT N5-PACK
+47:2026-12-02 00:23 | N5-PACK report (<=10 lines)
+56:2026-12-02 00:23 | N5-PACK | STATUS ok | packed upper-triangle Gram (192.72 MiB vs 383.47 at M=10k, -49.7%) with bit-identical state/lambda/W at production scale; WISDM o0s0 A_T 78.62917545205498, per-task lambdas and accuracies bit-identical to raw_n5_rank; 309 fast tests pass, --dry-run ok | NEXT review r2
+65:7. The smoke's exact arm is still running detached (pid 920527, log experiments/logs/n8_smoke_wisdm_o0_s0_cpu.log, ~11.5 h; N5-E2 measured 41542 s branch R at M=40k). The same untouched code path already gave 83.13 (N4) and 83.81 (N5-E2) fused here, i.e. within the 0.7 acceptance window.
+69:2026-12-02 06:12 | N5-LFIX | STATUS ok | scripts/n5_launch.sh --grid --g-input n4   (forwarded --g-input/N5_G_INPUT, refuses to start without it; --grid generates the PREREG_N5 225-job queue: 10x M=10k wisdm+grabmyo o0-4 s0 first, 125x M=15k confirmatory, 90 remaining curve cells, per-job out_dir m<M>; --dry-run shows 225 jobs + first 12; tests/test_n5 26 pass) | NEXT orchestrator commit+launch
+82:2026-12-05 04:29 | N5-ANALYSIS | STATUS ok | H1 WIN mean 91.80 [88.87, 94.74] MiB 437.5 (<= 525); H2 har WIN uwave WIN dailysports WIN wisdm TIE grabmyo WIN mean WIN (CI low 88.87 vs TRACE 88.85, +0.02); wisdm TIE driven by order-0 mean 55.87 (orders 1-4 80.07-81.16); m15000 125/125 valid, 0 gaps, 0 anomalies; curve seed-0 5-ds mean m2500 90.25 m5000 91.37 m10000 92.35 m15000 92.88 m20000 6/25 partial (2/5 ds) m40000 (N4 R3) 93.52 | scripts/n5_tables.py -> results/n5_tables.json, results/n5_tables.md, experiments/reports/n5_report.md | NEXT orchestrator
+> build · glm-5.3
+[0m$ [0mtail -n 12 experiments/AGENT_STATUS.md
+4. tests/test_n9.py (15, fast): B=1 wrapper == plain PrimalLiftRidge bit for bit and default record == --blocks 1 record (no new keys); B=2 == elementwise mean of two single-block runs with the derived seeds (scores, per-task lambdas, full per-block GCV diags exact; production erase ordering covered; guard fields per block); state accounting = sum of blocks with shared components once and single-at-total-width keeping the cross terms; no row buffers per block, packed triangle only; grid composition/queue, CLI plumbing, is_done gating, log/pid names, dual refusal, launcher dry-run.
+5. Suites: tests/test_n9 15 passed; full fast suite 353 passed, 5 deselected (~7 min), incl. test_n5 34/34 -> the running N5 sweep's freshly spawned workers keep the exact blocks=1 path (records unchanged). First smoke attempt died to my own 25-min SIGTERM inside uwave's uncached F2 feature build (no traceback, no partial artifacts; not a code failure).
+6. Smoke (uwave o0 s0, B=2, m=400, CPU, --g-input n4 --lambda-guard n5b, 225 s): A_T 97.6748, inc 98.74, forget 0.42; per-block lambdas differ (t1: 31.6 vs 10.0, own GCV); guard band hit per block at t3 (n/d 1.217, no binding); mib_state_R 1.25 MiB = 2 x 0.332 (G) + shared; out results/raw_n9_smoke/b2_m400/uwave_o0_s0/, log experiments/logs/n9_smoke_uwave_o0_s0.log, pid experiments/pids/n9_smoke_uwave_o0_s0.pid.
+7. Arm memory (accounting, wisdm n_cls=18): B=4 x m=7500 Gram 429.3 MiB (single M=15000: 429.2 — memory-matched), B=8 x m=5000 381.7 MiB (spec: ~430/~382); eigh cost B(M/B)^3, about half a single M=15000 run per spec.
+8. Out of scope, flagged: the spec's "lift regeneration" (R regenerated per task, freed) is not in this task's Do list and says "applied in the public repo"; NOT done here. Running jobs (N5 sweep tail, 4 n5b GPU reruns) untouched; no git operations.
+2026-12-06 03:20 | N9-IMPL | STATUS ok | tests 353 fast (15 new n9, test_n5 34/34 bit-identical default); dry-run 20 (nothing launched); smoke A_T 97.67 (uwave o0 s0 B=2 m=400 CPU, 225 s) | NEXT orchestrator review
+2026-12-06 03:32 | REVIEW-N9 | STATUS ok | APPROVE | NEXT orchestrator
+2026-12-06 04:00 | N9-LAUNCH | STATUS ok | scripts/n9_launch.sh only: arms repinned to D35 (B=4 m=7500, B=3 m=9000, B=2 m=11000; 8x5000 dropped) via launcher-pinned N9_ARMS override reusing reviewed pilot_grid_n9 provenance (primal g=n4 lg=n5b R3, grabmyo-first, out results/raw_n9/b<B>_m<m>/), src/ untouched; dry-run 30 ok (3 arms x 2 ds x o0-4 s0, unique cells); fast suite 351/353 pass -- 2 failures are the stale 20-job launcher pins in tests/test_n9.py (superseded by D35; repin needs a follow-up task, tests/ was outside this task's forbidden scope); launched nohup: supervisor pid 1998321 (experiments/pids/n9_pilot_raw_n9.pid, log experiments/logs/n9_pilot_raw_n9_launch.log), ram 183 GiB, 5 free GPUs -> max_parallel 5; +10 min: first 5 jobs (grabmyo b4 o0-4, one/GPU) running, branch G done (feat ~60s, head ~270s, 8.44 MiB), branch R in progress, RSS ~6.7 GiB/worker, RAM avail 153 GiB, no restarts; other jobs (n5_dispatch_m15000 1764106, m20000 uwave 1245482, public_e2e40k 3151060) untouched | NEXT orchestrator waits (b4 grabmyo wave ~1.5-2.5 h/cell est, then wisdm b4, then b3/b2 arms)
+2026-12-06 03:43 | PUBLIC-UPDATE | STATUS ok | public repo ciccio: lambda guard (band 0.8<=n/(M+1)<=1.25, RSS/||Y||_F^2<1e-5 inadmissible, smallest-lambda tie rule, unguarded fallback; diag lambda_guard/guard_inadmissible) + lift R regenerated from seed per lift and freed (bit-identical, not retained; memory.py lift 0 MiB retained + transient peak row; README Method+Memory only) | pytest 21 passed; make_tables --check OK 93.40 [93.07, 93.73]; grep clean except pre-existing LICENSE author line | e2e uwave_o0_s0 M=10000 CPU A_T 97.985264 before == after, lambdas 4x1e-3 identical, guard inactive there (max n/d 0.0641) | 40k pid 3151060 + venv untouched | NEXT orchestrator commit+push
+2026-12-06 15:15 | N10-PILOT | STATUS ok | tests 353 fast pass (5 deselected) after repinning the 2 stale N9 launcher pins in tests/test_n9.py to the D35 30-job grid (20->30, arms {(4,7500),(3,9000),(2,11000)} pinned, src untouched); 5 jobs launched pid 2587788 -- PREREG_N10 Step-1 WISDM o0-4 s0 M=18500 blocks=1 primal g=n4 lg=n5b via new scripts/n10_launch.sh (reuses the reviewed src.n5_run job mechanism; dry-run 5 ok; nohup detached; pid experiments/pids/n10_pilot.pid; log experiments/logs/n10_pilot_launch.log; out results/raw_n10/m18500/); +11 min all 5 workers alive device=cuda:0 one/GPU by UUID (~2.5 GiB/card, 6th free card idle), branch G done (feat 50-76s, head 430-450s, 9.52 MiB), branch R lift from x25 cache in progress, no restarts, RAM avail 139 GiB; public_e2e40k 3151060 untouched | NEXT orchestrator waits
+2026-12-06 20:25 | N10-CONFIRM | STATUS ok | dry-run 120 (+5 skipped); pid 2871205 | NEXT orchestrator waits
+2026-12-06 20:15 | E2E40K-DIFF | STATUS ok | 40k gap (83.13 dual vs 83.91 primal) is branch-R solver-route fp32 GCV numerics: dual lambda path 1-17 grid steps higher at t1-t8 (+small equal-lambda coeff shifts); branch G + fusion bit-identical (G-only 60.05 both, zero flips); 10k same-route matches 0.05 pt; study dual table dual-route-locked, public primal code cannot reproduce it as-is | NEXT orchestrator
+> build · glm-5.3
+Let me check the reports and research_log for how ledger lines were appended for N-series experiments:
+[0m$ [0mls experiments/reports/ | tail -n 30
+x25_report.md
+x25_report.md.lock
+x26_report.md
+x26_report.md.lock
+x2_report.md
+x3_report.md
+x4_report.md
+x5_report.md
+x6_report.md
+x7_report.md
+x8_report.md
+x9_report.md
+x9_rest_grabmyo_c1_o0_report.md
+x9_rest_grabmyo_c1_o1_report.md
+x9_rest_grabmyo_c1_o2_report.md
+x9_rest_grabmyo_c1_o3_report.md
+x9_rest_grabmyo_lift_o0_report.md
+x9_rest_grabmyo_lift_o1_report.md
+x9_rest_grabmyo_lift_o2_report.md
+x9_rest_grabmyo_lift_o3_report.md
+x9_rest_grabmyo_lift_o4_report.md
+x9_rest_wisdm_c1_o0_report.md
+x9_rest_wisdm_c1_o1_report.md
+x9_rest_wisdm_c1_o2_report.md
+x9_rest_wisdm_c1_o3_report.md
+x9_rest_wisdm_c1_o4_report.md
+x9_wisdm_o1_report.md
+x9_wisdm_o2_report.md
+x9_wisdm_o3_report.md
+x9_wisdm_o4_report.md
+[0m$ [0mgrep -n "results.jsonl" research_log.md | tail -n 15
+70:- 2026-11-27: migrated to research-management system (CLAUDE.md, AGENT_ROUTING.md, RESEARCH_BRIEF/STATE.md, DECISIONS.md, EXPERIMENT_MAP.md, PAPER_EVIDENCE.md, HANDOFF.md, experiments/SUMMARY.md, experiments/specs/next_tasks.md, WORKFLOWS/, PROMPTS/). N4 at 8/125 runs. Flagged: x26 orders 1-4 s0 runs predate PREREG_N4 commit; N1/N3 missing from results.jsonl.
+77:- 2026-12-09 08:47: N10 CONFIRMATORY COMPLETE (PREREG_N10, M=18500, primal, guard n5b, lift regenerated), 125/125. A_T, 95% CI t(df=4) over order means: HAR 95.78 [95.13, 96.44], UWave 97.87 [97.80, 97.94], DailySports 99.50 [99.42, 99.59], WISDM 81.37 [80.70, 82.03], GrabMyo 90.49 [89.51, 91.46] -> WIN vs TRACE on all 5. 5-dataset mean 93.00 [92.73, 93.27] -> WIN vs TRACE 88.85 and TS-ACL 84.61. Avg-inc / forgetting: WISDM 87.39 / 6.28 largest forgetting. Retained state 656-666 MiB (above TS-ACL ~525; M=15000 441 MiB is the memory-matched point). Wall times not reported (shared node, load-dependent). Paper placeholders filled and PDF rebuilt (3957e99); D41. Agents launched: PUBLIC-N10 (public repo -> M=18500), N10-RECORDS (results.jsonl).
+> build · glm-5.3
+The research_log confirms this task. Let me check HANDOFF.md and RESEARCH_STATE.md for how N10-RECORDS is described, especially the intended schema:
+[0m$ [0mgrep -n "N10-RECORDS\|n5 lines\|N5 lines" HANDOFF.md RESEARCH_STATE.md DECISIONS.md EXPERIMENT_MAP.md 2>/dev/null | head -20
+HANDOFF.md:4:1. Check `experiments/AGENT_STATUS.md` for `PUBLIC-N10` and `N10-RECORDS` lines.
+HANDOFF.md:7:3. N10-RECORDS ok: commit `experiments/results.jsonl`.
+RESEARCH_STATE.md:25:2. N10-RECORDS agent: append 125 runs to `experiments/results.jsonl`.
+> build · glm-5.3
+[0m→ [0mRead HANDOFF.md 
+[0m→ [0mRead RESEARCH_STATE.md 
+> build · glm-5.3
+Let me check the registry.csv and the n5 tables for how N5 runs are identified:
+[0m$ [0mhead -n 2 results/registry.csv; grep -c "n5\|n10" results/registry.csv
+run_id,dataset,cond,order_idx,seed,lambda,final_acc,oracle_lambda,oracle_final_acc,d,time_total_sec,status,timestamp,metrics_path
+dry_uwave_C1_o0_s0,uwave,C1,0,0,3162.2776601683795,92.34977018486117,316.2277660168379,95.15953681523553,420,6.714,ok,2026-11-25T19:49:33,/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw/dry_uwave_C1_o0_s0/metrics.json
+0
+[0m$ [0mhead -c 1500 results/n5_tables.json
+{
+  "generated_by": "scripts/n5_tables.py",
+  "generated_at": "2026-12-05T04:29:19",
+  "prereg": "PREREG_N5.md",
+  "metric": "rules.R3.final_acc (TSCIL A_T, official test split, w = 0.75 fixed, g_input n4, primal packed-Gram solver)",
+  "ci_rule": "95% CI = t(df=4) over the 5 order-level means; 5-dataset mean = per-order mean over datasets, CI over those 5 values",
+  "h1_rule": "WIN if CI low > TS-ACL 84.61 and mean retained state <= 525 MiB; TIE if the CI contains 84.61; LOSS otherwise",
+  "h2_rule": "WIN if CI low > TRACE, TIE if the CI contains TRACE, LOSS otherwise",
+  "retained_state_rule": "branch R (packed upper-triangle fp32 Gram + C + counts + standardizer + MiniRocket params) + branch G; data-free lift weights excluded and listed separately",
+  "unexpected_m_dirs": [],
+  "references": {
+    "trace_final": {
+      "har": 90.06,
+      "uwave": 93.22,
+      "dailysports": 98.52,
+      "wisdm": 80.02,
+      "grabmyo": 82.46
+    },
+    "trace_final_sd": {
+      "har": 1.1,
+      "uwave": 0.58,
+      "dailysports": 0.26,
+      "wisdm": 2.34,
+      "grabmyo": 0.9
+    },
+    "trace_mean": 88.85,
+    "trace_n0_final": {
+      "har": 89.55,
+      "uwave": 92.79,
+      "dailysports": 98.69,
+      "grabmyo": 73.82
+    },
+    "trace_n0_mean": 88.71,
+    "trace_memory_mib": {
+      "har": 4.94,
+      "uwave": 6.1,
+      "dailysports": 12.01,
+      "wisdm": 11.96,
+      "grabmyo": 10.82
+    },
+    "trace_memory_mean": 9.17,
+    "ts_acl_final": {
+      "har": 89.81,
+      "uwave":
+> build · glm-5.3
+[0m$ [0mls experiments/specs/ | tail -n 15
+x20_kestrel_encoder.md
+x21_trainfree_adapt.md
+x22_freerocket.md
+x23_l2_incr.md
+x24_combo.md
+x25_wisdm.md
+x26_dualhead.md
+x2_probe.md
+x3_wide_lift.md
+x4_grabmyo.md
+x5_perchannel.md
+x6_incremental.md
+x7_kernel_ceiling.md
+x8_width_curve.md
+x9_gcv.md
+[0m$ [0mgrep -rn "results.jsonl" experiments/specs/ | head -n 10
+experiments/specs/x23_l2_incr.md:53:per-step score matrices in `results/raw_x23/<run_id>/`, one line per run in `experiments/results.jsonl`.
+experiments/specs/next_tasks.md:31:- Append to `experiments/results.jsonl` (flock, existing schema) one record per N1 run from `results/registry.csv`
+experiments/specs/x24_combo.md:35:`experiments/reports/x24_report.md`, `results/raw_x24/<run_id>/metrics.json`, `experiments/results.jsonl`.
+experiments/specs/n4_debug_fix.md:77:   `experiments/results.jsonl` as before; fix itself changes no logging protocol.
+> build · glm-5.3
+[0m$ [0mls results/raw_n5/ | head; ls results/raw_n5/m15000 2>/dev/null | wc -l; ls results/raw_n10/m18500 | wc -l; ls results/raw_n10/m18500 | tail -n 6
+e1
+e1_m10000
+e1_m10000_dual
+e1_m10000_primal
+e1_smoke
+e1_smoke_dual
+e1_smoke_primal
+0
+125
+wisdm_o3_s4
+wisdm_o4_s0
+wisdm_o4_s1
+wisdm_o4_s2
+wisdm_o4_s3
+wisdm_o4_s4
+[0m$ [0mgrep -c "raw_n5\|raw_n10" experiments/results.jsonl
+0
+> build · glm-5.3
+Let me check the other results file and the tail of the main ledger:
+[0m$ [0mwc -l experiments/n4_det_results.jsonl; head -c 600 experiments/n4_det_results.jsonl
+1 experiments/n4_det_results.jsonl
+{"run_id": "wisdm_o0_s0", "exp_id": "n4", "timestamp": "2026-11-30T21:37:19", "gpu": "cuda:0", "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": null}, "params": {"dataset": "wisdm", "order": 0, "seed": 0, "n_kernels": 10000, "p_bg": 64, "m_br": 40000}, "metrics": {"A_T": {"R0a": 60.05308417253874, "R0b": 82.56940558048771, "R1": 60.05308417253874, "R2": 83.39461122959302, "R3": 83.1316468199531, "R4": 76.26371347983073, "R5": 61.16067750085884}, "B_G_A_T": null, "B_R_A_T": null}, "duration_sec": 214.3104494139552, "status": "ok", "notes": "x26_dualhead"}
+[0m$ [0mtail -n 5 experiments/results.jsonl | python3 -c "
+import sys, json
+for line in sys.stdin:
+    d = json.loads(line)
+    print(sorted(d.keys()))
+    print('params:', sorted(d['params'].keys()))
+    print('metrics:', sorted(d['metrics'].keys()))
+"
+['duration_sec', 'exp_id', 'gpu', 'metrics', 'models', 'notes', 'params', 'run_id', 'scores', 'status', 'timestamp']
+params: ['K', 'dataset', 'n_ch', 'n_kernels', 'order', 'p_bg', 'seed', 'w']
+metrics: ['A_T_G_only', 'A_T_R3', 'retained_mib_G']
+['duration_sec', 'exp_id', 'gpu', 'metrics', 'models', 'notes', 'params', 'run_id', 'scores', 'status', 'timestamp']
+params: ['K', 'dataset', 'n_ch', 'n_kernels', 'order', 'p_bg', 'seed', 'w']
+metrics: ['A_T_G_only', 'A_T_R3', 'retained_mib_G']
+['duration_sec', 'exp_id', 'gpu', 'metrics', 'models', 'notes', 'params', 'run_id', 'scores', 'status', 'timestamp']
+params: ['K', 'dataset', 'n_ch', 'n_kernels', 'order', 'p_bg', 'seed', 'w']
+metrics: ['A_T_G_only', 'A_T_R3', 'retained_mib_G']
+['duration_sec', 'exp_id', 'gpu', 'metrics', 'models', 'notes', 'params', 'run_id', 'scores', 'status', 'timestamp']
+params: ['K', 'dataset', 'n_ch', 'n_kernels', 'order', 'p_bg', 'seed', 'w']
+metrics: ['A_T_G_only', 'A_T_R3', 'retained_mib_G']
+['duration_sec', 'exp_id', 'gpu', 'metrics', 'models', 'notes', 'params', 'run_id', 'scores', 'status', 'timestamp']
+params: ['K', 'dataset', 'n_ch', 'n_kernels', 'order', 'p_bg', 'seed', 'w']
+metrics: ['A_T_G_only', 'A_T_R3', 'retained_mib_G']
+> build · glm-5.3
+Let me read PREREG_N5.md — it may define the ledger schema for N5-code-path runs:
+[0m→ [0mRead PREREG_N5.md 
+> build · glm-5.3
+The "latest N5 lines" don't exist in the ledger (N5 runs were analyzed via `scripts/n5_tables.py`, never appended). Both plausible readings — "latest N-series lines" and "latest 5 lines" — converge on the same schema: the n7_* block at the end of the file (run_id, exp_id, gpu, status, timestamp, scores, models, params, metrics, duration_sec, notes). I'll follow that field set, extended with the N10-specific params. First, let me fully inspect the raw N10 data:
+[0m$ [0mpython3 -c "
+import json
+d=json.load(open('results/raw_n10/m18500/har_o0_s0/metrics.json'))
+print('branches B-G:', json.dumps(d['branches']['B-G'])[:400])
+print()
+print('branches B-R keys:', list(d['branches']['B-R'].keys()))
+print('branches B-R:', json.dumps(d['branches']['B-R'])[:400])
+"
+branches B-G: {"branch": "B-G", "g_input": "n4", "retained_mib": 3.364837646484375, "d_raw": 1260, "n_kernels": 10000, "n_ch": null, "K_mean": 32.0, "n_fit": 5291, "n_tst": 2947, "time_feat_sec": 10.785862851887941, "time_head_sec": 12.68741462752223, "time_sec": 23.91750979423523}
+
+branches B-R keys: ['branch', 'solver', 'm', 'retained_mib', 'state_bytes', 'gram_storage', 'd_raw', 'tau', 'lambdas', 'rss0_modes', 'dup_rows', 'rank_deficient_evidence', 'n_fit', 'n_tst', 'cache_hit', 'g_accumulated', 'time_feat_sec', 'time_head_sec', 'time_sec']
+branches B-R: {"branch": "B-R", "solver": "primal", "m": 18500, "retained_mib": 653.7428855895996, "state_bytes": 685499100, "gram_storage": "packed_upper_fp32", "d_raw": 20109, "tau": 0.4999999899582127, "lambdas": [0.001, 0.001, 1000.0], "rss0_modes": ["zero-identity", "zero-identity", "zero-identity"], "dup_rows": [0, 0, 0], "rank_deficient_evidence": false, "n_fit": 5291, "n_tst": 2947, "cache_hit": false,
+[0m$ [0mpython3 -c "
+import json, glob, collections
+runs = sorted(glob.glob('results/raw_n10/m18500/*/metrics.json'))
+print('n runs:', len(runs))
+stat = collections.Counter(); ds = collections.Counter(); dev=collections.Counter()
+for p in runs:
+    d = json.load(open(p))
+    stat[d['status']] += 1; ds[d['dataset']] += 1; dev[d['device']] += 1
+print('status:', dict(stat)); print('datasets:', dict(ds)); print('devices:', dict(dev))
+ids = [p.split('/')[-2] for p in runs]
+print('unique ids:', len(set(ids)))
+"
+n runs: 125
+status: {'ok': 125}
+datasets: {'dailysports': 25, 'grabmyo': 25, 'har': 25, 'uwave': 25, 'wisdm': 25}
+devices: {'cuda:0': 125}
+unique ids: 125
+> build · glm-5.3
+All 125 runs are `ok`, 25 per dataset. Let me verify the fused final_acc means against the task's targets and check the retained MiB range:
+[0m$ [0mpython3 -c "
+import json, glob, collections, statistics
+runs = sorted(glob.glob('results/raw_n10/m18500/*/metrics.json'))
+targets = {'har': 95.78, 'uwave': 97.87, 'dailysports': 99.50, 'wisdm': 81.37, 'grabmyo': 90.49}
+by = collections.defaultdict(list)
+for p in runs:
+    d = json.load(open(p))
+    by[d['dataset']].append(d)
+for ds, items in sorted(by.items()):
+    fa = [x['rules']['R3']['final_acc'] for x in items]
+    rm = [x['rules']['R3']['retained_mib'] for x in items]
+    ai = [x['rules']['R3']['avg_inc_acc'] for x in items]
+    fg = [x['rules']['R3']['forgetting'] for x in items]
+    print(f'{ds:12s} mean final_acc {statistics.mean(fa):.4f} (2dp {statistics.mean(fa):.2f}, target {targets[ds]}) retained {min(rm):.1f}-{max(rm):.1f} MiB avginc {statistics.mean(ai):.2f} forget {statistics.mean(fg):.2f}')
+"
+dailysports  mean final_acc 99.5037 (2dp 99.50, target 99.5) retained 664.3-664.3 MiB avginc 99.31 forget 0.22
+grabmyo      mean final_acc 90.4868 (2dp 90.49, target 90.49) retained 664.1-664.1 MiB avginc 94.32 forget 3.54
+har          mean final_acc 95.7843 (2dp 95.78, target 95.78) retained 657.6-657.6 MiB avginc 95.51 forget 1.27
+uwave        mean final_acc 97.8682 (2dp 97.87, target 97.87) retained 656.0-656.0 MiB avginc 98.48 forget 0.60
+wisdm        mean final_acc 81.3650 (2dp 81.37, target 81.37) retained 665.5-665.5 MiB avginc 87.39 forget 6.28
+> build · glm-5.3
+All five dataset means match the targets at 2 dp, and retained MiB (656–666) plus WISDM avg-inc/forgetting (87.39/6.28) match the research_log. Now let me verify run uniformity and scores files:
+[0m$ [0mpython3 -c "
+import json, glob, collections, os
+runs = sorted(glob.glob('results/raw_n10/m18500/*/metrics.json'))
+viol = collections.Counter(); missing_scores = []
+for p in runs:
+    d = json.load(open(p))
+    for k, want in [('dry', False), ('m', 18500), ('solver', 'primal'), ('rule', 'R3'), ('w', 0.75), ('g_input', 'n4'), ('lambda_guard', 'n5b'), ('feature', 'F2'), ('n_kernels', 10000), ('p_bg', 64), ('cpu_fallback', False)]:
+        if d.get(k) != want: viol[(k, d.get(k))] += 1
+    if not os.path.exists(os.path.dirname(p) + '/scores.npz'): missing_scores.append(d['run_id'])
+    rules = set(d['rules'].keys())
+    if rules != {'R3'}: viol[('rules', str(rules))] += 1
+    for r in d['rules']['R3']:
+        if r not in ('final_acc','avg_inc_acc','forgetting','per_task_final','acc_matrix','pooled_steps','retained_mib','note'): viol[('r3keys', r)] += 1
+print('violations:', dict(viol))
+print('missing scores.npz:', missing_scores)
+ts = [json.load(open(p))['timestamp'] for p in runs]
+print('ts range:', min(ts), '->', max(ts))
+"
+violations: {}
+missing scores.npz: []
+ts range: 2026-12-06T19:49:10 -> 2026-12-09T08:29:50
+> build · glm-5.3
+All 125 runs are uniform and complete. Now let me check the file's trailing newline, then append. First the pre-append state:
+[0m$ [0mtail -c 1 experiments/results.jsonl | xxd; grep -c '"exp_id": "n10"' experiments/results.jsonl || echo "no n10 lines (exit $?)"
+00000000: 0a                                       .
+0
+no n10 lines (exit 1)
+> build · glm-5.3
+File ends with a clean newline, zero existing `n10` lines. Now I'll append the 125 records (idempotent, under flock on the ledger's lock file):
+[0m$ [0mpython3 -c "
+import json, glob, fcntl, io
+
+LEDGER = 'experiments/results.jsonl'
+LOCK = 'experiments/results.jsonl.lock'
+RAW = 'results/raw_n10/m18500/*/metrics.json'
+
+def line(run_id, gpu, status, ts, params, metrics, dur, notes):
+    return {'run_id': run_id, 'exp_id': 'n10', 'gpu': gpu, 'status': status,
+            'timestamp': ts, 'scores': 'scores.npz', 'models': {'impl': None, 'review': None},
+            'params': params, 'metrics': metrics, 'duration_sec': dur, 'notes': notes}
+
+NOTES = 'n10 main (PREREG_N10): N4 rule R3, M=18500, primal, g_input n4, guard n5b, lift regenerated; fused w=0.75'
+raws = sorted(glob.glob(RAW))
+assert len(raws) == 125, len(raws)
+recs = {}
+for p in raws:
+    d = json.load(open(p))
+    assert d['status'] == 'ok' and not d['dry'] and d['exp_id'] == 'n5' and d['m'] == 18500
+    r3 = d['rules']['R3']
+    m = {'final_acc': r3['final_acc'], 'avg_inc_acc': r3['avg_inc_acc'],
+         'forgetting': r3['forgetting'], 'retained_mib': r3['retained_mib'],
+         'state_mib': d['state_mib']}
+    assert all(v is not None and v == v for v in m.values()), d['run_id']
+    params = {'dataset': d['dataset'], 'order': d['order'], 'seed': d['seed'], 'm': d['m'],
+              'n_kernels': d['n_kernels'], 'p_bg': d['p_bg'], 'solver': d['solver'],
+              'rule': d['rule'], 'w': d['w'], 'g_input': d['g_input'],
+              'lambda_guard': d['lambda_guard']}
+    recs[d['run_id']] = line(d['run_id'], d['device'], d['status'], d['timestamp'],
+                             params, m, d['time_sec'], NOTES)
+
+with open(LOCK) as lk:
+    fcntl.flock(lk, fcntl.LOCK_EX)
+    existing = set()
+    with open(LEDGER) as f:
+        for s in f:
+            s = s.strip()
+            if not s: continue
+            o = json.loads(s)
+            if o.get('exp_id') == 'n10':
+                existing.add(o['run_id'])
+    todo = [rid for rid in sorted(recs) if rid not in existing]
+    with open(LEDGER, 'a', encoding='utf-8') as f:
+        for rid in todo:
+            f.write(json.dumps(recs[rid], ensure_ascii=False) + '\n')
+    fcntl.flock(lk, fcntl.LOCK_UN)
+print('already present:', len(existing), '| appended:', len(todo))
+"
+already present: 0 | appended: 125
+> build · glm-5.3
+125 appended. Now the three acceptance checks — line count, JSON validity of every new line, and per-dataset fused final_acc means:
+[0m$ [0mwc -l experiments/results.jsonl
+1994 experiments/results.jsonl
+[0m$ [0mpython3 -c "
+import json, collections, statistics
+targets = {'har': 95.78, 'uwave': 97.87, 'dailysports': 99.50, 'wisdm': 81.37, 'grabmyo': 90.49}
+new = []
+with open('experiments/results.jsonl') as f:
+    lines = f.readlines()
+for s in lines[-125:]:
+    d = json.loads(s)  # raises if malformed
+    assert d['exp_id'] == 'n10'
+    new.append(d)
+by = collections.defaultdict(list)
+for d in new: by[d['params']['dataset']].append(d['metrics']['final_acc'])
+ok = True
+for ds in sorted(targets):
+    m = statistics.mean(by[ds])
+    match = round(m, 2) == targets[ds]
+    ok &= match and len(by[ds]) == 25
+    print(f'{ds:12s} n={len(by[ds]):2d} mean final_acc {m:.4f} -> 2dp {round(m,2):.2f} target {targets[ds]} {\"MATCH\" if match else \"MISMATCH\"}')
+print('schema check:', sorted(new[0].keys()) == sorted(new[-1].keys()) == ['duration_sec','exp_id','gpu','metrics','models','notes','params','run_id','scores','status','timestamp'])
+print('ALL CHECKS', 'PASS' if ok and len(new) == 125 else 'FAIL')
+"
+dailysports  n=25 mean final_acc 99.5037 -> 2dp 99.50 target 99.5 MATCH
+grabmyo      n=25 mean final_acc 90.4868 -> 2dp 90.49 target 90.49 MATCH
+har          n=25 mean final_acc 95.7843 -> 2dp 95.78 target 95.78 MATCH
+uwave        n=25 mean final_acc 97.8682 -> 2dp 97.87 target 97.87 MATCH
+wisdm        n=25 mean final_acc 81.3650 -> 2dp 81.37 target 81.37 MATCH
+schema check: True
+ALL CHECKS PASS
+> build · glm-5.3
+All checks pass: 1869 → 1994 lines (+125 exactly), all parse as JSON, all 5 dataset means match. Let me spot-check one appended line and get the current time for the status entry:
+[0m$ [0mtail -n 1 experiments/results.jsonl
+{"run_id": "wisdm_o4_s4", "exp_id": "n10", "gpu": "cuda:0", "status": "ok", "timestamp": "2026-12-07T07:21:09", "scores": "scores.npz", "models": {"impl": null, "review": null}, "params": {"dataset": "wisdm", "order": 4, "seed": 4, "m": 18500, "n_kernels": 10000, "p_bg": 64, "solver": "primal", "rule": "R3", "w": 0.75, "g_input": "n4", "lambda_guard": "n5b"}, "metrics": {"final_acc": 80.80366646477945, "avg_inc_acc": 86.01927581411975, "forgetting": 6.608808985067179, "retained_mib": 665.5154609680176, "state_mib": 652.8959312438965}, "duration_sec": {"branch_G": 184.06311424449086, "branch_R": 11123.864193324, "fuse": 0.04320400208234787, "total": 11307.97481907159}, "notes": "n10 main (PREREG_N10): N4 rule R3, M=18500, primal, g_input n4, guard n5b, lift regenerated; fused w=0.75"}
+[0m$ [0mdate '+%Y-%m-%d %H:%M'
+2026-12-09 08:54
+> build · glm-5.3
+One inconsistency to fix: the raw `time_sec` is a dict, so `duration_sec` came out as an object, while every existing ledger line uses a scalar. Let me check the existing convention:
+[0m$ [0mgrep -c '"duration_sec": {' experiments/results.jsonl; grep -c '"duration_sec"' experiments/results.jsonl
+125
+1994
+> build · glm-5.3
+Only my 125 new lines have an object there — the other 1869 are scalars. I'll correct my lines to the scalar convention (`time_sec.total`), keeping the first 1869 lines byte-identical (verified by hash):
+[0m$ [0mpython3 -c "
+import json, glob, fcntl, hashlib, os
+
+LEDGER = 'experiments/results.jsonl'
+LOCK = 'experiments/results.jsonl.lock'
+TMP = 'experiments/.results.jsonl.tmp_n10'
+
+with open(LEDGER) as f:
+    old_lines = f.readlines()
+assert len(old_lines) == 1994, len(old_lines)
+head, tail = old_lines[:1869], old_lines[1869:]
+head_sha = hashlib.sha1(''.join(head).encode()).hexdigest()
+
+def rebuild(rid_prefix):
+    recs = {}
+    for p in sorted(glob.glob('results/raw_n10/m18500/*/metrics.json')):
+        d = json.load(open(p))
+        r3 = d['rules']['R3']
+        ts = d['time_sec']
+        assert isinstance(ts, dict) and set(ts) == {'branch_G','branch_R','fuse','total'}, d['run_id']
+        recs[d['run_id']] = {'run_id': d['run_id'], 'exp_id': 'n10', 'gpu': d['device'],
+            'status': d['status'], 'timestamp': d['timestamp'], 'scores': 'scores.npz',
+            'models': {'impl': None, 'review': None},
+            'params': {'dataset': d['dataset'], 'order': d['order'], 'seed': d['seed'], 'm': d['m'],
+                'n_kernels': d['n_kernels'], 'p_bg': d['p_bg'], 'solver': d['solver'], 'rule': d['rule'],
+                'w': d['w'], 'g_input': d['g_input'], 'lambda_guard': d['lambda_guard']},
+            'metrics': {'final_acc': r3['final_acc'], 'avg_inc_acc': r3['avg_inc_acc'],
+                'forgetting': r3['forgetting'], 'retained_mib': r3['retained_mib'],
+                'state_mib': d['state_mib']},
+            'duration_sec': ts['total'],
+            'notes': 'n10 main (PREREG_N10): N4 rule R3, M=18500, primal, g_input n4, guard n5b, lift regenerated; fused w=0.75'}
+    return [json.dumps(recs[r]) + '\n' for r in sorted(recs)]
+
+with open(LOCK) as lk:
+    fcntl.flock(lk, fcntl.LOCK_EX)
+    cur = open(LEDGER).readlines()
+    assert len(cur) == 1994 and hashlib.sha1(''.join(cur[:1869]).encode()).hexdigest() == head_sha
+    new_tail = rebuild(cur[1869])
+    with open(TMP, 'w', encoding='utf-8') as f:
+        f.writelines(cur[:1869]); f.writelines(new_tail)
+    os.replace(TMP, LEDGER)
+    fcntl.flock(lk, fcntl.LOCK_UN)
+
+with open(LEDGER) as f:
+    final = f.readlines()
+assert hashlib.sha1(''.join(final[:1869]).encode()).hexdigest() == head_sha, 'head changed!'
+print('head sha1 unchanged:', head_sha[:12], '| lines:', len(final))
+"
+head sha1 unchanged: 6d9a05280a5f | lines: 1994
+> build · glm-5.3
+Rewrite done, head byte-identical. Final verification pass on the complete file:
+[0m$ [0mpython3 -c "
+import json, collections, statistics
+targets = {'har': 95.78, 'uwave': 97.87, 'dailysports': 99.50, 'wisdm': 81.37, 'grabmyo': 90.49}
+with open('experiments/results.jsonl') as f:
+    lines = f.readlines()
+assert len(lines) == 1994, len(lines)
+n10 = [json.loads(s) for s in lines[1869:]]
+assert all(d['exp_id'] == 'n10' for d in n10) and len(n10) == 125
+assert all(isinstance(d['duration_sec'], float) for d in n10)
+keys = {'duration_sec','exp_id','gpu','metrics','models','notes','params','run_id','scores','status','timestamp'}
+assert all(set(d) == keys for d in n10)
+by = collections.defaultdict(list)
+for d in n10: by[d['params']['dataset']].append(d['metrics']['final_acc'])
+for ds in sorted(targets):
+    m = statistics.mean(by[ds]); assert len(by[ds]) == 25
+    print(f'{ds:12s} mean {m:.4f} -> {round(m,2):.2f} (target {targets[ds]})', 'MATCH' if round(m,2)==targets[ds] else 'MISMATCH')
+rmib = [d['metrics']['retained_mib'] for d in n10]
+print('retained_mib range: %.1f - %.1f MiB' % (min(rmib), max(rmib)))
+print('ALL FINAL CHECKS PASS: 1994 lines, +125 n10, JSON-valid, schema uniform')
+"; ls experiments/.results.jsonl.tmp_n10 2>&1 | tail -n 1
+dailysports  mean 99.5037 -> 99.50 (target 99.5) MATCH
+grabmyo      mean 90.4868 -> 90.49 (target 90.49) MATCH
+har          mean 95.7843 -> 95.78 (target 95.78) MATCH
+uwave        mean 97.8682 -> 97.87 (target 97.87) MATCH
+wisdm        mean 81.3650 -> 81.37 (target 81.37) MATCH
+retained_mib range: 656.0 - 665.5 MiB
+ALL FINAL CHECKS PASS: 1994 lines, +125 n10, JSON-valid, schema uniform
+ls: cannot access 'experiments/.results.jsonl.tmp_n10': No such file or directory
+> build · glm-5.3
+All checks pass. Final step — the status line in `experiments/AGENT_STATUS.md`:
+[0m$ [0mdate '+%Y-%m-%d %H:%M'
+2026-12-09 08:55
+> build · glm-5.3
+[0m← [0mEdit experiments/AGENT_STATUS.md
+Index: experiments/AGENT_STATUS.md
+===================================================================
+--- experiments/AGENT_STATUS.md
++++ experiments/AGENT_STATUS.md
+@@ -100,4 +100,5 @@
+ 2026-12-06 03:43 | PUBLIC-UPDATE | STATUS ok | public repo ciccio: lambda guard (band 0.8<=n/(M+1)<=1.25, RSS/||Y||_F^2<1e-5 inadmissible, smallest-lambda tie rule, unguarded fallback; diag lambda_guard/guard_inadmissible) + lift R regenerated from seed per lift and freed (bit-identical, not retained; memory.py lift 0 MiB retained + transient peak row; README Method+Memory only) | pytest 21 passed; make_tables --check OK 93.40 [93.07, 93.73]; grep clean except pre-existing LICENSE author line | e2e uwave_o0_s0 M=10000 CPU A_T 97.985264 before == after, lambdas 4x1e-3 identical, guard inactive there (max n/d 0.0641) | 40k pid 3151060 + venv untouched | NEXT orchestrator commit+push
+ 2026-12-06 15:15 | N10-PILOT | STATUS ok | tests 353 fast pass (5 deselected) after repinning the 2 stale N9 launcher pins in tests/test_n9.py to the D35 30-job grid (20->30, arms {(4,7500),(3,9000),(2,11000)} pinned, src untouched); 5 jobs launched pid 2587788 -- PREREG_N10 Step-1 WISDM o0-4 s0 M=18500 blocks=1 primal g=n4 lg=n5b via new scripts/n10_launch.sh (reuses the reviewed src.n5_run job mechanism; dry-run 5 ok; nohup detached; pid experiments/pids/n10_pilot.pid; log experiments/logs/n10_pilot_launch.log; out results/raw_n10/m18500/); +11 min all 5 workers alive device=cuda:0 one/GPU by UUID (~2.5 GiB/card, 6th free card idle), branch G done (feat 50-76s, head 430-450s, 9.52 MiB), branch R lift from x25 cache in progress, no restarts, RAM avail 139 GiB; public_e2e40k 3151060 untouched | NEXT orchestrator waits
+ 2026-12-06 20:25 | N10-CONFIRM | STATUS ok | dry-run 120 (+5 skipped); pid 2871205 | NEXT orchestrator waits
+ 2026-12-06 20:15 | E2E40K-DIFF | STATUS ok | 40k gap (83.13 dual vs 83.91 primal) is branch-R solver-route fp32 GCV numerics: dual lambda path 1-17 grid steps higher at t1-t8 (+small equal-lambda coeff shifts); branch G + fusion bit-identical (G-only 60.05 both, zero flips); 10k same-route matches 0.05 pt; study dual table dual-route-locked, public primal code cannot reproduce it as-is | NEXT orchestrator
++2026-12-09 08:55 | N10-RECORDS | STATUS ok | +125 n10 lines (exp_id n10, m=18500) appended under flock, results.jsonl 1869->1994, 0 pre-existing so idempotent no-op; all new lines JSON-parse, schema = latest N-series field set (run_id/exp_id/gpu/status/timestamp/scores/models/params/metrics/duration_sec/notes; no n5 lines existed in the ledger to copy; duration_sec scalar = time_sec.total), first 1869 lines byte-identical (sha1 verified); per-dataset fused final_acc means 2dp match D41: HAR 95.78 UWave 97.87 DSports 99.50 WISDM 81.37 GrabMyo 90.49, retained 656.0-665.5 MiB | NEXT orchestrator commit results.jsonl
+
+> build · glm-5.3
+Done. Report:
+
+**N10-RECORDS — STATUS ok**
+
+1. **Appended 125 lines** (`exp_id: "n10"`, `m: 18500`) to `experiments/results.jsonl` from `results/raw_n10/m18500/*/metrics.json`, under `flock`, idempotent skip checked (0 already present → all 125 added, file 1869 → 1994 lines).
+2. **Checks pass:** line count grows by exactly 125; every new line parses as JSON with a uniform field set; per-dataset mean fused `final_acc` matches D41 at 2 dp — HAR 95.78, UWave 97.87, DailySports 99.50, WISDM 81.37, GrabMyo 90.49; `retained_mib` 656.0–665.5 MiB consistent with the reported 656–666.
+3. **Schema disclosure:** the ledger contains **no N5 lines to copy** (N5 was only tabulated via `n5_tables.json`), so I copied the latest N-series schema (the `n7_*` block, identical to the last 5 lines): `run_id, exp_id, gpu, status, timestamp, scores, models, params, metrics, duration_sec, notes`, with N10 params (`m, solver, rule, w, g_input, lambda_guard`) and `metrics {final_acc, avg_inc_acc, forgetting, retained_mib, state_mib}`; `models` is `{impl: null, review: null}` (implementer model not recorded anywhere — left null rather than invented, precedent: `n3w` lines).
+4. **Correction within this task:** first append carried raw `time_sec` as an object in `duration_sec`, breaking the all-scalar ledger convention; I rewrote only my 125 lines to scalar `time_sec.total` — first 1869 lines byte-identical (sha1-verified before/after), temp file consumed by atomic rename, no `rm` used.
+5. **Status line** appended to `experiments/AGENT_STATUS.md` (2026-12-09 08:55 | N10-RECORDS | STATUS ok | ... | NEXT orchestrator commit results.jsonl). No other files touched, no git operations.
+
+The ledger is ready for the orchestrator to commit `experiments/results.jsonl` per HANDOFF step 3.

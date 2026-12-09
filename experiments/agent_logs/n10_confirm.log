@@ -1,0 +1,1120 @@
+[0m
+> build · glm-5.3
+[0m→ [0mRead PREREG_N10.md 
+[0m→ [0mRead scripts/n10_launch.sh 
+[0m→ [0mRead experiments/AGENT_STATUS.md 
+> build · glm-5.3
+I've read the pre-registration and the current launcher. Now let me look at the supporting pieces: the N5 launcher's `--grid` pattern, the `src/n5_run.py` job mechanism (read-only, I won't edit it), and the existing pilot cells.
+[0m→ [0mRead scripts/n5_launch.sh 
+[0m$ [0mls results/raw_n10/m18500/ && ls results/raw_n10/ && cat results/raw_n10/jobs_n10_pilot.json | head -30
+wisdm_o0_s0
+wisdm_o1_s0
+wisdm_o2_s0
+wisdm_o3_s0
+wisdm_o4_s0
+jobs_n10_pilot.json
+m18500
+{
+ "jobs": [
+  {
+   "dataset": "wisdm",
+   "order": 0,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 0,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 1,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 1,
+> build · glm-5.3
+The 5 pilot cells exist. Now let me read `src/n5_run.py` (read-only) to understand the job schema, skip-existing logic, `--print-jobs` output, and queue ordering via `prio`.
+[0m$ [0mwc -l src/n5_run.py && grep -n "def \|^RULES\|add_argument\|_preview\|is_done\|prio" src/n5_run.py | head -80
+1051 src/n5_run.py
+90:# no explicit priority (and the pre-registered grid uses it inside its groups)
+92:RULES = ("R3",)
+105:N9_PILOT_DATASETS = ("grabmyo", "wisdm")   # the M-sensitive cells, N5 priority
+128:def run_id(dataset: str, order: int, seed: int, dry: bool = False) -> str:
+132:def out_dir_for(base: str | Path, m: int) -> Path:
+137:def resolve_out_dir(base: str | Path | None, m: int,
+152:def run_dir(out_dir: str | Path, dataset: str, order: int, seed: int,
+157:def _git_hash() -> tuple[str, bool]:
+170:def peak_rss_mib() -> float:
+179:def run_branch_g(dataset: str, order: int, seed: int,
+203:def _save_scores(path: Path, bg: dict, br: dict) -> None:
+212:def run_job(job: dict, verbose: bool = True) -> dict:
+224:def _run_job_impl(job: dict, verbose: bool = True) -> dict:
+464:    # leaves the run not-done, so is_done() never sees metrics without scores
+486:def read_job_list(path: str | Path) -> list[dict]:
+532:def prereg_grid(base_out_dir: str | Path | None = None,
+542:    Queue order (priority, one launcher call):
+549:    ``prio`` pins the queue position (``dispatch`` honors it).
+554:    def add(dataset: str, m: int, order: int, seed: int) -> None:
+557:               "rules": list(RULES), "prio": len(jobs)}
+583:def pilot_grid_n9(base_out_dir: str | Path | None = None) -> list[dict]:
+596:    slowest-first priority), orders 0-4.  Every job carries an explicit
+598:    arms never share a run directory, log or pid file; ``prio`` pins the
+611:                    "rules": list(RULES), "prio": len(jobs),
+621:def job_summary(job: dict) -> str:
+633:def _queue_order(jobs: list[dict]) -> list[dict]:
+634:    """Queue order: an explicit per-job ``prio`` wins, else the N4 priority."""
+635:    prio = {d: i for i, d in enumerate(DATASET_PRIO)}
+636:    return sorted(jobs, key=lambda j: (int(j.get("prio", 10 ** 9)),
+637:                                       prio.get(j["dataset"], 9),
+642:def is_done(job: dict) -> bool:
+666:def mem_available_gib() -> float:
+677:def ram_needed_gib(job: dict) -> float:
+681:def _spawn(job: dict, gpu_uuid: str | None, verbose: bool = True) -> dict:
+736:def _close(rec: dict) -> None:
+747:def _install_signal_handlers(verbose: bool = True) -> None:
+751:    def _note(signum, _frame):
+762:def free_gpus(max_used_mib: int = GPU_MAX_USED_MIB) -> list[tuple[int, str]]:
+769:def dispatch(jobs: list[dict], verbose: bool = True,
+773:    pending = [j for j in jobs if not is_done(j)]
+853:        done = sum(1 for j in jobs if is_done(j))
+865:def build_parser() -> argparse.ArgumentParser:
+868:    p.add_argument("--m", type=int, default=None,
+871:    p.add_argument("--solver", default="primal", choices=list(SOLVERS))
+872:    p.add_argument("--g-input", default=G_INPUT, choices=list(G_INPUTS),
+875:    p.add_argument("--lambda-guard", default=LAMBDA_GUARD,
+882:    p.add_argument("--blocks", type=int, default=BLOCKS,
+890:    p.add_argument("--gen-n9-grid", default="",
+895:    p.add_argument("--out-dir", default=None,
+899:    p.add_argument("--rules", default="R3",
+901:    p.add_argument("--job-file", default="", help="one job, JSON")
+902:    p.add_argument("--job-list", default="", help="many jobs (text or JSON)")
+903:    p.add_argument("--gen-grid", default="",
+906:    p.add_argument("--print-jobs", default="",
+909:    p.add_argument("--dataset", default="har")
+910:    p.add_argument("--order", type=int, default=0)
+911:    p.add_argument("--seed", type=int, default=0)
+912:    p.add_argument("--max-parallel", type=int, default=None,
+914:    p.add_argument("--ram-min-gib", type=float, default=None,
+917:    p.add_argument("--no-gpu", action="store_true")
+918:    p.add_argument("--dry-run", action="store_true",
+921:    p.add_argument("--verbose", action="store_true")
+925:def _check_rules(spec: str) -> tuple[str, ...]:
+933:def _preview(jobs: list[dict], label: str, n: int = 12) -> None:
+939:def main(argv=None) -> int:
+951:        _preview(jobs, f"N9 pilot grid {path}")
+960:        _preview(jobs, f"grid {path}")
+976:        _preview(jobs, f"job list {args.print_jobs}")
+> build · glm-5.3
+[0m→ [0mRead src/n5_run.py [90m[offset=486, limit=180][0m
+> build · glm-5.3
+[0m→ [0mRead src/n5_run.py [90m[limit=120, offset=665][0m
+> build · glm-5.3
+[0m→ [0mRead src/n5_run.py [90m[limit=115, offset=937][0m
+> build · glm-5.3
+[0m→ [0mRead src/n5_run.py [90m[limit=30, offset=925][0m
+[0m$ [0mcat results/raw_n10/m18500/wisdm_o0_s0/metrics.json | head -40 && echo "---" && grep -n "DATASET_PRIO\|N9_ARMS\|PREREG_M_CONFIRMATORY" src/n5_run.py | head -20
+{
+  "run_id": "wisdm_o0_s0",
+  "exp_id": "n5",
+  "dataset": "wisdm",
+  "order": 0,
+  "seed": 0,
+  "dry": false,
+  "status": "ok",
+  "device": "cuda:0",
+  "device_requested": "cuda:0",
+  "cpu_fallback": false,
+  "m": 18500,
+  "solver": "primal",
+  "rule": "R3",
+  "w": 0.75,
+  "g_input": "n4",
+  "git_hash": "0b441cf31137a262242354fbdac7fc8bd8003e6b",
+  "git_dirty": true,
+  "timestamp": "2026-12-06T19:49:10",
+  "n_kernels": 10000,
+  "p_bg": 64,
+  "feature": "F2",
+  "d_raw": 20022,
+  "n_classes": 18,
+  "n_tasks": 9,
+  "class_order": [
+    11,
+    3,
+    17,
+    10,
+    13,
+    14,
+    0,
+    2,
+    16,
+    7,
+    1,
+    9,
+    8,
+    4,
+---
+91:DATASET_PRIO = ("grabmyo", "wisdm", "dailysports", "uwave", "har")
+104:N9_ARMS = ((4, 7_500), (8, 5_000))
+109:PREREG_M_CONFIRMATORY = 15_000   # PREREG_N5 confirmatory arm (125 runs)
+567:    for dataset in DATASET_PRIO:                # group 2 (125)
+570:                add(dataset, PREREG_M_CONFIRMATORY, order, seed)
+572:        for dataset in DATASET_PRIO:
+604:    for blocks, m in N9_ARMS:
+635:    prio = {d: i for i, d in enumerate(DATASET_PRIO)}
+> build · glm-5.3
+I now understand the mechanism fully. Before editing the launcher, let me verify the current state: pilot completion (all 5 cells done), whether the pilot supervisor/dispatcher is still alive, other running jobs, GPU/RAM state, and any tests pinning the n10 launcher.
+[0m$ [0mfor d in results/raw_n10/m18500/wisdm_o*_s0; do m="$d/metrics.json"; if [ -f "$m" ]; then echo "$d: $(grep -o '"status": "[a-z]*"' $m | head -1) $(grep -o '"timestamp": "[^"]*"' $m | head -1) lg=$(grep -o '"lambda_guard": "[a-z0-9]*"' $m | head -1) blocks=$(grep -o '"blocks": [0-9]*' $m | head -1)"; else echo "$d: NO METRICS"; fi; done; ls results/raw_n10/m18500/wisdm_o0_s0/
+results/raw_n10/m18500/wisdm_o0_s0: "status": "ok" "timestamp": "2026-12-06T19:49:10" lg="lambda_guard": "n5b" blocks=
+results/raw_n10/m18500/wisdm_o1_s0: "status": "ok" "timestamp": "2026-12-06T19:57:02" lg="lambda_guard": "n5b" blocks=
+results/raw_n10/m18500/wisdm_o2_s0: "status": "ok" "timestamp": "2026-12-06T19:56:35" lg="lambda_guard": "n5b" blocks=
+results/raw_n10/m18500/wisdm_o3_s0: "status": "ok" "timestamp": "2026-12-06T19:54:52" lg="lambda_guard": "n5b" blocks=
+results/raw_n10/m18500/wisdm_o4_s0: "status": "ok" "timestamp": "2026-12-06T19:56:55" lg="lambda_guard": "n5b" blocks=
+metrics.json
+scores.npz
+[0m$ [0mls experiments/pids/ | grep -i "n10\|dispatch" ; echo "---"; for p in 2587788 1998321 1764106 1245482 3151060; do ps -p $p -o pid,etime,stat,cmd --no-headers 2>/dev/null | cut -c1-120 || echo "$p: gone"; done
+---
+[0m$ [0mgrep -rn "n10" tests/ | head -20; echo "---"; awk '/MemAvailable/{printf "RAM avail: %d GiB\n", $2/1048576}' /proc/meminfo; for i in 0 1 2 3 4 5 6 7; do txt=$(timeout 5 nvidia-smi -i "$i" --query-gpu=uuid,memory.used,utilization.gpu --format=csv,noheader,nounits 2>/dev/null | head -1); [ -n "$txt" ] && echo "GPU$i: $txt"; done
+---
+RAM avail: 240 GiB
+GPU0: GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1, 1, 0
+GPU1: GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798, 1, 0
+GPU2: GPU-a867db5d-e391-4ccc-825a-8443e68b59a3, 1, 0
+GPU3: Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+GPU4: GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248, 1, 0
+GPU5: Unable to determine the device handle for GPU0000:B2:00.0: Unknown Error
+GPU6: GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57, 1, 0
+GPU7: GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4, 1, 0
+> build · glm-5.3
+All 5 pilot cells are done (`status ok`, lg=n5b), the pilot supervisor is gone (pid file removed on clean exit), no other jobs are running, RAM is 240 GiB, and 6 healthy GPUs are free (GPU3/GPU5 are the broken cards, correctly excluded by the UUID probe). Let me confirm no stray pid files and check the n10 log tail:
+[0m$ [0mls -la experiments/pids/ 2>/dev/null; echo "---"; tail -n 8 experiments/logs/n10_pilot_launch.log
+total 1072
+drwxrwxr-x  2 hadar hadar 16384 Dec  6 19:57 .
+drwxrwxr-x 10 hadar hadar  4096 Dec  2 04:37 ..
+-rw-rw-r--  1 hadar hadar     8 Dec  2 17:04 agent_n8_diag.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  2 20:19 agent_public_repo.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  2 23:38 agent_public_resume.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  2 06:09 agent_r2_fix.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:39 anchor_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:44 anchor_uwave.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:24 data.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:22 exec_loop.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:39 impl.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:24 job1_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:24 job2_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:24 job3_agent.pid
+-rw-rw-r--  1 hadar hadar   320 Nov 25 19:42 _launch.py
+-rw-rw-r--  1 hadar hadar     8 Nov 25 19:24 lit.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:56 n2_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:35 n2dbg_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 05:33 n2g_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 05:43 n2_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:06 n2_har_o1_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:27 n3w_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 n3w.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:51 n4_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 18:05 n4dbg_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 30 21:33 n4_det.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 18:18 n4fin_agent.pid
+-rw-rw-r--  1 hadar hadar    58 Nov 28 14:48 n4_frozen.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:24 n4.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:45 n4_reg_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 18:42 n4_reg_wisdm.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:25 n4_supervisor.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 28 00:25 n4_watchdog.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  6 00:12 n5b_gpu_ctrl_wisdm_o0_s1_m15000.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  6 00:12 n5b_gpu_wisdm_o0_s1_m15000.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  6 00:12 n5b_gpu_wisdm_o0_s2_m15000.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  6 00:12 n5b_gpu_wisdm_o0_s4_m15000.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  5 15:02 n5b_wisdm_o0_s1_m15000.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  5 15:02 n5b_wisdm_o0_s2_m15000.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  5 15:02 n5b_wisdm_o0_s4_m15000.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  5 15:02 n5b_wisdm_o4_s0_m10000.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  1 00:25 n5_fix_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  1 01:28 n5_fix_diag_cuda.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  1 00:40 n5_fix_diag.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  1 02:19 n5_fix_e1b.pid
+-rw-rw-r--  1 hadar hadar    11 Dec  1 02:19 n5_fix_e1b.start
+-rw-rw-r--  1 hadar hadar     8 Dec  1 02:19 n5_fix_e2.pid
+-rw-rw-r--  1 hadar hadar    11 Dec  1 02:19 n5_fix_e2.start
+-rw-rw-r--  1 hadar hadar     8 Dec  1 02:26 n5_fix_t6detail.pid
+-rw-rw-r--  1 hadar hadar     6 Dec  1 18:37 n5_rank_dup_audit_g0.pid
+-rw-rw-r--  1 hadar hadar     6 Dec  1 18:37 n5_rank_dup_audit_g1.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  1 17:01 n5_rank_dup_audit.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  1 16:43 n5_rank_wisdm_o0_s0_m10000_primal_gn4.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  1 03:39 n6.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  1 05:37 n7.pid
+-rw-rw-r--  1 hadar hadar    12 Dec  2 17:18 n8_diag_wisdm_o0_s0.pid
+-rw-rw-r--  1 hadar hadar    12 Dec  2 18:05 n8_diag_wisdm_o0_s0_rerun.pid
+-rw-rw-r--  1 hadar hadar    22 Dec  2 05:35 n8_smoke_wisdm_o0_s0_noexact.pid
+-rw-rw-r--  1 hadar hadar     7 Dec  2 05:35 n8_smoke_wisdm_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  6 03:15 n9_smoke_uwave_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 21:47 paper.pid
+-rw-rw-r--  1 hadar hadar     8 Dec  3 16:59 public_e2e40k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 20:31 review_r1.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 00:27 sweep_c2.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 03:05 sweep_c3.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 20:43 sweep_n1.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 25 20:45 tables_fix.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:13 wisdm_F1_H1_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:58 wisdm_F1_H2K4_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:58 wisdm_F1_H2K8_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:55 wisdm_F1_H3_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:55 wisdm_F2_H1_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:58 wisdm_F2_H2K4_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:58 wisdm_F2_H2K8_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:23 wisdm_F2_H2K8_o1_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:14 wisdm_F2_H2K8_o2_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:23 wisdm_F2_H2K8_o3_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:14 wisdm_F2_H2K8_o4_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 wisdm_F2_H3_o0_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:41 wisdm_F2_H3_o0_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:45 wisdm_F2_H3_o0_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:49 wisdm_F2_H3_o0_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:23 wisdm_F2_H3_o1_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 wisdm_F2_H3_o1_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:41 wisdm_F2_H3_o1_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:45 wisdm_F2_H3_o1_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:51 wisdm_F2_H3_o1_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:14 wisdm_F2_H3_o2_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 wisdm_F2_H3_o2_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:41 wisdm_F2_H3_o2_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:49 wisdm_F2_H3_o2_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:51 wisdm_F2_H3_o2_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:14 wisdm_F2_H3_o3_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:38 wisdm_F2_H3_o3_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:45 wisdm_F2_H3_o3_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:49 wisdm_F2_H3_o3_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:51 wisdm_F2_H3_o3_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:23 wisdm_F2_H3_o4_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:41 wisdm_F2_H3_o4_s1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:45 wisdm_F2_H3_o4_s2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:49 wisdm_F2_H3_o4_s3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:51 wisdm_F2_H3_o4_s4.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:06 wisdm_F3_H1_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:06 wisdm_F3_H2K4_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:06 wisdm_F3_H2K8_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 07:06 wisdm_F3_H3_o0_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 13:50 x10_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 16:09 x10b_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 16:20 x10b.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 16:07 x10.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:11 x11_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:17 x11.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:12 x12_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:17 x12_arccos.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:25 x12_featcache.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:04 x12_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 18:35 x12_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:01 x13_agent.pid
+-rw-rw-r--  1 hadar hadar     5 Nov 26 21:51 x13_audit.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:44 x13_build_all_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:31 x13_build_base_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:15 x13_build_base_wisdm.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:15 x13_build_desc_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:15 x13_build_desc_wisdm.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:44 x13_build_spat_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:31 x13_build_spec_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:05 x13fix.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:34 x13_n1_all4_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:51 x13_n1_all4_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:34 x13_n1_ppv_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:34 x13_n1_ppvmax_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:54 x13_n1_ppvmax_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:34 x13_n1_ppvmpv_lift.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:54 x13_n1_ppvmpv_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:34 x13_n1_ppv_ridge.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:05 x13_n2_spec_lift.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:07 x13_n2_spec_lift_rerun.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:57 x13_n2_spec_ridge.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:05 x13_n3_spat_lift.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:12 x13_n3_spat_lift_rerun.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:57 x13_n3_spat_ridge.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:40 x13_n4_ens2.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:40 x13_n4_ens4.pid
+-rw-rw-r--  1 hadar hadar     5 Nov 26 21:54 x13_n4_ens8.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:59 x13_n4_width160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:59 x13_n4_width40k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 19:59 x13_n4_width80k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_lda1024.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_lda256.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_lda512.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_qda1024.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_qda256.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:07 x13_n5_qda512.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:40 x13_n6_bestpool_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:43 x13_n6_fbbp_w160k.pid
+-rw-rw-r--  1 hadar hadar     5 Nov 26 21:51 x13_n6_fb_lift20k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:21 x13_n6_fb_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:40 x13_wisdm_base_ens8.pid
+-rw-rw-r--  1 hadar hadar     5 Nov 26 21:54 x13_wisdm_base_ppvmpv_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:50 x13_wisdm_base_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:15 x13_wisdm_desc_fbbp_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:50 x13_wisdm_desc_fb_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:43 x13_wisdm_w160k.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:08 x14_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:15 x14_audit.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:12 x14_build_wisdm_x13base.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:12 x14_build_wisdm_x4q3.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 22:58 x14_gmyo_inc_pca.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 22:58 x14_gmyo_inc_rnd.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:53 x14_gmyo_x13base_pca_h5.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:42 x14_gmyo_x13base_pca.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:42 x14_gmyo_x13base_rnd.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:49 x14_gmyo_x4q3_pca_h5.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:42 x14_gmyo_x4q3_pca.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:53 x14_gmyo_x4q3_rnd_h5.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:46 x14_gmyo_x4q3_rnd.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_inc_pca.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_inc_rnd.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:43 x14_wisdm_x13base_pca.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_x13base_rnd_h5.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:43 x14_wisdm_x13base_rnd.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_x4q3_pca_h5.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:45 x14_wisdm_x4q3_pca.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:13 x14_wisdm_x4q3_rnd_h5.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:43 x14_wisdm_x4q3_rnd.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 20:10 x15_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:57 x15.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:00 x16_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:20 x16_build_grabmyo_fm.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 21:20 x16_build_grabmyo_fr.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:26 x16_build_wisdm_fm.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:26 x16_build_wisdm_fr.pid
+-rw-rw-r--  1 hadar hadar    12 Nov 26 21:15 x16_dry.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 00:10 x16_fb1_p256.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:21 x16_fb1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 00:10 x16_fb2_p256.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:21 x16_fb2.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:13 x16_sweep_grabmyo.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:37 x16_sweep_grabmyo_refine.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:45 x16_sweep_wisdm.pid
+-rw-rw-r--  1 hadar hadar     6 Nov 26 22:39 x17_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:17 x18_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 26 23:31 x18_clean.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 00:43 x19_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 04:14 x1_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 04:30 x1.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:09 x20_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:16 x21_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_A.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_B.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_C.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_D.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:44 x21_E.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 04:11 x21_F.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:44 x21_gmmrest.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:26 x21_ridge_AB.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:26 x21_ridge_CD.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:26 x21_ridge_E.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:23 x22_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:52 x22_gate.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:42 x22_grabmyo_o0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:32 x22_heads_gpu2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:00 x22_heads_gpu.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:13 x22_hg_cpu2.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:51 x22_hg_cpu.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:53 x22_hr_gpu.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:33 x22_mech.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:48 x22_wisdm_blocks.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:51 x22_wisdm_heads.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 01:54 x23_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:13 x23_gmm_o0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:14 x23_h3_o0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:29 x24_agent.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 03:09 x24_gate.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 02:49 x24_order0.pid
+-rw-rw-r--  1 hadar hadar     7 Nov 27 06:32 x25_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 13:43 x26_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_grabmyo_o1_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_grabmyo_o2_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_grabmyo_o3_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_grabmyo_o4_s0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 14:48 x26_order0_gpu.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 14:24 x26_order0.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 27 15:00 x26_orders14.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 04:45 x2_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 04:52 x2.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 05:44 x3_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 05:49 x3.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 06:23 x4_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 06:28 x4.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 06:45 x5_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 06:50 x5.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 07:39 x6_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:35 x6.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 07:59 x7_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 08:10 x7.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 09:00 x8_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 09:10 x8.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 09:30 x9_agent.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:05 x9.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 13:32 x9_rest.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:34 x9_wisdm_o1.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:34 x9_wisdm_o2.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:34 x9_wisdm_o3.pid
+-rw-rw-r--  1 hadar hadar     8 Nov 26 11:34 x9_wisdm_o4.pid
+---
+[n5] launch wisdm_o4_s0 m=18500 primal on GPU-7d513fa3-4201- pid=2587882 (log n5_wisdm_o4_s0_m18500_primal_gn4_lgn5b.log)
+[n5] done wisdm_o0_s0
+[n5] done wisdm_o3_s0
+[n5] done wisdm_o2_s0
+[n5] done wisdm_o4_s0
+[n5] done wisdm_o1_s0
+[n5] finished: 5/5 jobs complete
+[n10] supervisor finished cleanly 2026-12-06T19:57:11+02:00
+[0m$ [0mgrep -c '"jobs"' results/raw_n10/jobs_n10_pilot.json; python3 -c "import json;d=json.load(open('results/raw_n10/jobs_n10_pilot.json'));print(len(d['jobs']));print(json.dumps(d['jobs'][0],indent=1))"
+1
+5
+{
+ "dataset": "wisdm",
+ "order": 0,
+ "seed": 0,
+ "m": 18500,
+ "blocks": 1,
+ "solver": "primal",
+ "g_input": "n4",
+ "lambda_guard": "n5b",
+ "rules": [
+  "R3"
+ ],
+ "prio": 0,
+ "out_dir": "results/raw_n10/m18500"
+}
+> build · glm-5.3
+Pilot supervisor finished cleanly ("5/5 jobs complete"), no other jobs running, all pid files stale. Now let me read the dispatch loop to confirm the launch/RAM-guard behavior I'll rely on, then check the current time:
+[0m→ [0mRead src/n5_run.py [90m[limit=85, offset=784][0m
+[0m$ [0mdate -Is; grep -n "GRABMYO_RAM_GIB\|RAM_MIN_GIB =\|GPU_MAX_USED_MIB\|RULE =\|W_R3" src/n5_run.py | head
+2026-12-06T20:09:32+02:00
+42:``w`` is **fixed at 0.75** (``W_R3``) for every dataset and every ``M``: there
+93:RULE = "R3"
+94:W_R3 = 0.75                      # fixed, no VAL selection in N5 (PREREG_N5)
+117:GPU_MAX_USED_MIB = 500
+118:RAM_MIN_GIB = 24                 # host RAM guard for a normal run
+119:GRABMYO_RAM_GIB = 40             # GrabMyo's F2 block + 10k-wide lift
+259:        f"N5 fixes rule R3 with w = {W_R3} (got {want}); "
+350:                                   w=W_R3)
+375:        "m": int(m), "solver": solver, "rule": RULE, "w": float(W_R3),
+396:            "note": f"w = {W_R3:g} fixed (no VAL selection)",
+> build · glm-5.3
+State is clean: pilot supervisor exited cleanly at 19:57, all 5 pilot cells done, no other jobs running, 6 healthy free GPUs, 240 GiB RAM. Now I'll extend `scripts/n10_launch.sh` with a `--grid` mode for the Step-2 confirmatory arm (125 cells pinned launcher-side, queue order wisdm → grabmyo → dailysports → har → uwave, tag/pid `n10_confirm`, dry-run with skip-existing breakdown). First batch of edits — header, usage, and flag parsing:
+[0m← [0mEdit scripts/n10_launch.sh
+Index: scripts/n10_launch.sh
+===================================================================
+--- scripts/n10_launch.sh
++++ scripts/n10_launch.sh
+@@ -1,11 +1,13 @@
+ #!/usr/bin/env bash
+-# N10 Step-1 pilot launch: smallest-memory selection pilot (PREREG_N10.md
+-# Step 1, user direction D37; exploratory, disclosed).
++# N10 launch: PREREG_N10.md Step-1 pilot (default) and Step-2 confirmatory
++# arm (--grid; user direction D37).
+ #
+ #   scripts/n10_launch.sh [--dry-run] [--out-dir DIR] [--jobs PATH] [--max-parallel N]
++#   scripts/n10_launch.sh --grid [--dry-run] [--out-dir DIR] [--jobs PATH] [--max-parallel N]
+ #
+-#   5 pilot jobs: WISDM orders 0-4, seed 0, M=18500 (the Step-1 candidate;
++#   Default (no --grid), unchanged: the Step-1 selection pilot, 5 jobs:
++#   WISDM orders 0-4, seed 0, M=18500 (the Step-1 candidate;
+ #   n/M 0.786, packed Gram ~653 MiB), --blocks 1 (the unchanged single-lift
+ #   N5 primal path), --solver primal --g-input n4 --lambda-guard n5b, rule
+ #   R3 w=0.75.  Selection rule (committed in PREREG_N10.md before any run):
+ #   M* = 18500 if the seed-0 5-order mean's t(df=4) CI lower bound >= 80.52
+
+> build · glm-5.3
+[0m← [0mEdit scripts/n10_launch.sh
+Index: scripts/n10_launch.sh
+===================================================================
+--- scripts/n10_launch.sh
++++ scripts/n10_launch.sh
+@@ -12,13 +12,29 @@
+ #   R3 w=0.75.  Selection rule (committed in PREREG_N10.md before any run):
+ #   M* = 18500 if the seed-0 5-order mean's t(df=4) CI lower bound >= 80.52
+ #   (TRACE 80.02 + 0.5 margin); otherwise M* = 20000 (N5 curve evidence,
+ #   WISDM [81.72, 82.73]).  Only WISDM is piloted: at both candidates every
+-#   other dataset clears TRACE by >= 0.9 pt at seed 0 (N5 curve).
++#   other dataset clears TRACE by >= 0.9 pt at seed 0 (N5 curve).  The
++#   pilot passed: M* = 18500.
+ #
+-#   --dry-run          print the job count (5) and the queued jobs and
++#   --grid             the Step-2 confirmatory arm at M* = 18500: 5 datasets
++#                      x orders 0-4 x seeds 0-4 = 125 cells, the identical
++#                      pinned provenance (--blocks 1, --solver primal,
++#                      --g-input n4, --lambda-guard n5b, rule R3), out
++#                      <out-dir>/m18500/.  Queue order (N10-CONFIRM task):
++#                      wisdm and grabmyo first, then dailysports, har,
++#                      uwave.  The 5 done Step-1 pilot cells (WISDM seed 0,
++#                      same out tree) are skipped by the reviewed
++#                      skip-existing and never rerun -> 120 jobs run.
++#                      Job list defaults to <out-dir>/jobs_n10_confirm.json
++#                      and the tag to "confirm" (log
++#                      experiments/logs/n10_confirm_launch.log, supervisor
++#                      pid experiments/pids/n10_confirm.pid).
++#   --dry-run          print the job count and the queued jobs and
+ #                      start nothing (no GPU probe, no RAM wait, no
+-#                      supervisor); it only writes the job list.
++#                      supervisor); it only writes the job list.  With
++#                      --grid it also prints the skip-existing breakdown
++#                      (cells / done / to-run) and names the skipped cells.
+ #   --out-dir DIR      output tree, default results/raw_n10; each run goes
+ #                      to <out-dir>/m18500/wisdm_o<order>_s<seed>/.
+ #   --jobs PATH        job-list path, default <out-dir>/jobs_n10_pilot.json.
+ #   --max-parallel N   max concurrent workers (default: number of free GPUs).
+
+> build · glm-5.3
+[0m← [0mEdit scripts/n10_launch.sh
+Index: scripts/n10_launch.sh
+===================================================================
+--- scripts/n10_launch.sh
++++ scripts/n10_launch.sh
+@@ -35,9 +35,10 @@
+ #                      --grid it also prints the skip-existing breakdown
+ #                      (cells / done / to-run) and names the skipped cells.
+ #   --out-dir DIR      output tree, default results/raw_n10; each run goes
+ #                      to <out-dir>/m18500/wisdm_o<order>_s<seed>/.
+-#   --jobs PATH        job-list path, default <out-dir>/jobs_n10_pilot.json.
++#   --jobs PATH        job-list path, default <out-dir>/jobs_n10_pilot.json
++#                      (pilot) or <out-dir>/jobs_n10_confirm.json (--grid).
+ #   --max-parallel N   max concurrent workers (default: number of free GPUs).
+ #
+ # Device policy is identical to scripts/n5_launch.sh (the same reviewed
+ # src/n5_run --job-list supervisor): skip-existing on every job dimension
+
+> build · glm-5.3
+[0m← [0mEdit scripts/n10_launch.sh
+Index: scripts/n10_launch.sh
+===================================================================
+--- scripts/n10_launch.sh
++++ scripts/n10_launch.sh
+@@ -52,11 +52,12 @@
+ # relaunch reuses them.
+ #
+ # Environment: N10_RAM_MIN_GIB (default 28), N10_RAM_WAIT_S (default 1800),
+ # N10_RESTART_MAX (default 20), N10_RESTART_SLEEP (default 30), N10_TAG
+-# (default pilot) name the log/pid files: experiments/logs/n10_<tag>_*.log
+-# and the supervisor pid experiments/pids/n10_<tag>.pid (default
+-# experiments/pids/n10_pilot.pid).
++# (default pilot, or confirm with --grid) names the log/pid files:
++# experiments/logs/n10_<tag>_*.log and the supervisor pid
++# experiments/pids/n10_<tag>.pid (default experiments/pids/n10_pilot.pid,
++# or experiments/pids/n10_confirm.pid with --grid).
+ set -uo pipefail
+ cd "$(dirname "$0")/.."
+ 
+ usage() {
+
+> build · glm-5.3
+[0m← [0mEdit scripts/n10_launch.sh
+Index: scripts/n10_launch.sh
+===================================================================
+--- scripts/n10_launch.sh
++++ scripts/n10_launch.sh
+@@ -60,17 +60,19 @@
+ set -uo pipefail
+ cd "$(dirname "$0")/.."
+ 
+ usage() {
+-    echo "usage: scripts/n10_launch.sh [--dry-run] [--out-dir DIR] [--jobs PATH] [--max-parallel N]" >&2
++    echo "usage: scripts/n10_launch.sh [--grid] [--dry-run] [--out-dir DIR] [--jobs PATH] [--max-parallel N]" >&2
+ }
+ 
++GRID=0
+ DRY=0
+ OUTDIR_FLAG=""
+ JOBS_FLAG=""
+ MAXPAR_FLAG=""
+ while [ $# -gt 0 ]; do
+     case "$1" in
++        --grid)             GRID=1; shift ;;
+         --dry-run)          DRY=1; shift ;;
+         --out-dir)          OUTDIR_FLAG="${2:-}"; shift 2 ;;
+         --out-dir=*)        OUTDIR_FLAG="${1#*=}"; shift ;;
+         --jobs)             JOBS_FLAG="${2:-}"; shift 2 ;;
+
+> build · glm-5.3
+Now the second batch — defaults, TAG, and the grid-generation heredoc:
+[0m← [0mEdit scripts/n10_launch.sh
+Index: scripts/n10_launch.sh
+===================================================================
+--- scripts/n10_launch.sh
++++ scripts/n10_launch.sh
+@@ -84,11 +84,15 @@
+         *)                  echo "[n10] ERROR unexpected argument $1" >&2; usage; exit 2 ;;
+     esac
+ done
+ 
+-M=18500                     # PREREG_N10 Step 1 (a priori; not a flag)
++M=18500                     # PREREG_N10 M* (a priori; not a flag)
+ OUTDIR="${OUTDIR_FLAG:-results/raw_n10}"
+-JOBLIST="${JOBS_FLAG:-$OUTDIR/jobs_n10_pilot.json}"
++if [ "$GRID" = 1 ]; then
++    JOBLIST="${JOBS_FLAG:-$OUTDIR/jobs_n10_confirm.json}"
++else
++    JOBLIST="${JOBS_FLAG:-$OUTDIR/jobs_n10_pilot.json}"
++fi
+ MAXPAR="${MAXPAR_FLAG:-auto}"
+ RAM_MIN="${N10_RAM_MIN_GIB:-28}"
+ RAM_WAIT="${N10_RAM_WAIT_S:-1800}"
+ RESTART_MAX="${N10_RESTART_MAX:-20}"
+
+> build · glm-5.3
+[0m← [0mEdit scripts/n10_launch.sh
+Index: scripts/n10_launch.sh
+===================================================================
+--- scripts/n10_launch.sh
++++ scripts/n10_launch.sh
+@@ -99,9 +99,13 @@
+ RESTART_SLEEP="${N10_RESTART_SLEEP:-30}"
+ 
+ command -v uv >/dev/null || { echo "[n10] ERROR uv not on PATH" >&2; exit 1; }
+ 
+-TAG="${N10_TAG:-pilot}"
++if [ "$GRID" = 1 ]; then
++    TAG="${N10_TAG:-confirm}"
++else
++    TAG="${N10_TAG:-pilot}"
++fi
+ LOG="experiments/logs/n10_${TAG}_launch.log"
+ 
+ # Materialize the pre-registered 5-job N10 pilot queue.  The pilot is
+ # pinned HERE, launcher-only (the pattern of the D35 repin in
+
+> build · glm-5.3
+[0m← [0mEdit scripts/n10_launch.sh
+Index: scripts/n10_launch.sh
+===================================================================
+--- scripts/n10_launch.sh
++++ scripts/n10_launch.sh
+@@ -106,19 +106,19 @@
+     TAG="${N10_TAG:-pilot}"
+ fi
+ LOG="experiments/logs/n10_${TAG}_launch.log"
+ 
+-# Materialize the pre-registered 5-job N10 pilot queue.  The pilot is
+-# pinned HERE, launcher-only (the pattern of the D35 repin in
+-# scripts/n9_launch.sh): src/ stays at the reviewed commit and its grid
+-# helpers are not used; only the reviewed src.n5_run job schema and
+-# supervisor run the queue, so this launcher cannot silently run another
+-# provenance.  --out-dir only moves the tree.  Only the job list's parent
+-# is created here, so a --jobs PATH outside the repo leaves the repo
+-# untouched.
++# Materialize the pre-registered N10 queue (5-job pilot, or the 125-cell
++# Step-2 confirmatory grid with --grid).  The grid is pinned HERE,
++# launcher-only (the pattern of the D35 repin in scripts/n9_launch.sh):
++# src/ stays at the reviewed commit and its grid helpers are not used;
++# only the reviewed src.n5_run job schema and supervisor run the queue,
++# so this launcher cannot silently run another provenance.  --out-dir
++# only moves the tree.  Only the job list's parent is created here, so a
++# --jobs PATH outside the repo leaves the repo untouched.
+ mkdir -p "$(dirname "$JOBLIST")"
+-echo "[n10] writing pilot job list -> $JOBLIST"
+-uv run python - "$JOBLIST" "$OUTDIR" "$M" <<'PYGEN' || exit $?
++echo "[n10] writing job list (grid=${GRID}) -> $JOBLIST"
++uv run python - "$JOBLIST" "$OUTDIR" "$M" "$GRID" <<'PYGEN' || exit $?
+ import json
+ import sys
+ from pathlib import Path
+ 
+
+> build · glm-5.3
+[0m✗ [0mEdit scripts/n10_launch.sh failed
+[91m[1mError: [0mCould not find oldString in scripts/n10_launch.sh. It must match exactly, including whitespace and indentation.
+
+The closest lines in the file:
+121: import json
+122: import sys
+123: from pathlib import Path
+124: 
+125: from src import n5_run
+126: 
+127: # PREREG_N10 Step 1: WISDM orders 0-4, seed 0, M=18500, blocks=1 (the
+128: # unchanged single-lift N5 primal path, bit-identical), pinned
+129: # --g-input n4 --lambda-guard n5b, rule R3 -> 5 pilot jobs,
+130: # out_dir <out>/m<M>.
+131: m = int(sys.argv[3])
+132: base = Path(sys.argv[2])
+> build · glm-5.3
+Let me read the exact current text of that region:
+[0m→ [0mRead scripts/n10_launch.sh [90m[limit=50, offset=113][0m
+> build · glm-5.3
+The heredoc body edit failed to match (likely an invisible whitespace nuance). I'll bisect it into two smaller edits. First, the comment + header + pilot jobs block:
+[0m← [0mEdit scripts/n10_launch.sh
+Index: scripts/n10_launch.sh
+===================================================================
+--- scripts/n10_launch.sh
++++ scripts/n10_launch.sh
+@@ -123,20 +123,49 @@
+ from pathlib import Path
+ 
+ from src import n5_run
+ 
+-# PREREG_N10 Step 1: WISDM orders 0-4, seed 0, M=18500, blocks=1 (the
+-# unchanged single-lift N5 primal path, bit-identical), pinned
+-# --g-input n4 --lambda-guard n5b, rule R3 -> 5 pilot jobs,
+-# out_dir <out>/m<M>.
+ m = int(sys.argv[3])
+ base = Path(sys.argv[2])
+-jobs = [{
+-    "dataset": "wisdm", "order": order, "seed": 0, "m": m,
+-    "blocks": 1, "solver": "primal", "g_input": "n4",
+-    "lambda_guard": "n5b", "rules": list(n5_run.RULES),
+-    "prio": order, "out_dir": str(base / f"m{m}"),
+-} for order in range(5)]
++grid = bool(int(sys.argv[4]))
++if grid:
++    # PREREG_N10 Step 2 (confirmatory, M* = 18500 from the Step-1 pilot):
++    # 5 datasets x orders 0-4 x seeds 0-4 = 125 cells, the identical
++    # pinned provenance as the pilot (blocks 1 single-lift N5 primal
++    # path, --g-input n4 --lambda-guard n5b, rule R3).  Queue order
++    # (N10-CONFIRM task): wisdm and grabmyo first, then dailysports,
++    # har, uwave; prio pins it.  The 5 done pilot cells (WISDM seed 0,
++    # same out tree) are skipped by the reviewed is_done, never rerun.
++    jobs = []
++    for dataset in ("wisdm", "grabmyo", "dailysports", "har", "uwave"):
++        for order in range(5):
++            for seed in range(5):
++                jobs.append({
++                    "dataset": dataset, "order": int(order),
++                    "seed": int(seed), "m": m, "blocks": 1,
++                    "solver": "primal", "g_input": "n4",
++                    "lambda_guard": "n5b", "rules": list(n5_run.RULES),
++                    "prio": len(jobs), "out_dir": str(base / f"m{m}"),
++                })
++    assert len(jobs) == 125, len(jobs)
++    keys = {(j["dataset"], j["order"], j["seed"], j["m"], j["blocks"])
++            for j in jobs}
++    assert len(keys) == 125, "duplicate confirm cell"
++    assert {(j["dataset"], j["order"], j["seed"]) for j in jobs
++            if j["dataset"] == "wisdm" and j["seed"] == 0} \
++        == {("wisdm", o, 0) for o in range(5)}, "pilot cells not queued"
++    label = "N10 confirm grid"
++else:
++    # PREREG_N10 Step 1: WISDM orders 0-4, seed 0, M=18500, blocks=1 (the
++    # unchanged single-lift N5 primal path, bit-identical), pinned
++    # --g-input n4 --lambda-guard n5b, rule R3 -> 5 pilot jobs,
++    # out_dir <out>/m<M>.
++    jobs = [{
++        "dataset": "wisdm", "order": order, "seed": 0, "m": m,
++        "blocks": 1, "solver": "primal", "g_input": "n4",
++        "lambda_guard": "n5b", "rules": list(n5_run.RULES),
++        "prio": order, "out_dir": str(base / f"m{m}"),
++    } for order in range(5)]
+ assert len(jobs) == 5, len(jobs)
+ keys = {(j["dataset"], j["order"], j["seed"], j["m"], j["blocks"])
+         for j in jobs}
+ assert len(keys) == 5, "duplicate pilot cell"
+
+> build · glm-5.3
+First chunk applied. Now the tail of the heredoc (pilot asserts indented into the `else` branch, preview label parameterized):
+[0m← [0mEdit scripts/n10_launch.sh
+Index: scripts/n10_launch.sh
+===================================================================
+--- scripts/n10_launch.sh
++++ scripts/n10_launch.sh
+@@ -164,16 +164,17 @@
+         "blocks": 1, "solver": "primal", "g_input": "n4",
+         "lambda_guard": "n5b", "rules": list(n5_run.RULES),
+         "prio": order, "out_dir": str(base / f"m{m}"),
+     } for order in range(5)]
+-assert len(jobs) == 5, len(jobs)
+-keys = {(j["dataset"], j["order"], j["seed"], j["m"], j["blocks"])
+-        for j in jobs}
+-assert len(keys) == 5, "duplicate pilot cell"
+-assert {j["dataset"] for j in jobs} == {"wisdm"}
++    assert len(jobs) == 5, len(jobs)
++    keys = {(j["dataset"], j["order"], j["seed"], j["m"], j["blocks"])
++            for j in jobs}
++    assert len(keys) == 5, "duplicate pilot cell"
++    assert {j["dataset"] for j in jobs} == {"wisdm"}
++    label = "N10 pilot grid"
+ path = Path(sys.argv[1])
+ path.write_text(json.dumps({"jobs": jobs}, indent=1) + "\n")
+-n5_run._preview(jobs, f"N10 pilot grid {path}")
++n5_run._preview(jobs, f"{label} {path}")
+ PYGEN
+ 
+ # --dry-run: show the queue and stop.  Nothing is launched, probed or
+ # waited for; only the (already materialized) job list was written.
+
+> build · glm-5.3
+Now the dry-run block (grid-mode skip-existing breakdown) and the supervisor comment:
+[0m← [0mEdit scripts/n10_launch.sh
+Index: scripts/n10_launch.sh
+===================================================================
+--- scripts/n10_launch.sh
++++ scripts/n10_launch.sh
+@@ -176,12 +176,29 @@
+ n5_run._preview(jobs, f"{label} {path}")
+ PYGEN
+ 
+ # --dry-run: show the queue and stop.  Nothing is launched, probed or
+-# waited for; only the (already materialized) job list was written.
++# waited for; only the (already materialized) job list was written.  With
++# --grid it also prints the skip-existing breakdown through the reviewed
++# is_done, so the 5 done pilot cells show up as skipped, not rerun.
+ if [ "$DRY" = 1 ]; then
+     uv run python -m src.n5_run --print-jobs "$JOBLIST" \
+         --m "$M" --g-input n4 --lambda-guard n5b --blocks 1 || exit $?
++    if [ "$GRID" = 1 ]; then
++        uv run python - "$JOBLIST" <<'PYDRY' || exit $?
++import sys
++
++from src import n5_run
++
++jobs = n5_run._queue_order(n5_run.read_job_list(sys.argv[1]))
++done = [j for j in jobs if n5_run.is_done(j)]
++todo = [j for j in jobs if not n5_run.is_done(j)]
++print(f"[n10] confirm dry-run: {len(jobs)} cells, {len(done)} done "
++      f"(skipped, not rerun), {len(todo)} to run", flush=True)
++for j in done:
++    print(f"[n10]   skip {n5_run.job_summary(j)}", flush=True)
++PYDRY
++    fi
+     echo "[n10] dry-run: nothing launched (would write $OUTDIR/m$M, log $LOG)"
+     exit 0
+ fi
+ 
+
+> build · glm-5.3
+[0m← [0mEdit scripts/n10_launch.sh
+Index: scripts/n10_launch.sh
+===================================================================
+--- scripts/n10_launch.sh
++++ scripts/n10_launch.sh
+@@ -249,9 +249,9 @@
+     trap 'rm -f "$PIDFILE"' EXIT
+     for attempt in $(seq 1 "$RESTART_MAX"); do
+         echo "[n10] supervisor attempt ${attempt}/${RESTART_MAX} $(date -Is)"
+         # --m/--blocks/--g-input/--lambda-guard are only fill defaults:
+-        # every pilot job carries its own m / blocks / out_dir; the
++        # every queued job carries its own m / blocks / out_dir; the
+         # supervisor pidfile inside the driver is n5_dispatch_m18500.pid
+         # (no N5 dispatch runs at that width).
+         if uv run python -m src.n5_run --job-list "$JOBLIST" --m "$M" \
+                 --blocks 1 --g-input n4 --lambda-guard n5b \
+
+> build · glm-5.3
+All edits applied. Let me review the full modified script and syntax-check it:
+[0m→ [0mRead scripts/n10_launch.sh 
+> build · glm-5.3
+The script looks right. One comment on line 38 still says `wisdm_o<order>_s<seed>` — fixing it to cover all datasets, then syntax-checking:
+[0m← [0mEdit scripts/n10_launch.sh
+Index: scripts/n10_launch.sh
+===================================================================
+--- scripts/n10_launch.sh
++++ scripts/n10_launch.sh
+@@ -34,9 +34,9 @@
+ #                      supervisor); it only writes the job list.  With
+ #                      --grid it also prints the skip-existing breakdown
+ #                      (cells / done / to-run) and names the skipped cells.
+ #   --out-dir DIR      output tree, default results/raw_n10; each run goes
+-#                      to <out-dir>/m18500/wisdm_o<order>_s<seed>/.
++#                      to <out-dir>/m18500/<dataset>_o<order>_s<seed>/.
+ #   --jobs PATH        job-list path, default <out-dir>/jobs_n10_pilot.json
+ #                      (pilot) or <out-dir>/jobs_n10_confirm.json (--grid).
+ #   --max-parallel N   max concurrent workers (default: number of free GPUs).
+ #
+
+> build · glm-5.3
+[0m$ [0mbash -n scripts/n10_launch.sh && echo "bash syntax OK"; md5sum results/raw_n10/jobs_n10_pilot.json
+bash syntax OK
+1b17080ade2823463b12ac2d580ae81a  results/raw_n10/jobs_n10_pilot.json
+> build · glm-5.3
+Syntax OK. Now the grid dry-run (writes the confirm job list, prints queue + skip-existing breakdown), plus the pilot regression dry-run afterwards to confirm the default mode is unchanged:
+[0m$ [0mscripts/n10_launch.sh --grid --dry-run 2>&1 | tail -30
+[n5]     3. wisdm o0 s2 m=18500 primal g=n4 lg=n5b
+[n5]     4. wisdm o0 s3 m=18500 primal g=n4 lg=n5b
+[n5]     5. wisdm o0 s4 m=18500 primal g=n4 lg=n5b
+[n5]     6. wisdm o1 s0 m=18500 primal g=n4 lg=n5b
+[n5]     7. wisdm o1 s1 m=18500 primal g=n4 lg=n5b
+[n5]     8. wisdm o1 s2 m=18500 primal g=n4 lg=n5b
+[n5]     9. wisdm o1 s3 m=18500 primal g=n4 lg=n5b
+[n5]    10. wisdm o1 s4 m=18500 primal g=n4 lg=n5b
+[n5]    11. wisdm o2 s0 m=18500 primal g=n4 lg=n5b
+[n5]    12. wisdm o2 s1 m=18500 primal g=n4 lg=n5b
+[n5] job list results/raw_n10/jobs_n10_confirm.json: 125 jobs
+[n5]     1. wisdm o0 s0 m=18500 primal g=n4 lg=n5b
+[n5]     2. wisdm o0 s1 m=18500 primal g=n4 lg=n5b
+[n5]     3. wisdm o0 s2 m=18500 primal g=n4 lg=n5b
+[n5]     4. wisdm o0 s3 m=18500 primal g=n4 lg=n5b
+[n5]     5. wisdm o0 s4 m=18500 primal g=n4 lg=n5b
+[n5]     6. wisdm o1 s0 m=18500 primal g=n4 lg=n5b
+[n5]     7. wisdm o1 s1 m=18500 primal g=n4 lg=n5b
+[n5]     8. wisdm o1 s2 m=18500 primal g=n4 lg=n5b
+[n5]     9. wisdm o1 s3 m=18500 primal g=n4 lg=n5b
+[n5]    10. wisdm o1 s4 m=18500 primal g=n4 lg=n5b
+[n5]    11. wisdm o2 s0 m=18500 primal g=n4 lg=n5b
+[n5]    12. wisdm o2 s1 m=18500 primal g=n4 lg=n5b
+[n10] confirm dry-run: 125 cells, 5 done (skipped, not rerun), 120 to run
+[n10]   skip wisdm o0 s0 m=18500 primal g=n4 lg=n5b
+[n10]   skip wisdm o1 s0 m=18500 primal g=n4 lg=n5b
+[n10]   skip wisdm o2 s0 m=18500 primal g=n4 lg=n5b
+[n10]   skip wisdm o3 s0 m=18500 primal g=n4 lg=n5b
+[n10]   skip wisdm o4 s0 m=18500 primal g=n4 lg=n5b
+[n10] dry-run: nothing launched (would write results/raw_n10/m18500, log experiments/logs/n10_confirm_launch.log)
+> build · glm-5.3
+Dry-run matches the acceptance exactly: **125 cells, 5 done (skipped), 120 to run**, with the 5 skipped cells being precisely the wisdm s0 pilot cells. Let me verify the queue order in the written job list, then run the pilot-mode regression dry-run:
+[0m$ [0mpython3 - <<'EOF'
+import json
+d = json.load(open('results/raw_n10/jobs_n10_confirm.json'))
+jobs = d['jobs']
+print("jobs:", len(jobs))
+# dataset group boundaries in prio order
+seen = []
+for j in jobs:
+    if not seen or seen[-1][0] != j['dataset']:
+        seen.append((j['dataset'], j['prio']))
+print("group starts:", seen)
+bad = [j for j in jobs if not (j['m']==18500 and j['blocks']==1 and j['solver']=='primal'
+        and j['g_input']=='n4' and j['lambda_guard']=='n5b' and j['rules']==['R3']
+        and j['out_dir']=='results/raw_n10/m18500')]
+print("non-conforming jobs:", len(bad))
+prios = [j['prio'] for j in jobs]
+print("prio is 0..124 in order:", prios == list(range(125)))
+cells = {(j['dataset'], j['order'], j['seed']) for j in jobs}
+want = {(ds,o,s) for ds in ('wisdm','grabmyo','dailysports','har','uwave') for o in range(5) for s in range(5)}
+print("cells == full 125 grid:", cells == want)
+EOF
+jobs: 125
+group starts: [('wisdm', 0), ('grabmyo', 25), ('dailysports', 50), ('har', 75), ('uwave', 100)]
+non-conforming jobs: 0
+prio is 0..124 in order: True
+cells == full 125 grid: True
+> build · glm-5.3
+Job list verified: 125 cells, queue order wisdm → grabmyo → dailysports → har → uwave, all provenance fields pinned. Now the pilot-mode regression (default mode must be unchanged, job list byte-identical):
+[0m$ [0mscripts/n10_launch.sh --dry-run 2>&1 | tail -8; md5sum results/raw_n10/jobs_n10_pilot.json
+[n5]     5. wisdm o4 s0 m=18500 primal g=n4 lg=n5b
+[n5] job list results/raw_n10/jobs_n10_pilot.json: 5 jobs
+[n5]     1. wisdm o0 s0 m=18500 primal g=n4 lg=n5b
+[n5]     2. wisdm o1 s0 m=18500 primal g=n4 lg=n5b
+[n5]     3. wisdm o2 s0 m=18500 primal g=n4 lg=n5b
+[n5]     4. wisdm o3 s0 m=18500 primal g=n4 lg=n5b
+[n5]     5. wisdm o4 s0 m=18500 primal g=n4 lg=n5b
+[n10] dry-run: nothing launched (would write results/raw_n10/m18500, log experiments/logs/n10_pilot_launch.log)
+1b17080ade2823463b12ac2d580ae81a  results/raw_n10/jobs_n10_pilot.json
+> build · glm-5.3
+Pilot regression passes — job list regenerated byte-identical (same md5), pilot path unchanged. Now the fast test suite:
+[0m$ [0muv run pytest -m 'not slow' -q 2>&1 | tail -5
+/mnt5/home/hadar/projects/minirocket-incremental-learning/tests/test_x26.py:275: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+353 passed, 5 deselected, 5 warnings in 76.53s (0:01:16)
+> build · glm-5.3
+Fast tests pass: **353 passed, 5 deselected** (76.5 s), same counts as the pre-launch baseline. Everything checks out. Final pre-launch state check, then launch detached with `nohup`:
+[0m$ [0mls experiments/pids/ | grep -c "n5_dispatch" ; awk '/MemAvailable/{printf "RAM %d GiB; ", $2/1048576}' /proc/meminfo; nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader 2>/dev/null | head; echo "compute-apps probe done"; date -Is
+0
+RAM 240 GiB; Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+compute-apps probe done
+2026-12-06T20:14:38+02:00
+> build · glm-5.3
+Clean: no dispatcher at m18500, 240 GiB RAM, no compute apps (the global-query error is the known broken-card issue the per-device UUID probe works around). Launching now:
+[0m$ [0mnohup scripts/n10_launch.sh --grid > experiments/logs/n10_confirm_call.log 2>&1 & echo "call launched, shell bg pid $!"
+call launched, shell bg pid 2870973
+> build · glm-5.3
+[0m$ [0msleep 45; cat experiments/logs/n10_confirm_call.log; echo "--- pid file:"; cat experiments/pids/n10_confirm.pid 2>/dev/null || echo "(not yet)"; echo "--- launch log:"; tail -n 15 experiments/logs/n10_confirm_launch.log 2>/dev/null || echo "(not yet)"
+[n10] writing job list (grid=1) -> results/raw_n10/jobs_n10_confirm.json
+[n5] N10 confirm grid results/raw_n10/jobs_n10_confirm.json: 125 jobs
+[n5]     1. wisdm o0 s0 m=18500 primal g=n4 lg=n5b
+[n5]     2. wisdm o0 s1 m=18500 primal g=n4 lg=n5b
+[n5]     3. wisdm o0 s2 m=18500 primal g=n4 lg=n5b
+[n5]     4. wisdm o0 s3 m=18500 primal g=n4 lg=n5b
+[n5]     5. wisdm o0 s4 m=18500 primal g=n4 lg=n5b
+[n5]     6. wisdm o1 s0 m=18500 primal g=n4 lg=n5b
+[n5]     7. wisdm o1 s1 m=18500 primal g=n4 lg=n5b
+[n5]     8. wisdm o1 s2 m=18500 primal g=n4 lg=n5b
+[n5]     9. wisdm o1 s3 m=18500 primal g=n4 lg=n5b
+[n5]    10. wisdm o1 s4 m=18500 primal g=n4 lg=n5b
+[n5]    11. wisdm o2 s0 m=18500 primal g=n4 lg=n5b
+[n5]    12. wisdm o2 s1 m=18500 primal g=n4 lg=n5b
+[n10] out=results/raw_n10 jobs=results/raw_n10/jobs_n10_confirm.json ram=240GiB free_gpus=6 max_parallel=6
+launcher pid 2871205 (out results/raw_n10/m18500, log experiments/logs/n10_confirm_launch.log, pid experiments/pids/n10_confirm.pid)
+--- pid file:
+2871205
+--- launch log:
+[n10] supervisor attempt 1/20 2026-12-06T20:14:42+02:00
+[n5] 125 jobs, 5 done, 120 queued
+[n5] launch wisdm_o0_s1 m=18500 primal on GPU-69e42c2d-27a4- pid=2871266 (log n5_wisdm_o0_s1_m18500_primal_gn4_lgn5b.log)
+[n5] launch wisdm_o0_s2 m=18500 primal on GPU-d54a30ae-7b4d- pid=2871267 (log n5_wisdm_o0_s2_m18500_primal_gn4_lgn5b.log)
+[n5] launch wisdm_o0_s3 m=18500 primal on GPU-a867db5d-e391- pid=2871268 (log n5_wisdm_o0_s3_m18500_primal_gn4_lgn5b.log)
+[n5] launch wisdm_o0_s4 m=18500 primal on GPU-acdb7bbc-75c8- pid=2871269 (log n5_wisdm_o0_s4_m18500_primal_gn4_lgn5b.log)
+[n5] launch wisdm_o1_s1 m=18500 primal on GPU-7d513fa3-4201- pid=2871270 (log n5_wisdm_o1_s1_m18500_primal_gn4_lgn5b.log)
+[n5] launch wisdm_o1_s2 m=18500 primal on GPU-3e8744fb-7aff- pid=2871271 (log n5_wisdm_o1_s2_m18500_primal_gn4_lgn5b.log)
+> build · glm-5.3
+Launched cleanly at 20:14:42: supervisor pid **2871205** (`experiments/pids/n10_confirm.pid`), dispatcher reports **"125 jobs, 5 done, 120 queued"**, and the first 6 wisdm jobs are running one-per-GPU on 6 healthy cards by UUID. Now I'll schedule the ~10-minute progress check in the background (not waiting idle):
+[0m$ [0msleep 570
+cd /mnt5/home/hadar/projects/minirocket-incremental-learning
+echo "=== $(date -Is) ==="
+SUP=$(cat experiments/pids/n10_confirm.pid)
+ps -p "$SUP" -o pid,etime,stat,cmd --no-headers | cut -c1-90 || echo "supervisor $SUP NOT RUNNING"
+echo "--- launch log tail:"
+tail -n 8 experiments/logs/n10_confirm_launch.log
+echo "--- running workers (per-run pidfiles, m18500 this arm):"
+alive=0; total=0
+for f in experiments/pids/n5_*_m18500_*.pid; do
+  total=$((total+1)); p=$(cat "$f")
+  if ps -p "$p" > /dev/null 2>&1; then alive=$((alive+1)); fi
+done
+echo "m18500 worker pidfiles: $total, alive: $alive"
+echo "--- GPU use per healthy card:"
+for i in 0 1 2 4 6 7; do nvidia-smi -i "$i" --query-gpu=uuid,memory.used,utilization.gpu --format=csv,noheader 2>/dev/null | cut -c1-60; done
+awk '/MemAvailable/{printf "RAM avail %d GiB\n", $2/1048576}' /proc/meminfo
+echo "--- completed cells so far:"
+ls results/raw_n10/m18500/ | wc -l
+echo "--- one worker log tail (wisdm_o0_s1):"
+tail -n 4 "experiments/logs/n5_wisdm_o0_s1_m18500_primal_gn4_lgn5b.log"
+Command moved to the background (shell ID: sh_24c91b77e00145Bu5bl7ou7keN).
+PID: 2873081
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_24c91b77e00145Bu5bl7ou7keN.out
+> build · glm-5.3
+The 10-minute progress check is running in the background and will report automatically. While it runs, everything required so far is complete:
+
+- **Launcher extended** (`scripts/n10_launch.sh --grid`, no `src/` change): 125-cell Step-2 confirmatory grid pinned launcher-side — 5 datasets × orders 0-4 × seeds 0-4 at M=18500, blocks 1, primal, g=n4, lg=n5b, R3, out `results/raw_n10/m18500/`, queue order wisdm → grabmyo → dailysports → har → uwave, tag/pid `n10_confirm`.
+- **Dry-run**: 125 cells, 5 done (the wisdm s0 pilot cells, skipped not rerun), **120 to run**; pilot mode regression byte-identical (same md5).
+- **Fast tests**: 353 passed, 5 deselected.
+- **Launched detached** (nohup) at 20:14:42: supervisor pid **2871205**, `experiments/pids/n10_confirm.pid`, 6 workers running one-per-GPU (UUID probe, cuda:0), dispatcher line "125 jobs, 5 done, 120 queued".
+
+I'll append the status line to `experiments/AGENT_STATUS.md` once the check returns.
+[90mwaiting for 1 background job[0m
+> build · glm-5.3
+The 10-minute check confirms everything is healthy. Appending the status line to `experiments/AGENT_STATUS.md`:
+[0m$ [0mdate "+%Y-%m-%d %H:%M"
+2026-12-06 20:25
+> build · glm-5.3
+[0m← [0mEdit experiments/AGENT_STATUS.md
+Index: experiments/AGENT_STATUS.md
+===================================================================
+--- experiments/AGENT_STATUS.md
++++ experiments/AGENT_STATUS.md
+@@ -98,5 +98,6 @@
+ 2026-12-06 03:32 | REVIEW-N9 | STATUS ok | APPROVE | NEXT orchestrator
+ 2026-12-06 04:00 | N9-LAUNCH | STATUS ok | scripts/n9_launch.sh only: arms repinned to D35 (B=4 m=7500, B=3 m=9000, B=2 m=11000; 8x5000 dropped) via launcher-pinned N9_ARMS override reusing reviewed pilot_grid_n9 provenance (primal g=n4 lg=n5b R3, grabmyo-first, out results/raw_n9/b<B>_m<m>/), src/ untouched; dry-run 30 ok (3 arms x 2 ds x o0-4 s0, unique cells); fast suite 351/353 pass -- 2 failures are the stale 20-job launcher pins in tests/test_n9.py (superseded by D35; repin needs a follow-up task, tests/ was outside this task's forbidden scope); launched nohup: supervisor pid 1998321 (experiments/pids/n9_pilot_raw_n9.pid, log experiments/logs/n9_pilot_raw_n9_launch.log), ram 183 GiB, 5 free GPUs -> max_parallel 5; +10 min: first 5 jobs (grabmyo b4 o0-4, one/GPU) running, branch G done (feat ~60s, head ~270s, 8.44 MiB), branch R in progress, RSS ~6.7 GiB/worker, RAM avail 153 GiB, no restarts; other jobs (n5_dispatch_m15000 1764106, m20000 uwave 1245482, public_e2e40k 3151060) untouched | NEXT orchestrator waits (b4 grabmyo wave ~1.5-2.5 h/cell est, then wisdm b4, then b3/b2 arms)
+ 2026-12-06 03:43 | PUBLIC-UPDATE | STATUS ok | public repo ciccio: lambda guard (band 0.8<=n/(M+1)<=1.25, RSS/||Y||_F^2<1e-5 inadmissible, smallest-lambda tie rule, unguarded fallback; diag lambda_guard/guard_inadmissible) + lift R regenerated from seed per lift and freed (bit-identical, not retained; memory.py lift 0 MiB retained + transient peak row; README Method+Memory only) | pytest 21 passed; make_tables --check OK 93.40 [93.07, 93.73]; grep clean except pre-existing LICENSE author line | e2e uwave_o0_s0 M=10000 CPU A_T 97.985264 before == after, lambdas 4x1e-3 identical, guard inactive there (max n/d 0.0641) | 40k pid 3151060 + venv untouched | NEXT orchestrator commit+push
+ 2026-12-06 15:15 | N10-PILOT | STATUS ok | tests 353 fast pass (5 deselected) after repinning the 2 stale N9 launcher pins in tests/test_n9.py to the D35 30-job grid (20->30, arms {(4,7500),(3,9000),(2,11000)} pinned, src untouched); 5 jobs launched pid 2587788 -- PREREG_N10 Step-1 WISDM o0-4 s0 M=18500 blocks=1 primal g=n4 lg=n5b via new scripts/n10_launch.sh (reuses the reviewed src.n5_run job mechanism; dry-run 5 ok; nohup detached; pid experiments/pids/n10_pilot.pid; log experiments/logs/n10_pilot_launch.log; out results/raw_n10/m18500/); +11 min all 5 workers alive device=cuda:0 one/GPU by UUID (~2.5 GiB/card, 6th free card idle), branch G done (feat 50-76s, head 430-450s, 9.52 MiB), branch R lift from x25 cache in progress, no restarts, RAM avail 139 GiB; public_e2e40k 3151060 untouched | NEXT orchestrator waits
++2026-12-06 20:25 | N10-CONFIRM | STATUS ok | dry-run 120 (+5 skipped); pid 2871205 | NEXT orchestrator waits
+ 2026-12-06 20:15 | E2E40K-DIFF | STATUS ok | 40k gap (83.13 dual vs 83.91 primal) is branch-R solver-route fp32 GCV numerics: dual lambda path 1-17 grid steps higher at t1-t8 (+small equal-lambda coeff shifts); branch G + fusion bit-identical (G-only 60.05 both, zero flips); 10k same-route matches 0.05 pt; study dual table dual-route-locked, public primal code cannot reproduce it as-is | NEXT orchestrator
+
+> build · glm-5.3
+**N10-CONFIRM complete — status ok.** Report:
+
+1. **Launcher** — `scripts/n10_launch.sh` extended with `--grid` (Step-2 confirmatory arm), `src/` untouched; pilot mode regression: regenerated `jobs_n10_pilot.json` byte-identical (md5 unchanged), pilot dry-run output unchanged.
+2. **Grid** — 125 cells (5 datasets × orders 0-4 × seeds 0-4), M=18500, blocks 1, primal, `--g-input n4`, `--lambda-guard n5b`, R3, out `results/raw_n10/m18500/`; queue order verified in the job list: wisdm (prio 0) → grabmyo (25) → dailysports (50) → har (75) → uwave (100); all jobs carry the pinned provenance (0 non-conforming).
+3. **Dry-run** — `125 cells, 5 done (skipped, not rerun), 120 to run`; the 5 skipped are exactly the wisdm o0-4 s0 pilot cells; dispatcher itself reported "125 jobs, 5 done, 120 queued".
+4. **Fast tests** — 353 passed, 5 deselected (76 s).
+5. **Launched** — nohup detached 20:14:42, supervisor pid **2871205**, pid file `experiments/pids/n10_confirm.pid`, log `experiments/logs/n10_confirm_launch.log`, job list `results/raw_n10/jobs_n10_confirm.json`, 6 free GPUs → max_parallel 6.
+6. **+10.5 min check** — supervisor alive (attempt 1/20, no restarts); 6/6 wisdm workers running one-per-GPU by UUID (~2.5 GiB/card, cuda:0); branch G done (feat 6 s / head 75 s via x25 cache, 9.52 MiB), branch R in progress; RAM 175 GiB avail; 5 cells complete (the pilot ones — new cells expected in ~4.5 h each); no other jobs were running and nothing else was touched.
+7. **Status line** appended to `experiments/AGENT_STATUS.md`: `2026-12-06 20:25 | N10-CONFIRM | STATUS ok | dry-run 120 (+5 skipped); pid 2871205 | NEXT orchestrator waits`.
+
+Forbidden list respected throughout: no `src/` edits, no touching other jobs or existing results (pilot cells skipped via `is_done`, never rerun), no `rm`/`pkill`/git. EXIT.

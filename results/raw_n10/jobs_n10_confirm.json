@@ -1,0 +1,1879 @@
+{
+ "jobs": [
+  {
+   "dataset": "wisdm",
+   "order": 0,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 0,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 0,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 1,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 0,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 2,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 0,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 3,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 0,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 4,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 1,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 5,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 1,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 6,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 1,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 7,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 1,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 8,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 1,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 9,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 2,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 10,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 2,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 11,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 2,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 12,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 2,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 13,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 2,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 14,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 3,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 15,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 3,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 16,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 3,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 17,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 3,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 18,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 3,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 19,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 4,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 20,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 4,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 21,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 4,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 22,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 4,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 23,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 4,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 24,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 0,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 25,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 0,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 26,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 0,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 27,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 0,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 28,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 0,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 29,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 1,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 30,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 1,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 31,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 1,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 32,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 1,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 33,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 1,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 34,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 2,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 35,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 2,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 36,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 2,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 37,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 2,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 38,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 2,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 39,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 3,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 40,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 3,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 41,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 3,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 42,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 3,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 43,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 3,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 44,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 4,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 45,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 4,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 46,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 4,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 47,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 4,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 48,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 4,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 49,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 0,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 50,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 0,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 51,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 0,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 52,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 0,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 53,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 0,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 54,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 1,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 55,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 1,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 56,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 1,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 57,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 1,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 58,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 1,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 59,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 2,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 60,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 2,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 61,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 2,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 62,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 2,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 63,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 2,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 64,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 3,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 65,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 3,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 66,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 3,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 67,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 3,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 68,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 3,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 69,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 4,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 70,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 4,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 71,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 4,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 72,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 4,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 73,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "dailysports",
+   "order": 4,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 74,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 0,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 75,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 0,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 76,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 0,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 77,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 0,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 78,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 0,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 79,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 1,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 80,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 1,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 81,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 1,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 82,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 1,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 83,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 1,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 84,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 2,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 85,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 2,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 86,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 2,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 87,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 2,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 88,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 2,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 89,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 3,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 90,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 3,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 91,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 3,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 92,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 3,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 93,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 3,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 94,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 4,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 95,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 4,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 96,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 4,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 97,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 4,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 98,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "har",
+   "order": 4,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 99,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 0,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 100,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 0,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 101,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 0,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 102,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 0,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 103,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 0,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 104,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 1,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 105,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 1,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 106,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 1,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 107,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 1,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 108,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 1,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 109,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 2,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 110,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 2,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 111,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 2,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 112,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 2,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 113,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 2,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 114,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 3,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 115,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 3,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 116,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 3,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 117,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 3,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 118,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 3,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 119,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 4,
+   "seed": 0,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 120,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 4,
+   "seed": 1,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 121,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 4,
+   "seed": 2,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 122,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 4,
+   "seed": 3,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 123,
+   "out_dir": "results/raw_n10/m18500"
+  },
+  {
+   "dataset": "uwave",
+   "order": 4,
+   "seed": 4,
+   "m": 18500,
+   "blocks": 1,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 124,
+   "out_dir": "results/raw_n10/m18500"
+  }
+ ]
+}

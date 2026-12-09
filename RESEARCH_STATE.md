@@ -3,8 +3,7 @@
 ## Goal / phase
 - Goal: training-free, exemplar-free random-kernel TSCIL method (CICCIO) that beats TRACE (CI lower bound > reference)
   on all 5 datasets with the least retained memory (user direction D37).
-- Phase: **main result done (N10, D41)**; paper main numbers filled (`paper/`, commit 3957e99); public repo update
-  to M=18500 in progress (PUBLIC-N10 agent).
+- Phase: **main result done (N10, D41)**; paper complete (numbers + figures); public repo at M=18500 (af9dc25).
 
 ## Main method = N4 rule R3 with lift width M=18500, primal solver, guard n5b, lift regenerated (PREREG_N10)
 - Branch G: whitened MiniRocket -> task-0 standardization + PCA-64 -> per-class GMM K=32, fitted once per class.
@@ -21,10 +20,8 @@
 | Ablations (M=40000, labelled) | K=1 88.28 LOSS (N6); G-input variants all WIN (N7); w robust [0.5, 0.8]; rank fusion -6.91 | n6/n7/n4_posthoc reports |
 
 ## Open items
-1. PUBLIC-N10 agent (public repo results/README -> M=18500), then orchestrator commit + push (user consent given).
-2. N10-RECORDS agent: append 125 runs to `experiments/results.jsonl`.
-3. Paper stubs: w-sensitivity figure, overview diagram; memory-curve figure with the 18.5k point.
-4. Rogue opencode automation `aut_22e955ef1001PvhfYDYk45hzT6`: verify deleted.
+1. Opencode automation `aut_22e955ef1001PvhfYDYk45hzT6`: verify deleted.
+2. Paper polish / venue choice (user).
 
 ## Decisions
 D28-D41 this period (public release, band avoidance D35, main = smallest all-win D37, M*=18500 D38, primal-only

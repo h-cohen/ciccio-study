@@ -1,0 +1,321 @@
+[0m
+> build · glm-5.3
+[0m→ [0mRead . 
+[0m→ [0mRead PREREG_N5.md 
+[0m→ [0mRead scripts/make_tables_n4.py 
+[0m→ [0mRead experiments/AGENT_STATUS.md 
+> build · glm-5.3
+I have the pre-registration rules and the N4 helper script. Now let me inspect the N5 results structure and the reference numbers.
+[0m→ [0mRead scripts/reference_numbers.py 
+[0m$ [0mls /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/ && ls /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/m15000/ | head -30
+jobs_n5_prereg.json
+m10000
+m15000
+m20000
+m2500
+m5000
+dailysports_o0_s0
+dailysports_o0_s1
+dailysports_o0_s2
+dailysports_o0_s3
+dailysports_o0_s4
+dailysports_o1_s0
+dailysports_o1_s1
+dailysports_o1_s2
+dailysports_o1_s3
+dailysports_o1_s4
+dailysports_o2_s0
+dailysports_o2_s1
+dailysports_o2_s2
+dailysports_o2_s3
+dailysports_o2_s4
+dailysports_o3_s0
+dailysports_o3_s1
+dailysports_o3_s2
+dailysports_o3_s3
+dailysports_o3_s4
+dailysports_o4_s0
+dailysports_o4_s1
+dailysports_o4_s2
+dailysports_o4_s3
+dailysports_o4_s4
+grabmyo_o0_s0
+grabmyo_o0_s1
+grabmyo_o0_s2
+grabmyo_o0_s3
+grabmyo_o0_s4
+> build · glm-5.3
+Now let me inspect a sample metrics.json and count runs per M directory.
+[0m$ [0mls /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4/ | head -8; find /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4 -name metrics.json | wc -l
+dailysports_o0_s0
+dailysports_o0_s1
+dailysports_o0_s2
+dailysports_o0_s3
+dailysports_o0_s4
+dailysports_o1_s0
+dailysports_o1_s1
+dailysports_o1_s2
+125
+[0m$ [0mfor m in 2500 5000 10000 15000 20000; do echo "m$m: $(find /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/m$m -name metrics.json 2>/dev/null | wc -l) metrics.json, $(ls /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/m$m 2>/dev/null | wc -l) dirs"; done; ls -la /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/m15000/har_o0_s0/
+m2500: 25 metrics.json, 25 dirs
+m5000: 25 metrics.json, 25 dirs
+m10000: 25 metrics.json, 25 dirs
+m15000: 125 metrics.json, 125 dirs
+m20000: 6 metrics.json, 6 dirs
+total 244
+drwxrwxr-x   2 hadar hadar   4096 Dec  4 11:03 .
+drwxrwxr-x 127 hadar hadar   4096 Dec  4 20:24 ..
+-rw-rw-r--   1 hadar hadar   5904 Dec  4 11:03 metrics.json
+-rw-rw-r--   1 hadar hadar 231249 Dec  4 11:03 scores.npz
+> build · glm-5.3
+M=15000 has all 125 runs. Let me examine the metrics.json schema.
+[0m→ [0mRead results/raw_n5_prereg/m15000/har_o0_s0/metrics.json 
+> build · glm-5.3
+The m15000 arm is complete (125/125). Let me check the curve directories and the N4 records schema.
+[0m$ [0mls /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/m2500/ | sort | tr '\n' ' '; echo; ls /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/m20000/ | sort | tr '\n' ' '; echo; ls /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/m10000/ | sort | tr '\n' ' '
+dailysports_o0_s0 dailysports_o1_s0 dailysports_o2_s0 dailysports_o3_s0 dailysports_o4_s0 grabmyo_o0_s0 grabmyo_o1_s0 grabmyo_o2_s0 grabmyo_o3_s0 grabmyo_o4_s0 har_o0_s0 har_o1_s0 har_o2_s0 har_o3_s0 har_o4_s0 uwave_o0_s0 uwave_o1_s0 uwave_o2_s0 uwave_o3_s0 uwave_o4_s0 wisdm_o0_s0 wisdm_o1_s0 wisdm_o2_s0 wisdm_o3_s0 wisdm_o4_s0 
+grabmyo_o0_s0 grabmyo_o1_s0 grabmyo_o2_s0 grabmyo_o3_s0 grabmyo_o4_s0 wisdm_o0_s0 
+dailysports_o0_s0 dailysports_o1_s0 dailysports_o2_s0 dailysports_o3_s0 dailysports_o4_s0 grabmyo_o0_s0 grabmyo_o1_s0 grabmyo_o2_s0 grabmyo_o3_s0 grabmyo_o4_s0 har_o0_s0 har_o1_s0 har_o2_s0 har_o3_s0 har_o4_s0 uwave_o0_s0 uwave_o1_s0 uwave_o2_s0 uwave_o3_s0 uwave_o4_s0 wisdm_o0_s0 wisdm_o1_s0 wisdm_o2_s0 wisdm_o3_s0 wisdm_o4_s0
+[0m$ [0m/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -c "import numpy, scipy; print('venv ok', numpy.__version__, scipy.__version__)" 2>&1 | tail -1; head -c 400 /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4/har_o0_s0/metrics.json
+venv ok 2.4.6 1.17.1
+{
+  "run_id": "har_o0_s0",
+  "exp_id": "n4",
+  "dataset": "har",
+  "order": 0,
+  "seed": 0,
+  "dry": false,
+  "device": "cuda:0",
+  "status": "ok",
+  "git_hash": "c35dca8ad3c4667a41e5526e47b3852303b8d0e1",
+  "timestamp": "2026-11-27T14:50:02",
+  "n_kernels": 10000,
+  "p_bg": 64,
+  "m_br": 40000,
+  "n_classes": 6,
+  "n_tasks": 3,
+  "class_order": [
+    2,
+    1,
+    5,
+    0,
+    4,
+    3
+  ],
+  "t
+> build · glm-5.3
+All curve grids look right. Let me spot-check schema consistency on a few curve cells (m2500, m20000 partial cells).
+[0m$ [0mgrep -o '"g_input": "[^"]*"\|"solver": "[^"]*"\|"w": [0-9.]*\|"final_acc": [0-9.]*\|"mib_state_R": [0-9.]*\|"mib_G_branch": [0-9.]*\|"mib_lift_weights": [0-9.]*\|"status": "[^"]*"\|"retained_mib": [0-9.]*\|"m": [0-9]*' /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/m2500/har_o0_s0/metrics.json | head -12; echo ---; grep -o '"g_input": "[^"]*"\|"solver": "[^"]*"\|"final_acc": [0-9.]*\|"mib_state_R": [0-9.]*\|"mib_lift_weights": [0-9.]*\|"status": "[^"]*"\|"m": [0-9]*\|"timestamp": "[^"]*"' /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/m20000/grabmyo_o4_s0/metrics.json | head -10
+"status": "ok"
+"m": 2500
+"solver": "primal"
+"w": 0.75
+"g_input": "n4"
+"final_acc": 94.98840146916008
+"retained_mib": 15.940292358398438
+"g_input": "n4"
+"retained_mib": 3.364837646484375
+"solver": "primal"
+"m": 2500
+"retained_mib": 12.04977035522461
+---
+"status": "ok"
+"m": 20000
+"solver": "primal"
+"g_input": "n4"
+"timestamp": "2026-12-05T04:23:09"
+"final_acc": 90.6232460197733
+"g_input": "n4"
+"solver": "primal"
+"m": 20000
+"solver": "primal"
+> build · glm-5.3
+All schemas check out. Now I'll write `scripts/n5_tables.py`, reusing the N4 helpers (`ci95`, `verdict`, `LABELS`, `load_runs`, reference numbers).
+[0m← [0mWrite scripts/n5_tables.py
+Created file successfully: scripts/n5_tables.py
+> build · glm-5.3
+Now let me run the script.
+[0m$ [0m/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python /mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n5_tables.py
+[n5_tables] m15000: 125/125 valid, 0 gaps, 0 anomalies, unexpected cells: none
+[n5_tables]   HAR: 95.77 [95.11, 96.44] vs TRACE 90.06 -> WIN (retained 433.8 MiB)
+[n5_tables]   UWave: 97.86 [97.75, 97.97] vs TRACE 93.22 -> WIN (retained 432.1 MiB)
+[n5_tables]   DailySports: 99.47 [99.39, 99.55] vs TRACE 98.52 -> WIN (retained 440.1 MiB)
+[n5_tables]   WISDM: 75.61 [61.90, 89.33] vs TRACE 80.02 -> TIE (retained 441.4 MiB)
+[n5_tables]   GrabMyo: 90.30 [89.38, 91.23] vs TRACE 82.46 -> WIN (retained 440.0 MiB)
+[n5_tables] H1: 5-ds mean 91.80 [88.87, 94.74] vs TS-ACL 84.61, retained 437.5 MiB -> WIN
+[n5_tables] H2 mean vs TRACE 88.85 -> WIN
+[n5_tables] curve (seed 0, 5-ds mean): m2500 25/25 90.25 | m5000 25/25 91.37 | m10000 25/25 92.35 | m15000 25/25 92.88 | m20000 6/25 partial 89.79 | m40000 25/25 93.52
+[n5_tables] wrote results/n5_tables.json, results/n5_tables.md, experiments/reports/n5_report.md (29 lines)
+> build · glm-5.3
+The script ran cleanly: 125/125 valid, H1 WIN, H2 WIN (with a wide WISDM CI worth checking). Let me verify the generated outputs and inspect the WISDM order-level spread.
+[0m→ [0mRead experiments/reports/n5_report.md 
+[0m$ [0m/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -c "
+import json
+d = json.load(open('/mnt5/home/hadar/projects/minirocket-incremental-learning/results/n5_tables.json'))
+w = d['confirmatory_m15000']['per_dataset']['wisdm']
+print('wisdm order means:', {k: round(v,2) for k,v in w['order_means'].items()})
+print('wisdm sd:', round(w['sd'],2), 'avg_inc:', round(w['avg_inc_acc_mean'],2), 'forget:', round(w['forgetting_mean'],4), 'wall_h:', round(w['wall_sec_mean']/3600,1))
+f = d['confirmatory_m15000']['five_dataset_mean']
+print('5ds order means:', {k: round(v,2) for k,v in f['order_means'].items()})
+print('5ds mean/ci:', round(f['mean'],2), round(f['ci_lo'],2), round(f['ci_hi'],2))
+print('h1:', d['confirmatory_m15000']['h1'])
+c20 = d['curve_seed0']['m20000']
+print('m20000 cells:', {k: (v['n'], None if v['mean'] is None else round(v['mean'],2)) for k,v in c20['per_dataset'].items()})
+print('unexpected_m_dirs:', d['unexpected_m_dirs'])
+"
+wisdm order means: {'0': 55.87, '1': 81.16, '2': 80.42, '3': 80.55, '4': 80.07}
+wisdm sd: 13.46 avg_inc: 86.45 forget: 10.9439 wall_h: 2.1
+5ds order means: {'0': 87.58, '1': 92.87, '2': 92.79, '3': 92.97, '4': 92.8}
+5ds mean/ci: 91.8 88.87 94.74
+h1: {'target_ts_acl_mean': 84.61, 'target_note': 'TS-ACL 5-dataset mean, ~525 MiB', 'mib_budget': 525.0, 'mean': 91.80360224789439, 'ci_lo': 88.87120289599758, 'ci_hi': 94.7360015997912, 'mean_retained_mib': 437.50195129394535, 'verdict': 'WIN'}
+m20000 cells: {'har': (0, None), 'uwave': (0, None), 'dailysports': (0, None), 'wisdm': (1, 81.73), 'grabmyo': (5, 90.53)}
+unexpected_m_dirs: []
+> build · glm-5.3
+All numbers are consistent. The WISDM TIE is driven by order 0 (mean 55.87 vs 80.07-81.16 for orders 1-4) — worth one factual note line in the report. Let me check `results/n5_tables.md`, then add that note.
+[0m→ [0mRead results/n5_tables.md 
+> build · glm-5.3
+The tables are complete and well-formed. I'll add the two factual observations (WISDM order-level spread behind the TIE, and the razor-thin H2-mean margin) to the notes in both generated docs — via the script so everything stays reproducible, then re-run.
+[0m← [0mEdit scripts/n5_tables.py
+Index: scripts/n5_tables.py
+===================================================================
+--- scripts/n5_tables.py
++++ scripts/n5_tables.py
+@@ -393,10 +393,19 @@
+     if conf["unexpected_cells"]:
+         notes.append("unexpected cells in m15000: " + ", ".join(conf["unexpected_cells"]))
+     if extra_mdirs:
+         notes.append("unexpected M dirs in results/raw_n5_prereg: " + ", ".join(extra_mdirs))
+-    if notes:
+-        lines += ["", "Notes: " + " | ".join(notes)]
++    for ds in DATASETS:
++        if ds in ds_summ and h2[ds]["verdict"] != "WIN":
++            s = ds_summ[ds]
++            om = " / ".join(fmt(s["order_means"][str(o)]) for o in ORDERS
++                            if str(o) in s["order_means"])
++            notes.append(f"{LABELS.get(ds, ds)} H2 {h2[ds]['verdict']}: "
++                         f"order-level means (o0-o4) {om}")
++    margin = five["ci_lo"] - ref.TRACE_MEAN
++    notes.append(f"H2 mean margin: CI low {fmt(five['ci_lo'])} vs TRACE "
++                 f"{ref.TRACE_MEAN:.2f} ({margin:+.2f})")
++    lines += ["", "Notes: " + (": ".join(notes) if notes else "none")]
+     return "\n".join(lines) + "\n"
+ 
+ 
+ def build_report(conf: dict, curve: dict) -> str:
+
+> build · glm-5.3
+[0m← [0mEdit scripts/n5_tables.py
+Index: scripts/n5_tables.py
+===================================================================
+--- scripts/n5_tables.py
++++ scripts/n5_tables.py
+@@ -480,22 +480,32 @@
+         if m_value == 20000 and curve[f"m{m_value}"]["partial"]:
+             name += " (partial)"
+         lines.append(curve_row(name, curve[f"m{m_value}"]))
+     lines.append(curve_row(f"{N4_REF_M} (N4 R3)", curve[f"m{N4_REF_M}"]))
+-    notes = []
++    notes = [f"m{N4_REF_M} row = N4 R3 records (M = 40000 per PREREG_N4.md)."]
+     if conf["gaps"]:
+         notes.append("confirmatory gaps: " + "; ".join(conf["gaps"]))
++    else:
++        notes.append(f"confirmatory gaps/anomalies: none "
++                     f"({conf['valid_runs']}/{conf['expected_runs']} runs valid).")
+     if conf["anomalies"]:
+-        notes.append("anomalies: " + "; ".join(conf["anomalies"]))
++        notes.append("confirmatory anomalies: " + "; ".join(conf["anomalies"]))
++    for ds in DATASETS:
++        if ds in ds_summ and h2[ds]["verdict"] != "WIN":
++            s = ds_summ[ds]
++            om = " / ".join(fmt(s["order_means"][str(o)]) for o in ORDERS
++                            if str(o) in s["order_means"])
++            notes.append(f"{LABELS.get(ds, ds)} H2 {h2[ds]['verdict']}: order-level "
++                         f"means (o0-o4) {om}.")
++    margin = five["ci_lo"] - ref.TRACE_MEAN
++    notes.append(f"H2 mean margin: CI low {fmt(five['ci_lo'])} vs TRACE "
++                 f"{ref.TRACE_MEAN:.2f} ({margin:+.2f}).")
+     c20 = curve["m20000"]
+     if c20["partial"]:
+-        notes.append(f"m20000 partial (sweep running at analysis time; "
+-                     f"{c20['n_cells_present']}/25 cells)")
+-    lines += [
+-        "",
+-        "Notes: " + (" | ".join(notes) if notes else
+-                     "none; m40000 row = N4 R3 records (M = 40000 per PREREG_N4.md)."),
+-    ]
++        cells = ", ".join(f"{ds} {c20['per_dataset'][ds]['n']}/5" for ds in DATASETS)
++        notes.append(f"m20000 partial ({c20['n_cells_present']}/25 cells: {cells}; "
++                     "sweep running at analysis time).")
++    lines += ["", "Notes:"] + [f"- {n}" for n in notes]
+     return "\n".join(lines) + "\n"
+ 
+ 
+ def main() -> None:
+
+> build · glm-5.3
+[0m$ [0m/mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python /mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n5_tables.py
+[n5_tables] m15000: 125/125 valid, 0 gaps, 0 anomalies, unexpected cells: none
+[n5_tables]   HAR: 95.77 [95.11, 96.44] vs TRACE 90.06 -> WIN (retained 433.8 MiB)
+[n5_tables]   UWave: 97.86 [97.75, 97.97] vs TRACE 93.22 -> WIN (retained 432.1 MiB)
+[n5_tables]   DailySports: 99.47 [99.39, 99.55] vs TRACE 98.52 -> WIN (retained 440.1 MiB)
+[n5_tables]   WISDM: 75.61 [61.90, 89.33] vs TRACE 80.02 -> TIE (retained 441.4 MiB)
+[n5_tables]   GrabMyo: 90.30 [89.38, 91.23] vs TRACE 82.46 -> WIN (retained 440.0 MiB)
+[n5_tables] H1: 5-ds mean 91.80 [88.87, 94.74] vs TS-ACL 84.61, retained 437.5 MiB -> WIN
+[n5_tables] H2 mean vs TRACE 88.85 -> WIN
+[n5_tables] curve (seed 0, 5-ds mean): m2500 25/25 90.25 | m5000 25/25 91.37 | m10000 25/25 92.35 | m15000 25/25 92.88 | m20000 6/25 partial 89.79 | m40000 25/25 93.52
+[n5_tables] wrote results/n5_tables.json, results/n5_tables.md, experiments/reports/n5_report.md (34 lines)
+> build · glm-5.3
+Same numbers, report now 34 lines with the factual notes. Let me verify the final report and append the status line.
+[0m→ [0mRead experiments/reports/n5_report.md 
+[0m$ [0mdate '+%Y-%m-%d %H:%M'
+2026-12-05 04:29
+> build · glm-5.3
+The report is final (34 lines, all verdicts and curve included). Now I'll append the status line to `experiments/AGENT_STATUS.md`.
+[0m← [0mEdit experiments/AGENT_STATUS.md
+Index: experiments/AGENT_STATUS.md
+===================================================================
+--- experiments/AGENT_STATUS.md
++++ experiments/AGENT_STATUS.md
+@@ -78,4 +78,5 @@
+ 2026-12-02 07:16 | N8-FIX | STATUS failed | fd1024 R-only 48.56 / fused 59.98 (lambda 1.8e4..5.6e5), rfd1024 44.87 / 58.53 (1.8e3..1e6) vs exact 82.6 -- new full-space GCV still over-regularises at M=40k (RSS0 closed form negative at all 9 tasks, floored; a_perp 1.3e3..5.1e3), pilot stays blocked; --no-exact launcher flag + --print-cmd done, 328 fast tests + dry-run ok | NEXT orchestrator
+ 2026-12-02 18:49 | N8-DIAG | STATUS ok | oracle fused A_T at l=1024: FD 74.05 / RFD 72.57 (GCV 59.98/58.53, exact 83.13); best single and per-task lambda identical, still -9.1/-10.6 fused at l=1024 -- no lambda closes the gap, l=2048 79.37/78.45 (-3.8/-4.7) at 319 MiB, GCV 19-29 pt off the optimum; Delta_eff/lambda 4.7-4.95 (FD), Delta_eff/trace(G) <= 2.9e-5; first sweep pass discarded (arrival-order column bug, fixed + regression test, 16 n8 tests pass); `experiments/reports/n8_diag.md` | NEXT orchestrator
+ 2026-12-03 06:18 | PUBLIC-RESUME | STATUS ok | repo /mnt5/home/hadar/projects/ciccio: pytest 17 passed; make_tables --check reproduces M=40k means HAR 95.84 UWave 97.88 DSports 99.52 WISDM 82.87 GrabMyo 90.89 mean 93.40 (results/ CSVs verified line-by-line vs study raw_n4/n6/n7/raw_n5_prereg); acceptance grep (incl rkf) empty; e2e WISDM o0 s0 M=10000 A_T 78.677 vs study 78.629 (+0.048, CPU vs study cuda:0, lambdas 8/9 identical); M=40000 launched pid 2593862, log /tmp/ciccio_e2e/wisdm_o0_s0_m40000.log, out /tmp/ciccio_e2e/runs40k -- CPU-only torch pin makes one cell ~4 h (10k), so the 40k cell is unlikely to finish inside its 4 h timeout; no 40k diff yet | NEXT orchestrator
+ 2026-12-03 17:05 | PUBLIC-E2E40K | STATUS ok | pid 3151060 (relaunch r2; needs CICCIO_DATA_ROOT=/mnt5/home/hadar/projects/minirocket-incremental-learning/data/processed -- ciccio's default data/tscil is empty, first launch died with FileNotFoundError), log /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log | NEXT orchestrator waits; process alive 5.7 min, ~12 cores, 846 MB RSS, detached (nohup nice 15, no timeout wrapper) but log still empty (no [G] t1/9 line yet; node load 64, M=40k cell likely hours)
++2026-12-05 04:29 | N5-ANALYSIS | STATUS ok | H1 WIN mean 91.80 [88.87, 94.74] MiB 437.5 (<= 525); H2 har WIN uwave WIN dailysports WIN wisdm TIE grabmyo WIN mean WIN (CI low 88.87 vs TRACE 88.85, +0.02); wisdm TIE driven by order-0 mean 55.87 (orders 1-4 80.07-81.16); m15000 125/125 valid, 0 gaps, 0 anomalies; curve seed-0 5-ds mean m2500 90.25 m5000 91.37 m10000 92.35 m15000 92.88 m20000 6/25 partial (2/5 ds) m40000 (N4 R3) 93.52 | scripts/n5_tables.py -> results/n5_tables.json, results/n5_tables.md, experiments/reports/n5_report.md | NEXT orchestrator
+
+> build · glm-5.3
+All deliverables are in place. Final sanity check on the outputs:
+[0m$ [0mls -la /mnt5/home/hadar/projects/minirocket-incremental-learning/results/n5_tables.json /mnt5/home/hadar/projects/minirocket-incremental-learning/results/n5_tables.md /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n5_report.md /mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n5_tables.py; /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -c "
+import json
+d = json.load(open('/mnt5/home/hadar/projects/minirocket-incremental-learning/results/n5_tables.json'))
+c = d['confirmatory_m15000']
+print('json ok | valid', c['valid_runs'], '| h1', c['h1']['verdict'], '| h2 mean', c['h2_mean']['verdict'], '| curve Ms', sorted(d['curve_seed0']))
+"
+-rw-rw-r-- 1 hadar hadar  2037 Dec  5 04:29 /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n5_report.md
+-rw-rw-r-- 1 hadar hadar 23753 Dec  5 04:29 /mnt5/home/hadar/projects/minirocket-incremental-learning/results/n5_tables.json
+-rw-rw-r-- 1 hadar hadar  2918 Dec  5 04:29 /mnt5/home/hadar/projects/minirocket-incremental-learning/results/n5_tables.md
+-rw-rw-r-- 1 hadar hadar 28102 Dec  5 04:29 /mnt5/home/hadar/projects/minirocket-incremental-learning/scripts/n5_tables.py
+json ok | valid 125 | h1 WIN | h2 mean WIN | curve Ms ['m10000', 'm15000', 'm20000', 'm2500', 'm40000', 'm5000']
+> build · glm-5.3
+N5-ANALYSIS complete. Done myself, read-only on results; the running M=20000 sweep was not touched (its 6 finished cells were only read, and the row is labeled partial).
+
+## Verdicts (PREREG_N5 rules, all 125 M=15000 runs valid, 0 gaps, 0 anomalies)
+
+**H1 (primary): WIN** — 5-dataset mean **91.80 [88.87, 94.74]** vs TS-ACL 84.61, mean retained state **437.5 MiB** (<= 525; lift weights 1169.2 MiB reported separately, data-free).
+
+**H2 (secondary):** HAR 95.77 [95.11, 96.44] **WIN** | UWave 97.86 [97.75, 97.97] **WIN** | DailySports 99.47 [99.39, 99.55] **WIN** | WISDM 75.61 [61.90, 89.33] **TIE** | GrabMyo 90.30 [89.38, 91.23] **WIN** | 5-dataset mean vs TRACE 88.85 **WIN** — but the margin is only **+0.02** (CI low 88.87).
+
+Two factual observations recorded in the notes: the WISDM TIE is driven entirely by order 0 (order means 55.87 vs 80.07–81.16 for orders 1–4, forgetting 10.94), and the H2-mean WIN is razor-thin.
+
+## Memory curve (seed 0, orders 0-4, exploratory, no verdicts)
+
+5-dataset mean: M=2500 → 90.25 | 5000 → 91.37 | 10000 → 92.35 | 15000 → 92.88 (seed-0 row) | 20000 → 89.79 (**partial 6/25**, 2/5 datasets) | 40000 → 93.52 (N4 R3 records).
+
+## Files
+
+- `scripts/n5_tables.py` — reuses `make_tables_n4` helpers (`ci95`, `verdict`, `LABELS`, `load_runs`) and `reference_numbers.py`
+- `results/n5_tables.json` + `results/n5_tables.md` — full detail incl. order-level means, avg inc, forgetting, wall-clock, retained-state breakdown (branch R packed Gram+C+counts / branch G / lift weights)
+- `experiments/reports/n5_report.md` — 34 lines (limit 40)
+- Status line appended to `experiments/AGENT_STATUS.md` (STATUS ok, NEXT orchestrator)
+
+Next decision for the orchestrator: whether to wait for the m20000 curve cells to finish before any paper claim about the curve, and how to treat the WISDM order-0 collapse (visible already at M=2500: 71.05 seed-0 mean) — no new experiment started, per the rules.

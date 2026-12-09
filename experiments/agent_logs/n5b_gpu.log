@@ -1,0 +1,282 @@
+[0m
+> build · glm-5.3
+[0m→ [0mRead . 
+[0m✱ [0mGlob "PREREG*.md" [90m8 matches[0m
+> build · glm-5.3
+[0m→ [0mRead PREREG_N5b.md 
+[0m→ [0mRead results 
+> build · glm-5.3
+[0m→ [0mRead results/raw_n5b 
+[0m→ [0mRead results/raw_n5_prereg 
+> build · glm-5.3
+[0m→ [0mRead results/raw_n5b/m15000 
+[0m→ [0mRead results/raw_n5_prereg/m15000 
+> build · glm-5.3
+[0m→ [0mRead results/raw_n5_prereg/m15000/wisdm_o0_s1 
+[0m→ [0mRead results/raw_n5b/m15000/wisdm_o0_s1 
+> build · glm-5.3
+[0m→ [0mRead results/raw_n5_prereg/m15000/wisdm_o0_s1/metrics.json 
+> build · glm-5.3
+The original arm used `device: cuda:0`, solver `primal`, `g_input: n4`, rule R3, and the collapsed final acc is 43.239 (R3). Now I need the exact run command and the GPU UUID mapping. Let me check the jobs file, the n5b spec, and the `gpu/` directory.
+[0m→ [0mRead gpu 
+[0m→ [0mRead results/raw_n5_prereg/jobs_n5_prereg.json [90m[limit=50][0m
+[0m→ [0mRead experiments/specs/n5b_lambda_rule.md 
+> build · glm-5.3
+Now let me find the exact launch command used for the N5b reruns and the runner entrypoint.
+[0m→ [0mRead experiments/pids 
+[0m→ [0mRead scripts 
+[0m→ [0mRead experiments/logs 
+> build · glm-5.3
+I found the N5b CPU rerun logs and the original launch log. Let me inspect the launch commands.
+[0m→ [0mRead experiments/logs/n5b_wisdm_o0_s1_m15000.log [90m[limit=60][0m
+[0m→ [0mRead experiments/logs/n5_m15000_raw_n5_prereg_launch.log [90m[limit=80][0m
+> build · glm-5.3
+The original supervisor launched each cell on a specific GPU by UUID (via `CUDA_VISIBLE_DEVICES`, presumably, so each process saw it as `cuda:0`). Let me read the launch script to get the exact command form.
+[0m→ [0mRead scripts/n5_launch.sh 
+> build · glm-5.3
+The supervisor mode dispatches per-GPU workers by UUID. For the single-cell reruns I need the exact single-run command form. Let me check the agent logs for how the CPU reruns were launched, plus the n5b dry log.
+[0m→ [0mRead experiments/agent_logs 
+> build · glm-5.3
+[0m→ [0mRead experiments/agent_logs/n5b_gpu.log [90m[limit=100][0m
+> build · glm-5.3
+`n5b_gpu.log` is my own session log. Let me find the exact launch command used by the CPU rerun agent in `n5b_impl.log`.
+[0m✱ [0mGrep "nohup.*n5|lambda-guard|src\.n5_run" [90min experiments/agent_logs/n5b_impl.log · 29 matches[0m
+> build · glm-5.3
+[0m→ [0mRead experiments/agent_logs/n5b_impl.log [90m[offset=1630, limit=80][0m
+> build · glm-5.3
+The CPU reruns used `.venv/bin/python -m src.n5_run --dataset wisdm --order O --seed S --m M --solver primal --g-input n4 --lambda-guard n5b --out-dir ...` with `CUDA_VISIBLE_DEVICES=` (empty). For the GPU rerun I need per-cell UUIDs from the supervisor log. Let me check the GPU map file and current GPU/sweep state.
+[0m→ [0mRead experiments/logs/n4_gpus.json 
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning
+for i in 0 1 2 3 4 5 6 7; do
+  txt=$(timeout 5 nvidia-smi -i "$i" --query-gpu=index,uuid,name,memory.used,memory.total,utilization.gpu --format=csv,noheader,nounits 2>/dev/null | head -1)
+  [ -n "$txt" ] && echo "i=$i | $txt"
+done
+i=0 | 0, GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1, NVIDIA GeForce RTX 2080 Ti, 2340, 11264, 0
+i=1 | 1, GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798, NVIDIA GeForce RTX 2080 Ti, 1, 11264, 0
+i=2 | 2, GPU-a867db5d-e391-4ccc-825a-8443e68b59a3, NVIDIA GeForce RTX 2080 Ti, 2400, 11264, 0
+i=3 | Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+i=4 | 4, GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248, NVIDIA GeForce RTX 2080 Ti, 2678, 11264, 0
+i=5 | Unable to determine the device handle for GPU0000:B2:00.0: Unknown Error
+i=6 | 6, GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57, NVIDIA GeForce RTX 2080 Ti, 1, 11264, 0
+i=7 | 7, GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4, NVIDIA GeForce RTX 2080 Ti, 2400, 11264, 0
+> build · glm-5.3
+GPU state is clear. Now let me confirm how the original sweep workers were launched (interpreter, `--device` flag, `CUDA_VISIBLE_DEVICES` by UUID) — from the original per-run log and the runner's CLI.
+[0m→ [0mRead experiments/logs/n5_wisdm_o0_s1_m15000_primal_gn4.log [90m[limit=30][0m
+[0m✱ [0mGrep "add_argument|CUDA_VISIBLE_DEVICES|device" [90min src/n5_run.py · 38 matches[0m
+> build · glm-5.3
+Important: the runner has no `--device` flag — device comes from the `X26_DEVICE` env var, and the supervisor pins cards via `CUDA_VISIBLE_DEVICES=<uuid>`. Let me read the worker-env section to replicate the original GPU worker exactly.
+[0m→ [0mRead src/n5_run.py [90m[limit=60, offset=555][0m
+> build · glm-5.3
+The original GPU worker env is fully specified: `CUDA_VISIBLE_DEVICES=<uuid>`, `X26_DEVICE=cuda:0`, `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`, `gpu/.venv` python, `THREADS` for all thread vars. Let me get the `THREADS`/`GPU_PYTHON` values and check the current sweep/CPU-rerun/RAM state.
+[0m✱ [0mGrep "^THREADS|^GPU_PYTHON|^RAM_MIN_GIB|^GRABMYO_RAM_GIB|^LAMBDA_GUARD" [90min src/n5_run.py · 6 matches[0m
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning
+awk '/MemAvailable/{printf "MemAvailable_GiB %d\n", $2/1048576}' /proc/meminfo
+for c in wisdm_o0_s1_m15000 wisdm_o0_s2_m15000 wisdm_o0_s4_m15000 wisdm_o4_s0_m10000; do
+  p=$(cat experiments/pids/n5b_${c}.pid 2>/dev/null)
+  echo "== cpu rerun $c pid $p: $(ps -p "$p" -o stat,etime --no-headers 2>/dev/null || echo DEAD)"
+  tail -n 1 experiments/logs/n5b_${c}.log
+done
+echo "== sweep supervisor"
+sup=$(cat experiments/pids/n5_m15000_raw_n5_prereg.pid 2>/dev/null)
+ps -p "$sup" -o pid,stat,etime,cmd --no-headers 2>/dev/null | cut -c1-120 || echo "supervisor DEAD"
+for c in n5_har_o1_s0_m20000_primal_gn4 n5_uwave_o2_s0_m20000_primal_gn4 n5_uwave_o3_s0_m20000_primal_gn4 n5_uwave_o4_s0_m20000_primal_gn4; do
+  p=$(cat experiments/pids/${c}.pid 2>/dev/null)
+  echo "== sweep job $c pid $p: $(ps -p "$p" -o stat,etime --no-headers 2>/dev/null || echo DEAD)"
+done
+MemAvailable_GiB 150
+== cpu rerun wisdm_o0_s1_m15000 pid 1328912: DEAD
+[n5] done wisdm_o0_s1 m=15000 primal: A_T=80.67 inc=83.60 forget=4.95 state=431.9+9.5 MiB peak_rss=9997 MiB (26332s)
+== cpu rerun wisdm_o0_s2_m15000 pid 1328913: DEAD
+[n5] done wisdm_o0_s2 m=15000 primal: A_T=79.93 inc=83.39 forget=5.39 state=431.9+9.5 MiB peak_rss=10006 MiB (32508s)
+== cpu rerun wisdm_o0_s4_m15000 pid 1328914: DEAD
+[n5] done wisdm_o0_s4 m=15000 primal: A_T=80.45 inc=83.40 forget=5.35 state=431.9+9.5 MiB peak_rss=9978 MiB (27743s)
+== cpu rerun wisdm_o4_s0_m10000 pid 1328915: DEAD
+[n5] done wisdm_o4_s0 m=10000 primal: A_T=78.82 inc=85.55 forget=7.52 state=192.7+9.5 MiB peak_rss=6269 MiB (12629s)
+== sweep supervisor
+1764099 S     3-07:08:52 bash scripts/n5_launch.sh --g-input n4 --grid
+== sweep job n5_har_o1_s0_m20000_primal_gn4 pid 1391004: Rl      07:57:54
+== sweep job n5_uwave_o2_s0_m20000_primal_gn4 pid 1111904: Rl      13:14:55
+== sweep job n5_uwave_o3_s0_m20000_primal_gn4 pid 1216073: Rl      11:09:42
+== sweep job n5_uwave_o4_s0_m20000_primal_gn4 pid 1245482: Rl      10:35:40
+> build · glm-5.3
+All 4 CPU reruns are done; the sweep supervisor is alive with 4 M=20000 jobs. RAM is 150 GiB free. Now let me verify which cards the sweep processes sit on (per-UUID compute-apps), count remaining sweep jobs, and check the AGENT_STATUS format.
+[0m$ [0mtail -n 8 /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/AGENT_STATUS.md
+2026-12-02 07:16 | N8-FIX | STATUS failed | fd1024 R-only 48.56 / fused 59.98 (lambda 1.8e4..5.6e5), rfd1024 44.87 / 58.53 (1.8e3..1e6) vs exact 82.6 -- new full-space GCV still over-regularises at M=40k (RSS0 closed form negative at all 9 tasks, floored; a_perp 1.3e3..5.1e3), pilot stays blocked; --no-exact launcher flag + --print-cmd done, 328 fast tests + dry-run ok | NEXT orchestrator
+2026-12-02 18:49 | N8-DIAG | STATUS ok | oracle fused A_T at l=1024: FD 74.05 / RFD 72.57 (GCV 59.98/58.53, exact 83.13); best single and per-task lambda identical, still -9.1/-10.6 fused at l=1024 -- no lambda closes the gap, l=2048 79.37/78.45 (-3.8/-4.7) at 319 MiB, GCV 19-29 pt off the optimum; Delta_eff/lambda 4.7-4.95 (FD), Delta_eff/trace(G) <= 2.9e-5; first sweep pass discarded (arrival-order column bug, fixed + regression test, 16 n8 tests pass); `experiments/reports/n8_diag.md` | NEXT orchestrator
+2026-12-03 06:18 | PUBLIC-RESUME | STATUS ok | repo /mnt5/home/hadar/projects/ciccio: pytest 17 passed; make_tables --check reproduces M=40k means HAR 95.84 UWave 97.88 DSports 99.52 WISDM 82.87 GrabMyo 90.89 mean 93.40 (results/ CSVs verified line-by-line vs study raw_n4/n6/n7/raw_n5_prereg); acceptance grep (incl rkf) empty; e2e WISDM o0 s0 M=10000 A_T 78.677 vs study 78.629 (+0.048, CPU vs study cuda:0, lambdas 8/9 identical); M=40000 launched pid 2593862, log /tmp/ciccio_e2e/wisdm_o0_s0_m40000.log, out /tmp/ciccio_e2e/runs40k -- CPU-only torch pin makes one cell ~4 h (10k), so the 40k cell is unlikely to finish inside its 4 h timeout; no 40k diff yet | NEXT orchestrator
+2026-12-03 17:05 | PUBLIC-E2E40K | STATUS ok | pid 3151060 (relaunch r2; needs CICCIO_DATA_ROOT=/mnt5/home/hadar/projects/minirocket-incremental-learning/data/processed -- ciccio's default data/tscil is empty, first launch died with FileNotFoundError), log /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log | NEXT orchestrator waits; process alive 5.7 min, ~12 cores, 846 MB RSS, detached (nohup nice 15, no timeout wrapper) but log still empty (no [G] t1/9 line yet; node load 64, M=40k cell likely hours)
+2026-12-05 04:29 | N5-ANALYSIS | STATUS ok | H1 WIN mean 91.80 [88.87, 94.74] MiB 437.5 (<= 525); H2 har WIN uwave WIN dailysports WIN wisdm TIE grabmyo WIN mean WIN (CI low 88.87 vs TRACE 88.85, +0.02); wisdm TIE driven by order-0 mean 55.87 (orders 1-4 80.07-81.16); m15000 125/125 valid, 0 gaps, 0 anomalies; curve seed-0 5-ds mean m2500 90.25 m5000 91.37 m10000 92.35 m15000 92.88 m20000 6/25 partial (2/5 ds) m40000 (N4 R3) 93.52 | scripts/n5_tables.py -> results/n5_tables.json, results/n5_tables.md, experiments/reports/n5_report.md | NEXT orchestrator
+2026-12-05 06:07 | N5B-DIAG | STATUS ok | CONFIRMED: dup-guard(t5)-switched x9-stable difference form RSS_0 hits fp32 noise floor at n~M (df->n, n-df~100) so edge GCV ~ n*noise/1e4 wins grid; band n/M[0.8,1.25] edge cells: m15000 wisdm_o0_s1/s2/s4 t8 (A_T 43.24/38.36/38.41) + m10000 wisdm_o4_s0 t5 (78.82, recovered t6); 681 edge picks total, all low edge, N4 m40000 252 picks max n/M 0.163 (band rule leaves N4 + 425/429 N5 picks unchanged); full per-lambda curves BLOCKED: eigh d=15001 ~2-8 h each at nice 10 under load 78 (5-cell last-task replay ~10x over 3 h budget), replay tool dry-validated (3/3 idx, R 6e-8, A_T exact) -> rerun when node frees or authorize GPU | NEXT orchestrator
+2026-12-05 06:15 | N5B-FOOT | STATUS ok | A(6e-7): 12 wisdm picks (m5000 1, m10000 3, m15000 8; floors 1e-6/1e-5 identical -- flagged <=1.65e-7 vs unflagged min 2.29e-5), N4 hit NOT decidable from records (chosen-point rss absent; N4 dual difference path has no zero-identity exemption; at-risk 252 low-edge picks), m15000 rerun 8 cells (o0_s1/s2/s4 final-task A_T-direct + o2_s0/s1/s3, o3_s0/s3 early-task, A_T 79.6-81.9); B: 4 wisdm picks (m15000 3 + m10000 1, subset of A), N4 hit n (0 tasks, max n/d 0.163), m15000 rerun 3 cells (o0_s1/s2/s4) | NEXT orchestrator
+2026-12-05 15:26 | N5B-IMPL | STATUS ok | tests 338 passed (5 deselected); --lambda-guard {none,n5b} default none in src/n5_primal.py+src/n5_run.py (n5b: band 0.8<=n/(M+1)<=1.25, inadmissible RSS/||Y||_F^2<1e-5, tie rule kept, fallback logged; per-task guard_band/guard_bound/guard_fallback/n_inadmissible/guard_lambda_idx_orig in metrics.json gcv_diags, run key lambda_guard only when n5b; guard-off dry-run bit-identical to historical A_T 93.22, records identical beyond timings); 4 reruns launched pids 1328912 1328913 1328914 1328915 (experiments/pids/n5b_wisdm_o0_s{1,2,4}_m15000.pid, n5b_wisdm_o4_s0_m10000.pid) out results/raw_n5b, all alive nice 10 CPU ~30 min (m10000 in branch-R eigh, m15000 in branch G, RAM 121 GiB free) | NEXT orchestrator waits
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning
+for u in GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1 GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798 GPU-a867db5d-e391-4ccc-825a-8443e68b59a3 GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248 GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57 GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4; do
+  echo "-- $u"
+  timeout 5 nvidia-smi --id="$u" --query-compute-apps=pid,used_memory --format=csv,noheader 2>&1 | head -5
+done
+echo "== m20000 done cells:"
+ls results/raw_n5_prereg/m20000 2>/dev/null | wc -l
+grep -l '"status": "ok"' results/raw_n5_prereg/m20000/*/metrics.json 2>/dev/null | wc -l
+-- GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1
+Problem with GPU 0000:61:00.0: Unknown Error
+-- GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798
+Problem with GPU 0000:61:00.0: Unknown Error
+-- GPU-a867db5d-e391-4ccc-825a-8443e68b59a3
+Problem with GPU 0000:61:00.0: Unknown Error
+-- GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248
+Problem with GPU 0000:61:00.0: Unknown Error
+-- GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57
+Problem with GPU 0000:61:00.0: Unknown Error
+-- GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4
+Problem with GPU 0000:61:00.0: Unknown Error
+== m20000 done cells:
+21
+21
+> build · glm-5.3
+`nvidia-smi --id=<uuid> --query-compute-apps` is broken on this host (poisoned by the dead cards), but the per-index probe already gave me the full picture: 21/25 M=20000 cells done, the 4 running sweep jobs hold 4 cards; 2 cards are free. Mapping from the original supervisor log:
+
+- **s1 → `GPU-7d513fa3-4201-…`** (currently free) — use it for the s1 guard rerun **and** the s1 control (same original card)
+- **s2 → `GPU-acdb7bbc-75c8-…`**, **s4 → `GPU-69e42c2d-27a4-…`** — both occupied by the running sweep → per the task, fall back to another healthy **RTX 2080 Ti**: `GPU-d54a30ae-7b4d-…` (free), 2 runs on it
+
+The original sweep workers were spawned with `X26_DEVICE=cuda:0`, `CUDA_VISIBLE_DEVICES=<uuid>`, `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`, `gpu/.venv` python, 8 threads (there is no `--device` flag in `src/n5_run.py`; the env var *is* the device plumbing, and it records `device: cuda:0` in metrics.json). I'll replicate that exactly.
+
+**Step 2 — move the CPU reruns aside:**
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning
+mkdir -p results/raw_n5b_cpu
+mv results/raw_n5b/m15000 results/raw_n5b_cpu/m15000
+ls results/raw_n5b results/raw_n5b_cpu/m15000
+results/raw_n5b:
+m10000
+
+results/raw_n5b_cpu/m15000:
+wisdm_o0_s1
+wisdm_o0_s2
+wisdm_o0_s4
+> build · glm-5.3
+CPU reruns are preserved in `results/raw_n5b_cpu/m15000`; `results/raw_n5b` now only holds the untouched `m10000`. **Step 3+4 — launch the 3 guard cells + the determinism control on GPU:**
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning
+mkdir -p results/raw_n5b/m15000 results/raw_n5b_ctrl/m15000 experiments/logs experiments/pids
+G=GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57
+H=GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798
+launch() {
+  cell=$1; o=$2; s=$3; uuid=$4; guard=$5; out=$6
+  PYTHONPATH=$PWD X26_DEVICE=cuda:0 CUDA_VISIBLE_DEVICES="$uuid" X26_THREADS=8 \
+  OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 \
+  PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+  nohup gpu/.venv/bin/python -m src.n5_run --dataset wisdm --order "$o" --seed "$s" \
+    --m 15000 --solver primal --g-input n4 --lambda-guard "$guard" \
+    --out-dir "$out" > "experiments/logs/n5b_gpu_${cell}.log" 2>&1 &
+  echo $! > "experiments/pids/n5b_gpu_${cell}.pid"
+  echo "launched $cell pid $! gpu ${uuid%%-*} guard $guard -> $out"
+}
+launch wisdm_o0_s1_m15000       0 1 "$G" n5b  results/raw_n5b/m15000
+launch ctrl_wisdm_o0_s1_m15000  0 1 "$G" none results/raw_n5b_ctrl/m15000
+launch wisdm_o0_s2_m15000      0 2 "$H" n5b  results/raw_n5b/m15000
+launch wisdm_o0_s4_m15000      0 4 "$H" n5b  results/raw_n5b/m15000
+launched wisdm_o0_s1_m15000 pid 1794100 gpu GPU guard n5b -> results/raw_n5b/m15000
+launched ctrl_wisdm_o0_s1_m15000 pid 1794101 gpu GPU guard none -> results/raw_n5b_ctrl/m15000
+launched wisdm_o0_s2_m15000 pid 1794102 gpu GPU guard n5b -> results/raw_n5b/m15000
+launched wisdm_o0_s4_m15000 pid 1794103 gpu GPU guard n5b -> results/raw_n5b/m15000
+> build · glm-5.3
+All 4 launched. Immediate verification of PIDs, start lines, and device:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning
+sleep 25
+for c in wisdm_o0_s1_m15000 ctrl_wisdm_o0_s1_m15000 wisdm_o0_s2_m15000 wisdm_o0_s4_m15000; do
+  p=$(cat experiments/pids/n5b_gpu_${c}.pid)
+  echo "== $c pid $p: $(ps -p "$p" -o stat,etime,rss --no-headers 2>/dev/null || echo DEAD)"
+  head -n 2 experiments/logs/n5b_gpu_${c}.log | cut -c1-160
+done
+echo "== GPU probe (idx, uuid, used MiB, util%)"
+for i in 0 1 2 4 6 7; do
+  timeout 5 nvidia-smi -i "$i" --query-gpu=uuid,memory.used,utilization.gpu --format=csv,noheader,nounits 2>/dev/null | head -1 | sed "s/^/i=$i | /"
+done
+awk '/MemAvailable/{printf "MemAvailable_GiB %d\n", $2/1048576}' /proc/meminfo
+== wisdm_o0_s1_m15000 pid 1794100: Rl         00:30 1046812
+[n5] start wisdm_o0_s1 m=15000 solver=primal g_input=n4 device=cuda:0 lambda_guard=n5b -> results/raw_n5b/m15000/wisdm_o0_s1
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+== ctrl_wisdm_o0_s1_m15000 pid 1794101: Rl         00:30 1047044
+[n5] start wisdm_o0_s1 m=15000 solver=primal g_input=n4 device=cuda:0 -> results/raw_n5b_ctrl/m15000/wisdm_o0_s1
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+== wisdm_o0_s2_m15000 pid 1794102: Rl         00:30 1046276
+[n5] start wisdm_o0_s2 m=15000 solver=primal g_input=n4 device=cuda:0 lambda_guard=n5b -> results/raw_n5b/m15000/wisdm_o0_s2
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+== wisdm_o0_s4_m15000 pid 1794103: Rl         00:30 1045864
+[n5] start wisdm_o0_s4 m=15000 solver=primal g_input=n4 device=cuda:0 lambda_guard=n5b -> results/raw_n5b/m15000/wisdm_o0_s4
+/mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:766: UserWarning: Can't initialize NVML
+== GPU probe (idx, uuid, used MiB, util%)
+i=0 | GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1, 2340, 0
+i=1 | GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798, 568, 0
+i=2 | GPU-a867db5d-e391-4ccc-825a-8443e68b59a3, 2400, 0
+i=4 | GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248, 1, 0
+i=6 | GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57, 568, 0
+i=7 | GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4, 2400, 0
+MemAvailable_GiB 159
+> build · glm-5.3
+All four runs are alive on `device=cuda:0` with the correct guard and out-dirs, and my two cards each show 568 MiB of fresh CUDA allocations (the runs initializing + feature phase). One sweep job finished in the meantime (its card `acdb7bbc` dropped to 1 MiB) — my runs keep clear of all sweep cards regardless. RAM is 159 GiB free.
+
+Now the bounded ~10-minute progress verification:
+[0m$ [0msleep 600; echo "waited 600s"
+waited 600s
+> build · glm-5.3
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning
+for c in wisdm_o0_s1_m15000 ctrl_wisdm_o0_s1_m15000 wisdm_o0_s2_m15000 wisdm_o0_s4_m15000; do
+  p=$(cat experiments/pids/n5b_gpu_${c}.pid)
+  echo "== $c pid $p: $(ps -p "$p" -o stat,etime,rss --no-headers 2>/dev/null || echo DEAD)"
+  tail -n 2 experiments/logs/n5b_gpu_${c}.log | cut -c1-130
+done
+echo "== GPU probe"
+for i in 0 1 2 4 6 7; do
+  timeout 5 nvidia-smi -i "$i" --query-gpu=uuid,memory.used,utilization.gpu --format=csv,noheader,nounits 2>/dev/null | head -1 | sed "s/^/i=$i | /"
+done
+echo "== sweep jobs still alive"
+for c in n5_har_o1_s0_m20000_primal_gn4 n5_uwave_o2_s0_m20000_primal_gn4 n5_uwave_o3_s0_m20000_primal_gn4 n5_uwave_o4_s0_m20000_primal_gn4; do
+  p=$(cat experiments/pids/${c}.pid 2>/dev/null)
+  echo "$c pid $p: $(ps -p "$p" -o stat --no-headers 2>/dev/null || echo DEAD)"
+done
+awk '/MemAvailable/{printf "MemAvailable_GiB %d\n", $2/1048576}' /proc/meminfo
+== wisdm_o0_s1_m15000 pid 1794100: Rl         10:57 8688392
+[x26-bg] wisdm o0 s1: feat=13s head=147s mib=9.52
+[x26-br] cache hit /tmp/opencode/x25_cache/wisdm_o0_s1_full_10000
+== ctrl_wisdm_o0_s1_m15000 pid 1794101: Rl         10:57 8688644
+[x26-bg] wisdm o0 s1: feat=14s head=146s mib=9.52
+[x26-br] cache hit /tmp/opencode/x25_cache/wisdm_o0_s1_full_10000
+== wisdm_o0_s2_m15000 pid 1794102: Rl         10:57 8688044
+[x26-bg] wisdm o0 s2: feat=15s head=147s mib=9.52
+[x26-br] cache hit /tmp/opencode/x25_cache/wisdm_o0_s2_full_10000
+== wisdm_o0_s4_m15000 pid 1794103: Rl         10:57 8687616
+[x26-bg] wisdm o0 s4: feat=14s head=145s mib=9.52
+[x26-br] cache hit /tmp/opencode/x25_cache/wisdm_o0_s4_full_10000
+== GPU probe
+i=0 | GPU-69e42c2d-27a4-ff64-073e-f3f6941027b1, 2340, 0
+i=1 | GPU-d54a30ae-7b4d-cc41-7d72-7ebdaf0f4798, 4264, 0
+i=2 | GPU-a867db5d-e391-4ccc-825a-8443e68b59a3, 2400, 0
+i=4 | GPU-acdb7bbc-75c8-fe29-0597-7db4eaefb248, 1, 0
+i=6 | GPU-7d513fa3-4201-a1b3-7d45-cdd984b56c57, 4264, 0
+i=7 | GPU-3e8744fb-7aff-6a5a-4d03-52ea0ae8b3a4, 2400, 0
+== sweep jobs still alive
+n5_har_o1_s0_m20000_primal_gn4 pid : DEAD
+n5_uwave_o2_s0_m20000_primal_gn4 pid 1111904: Rl
+n5_uwave_o3_s0_m20000_primal_gn4 pid 1216073: Rl
+n5_uwave_o4_s0_m20000_primal_gn4 pid 1245482: Rl
+MemAvailable_GiB 130
+> build · glm-5.3
+All four runs are healthy at +11 min: branch-G done on GPU in 13–15 s (vs 6647 s on CPU — device confirmed), branch-R in the per-task eigh loop, RSS ~8.7 GiB each, 4264 MiB per card, RAM 130 GiB free, and the sweep's 3 remaining jobs and its cards are untouched. Now the status line:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning
+now=$(date "+%Y-%m-%d %H:%M")
+printf '%s | N5B-GPU | STATUS ok | GPU uuid: s1+ctrl on GPU-7d513fa3-4201 (original s1 card, free); s2/s4 originals GPU-acdb7bbc-75c8/GPU-69e42c2d-27a4 held by running M=20000 sweep -> healthy 2080 Ti GPU-d54a30ae-7b4d (same model, per task fallback); device via X26_DEVICE=cuda:0 CUDA_VISIBLE_DEVICES=<uuid> gpu/.venv worker env (src.n5_run.py has no --device flag; identical to original sweep worker spawn, metrics will record cuda:0/cpu_fallback=false); 3+1 runs pids 1794100 (s1 n5b) 1794101 (ctrl s1 none, expect 43.24) 1794102 (s2 n5b) 1794103 (s4 n5b) -> results/raw_n5b/m15000 + results/raw_n5b_ctrl/m15000, pids experiments/pids/n5b_gpu_*.pid, logs experiments/logs/n5b_gpu_*.log; CPU reruns kept at results/raw_n5b_cpu/m15000; +11 min all 4 alive device=cuda:0, branch-G feat 13-15s, branch-R eigh loop, 4264 MiB/card of 11 GiB, sweep 3 jobs + its cards untouched, RAM 130 GiB free, ~3-5 h/cell | NEXT orchestrator waits\n' "$now" >> experiments/AGENT_STATUS.md
+tail -n 1 experiments/AGENT_STATUS.md
+2026-12-06 00:24 | N5B-GPU | STATUS ok | GPU uuid: s1+ctrl on GPU-7d513fa3-4201 (original s1 card, free); s2/s4 originals GPU-acdb7bbc-75c8/GPU-69e42c2d-27a4 held by running M=20000 sweep -> healthy 2080 Ti GPU-d54a30ae-7b4d (same model, per task fallback); device via X26_DEVICE=cuda:0 CUDA_VISIBLE_DEVICES=<uuid> gpu/.venv worker env (src.n5_run.py has no --device flag; identical to original sweep worker spawn, metrics will record cuda:0/cpu_fallback=false); 3+1 runs pids 1794100 (s1 n5b) 1794101 (ctrl s1 none, expect 43.24) 1794102 (s2 n5b) 1794103 (s4 n5b) -> results/raw_n5b/m15000 + results/raw_n5b_ctrl/m15000, pids experiments/pids/n5b_gpu_*.pid, logs experiments/logs/n5b_gpu_*.log; CPU reruns kept at results/raw_n5b_cpu/m15000; +11 min all 4 alive device=cuda:0, branch-G feat 13-15s, branch-R eigh loop, 4264 MiB/card of 11 GiB, sweep 3 jobs + its cards untouched, RAM 130 GiB free, ~3-5 h/cell | NEXT orchestrator waits
+> build · glm-5.3
+Task complete. Summary:
+
+**N5B-GPU done — 3 guard cells + 1 determinism control running on the original arm's device configuration.**
+
+1. **Device mapping** — original WISDM M=15000 cells recorded `device: cuda:0`; the supervisor log maps each to its physical card: s1 → `GPU-7d513fa3-4201`, s2 → `GPU-acdb7bbc-75c8`, s4 → `GPU-69e42c2d-27a4` (all RTX 2080 Ti 11 GB; UUIDs via per-card `nvidia-smi -i` probe, since the global/compute-apps query is broken by the dead cards).
+2. **Card assignment** — `7d513fa3` (s1's original card) was free → used for the s1 rerun **and** the control. s2/s4's original cards were held by the running M=20000 sweep, so per the task's fallback rule both went to the free healthy 2080 Ti `GPU-d54a30ae-7b4d` (2 runs/card, 4264 of 11264 MiB). No sweep card or job was touched.
+3. **CPU reruns preserved** — `results/raw_n5b/m15000` → `results/raw_n5b_cpu/m15000`; `results/raw_n5b/m10000` untouched.
+4. **Launches** (detached, replicating the original sweep-worker spawn exactly: `gpu/.venv` python, `X26_DEVICE=cuda:0`, `CUDA_VISIBLE_DEVICES=<uuid>`, 8 threads, `expandable_segments`; note `src/n5_run.py` has no `--device` flag — `X26_DEVICE=cuda:0` *is* how the original arm got `cuda:0`):
+   - `--lambda-guard n5b`: s1 pid **1794100**, s2 pid **1794102**, s4 pid **1794103** → `results/raw_n5b/m15000/`
+   - control `--lambda-guard none`: s1 pid **1794101** → `results/raw_n5b_ctrl/m15000/` (should reproduce the 43.24 collapse)
+   - PIDs in `experiments/pids/n5b_gpu_*.pid`, logs `experiments/logs/n5b_gpu_*.log`.
+5. **+11 min verification** — all 4 alive on `device=cuda:0` (branch-G features in 13–15 s vs 6647 s on CPU confirms GPU), branch-R in the per-task eigh loop, RAM 130 GiB free, sweep's 3 remaining jobs untouched. Each cell needs ~3–5 h.
+6. **Status line** appended to `experiments/AGENT_STATUS.md` (`N5B-GPU | STATUS ok | … | NEXT orchestrator waits`).

@@ -1,0 +1,1802 @@
+[0m
+> build · glm-5.3
+[0m→ [0mRead PREREG_N5b.md 
+[0m✱ [0mGlob "src/n5_*" [90min . · 4 matches[0m
+> build · glm-5.3
+[0m→ [0mRead src/n5_primal.py 
+> build · glm-5.3
+[0m→ [0mRead src/n5_run.py 
+> build · glm-5.3
+[0m→ [0mRead tests/test_n5.py 
+> build · glm-5.3
+Now let me read the spec and evidence reports referenced in the PREREG:
+[0m→ [0mRead experiments/specs/n5b_lambda_rule.md 
+[0m→ [0mRead experiments/reports/n5b_diag.md 
+> build · glm-5.3
+[0m→ [0mRead experiments/AGENT_STATUS.md 
+[0m→ [0mRead experiments/reports/n5b_footprint.md 
+> build · glm-5.3
+Now let me look at the remaining pieces: the x9 GCV curve form (what `curves["rss"]` contains), the launch script conventions, callers of `run_br_primal`, and a finished m15000 wisdm record for RAM/time planning:
+[0m→ [0mRead src/x9_gcv.py [90m[limit=80][0m
+[0m→ [0mRead scripts/n5_launch.sh 
+[0m✱ [0mGrep "run_br_primal|PrimalLiftRidge|gcv_curves_primal" [90min . · 40 matches[0m
+> build · glm-5.3
+All callers use keyword-safe forms. Now let me check the x9 curve function content, an existing m15000 wisdm record (RAM/time planning), and the current node state:
+[0m✗ [0mGrep ""(peak_rss_mib|time_sec|cache_hit|mib_state_R)"" failed
+[91m[1mError: [0mSearch path does not exist: /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5/m15000/wisdm_o0_s1/metrics.json
+[0m→ [0mRead src/x9_gcv.py [90m[offset=81, limit=75][0m
+[0m$ [0mfree -g; echo ---; awk '/MemAvailable/{printf "MemAvailable_GiB %.1f\n", $2/1048576}' /proc/meminfo; echo ---; uptime
+total        used        free      shared  buff/cache   available
+Mem:             251         119          43           2          88         127
+Swap:              1           1           0
+---
+MemAvailable_GiB 128.0
+---
+ 14:29:13 up 236 days,  2:19, 25 users,  load average: 80.77, 81.75, 81.43
+> build · glm-5.3
+[0m✱ [0mGlob "**/wisdm_o0_s1/metrics.json" [90min results · 7 matches[0m
+> build · glm-5.3
+[0m✱ [0mGrep ""(peak_rss_mib|time_sec|cache_hit|mib_state_R|device)"" [90min results/raw_n5_prereg/m15000/wisdm_o0_s1/metrics.json · 7 matches[0m
+[0m$ [0mls /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/m20000/ 2>/dev/null | head -30; echo ---; ps -o pid,etime,stat,cmd -p $(cat /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/n5_*.pid 2>/dev/null | tr '\n' ',' | sed 's/,$//') 2>/dev/null | head -15
+dailysports_o0_s0
+dailysports_o1_s0
+grabmyo_o0_s0
+grabmyo_o1_s0
+grabmyo_o2_s0
+grabmyo_o3_s0
+grabmyo_o4_s0
+uwave_o0_s0
+uwave_o1_s0
+wisdm_o0_s0
+wisdm_o1_s0
+wisdm_o2_s0
+wisdm_o3_s0
+wisdm_o4_s0
+---
+    PID     ELAPSED STAT CMD
+1018175    05:27:31 Rl   /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n5_run --job-file /tmp/tmp5u0b7qe6.json
+1047721    04:51:02 Rl   /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n5_run --job-file /tmp/tmpfqewf9sw.json
+1067515    04:26:41 Rl   /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n5_run --job-file /tmp/tmpueaax8nq.json
+1111904    03:32:19 Rl   /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n5_run --job-file /tmp/tmpcestn_ru.json
+1216073    01:27:06 Rl   /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n5_run --job-file /tmp/tmpw6iesdkr.json
+1245482       53:04 Rl   /mnt5/home/hadar/projects/minirocket-incremental-learning/gpu/.venv/bin/python -m src.n5_run --job-file /tmp/tmpgy8kpvhl.json
+1764099  2-21:26:16 S    bash scripts/n5_launch.sh --g-input n4 --grid
+1764106  2-21:26:16 Sl   /mnt5/home/hadar/projects/minirocket-incremental-learning/.venv/bin/python -m src.n5_run --job-list results/raw_n5_prereg/jobs_n5_prereg.json --m 15000 --g-input n4 --out-dir results/raw_n5_prereg --max-parallel 6 --verbose
+> build · glm-5.3
+The sweep is running (`m20000` cells, supervisor 1764106 with the old code in memory — fresh workers re-import the code, so the guard must default OFF). Node has ~128 GiB available; the m15000 GPU cell peaked at 8.5 GiB RSS. Now I'll implement the guard in `src/n5_primal.py`.
+
+**Edit 1 — module docstring:** document the PREREG_N5b guard (default OFF):
+[0m✗ [0mEdit src/n5_primal.py failed
+[91m[1mError: [0mCould not find oldString in /mnt5/home/hadar/projects/minirocket-incremental-learning/src/n5_primal.py. It must match exactly, including whitespace and indentation.
+> build · glm-5.3
+The docstring line wrap differs from my guess — let me match the exact text:
+[0m✗ [0mEdit src/n5_primal.py failed
+[91m[1mError: [0mCould not find oldString in /mnt5/home/hadar/projects/minirocket-incremental-learning/src/n5_primal.py. It must match exactly, including whitespace and indentation.
+
+The closest lines in the file:
+70:        ``n - rank`` term of ``n - df``.  ``rss0_mode`` and ``dup_rows_in_task``
+71:        in every per-task GCV diagnostic record the path that actually ran.
+> build · glm-5.3
+Let me anchor on the following lines instead:
+[0m✗ [0mEdit src/n5_primal.py failed
+[91m[1mError: [0mCould not find oldString in /mnt5/home/hadar/projects/minirocket-incremental-learning/src/n5_primal.py. It must match exactly, including whitespace and indentation.
+
+The closest lines in the file:
+71:        in every per-task GCV diagnostic record the path that actually ran.
+72: 
+73: Label expansion.  The targets are plain 0/1 one-hot in arrival order
+> build · glm-5.3
+The exact bytes may differ from the display. Let me check line endings and exact bytes around that spot:
+[0m$ [0msed -n '69,75p' /mnt5/home/hadar/projects/minirocket-incremental-learning/src/n5_primal.py | cat -A | cut -c1-90; echo ---; file /mnt5/home/hadar/projects/minirocket-incremental-learning/src/n5_primal.py
+Directions the fp32 state lost below zero still count through the$
+       ``n - rank`` term of ``n - df``.  ``rss0_mode`` and ``dup_rows_in_task``$
+       in every per-task GCV diagnostic record the path that actually ran.$
+$
+Label expansion.  The targets are plain 0/1 one-hot in arrival order$
+(``src/x6_incremental.one_hot``, asserted here), so a class that arrives at$
+task t has no older rows: its column of ``C`` is filled by task t's rows and$
+---
+/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n5_primal.py: Python script, ASCII text executable
+> build · glm-5.3
+The read display and actual bytes disagree. Let me get the ground truth with grep/od:
+[0m$ [0mgrep -n '^Label expansion' src/n5_primal.py; grep -n '^ *Label expansion' src/n5_primal.py | head -2; grep -n '^Directions the fp32' src/n5_primal.py; grep -n '^ *Directions the fp32' src/n5_primal.py | head -2 | cat -A | cut -c1-40
+73:Label expansion.  The targets are plain 0/1 one-hot in arrival order
+73:Label expansion.  The targets are plain 0/1 one-hot in arrival order
+69:       Directions the fp32 state lost
+> build · glm-5.3
+The docstring has ragged indentation (7-space blocks, flush-left section headers). Let me confirm the exact bytes of the full region I need to edit:
+[0m$ [0msed -n '39,46p' src/n5_primal.py | cat -A | cut -c1-60; echo ===; sed -n '95,109p' src/n5_primal.py | cat -A | cut -c1-60
+RSS_0, final rule (N5-RANK).  The interpolating ident
+       ``RSS_0 := 0`` is imposed iff$
+$
+           n <= d  AND  no rank-deficiency evidence from the
+$
+       and the x9 stable form (:func:`src.x9_gcv._curves_fro
+       used otherwise (``n > d`` unchanged).  ``d = M + 1`` 
+       the lift, ``n`` the number of fit rows folded in so f
+===
+Storage (N5-PACK, user decision D22).  The retained Gram is 
+triangle** only: a 1-D fp32 array of length ``(M+1)(M+2)/2``
+``i`` holds columns ``i .. M``), i.e. ``2 (M+1)^2`` bytes in
+``4 (M+1)^2``.  ``G`` is symmetric bit for bit -- the same G
+column block, so ``G[i, j]`` and ``G[j, i]`` are the same fl
+upper triangle loses nothing.  Fold-in computes the task's b
+``Phi_t^T Phi_t`` column-block wise (``GRAM_CHUNK`` output c
+allocation the dense route made as well) and adds its upper 
+packed array in the same order and with the same float32 add
+path did.  :meth:`gram_packed_dense` reconstructs the dense 
+**bit-identically** (upper triangle mirrored, no arithmetic)
+the float64 ``eigh`` of :meth:`PrimalLiftRidge.solve`; it is
+the decomposition, so the peak RAM of a solve is the one abo
+survives between two tasks is the packed array plus ``C`` an
+"""$
+> build · glm-5.3
+Now I know the file's real style (7-space continuation, flush-left headers). **Edit 1** — insert the PREREG_N5b paragraph into the module docstring:
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -69,8 +69,21 @@
+        Directions the fp32 state lost below zero still count through the
+        ``n - rank`` term of ``n - df``.  ``rss0_mode`` and ``dup_rows_in_task``
+        in every per-task GCV diagnostic record the path that actually ran.
+ 
++Lambda guard (PREREG_N5b, default OFF).  ``lambda_guard="n5b"`` amends only
++the GCV choice: at a task whose ``n / d`` is in ``[0.8, 1.25]`` (``n`` =
++fit rows folded in so far, ``d = M + 1``), a grid point is inadmissible
++when its residual ratio ``RSS(lambda) / ||Y||_F^2`` is below ``1e-5`` (the
++fp32 round-off level of the stable difference form); the argmin then runs
++over the admissible points with the unchanged tie rule (smallest lambda)
++and falls back to the original choice when nothing is admissible
++(:func:`apply_lambda_guard`, ``PREREG_N5b.md``; the defect it removes is
++documented in ``experiments/reports/n5b_diag.md``).  It applies to every
++``rss0`` path.  ``"none"`` (the default) keeps the PREREG_N5 rule bit for
++bit, and the guard fields appear in the per-task diagnostics only when the
++guard is on.  No test data enters the rule anywhere.
++
+ Label expansion.  The targets are plain 0/1 one-hot in arrival order
+ (``src/x6_incremental.one_hot``, asserted here), so a class that arrives at
+ task t has no older rows: its column of ``C`` is filled by task t's rows and
+ the older rows contribute exactly 0.  This is checked after every task by the
+
+> build · glm-5.3
+**Edit 2** — add the guard constants next to `GRAM_STORAGE`:
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -142,9 +142,16 @@
+ 
+ 
+ GRAM_STORAGE = "packed_upper_fp32"     # N5-PACK retained-Gram layout
+ 
++# PREREG_N5b lambda guard (amends the GCV choice near n ~ d; default OFF,
++# so running/queued sweep jobs that never pass --lambda-guard are unaffected).
++LAMBDA_GUARDS = ("none", "n5b")        # "n5b" = the PREREG_N5b rule
++LAMBDA_GUARD = "none"                 # default: the PREREG_N5 rule, unchanged
++GUARD_BAND = (0.8, 1.25)              # n/d band in which the guard applies
++GUARD_RSS_RATIO = 1e-5                # RSS/||Y||_F^2 inadmissibility level
+ 
++
+ def mib(nbytes: float) -> float:
+     return float(nbytes) / 2 ** 20
+ 
+ 
+
+> build · glm-5.3
+**Edit 3** — add the pure `apply_lambda_guard` function between `_curves_interpolating` and `params_nbytes`:
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -405,8 +405,54 @@
+     assert np.isfinite(gcv).all()
+     return {"rss": rss, "df": df, "gcv": gcv, "rss0": 0.0}
+ 
+ 
++def apply_lambda_guard(gcv: np.ndarray, rss: np.ndarray, n: int, d: int,
++                       y_sq: float) -> dict:
++    """PREREG_N5b in-band inadmissibility rule on one GCV curve (pure).
++
++    The only change to the N5 method under ``lambda_guard="n5b"``
++    (``PREREG_N5b.md``): when ``n / d`` is in :data:`GUARD_BAND`
++    (``n`` = fit rows seen, ``d = M + 1``), a grid point is *inadmissible*
++    when its residual ratio ``RSS(lambda) / ||Y||_F^2`` is below
++    :data:`GUARD_RSS_RATIO` -- the fp32 round-off level of the stable
++    difference form, whose ``RSS_0`` base collapses to the noise floor at
++    ``n ~ d`` and drags the GCV argmin onto the grid edge (the WISDM o0
++    s1/s2/s4 failure, ``experiments/reports/n5b_diag.md``).  The choice is
++    the GCV argmin over the admissible points with the unchanged tie rule
++    (``np.argmin`` first occurrence = the smallest lambda); with no
++    admissible point the unguarded choice stands (``fallback``).
++
++    ``y_sq`` is ``||Y||_F^2`` of the 0/1 one-hot targets, which the one-hot
++    invariant fixes at exactly ``n`` (:meth:`PrimalLiftRidge.solve` passes
++    the retained class-count sum and asserts this).  Out of band the rule
++    does nothing.  Only fit-side quantities enter: no test data is used.
++    """
++    gcv = np.asarray(gcv, dtype=np.float64).reshape(-1)
++    rss = np.asarray(rss, dtype=np.float64).reshape(-1)
++    k = int(gcv.size)
++    assert k == int(rss.size) and k > 0
++    assert int(n) > 1 and int(d) > 0 and float(y_sq) > 0.0
++    idx_orig = int(np.argmin(gcv))
++    band = bool(GUARD_BAND[0] <= int(n) / float(d) <= GUARD_BAND[1])
++    if not band:
++        return {"idx": idx_orig, "band": False, "idx_orig": idx_orig,
++                "n_inadmissible": 0, "fallback": False, "bound": False}
++    inadmissible = (rss / float(y_sq)) < GUARD_RSS_RATIO
++    n_inad = int(inadmissible.sum())
++    if n_inad == 0:
++        return {"idx": idx_orig, "band": True, "idx_orig": idx_orig,
++                "n_inadmissible": 0, "fallback": False, "bound": False}
++    if n_inad >= k:
++        # nothing admissible: the original rule applies (PREREG_N5b, logged)
++        return {"idx": idx_orig, "band": True, "idx_orig": idx_orig,
++                "n_inadmissible": n_inad, "fallback": True, "bound": False}
++    idx = int(np.argmin(np.where(inadmissible, np.inf, gcv)))
++    return {"idx": idx, "band": True, "idx_orig": idx_orig,
++            "n_inadmissible": n_inad, "fallback": False,
++            "bound": bool(idx != idx_orig)}
++
++
+ def params_nbytes(params) -> int:
+     """Bytes of a fitted ``x13_minirocket.Params`` (arrays and derived tables)."""
+     total = 0
+     for val in vars(params).values():
+
+> build · glm-5.3
+**Edit 4** — `PrimalLiftRidge.__init__` gains the `lambda_guard` parameter:
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -556,9 +556,9 @@
+     """
+ 
+     def __init__(self, in_dim: int, n_classes: int, m: int, seed: int,
+                  grid=GCV_GRID, device="cpu", gram_dtype=STATE_DTYPE,
+-                 eigh_device: str = "cpu"):
++                 eigh_device: str = "cpu", lambda_guard: str = "none"):
+         assert in_dim > 0 and n_classes > 0 and m > 0
+         self.in_dim = int(in_dim)
+         self.n_classes = int(n_classes)
+         self.m = int(m)
+@@ -567,8 +567,11 @@
+         self.grid = np.asarray(grid, dtype=np.float64)
+         self.device = torch.device(device)
+         self.gram_dtype = np.dtype(gram_dtype)
+         self.eigh_device = str(eigh_device)
++        # PREREG_N5b lambda guard; "none" (default) keeps the N5 rule
++        self.lambda_guard = str(lambda_guard)
++        assert self.lambda_guard in LAMBDA_GUARDS, self.lambda_guard
+         R = x2.random_projection(self.in_dim, self.m, self.seed)
+         self.R = torch.from_numpy(np.ascontiguousarray(R, dtype=np.float32)).to(
+             self.device)
+         del R
+
+> build · glm-5.3
+**Edit 5** — `solve()`: apply the guard after the original argmin (guard-off keeps the path bit-identical):
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -699,9 +699,16 @@
+         """
+         return gram_packed_dense(self.G, self.d, dtype=dtype)
+ 
+     def solve(self, grid=None, keep_eigh: bool = False):
+-        """Choose lambda by exact GCV, return float64 weights (d' x n_seen)."""
++        """Choose lambda by exact GCV, return float64 weights (d' x n_seen).
++
++        With ``lambda_guard="n5b"`` the PREREG_N5b in-band rule
++        (:func:`apply_lambda_guard`) amends the GCV choice; the per-task
++        diagnostic then carries ``guard_band`` / ``guard_bound`` /
++        ``guard_fallback`` / ``n_inadmissible`` and the unguarded
++        ``guard_lambda_idx_orig`` next to the chosen ``lambda_idx``.
++        """
+         grid = self.grid if grid is None else np.asarray(grid, dtype=np.float64)
+         n = int(self.n_samples)
+         assert n > 1 and self.n_seen > 0
+         t0 = time.perf_counter()
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -726,8 +726,26 @@
+         curves = gcv_curves_primal(
+             S, B, n, grid,
+             rank_deficient_evidence=bool(self.rank_deficient_evidence))
+         idx = int(np.argmin(curves["gcv"]))
++        # PREREG_N5b lambda guard (default OFF: "none" keeps the choice
++        # above bit for bit and adds nothing to the record).
++        guard_diag: dict = {}
++        if self.lambda_guard == "n5b":
++            # ||Y||_F^2 of the 0/1 one-hot targets: exactly n (the bias row
++            # of C / the retained class counts assert the invariant).
++            y_sq = float(self.class_counts[:self.n_seen].sum())
++            assert y_sq == float(n), (y_sq, n)
++            g = apply_lambda_guard(curves["gcv"], curves["rss"], n, self.d,
++                                   y_sq)
++            idx = int(g["idx"])
++            guard_diag = {
++                "guard_band": bool(g["band"]),
++                "guard_bound": bool(g["bound"]),
++                "guard_fallback": bool(g["fallback"]),
++                "n_inadmissible": int(g["n_inadmissible"]),
++                "guard_lambda_idx_orig": int(g["idx_orig"]),
++            }
+         lam = float(grid[idx])
+         pos = signal_directions(S, n)
+         rss0_mode = str(curves["rss0_mode"])
+         rss0 = curves.get("rss0")
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -776,8 +776,9 @@
+             "G_solve_mib": mib(self.d * self.d * 4),
+             "G_packed_mib": mib(self.G.nbytes),
+             "gram_storage": GRAM_STORAGE,
+         }
++        diag.update(guard_diag)            # PREREG_N5b fields (guard on only)
+         self.sec["solve"] += time.perf_counter() - t0
+         self.lambdas.append(lam)
+         self.gcv_diags.append(diag)
+         assert np.isfinite(W).all()
+
+> build · glm-5.3
+**Edit 6** — `run_br_primal`: accept and forward the guard, extend the per-task log line, and record it in the returned dict:
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -801,9 +801,10 @@
+ 
+ 
+ def run_br_primal(feats: dict, dataset: str, order: int, seed: int, m: int,
+                   device: str = "cpu", verbose: bool = True,
+-                  erase_past_rows: bool = True) -> dict:
++                  erase_past_rows: bool = True,
++                  lambda_guard: str = "none") -> dict:
+     """One branch-R run with the state-only solver (mirrors x26_br.run_br).
+ 
+     ``feats`` is the dict of ``src.x26_br.features`` (the F2 blocks and the
+     task-0-fitted standardiser / MiniRocket parameters).  The pre-lift block
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -833,9 +833,10 @@
+     assert int(sum(g.size for g in test_idx)) == n_test
+     assert np.unique(np.concatenate(test_idx)).size == n_test
+ 
+     mem = PrimalLiftRidge(d_raw, n_classes, int(m), int(seed),
+-                          grid=xh.GCV_GRID, device=device)
++                          grid=xh.GCV_GRID, device=device,
++                          lambda_guard=lambda_guard)
+     test_phi = [mem.lift(Z_tst[test_idx[t]]) for t in range(T)]
+     del Z_tst
+ 
+     scores: list[np.ndarray | None] = [None] * T
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -871,11 +871,20 @@
+             assert tau > 0.0 and np.isfinite(tau)
+             del rows, fit0
+         del Wf, S_arr
+         if verbose:
+-            print(f"[n5-br] {dataset} o{order} s{seed} t{t + 1}/{T}: "
+-                  f"lambda={lam:.4g} n={mem.n_samples} "
+-                  f"({time.perf_counter() - t0:.0f}s)", flush=True)
++            line = (f"[n5-br] {dataset} o{order} s{seed} t{t + 1}/{T}: "
++                    f"lambda={lam:.4g} n={mem.n_samples} "
++                    f"({time.perf_counter() - t0:.0f}s)")
++            if _diag.get("guard_bound"):
++                line += (f" | n5b guard: idx "
++                         f"{_diag['guard_lambda_idx_orig']} -> "
++                         f"{_diag['lambda_idx']} "
++                         f"({_diag['n_inadmissible']}/{len(mem.grid)} "
++                         f"inadmissible)")
++            elif _diag.get("guard_fallback"):
++                line += " | n5b guard: fallback, no admissible point"
++            print(line, flush=True)
+     assert all(s is not None for s in scores)
+     sec_head = time.perf_counter() - t0
+     if erase_past_rows:
+         assert not np.any(Z_fit[np.concatenate(fit_idx)]), \
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -897,8 +897,9 @@
+         rows_retained=0, solver="primal")
+     return {
+         "branch": "B-R", "dataset": str(dataset), "order": int(order),
+         "seed": int(seed), "device": str(device), "solver": "primal",
++        "lambda_guard": str(mem.lambda_guard),
+         "feature": "F2", "m": int(m), "k": 1, "d_raw": d_raw,
+         "n_classes": n_classes, "n_fit": int(sum(f.size for f in fit_idx)),
+         "n_tst": n_test, "n_task0_fit": int(fit_idx[0].size),
+         "retained_mib": mem.state_mib(), "state_bytes": mem.state_bytes(),
+
+> build · glm-5.3
+Now `src/n5_run.py`. **Edit 7** — constants:
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -74,8 +74,10 @@
+ W_R3 = 0.75                      # fixed, no VAL selection in N5 (PREREG_N5)
+ SOLVERS = ("primal", "dual")
+ G_INPUTS = ("n4", "AB")          # PREREG_N7 adopted AB: MiniRocket sees [x]
+ G_INPUT = "AB"                   # default branch-G input arm
++LAMBDA_GUARDS = ("none", "n5b")  # PREREG_N5b GCV lambda guard (default OFF)
++LAMBDA_GUARD = "none"            # default: the PREREG_N5 rule, unchanged
+ DEFAULT_M = 10_000               # PREREG_N5 confirmatory arm
+ PREREG_M_CONFIRMATORY = 15_000   # PREREG_N5 confirmatory arm (125 runs)
+ PREREG_M_CURVE = (2_500, 5_000, 10_000, 20_000)   # exploratory curve points
+ PREREG_GRID_JOBS = 225           # 125 confirmatory + 100 curve (disclosed)
+
+> build · glm-5.3
+**Edit 8** — `_run_job_impl`: parse/validate the guard, refuse it on the dual route, print and record it:
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -210,12 +210,17 @@
+     order, seed = int(job["order"]), int(job["seed"])
+     m = int(job["m"])
+     solver = str(job.get("solver") or "primal")
+     g_input = str(job.get("g_input") or G_INPUT)
++    lambda_guard = str(job.get("lambda_guard") or LAMBDA_GUARD)
+     dry = bool(job.get("dry"))
+     assert dataset in DATASETS, dataset
+     assert solver in SOLVERS, solver
+     assert g_input in G_INPUTS, g_input
++    assert lambda_guard in LAMBDA_GUARDS, lambda_guard
++    assert solver == "primal" or lambda_guard == "none", (
++        "the n5b lambda guard is implemented on the primal route only "
++        f"(got solver={solver}, lambda_guard={lambda_guard})")
+     assert m > 0
+     want = tuple(job.get("rules") or RULES)
+     assert want == RULES, (
+         f"N5 fixes rule R3 with w = {W_R3} (got {want}); "
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -242,11 +242,14 @@
+     p_bg = DRY_P if dry else n2.P_PCA
+     git_hash, git_dirty = _git_hash()
+     t_all = time.perf_counter()
+     if verbose:
++        guard_note = (f" lambda_guard={lambda_guard}"
++                      if lambda_guard != "none" else "")
+         print(f"[n5] start {run_id(dataset, order, seed, dry)} m={m} "
+               f"solver={solver} g_input={g_input} device={device}"
+-              f"{' (cpu_fallback)' if cpu_fallback else ''} -> {rdir}",
++              f"{' (cpu_fallback)' if cpu_fallback else ''}{guard_note} "
++              f"-> {rdir}",
+               flush=True)
+ 
+     # ---- branch G (N4 variant A, or the PREREG_N7 arm AB) --------------- #
+     t0 = time.perf_counter()
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -278,9 +278,9 @@
+         feats = brmod.features(dataset, order, seed, n_kernels,
+                                str(xf.CACHE_ROOT), device, batch=64,
+                                val_rows=None, verbose=verbose)
+         br = n5p.run_br_primal(feats, dataset, order, seed, m=m, device=device,
+-                               verbose=verbose)
++                               verbose=verbose, lambda_guard=lambda_guard)
+         memory = dict(br["memory"])
+         memory["mib_G_branch"] = float(bg["retained_mib"])
+         memory["mib_total_state"] = float(
+             memory["mib_state_R"] + memory["mib_G_branch"])
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -383,8 +383,12 @@
+             "fuse": float(t_fuse),
+             "total": float(time.perf_counter() - t_all),
+         },
+     }
++    if lambda_guard != "none":
++        # provenance of the PREREG_N5b amendment; absence means the N5 rule
++        # (every pre-amendment record and every default-flag run)
++        record["lambda_guard"] = lambda_guard
+     rdir.mkdir(parents=True, exist_ok=True)
+     # scores first (atomic), then metrics.json (atomic): a crash in between
+     # leaves the run not-done, so is_done() never sees metrics without scores
+     tmp_scores = rdir / "scores.tmp.npz"
+
+> build · glm-5.3
+**Edit 9** — job-list validation:
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -445,8 +445,12 @@
+         if "g_input" in job:
+             assert str(job["g_input"]) in G_INPUTS, job
+         if "solver" in job:
+             assert job["solver"] in SOLVERS, job
++        if "lambda_guard" in job:
++            assert str(job["lambda_guard"]) in LAMBDA_GUARDS, job
++            assert str(job["lambda_guard"]) == "none" \
++                or str(job.get("solver", "primal")) == "primal", job
+     return jobs
+ 
+ 
+ def prereg_grid(base_out_dir: str | Path | None = None,
+
+> build · glm-5.3
+**Edit 10** — `is_done` gates on the guard (absence reads as `none` on both sides):
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -533,8 +533,10 @@
+             and int(r.get("m", -1)) == int(job["m"])
+             and str(r.get("solver")) == str(job["solver"])
+             and str(r.get("g_input") or "n4")
+             == str(job.get("g_input") or G_INPUT)
++            and str(r.get("lambda_guard") or "none")
++            == str(job.get("lambda_guard") or "none")
+             and np.isfinite(float(r.get("rules", {}).get(RULE, {}).get(
+                 "final_acc", float("nan")))))
+ 
+ 
+
+> build · glm-5.3
+**Edit 11** — `_spawn` tag includes the guard when active:
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -583,10 +583,13 @@
+     key = run_id(job["dataset"], job["order"], job["seed"],
+                  bool(job.get("dry")))
+     g_input = str(job.get("g_input") or G_INPUT)
+     # the log/pid tag names every dimension of the job: two jobs differing only
+-    # in g_input (or M) must not share a log or overwrite each other's pidfile
++    # in g_input (or M, or the PREREG_N5b lambda guard) must not share a log
++    # or overwrite each other's pidfile
+     tag = f"n5_{key}_m{job['m']}_{job['solver']}_g{g_input}"
++    if str(job.get("lambda_guard") or "none") != "none":
++        tag += f"_lg{job['lambda_guard']}"
+     log = LOG_DIR / f"{tag}.log"
+     pidfile = PID_DIR / f"{tag}.pid"
+     logfh = open(log, "a")
+     try:
+
+> build · glm-5.3
+**Edit 12** — `job_summary` shows the guard when active:
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -505,11 +505,14 @@
+ 
+ 
+ def job_summary(job: dict) -> str:
+     """One line describing a queued job (dry-run / grid previews)."""
+-    return (f"{job['dataset']} o{int(job['order'])} s{int(job['seed'])} "
+-            f"m={int(job['m'])} {job.get('solver', 'primal')} "
+-            f"g={job.get('g_input') or G_INPUT}")
++    out = (f"{job['dataset']} o{int(job['order'])} s{int(job['seed'])} "
++           f"m={int(job['m'])} {job.get('solver', 'primal')} "
++           f"g={job.get('g_input') or G_INPUT}")
++    if str(job.get("lambda_guard") or "none") != "none":
++        out += f" lg={job['lambda_guard']}"
++    return out
+ 
+ 
+ def _queue_order(jobs: list[dict]) -> list[dict]:
+     """Queue order: an explicit per-job ``prio`` wins, else the N4 priority."""
+
+> build · glm-5.3
+**Edit 13** — the CLI flag:
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -750,8 +750,15 @@
+     p.add_argument("--solver", default="primal", choices=list(SOLVERS))
+     p.add_argument("--g-input", default=G_INPUT, choices=list(G_INPUTS),
+                    help="branch-G input channels: AB = [x] only (PREREG_N7 "
+                         f"default), n4 = N4's [x_w, |x|, MA(|x|,8)]")
++    p.add_argument("--lambda-guard", default=LAMBDA_GUARD,
++                   choices=list(LAMBDA_GUARDS),
++                   help="PREREG_N5b GCV guard near n ~ d: n5b marks grid "
++                        "points with RSS/||Y||_F^2 < 1e-5 inadmissible "
++                        "when 0.8 <= n/(M+1) <= 1.25 (primal solver only); "
++                        "none (the default) keeps the pre-registered N5 "
++                        "rule unchanged")
+     p.add_argument("--out-dir", default=None,
+                    help="output tree, honored exactly in every mode; each run "
+                         "goes to <out-dir>/<dataset>_o<order>_s<seed> "
+                         "(default results/raw_n5/m<M>)")
+
+> build · glm-5.3
+**Edit 14** — plumb the flag through every CLI mode:
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -824,8 +824,9 @@
+         for job in jobs:
+             job["m"] = int(job.get("m", m))
+             job.setdefault("solver", args.solver)
+             job.setdefault("g_input", args.g_input)
++            job.setdefault("lambda_guard", args.lambda_guard)
+             job.setdefault("rules", list(rules))
+             job.setdefault("out_dir", str(
+                 resolve_out_dir(args.out_dir, job["m"])))
+             job.setdefault("dry", False)
+@@ -837,8 +838,9 @@
+         job.setdefault("rules", list(RULES))
+         job.setdefault("m", args.m if args.m is not None else DEFAULT_M)
+         job.setdefault("solver", args.solver)
+         job.setdefault("g_input", args.g_input)
++        job.setdefault("lambda_guard", args.lambda_guard)
+         job.setdefault("out_dir", str(resolve_out_dir(args.out_dir, job["m"])))
+         assert tuple(job["rules"]) == rules, job
+         run_job(job, verbose=True)
+         return 0
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -852,8 +852,9 @@
+                   f"(requested {args.m})", flush=True)
+         out_dir = resolve_out_dir(args.out_dir, m, DRY_RESULTS_DIR)
+         job = {"dataset": "har", "order": 0, "seed": 0, "m": int(m),
+                "solver": args.solver, "g_input": args.g_input,
++               "lambda_guard": args.lambda_guard,
+                "rules": list(rules), "dry": True,
+                "out_dir": str(out_dir)}
+         out = run_job(job, verbose=True)
+         print(f"[n5] dry-run ok -> "
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -870,8 +870,9 @@
+         for job in jobs:
+             job["m"] = int(job.get("m", m))
+             job.setdefault("solver", args.solver)
+             job.setdefault("g_input", args.g_input)
++            job.setdefault("lambda_guard", args.lambda_guard)
+             job.setdefault("rules", list(rules))
+             # --out-dir is honored verbatim (no second m<M> level); the default
+             # tree carries exactly one m<M> for the job's own width
+             job.setdefault("out_dir", str(
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -893,9 +893,10 @@
+                 pass
+ 
+     job = {"dataset": args.dataset, "order": int(args.order),
+            "seed": int(args.seed), "m": m, "solver": args.solver,
+-           "g_input": args.g_input, "rules": list(rules), "dry": False,
++           "g_input": args.g_input, "lambda_guard": args.lambda_guard,
++           "rules": list(rules), "dry": False,
+            "out_dir": str(base)}
+     run_job(job, verbose=True)
+     return 0
+ 
+
+> build · glm-5.3
+Also document the flag in the `n5_run.py` module docstring:
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -18,8 +18,16 @@
+ the untouched N4 channel block ``[x_w, |x|, MA(|x|, 8)]`` for the check.
+ ``src/n5_ginput.py`` holds both arms (no monkeypatching); ``g_input`` is
+ recorded in every ``metrics.json``.
+ 
++``--lambda-guard {none,n5b}`` (default ``none``, ``PREREG_N5b.md``) amends
++the branch-R GCV lambda choice near ``n ~ d`` -- grid points whose
++``RSS(lambda)/||Y||_F^2 < 1e-5`` are inadmissible when ``0.8 <= n/(M+1) <=
++1.25`` -- and is primal-route only.  The default keeps the pre-registered
++N5 rule bit for bit (the guard fields and the ``lambda_guard`` record key
++appear only when ``n5b`` is passed), so the running/queued sweep jobs are
++unaffected.
++
+ ``w`` is **fixed at 0.75** (``W_R3``) for every dataset and every ``M``: there
+ is no task-0 VAL selection step in N5.  The per-run branch score matrices are
+ still saved (``scores.npz``, float32 ``G_t*``/``R_t*``, as in N4) so every rule
+ can be re-fused offline.
+
+> build · glm-5.3
+Both files are edited. Quick syntax/import check, then run the existing N5 tests to confirm no regression before adding new ones:
+[0m$ [0muv run python -c "
+import src.n5_primal as n5p, src.n5_run as n5r
+import numpy as np
+print('guards', n5p.LAMBDA_GUARDS, n5r.LAMBDA_GUARDS)
+g = np.linspace(2.0, 1.0, 41)          # min at idx 40
+rss = np.full(41, 1.0)
+out = n5p.apply_lambda_guard(g, rss, 100, 125, 100.0)
+print('out-of-band', out)
+"
+guards ('none', 'n5b') ('none', 'n5b')
+out-of-band {'idx': 40, 'band': True, 'idx_orig': 40, 'n_inadmissible': 0, 'fallback': False, 'bound': False}
+> build · glm-5.3
+The guard math works. Now let me probe for a synthetic in-band construction that reproduces the round-off edge minimum for the end-to-end test:
+[0m← [0mWrite /tmp/opencode/probe_n5b.py
+Created file successfully: /tmp/opencode/probe_n5b.py
+> build · glm-5.3
+[0m$ [0mtimeout 300 uv run python /tmp/opencode/probe_n5b.py 2>&1 | tail -40
+HITS: [] total 0
+> build · glm-5.3
+My probe doubled the row count (two blocks of `n0` → n = 2·n0), putting every case out of band. Fixing:
+[0m← [0mEdit /tmp/opencode/probe_n5b.py
+Index: /tmp/opencode/probe_n5b.py
+===================================================================
+--- /tmp/opencode/probe_n5b.py
++++ /tmp/opencode/probe_n5b.py
+@@ -69,11 +69,11 @@
+ 
+ if __name__ == "__main__":
+     hits = []
+     for seed in (34, 3, 7, 11, 21, 42, 55, 99, 123, 2024):
+-        for m, n0 in ((190, 180), (200, 190), (240, 200), (150, 140),
+-                      (120, 110), (100, 90)):
++        for m, n_half in ((190, 90), (200, 95), (240, 100), (150, 70),
++                          (120, 55), (100, 45)):
+             for scale0 in (0.5, 1.0, 0.25):
+-                ok = probe(seed, m, n0, 240, scale0)
++                ok = probe(seed, m, n_half, 240, scale0)
+                 if ok:
+-                    hits.append((seed, m, n0, scale0))
++                    hits.append((seed, m, n_half, scale0))
+     print("HITS:", hits[:10], "total", len(hits))
+
+> build · glm-5.3
+[0m$ [0mtimeout 300 uv run python /tmp/opencode/probe_n5b.py 2>&1 | tail -50
+seed=34 m=190 n0=90 n/d=0.942 dup=True mode=x9-stable rank=180/180 idx0=2 lam0=0.00316 rss@0/n=1.11e-04 gcv@0=4.144e-01 | n5b idx=2 lam=0.00316 inad=0 bound=False fb=False -> 
+seed=34 m=190 n0=90 n/d=0.942 dup=True mode=x9-stable rank=180/180 idx0=23 lam0=562 rss@0/n=3.81e-01 gcv@0=5.031e-01 | n5b idx=23 lam=562 inad=2 bound=False fb=False -> 
+seed=34 m=190 n0=90 n/d=0.942 dup=True mode=x9-stable rank=180/180 idx0=15 lam0=5.62 rss@0/n=1.69e-01 gcv@0=4.324e-01 | n5b idx=15 lam=5.62 inad=0 bound=False fb=False -> 
+seed=34 m=200 n0=95 n/d=0.945 dup=True mode=x9-stable rank=190/190 idx0=4 lam0=0.01 rss@0/n=3.21e-04 gcv@0=4.088e-01 | n5b idx=4 lam=0.01 inad=0 bound=False fb=False -> 
+seed=34 m=200 n0=95 n/d=0.945 dup=True mode=x9-stable rank=190/190 idx0=0 lam0=0.001 rss@0/n=9.84e-07 gcv@0=4.368e-01 | n5b idx=28 lam=1e+04 inad=3 bound=True fb=False -> HIT
+seed=34 m=200 n0=95 n/d=0.945 dup=True mode=x9-stable rank=190/190 idx0=0 lam0=0.001 rss@0/n=6.43e-05 gcv@0=3.519e-01 | n5b idx=0 lam=0.001 inad=0 bound=False fb=False -> 
+seed=34 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=20 lam0=100 rss@0/n=3.30e-01 gcv@0=5.037e-01 | n5b idx=20 lam=100 inad=0 bound=False fb=False -> 
+seed=34 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=0 lam0=0.001 rss@0/n=6.50e-08 gcv@0=9.308e-02 | n5b idx=6 lam=0.0316 inad=6 bound=True fb=False -> HIT
+seed=34 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=14 lam0=3.16 rss@0/n=1.02e-01 gcv@0=4.302e-01 | n5b idx=14 lam=3.16 inad=0 bound=False fb=False -> 
+seed=34 m=150 n0=70 n/d=0.927 dup=True mode=x9-stable rank=140/140 idx0=3 lam0=0.00562 rss@0/n=3.55e-04 gcv@0=5.474e-02 | n5b idx=3 lam=0.00562 inad=0 bound=False fb=False -> 
+seed=34 m=150 n0=70 n/d=0.927 dup=True mode=x9-stable rank=140/140 idx0=4 lam0=0.01 rss@0/n=3.82e-04 gcv@0=3.121e-01 | n5b idx=4 lam=0.01 inad=0 bound=False fb=False -> 
+seed=34 m=150 n0=70 n/d=0.927 dup=True mode=x9-stable rank=138/140 idx0=4 lam0=0.01 rss@0/n=1.61e-03 gcv@0=1.201e-01 | n5b idx=4 lam=0.01 inad=0 bound=False fb=False -> 
+seed=34 m=120 n0=55 n/d=0.909 dup=True mode=x9-stable rank=110/110 idx0=0 lam0=0.001 rss@0/n=3.70e-06 gcv@0=2.408e-01 | n5b idx=1 lam=0.00178 inad=1 bound=True fb=False -> HIT
+seed=34 m=120 n0=55 n/d=0.909 dup=True mode=x9-stable rank=110/110 idx0=0 lam0=0.001 rss@0/n=1.25e-06 gcv@0=1.007e-01 | n5b idx=3 lam=0.00562 inad=3 bound=True fb=False -> HIT
+seed=34 m=120 n0=55 n/d=0.909 dup=True mode=x9-stable rank=110/110 idx0=16 lam0=10 rss@0/n=2.82e-01 gcv@0=4.849e-01 | n5b idx=16 lam=10 inad=0 bound=False fb=False -> 
+seed=34 m=100 n0=45 n/d=0.891 dup=True mode=x9-stable rank=90/90 idx0=0 lam0=0.001 rss@0/n=9.65e-06 gcv@0=4.835e-02 | n5b idx=1 lam=0.00178 inad=1 bound=True fb=False -> HIT
+seed=34 m=100 n0=45 n/d=0.891 dup=True mode=x9-stable rank=90/90 idx0=0 lam0=0.001 rss@0/n=1.91e-06 gcv@0=6.403e-02 | n5b idx=2 lam=0.00316 inad=2 bound=True fb=False -> HIT
+seed=34 m=100 n0=45 n/d=0.891 dup=True mode=x9-stable rank=90/90 idx0=3 lam0=0.00562 rss@0/n=5.44e-04 gcv@0=1.586e-01 | n5b idx=3 lam=0.00562 inad=0 bound=False fb=False -> 
+seed=3 m=190 n0=90 n/d=0.942 dup=True mode=x9-stable rank=180/180 idx0=27 lam0=5.62e+03 rss@0/n=4.96e-01 gcv@0=5.114e-01 | n5b idx=27 lam=5.62e+03 inad=0 bound=False fb=False -> 
+seed=3 m=190 n0=90 n/d=0.942 dup=True mode=x9-stable rank=180/180 idx0=0 lam0=0.001 rss@0/n=1.75e-06 gcv@0=3.165e-01 | n5b idx=28 lam=1e+04 inad=2 bound=True fb=False -> HIT
+seed=3 m=190 n0=90 n/d=0.942 dup=True mode=x9-stable rank=180/180 idx0=16 lam0=10 rss@0/n=2.51e-01 gcv@0=4.882e-01 | n5b idx=16 lam=10 inad=0 bound=False fb=False -> 
+seed=3 m=200 n0=95 n/d=0.945 dup=True mode=x9-stable rank=190/190 idx0=21 lam0=178 rss@0/n=3.99e-01 gcv@0=5.043e-01 | n5b idx=21 lam=178 inad=0 bound=False fb=False -> 
+seed=3 m=200 n0=95 n/d=0.945 dup=True mode=x9-stable rank=190/190 idx0=24 lam0=1e+03 rss@0/n=4.25e-01 gcv@0=5.066e-01 | n5b idx=24 lam=1e+03 inad=1 bound=False fb=False -> 
+seed=3 m=200 n0=95 n/d=0.945 dup=True mode=x9-stable rank=190/190 idx0=14 lam0=3.16 rss@0/n=1.27e-01 gcv@0=4.466e-01 | n5b idx=14 lam=3.16 inad=0 bound=False fb=False -> 
+seed=3 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=0 lam0=0.001 rss@0/n=3.53e-07 gcv@0=2.664e-01 | n5b idx=4 lam=0.01 inad=4 bound=True fb=False -> HIT
+seed=3 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=0 lam0=0.001 rss@0/n=3.52e-08 gcv@0=5.914e-02 | n5b idx=6 lam=0.0316 inad=6 bound=True fb=False -> HIT
+seed=3 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=19 lam0=56.2 rss@0/n=4.02e-01 gcv@0=5.060e-01 | n5b idx=19 lam=56.2 inad=0 bound=False fb=False -> 
+seed=3 m=150 n0=70 n/d=0.927 dup=True mode=x9-stable rank=140/140 idx0=0 lam0=0.001 rss@0/n=4.09e-06 gcv@0=2.587e-01 | n5b idx=1 lam=0.00178 inad=1 bound=True fb=False -> HIT
+seed=3 m=150 n0=70 n/d=0.927 dup=True mode=x9-stable rank=140/140 idx0=0 lam0=0.001 rss@0/n=3.12e-06 gcv@0=2.345e-01 | n5b idx=2 lam=0.00316 inad=2 bound=True fb=False -> HIT
+seed=3 m=150 n0=70 n/d=0.927 dup=True mode=x9-stable rank=140/140 idx0=14 lam0=3.16 rss@0/n=1.36e-01 gcv@0=4.286e-01 | n5b idx=14 lam=3.16 inad=0 bound=False fb=False -> 
+seed=3 m=120 n0=55 n/d=0.909 dup=True mode=x9-stable rank=110/110 idx0=26 lam0=3.16e+03 rss@0/n=4.96e-01 gcv@0=5.189e-01 | n5b idx=26 lam=3.16e+03 inad=0 bound=False fb=False -> 
+seed=3 m=120 n0=55 n/d=0.909 dup=True mode=x9-stable rank=110/110 idx0=0 lam0=0.001 rss@0/n=1.93e-06 gcv@0=1.297e-01 | n5b idx=3 lam=0.00562 inad=3 bound=True fb=False -> HIT
+seed=3 m=120 n0=55 n/d=0.909 dup=True mode=x9-stable rank=110/110 idx0=14 lam0=3.16 rss@0/n=1.72e-01 gcv@0=4.857e-01 | n5b idx=14 lam=3.16 inad=0 bound=False fb=False -> 
+seed=3 m=100 n0=45 n/d=0.891 dup=True mode=x9-stable rank=90/90 idx0=0 lam0=0.001 rss@0/n=2.66e-05 gcv@0=4.021e-01 | n5b idx=0 lam=0.001 inad=0 bound=False fb=False -> 
+seed=3 m=100 n0=45 n/d=0.891 dup=True mode=x9-stable rank=90/90 idx0=0 lam0=0.001 rss@0/n=4.49e-06 gcv@0=1.338e-01 | n5b idx=1 lam=0.00178 inad=1 bound=True fb=False -> HIT
+seed=3 m=100 n0=45 n/d=0.891 dup=True mode=x9-stable rank=90/90 idx0=17 lam0=17.8 rss@0/n=3.74e-01 gcv@0=5.110e-01 | n5b idx=17 lam=17.8 inad=0 bound=False fb=False -> 
+seed=7 m=190 n0=90 n/d=0.942 dup=True mode=x9-stable rank=180/180 idx0=28 lam0=1e+04 rss@0/n=4.98e-01 gcv@0=5.116e-01 | n5b idx=28 lam=1e+04 inad=0 bound=False fb=False -> 
+seed=7 m=190 n0=90 n/d=0.942 dup=True mode=x9-stable rank=180/180 idx0=28 lam0=1e+04 rss@0/n=4.93e-01 gcv@0=5.125e-01 | n5b idx=28 lam=1e+04 inad=0 bound=False fb=False -> 
+seed=7 m=190 n0=90 n/d=0.942 dup=True mode=x9-stable rank=180/180 idx0=17 lam0=17.8 rss@0/n=3.19e-01 gcv@0=5.026e-01 | n5b idx=17 lam=17.8 inad=0 bound=False fb=False -> 
+seed=7 m=200 n0=95 n/d=0.945 dup=True mode=x9-stable rank=190/190 idx0=24 lam0=1e+03 rss@0/n=4.78e-01 gcv@0=5.107e-01 | n5b idx=24 lam=1e+03 inad=0 bound=False fb=False -> 
+seed=7 m=200 n0=95 n/d=0.945 dup=True mode=x9-stable rank=190/190 idx0=28 lam0=1e+04 rss@0/n=4.91e-01 gcv@0=5.110e-01 | n5b idx=28 lam=1e+04 inad=2 bound=False fb=False -> 
+seed=7 m=200 n0=95 n/d=0.945 dup=True mode=x9-stable rank=190/190 idx0=16 lam0=10 rss@0/n=2.41e-01 gcv@0=4.768e-01 | n5b idx=16 lam=10 inad=0 bound=False fb=False -> 
+seed=7 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=28 lam0=1e+04 rss@0/n=4.98e-01 gcv@0=5.109e-01 | n5b idx=28 lam=1e+04 inad=0 bound=False fb=False -> 
+seed=7 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=0 lam0=0.001 rss@0/n=9.90e-08 gcv@0=1.728e-01 | n5b idx=5 lam=0.0178 inad=5 bound=True fb=False -> HIT
+seed=7 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=27 lam0=5.62e+03 rss@0/n=4.99e-01 gcv@0=5.103e-01 | n5b idx=27 lam=5.62e+03 inad=1 bound=False fb=False -> 
+seed=7 m=150 n0=70 n/d=0.927 dup=True mode=x9-stable rank=140/140 idx0=1 lam0=0.00178 rss@0/n=2.46e-05 gcv@0=5.141e-01 | n5b idx=1 lam=0.00178 inad=0 bound=False fb=False -> 
+seed=7 m=150 n0=70 n/d=0.927 dup=True mode=x9-stable rank=140/140 idx0=0 lam0=0.001 rss@0/n=2.92e-06 gcv@0=3.336e-01 | n5b idx=2 lam=0.00316 inad=2 bound=True fb=False -> HIT
+seed=7 m=150 n0=70 n/d=0.927 dup=True mode=x9-stable rank=140/140 idx0=0 lam0=0.001 rss@0/n=4.90e-05 gcv@0=4.855e-01 | n5b idx=0 lam=0.001 inad=0 bound=False fb=False ->
+> build · glm-5.3
+Many hits. I'll use `seed=3, m=240, n_half=100, scale=0.25` (n/d=0.830, ~8.5× edge dip, rss@edge/n=3.5e-8, guard moves idx 0→6). Before writing tests, let me check `n8_sketch.ExactArm`'s constructor for compatibility:
+[0m$ [0msed -n '625,665p' src/n8_sketch.py
++ self.class_counts.nbytes)
+
+
+# --------------------------------------------------------------------------- #
+# the exact arm, fed by the same lifted block (single feature pass)
+# --------------------------------------------------------------------------- #
+class ExactArm(n5p.PrimalLiftRidge):
+    """``n5_primal.PrimalLiftRidge`` with a pre-lifted task block injected.
+
+    ``lift`` returns the block stashed in ``pending_phi`` when set, so one
+    lifted block feeds the exact arm and every sketch arm and the exact arm's
+    whole update/solve path stays the untouched N5 code.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.pending_phi: torch.Tensor | None = None
+
+    def lift(self, Z: np.ndarray) -> torch.Tensor:
+        if self.pending_phi is not None:
+            Phi = self.pending_phi
+            self.pending_phi = None
+            assert Phi.shape == (np.asarray(Z).shape[0], self.d), Phi.shape
+            assert Phi.dtype == torch.float32 and Phi.device == self.device
+            return Phi
+        return super().lift(Z)
+
+
+# --------------------------------------------------------------------------- #
+# accounting helpers
+# --------------------------------------------------------------------------- #
+def memory_accounting_sketch(*, m: int, n_classes: int, d_raw: int, l: int,
+                             params=None, mean=None, std=None,
+                             mib_g_branch: float | None = None,
+                             minirocket_mib: float | None = None) -> dict:
+    """Retained-state accounting of one sketch arm (same fields as N5).
+
+    ``mib_state_R`` = B (l (M+1) fp32) + C + standardiser + MiniRocket params
+    + labels/counts; ``state_mib_dense`` is the (M+1)^2 fp32 Gram of the exact
+    arm for reference.  FD and RFD at the same ``l`` share one B, so the two
+    arms' states overlap; every arm still reports its own full state.
+> build · glm-5.3
+`ExactArm` passes `*args/**kwargs` through — compatible. Now I'll append the N5B test section to `tests/test_n5.py`:
+[0m← [0mEdit tests/test_n5.py
+Index: tests/test_n5.py
+===================================================================
+--- tests/test_n5.py
++++ tests/test_n5.py
+@@ -1101,4 +1101,352 @@
+     grid = json.loads((tmp_path / "jobs_n5_prereg.json").read_text())
+     assert len(grid["jobs"]) == 225
+     # no supervisor pid / per-run log was created by the dry-run
+     assert not list((tmp_path).rglob("metrics.json"))
++
++
++# --------------------------------------------------------------------------- #
++# N5B: PREREG_N5b lambda guard (default OFF; --lambda-guard n5b opts in)
++# --------------------------------------------------------------------------- #
++GUARD_KEYS = ("guard_band", "guard_bound", "guard_fallback",
++              "n_inadmissible", "guard_lambda_idx_orig")
++
++
++def _guard_edge_state(seed=3, m=240, n_half=100, in_dim=240, scale0=0.25):
++    """In-band fp32 state with the WISDM t8 signature, at toy scale.
++
++    Two blocks of ``n_half`` rows (2 classes each) lifted to ``d = m + 1``
++    with ``n / d = 200 / 241 = 0.830`` (in the PREREG_N5b band); the last
++    row is an exact same-label duplicate of another row of its class, which
++    trips the sticky N5-RANK data guard, so the solver runs the x9-stable
++    difference form on an ``n <= d`` state -- and its ``RSS_0`` base
++    collapses to the fp32 round-off floor, dragging the unguarded GCV
++    argmin onto the grid edge (edge dip ~8.5x vs the interior minimum,
++    found by a seed/size probe).  This is exactly the reproduced wisdm
++    o0 s1/s2/s4 t8 defect (``experiments/reports/n5b_diag.md``).
++    """
++    rng = np.random.default_rng(seed)
++    half0 = n_half // 2
++    Z0 = np.vstack([
++        scale0 * rng.standard_normal((half0, in_dim)) + 6.0,
++        scale0 * rng.standard_normal((n_half - half0, in_dim)) - 6.0,
++    ])
++    y0 = np.concatenate([np.zeros(half0, np.int64),
++                         np.ones(n_half - half0, np.int64)])
++    Z1 = np.vstack([
++        scale0 * rng.standard_normal((half0, in_dim)) + 8.0,
++        scale0 * rng.standard_normal((n_half - half0, in_dim)) - 8.0,
++    ])
++    y1 = np.concatenate([np.full(half0, 2, np.int64),
++                         np.full(n_half - half0, 3, np.int64)])
++    Z_fit = np.vstack([Z0, Z1]).astype(np.float32)
++    Z_fit[-1] = Z_fit[-3]           # same-label duplicate: guard evidence only
++    return Z_fit, np.concatenate([y0, y1])
++
++
++def test_lambda_guard_off_keeps_behaviour_bit_identical():
++    """Default ``none``: choice, weights and record are the pre-N5B ones.
++
++    The reference is the recomputation the pre-N5B code performed on the
++    same state (curves -> argmin -> weights from the eigensystem); any
++    change the guard introduced into the default path shows here bit for
++    bit, and the record carries no guard fields at all.
++    """
++    Z_fit, y_fit, _Z_tst, _y, n_classes = _toy()
++    mem = n5p.PrimalLiftRidge(IN_DIM, n_classes, M, SEED, device="cpu")
++    assert mem.lambda_guard == "none"
++    assert n5p.LAMBDA_GUARDS == ("none", "n5b")
++    for t in range(TASKS_N):
++        rows = _task_rows(t)
++        mem.add_task(Z_fit[rows], y_fit[rows], (t + 1) * PER_TASK)
++        lam, W, diag = mem.solve()
++        S, U = n5p.eigh_primal(mem.dense_gram(np.float64))
++        S = np.clip(S, 0.0, None)
++        B = U.T @ np.ascontiguousarray(mem.C[:, :mem.n_seen])
++        curves = n5p.gcv_curves_primal(
++            S, B, mem.n_samples, xh.GCV_GRID,
++            rank_deficient_evidence=bool(mem.rank_deficient_evidence))
++        idx = int(np.argmin(curves["gcv"]))
++        assert diag["lambda_idx"] == idx and lam == float(xh.GCV_GRID[idx])
++        pos = n5p.signal_directions(S, mem.n_samples)
++        inv = np.zeros_like(S)
++        inv[pos] = 1.0 / (S[pos] + lam)
++        W_ref = np.ascontiguousarray(U @ (B * inv[:, None]),
++                                     dtype=np.float64)
++        np.testing.assert_array_equal(W, W_ref)
++        for key in GUARD_KEYS:
++            assert key not in diag, key
++
++
++def test_apply_lambda_guard_band_move_tie_and_fallback():
++    """The rule in isolation: band gate, move, tie rule, no-move, fallback."""
++    k = int(xh.GCV_GRID.size)
++    d_in = 241
++    gcv = np.linspace(1.0, 2.0, k)
++    gcv[3] = 0.5
++    rss_edge = np.full(k, 0.1)
++    rss_edge[:4] = 1e-9                    # round-off-level edge points
++
++    # out of band, below (n/d = 100/241) and above (n/d = 2500/241): no
++    # effect even with round-off rss everywhere, nothing recorded as moved
++    for n in (100, 2500):
++        out = n5p.apply_lambda_guard(gcv, np.zeros(k), n, d_in, float(n))
++        assert out == {"idx": 3, "band": False, "idx_orig": 3,
++                       "n_inadmissible": 0, "fallback": False,
++                       "bound": False}
++    # the band bounds are inclusive: n/d = 192/240 = 0.8 exactly
++    out = n5p.apply_lambda_guard(gcv, rss_edge, 192, 240, 192.0)
++    assert out["band"] is True and out["n_inadmissible"] == 4
++
++    # in band: the round-off edge minimum is inadmissible, the pick moves
++    # to the interior minimum, ties resolved to the smallest lambda
++    n = 200                                  # n/d = 0.830
++    gcv_edge = np.linspace(1.0, 2.0, k)
++    gcv_edge[0] = 0.10                       # the round-off edge dip
++    gcv_edge[5] = gcv_edge[12] = 0.50        # tied interior minima
++    out = n5p.apply_lambda_guard(gcv_edge, rss_edge, n, d_in, float(n))
++    assert out["band"] is True and out["bound"] is True
++    assert out["fallback"] is False
++    assert out["idx_orig"] == 0 and out["idx"] == 5      # smallest of the tie
++    assert out["n_inadmissible"] == 4
++
++    # in band but the chosen point itself admissible: no move, even though
++    # other grid points are inadmissible
++    gcv_adm = np.linspace(1.0, 2.0, k)
++    gcv_adm[7] = 0.4
++    out = n5p.apply_lambda_guard(gcv_adm, rss_edge, n, d_in, float(n))
++    assert out["bound"] is False and out["idx"] == 7 and out["idx_orig"] == 7
++    assert out["n_inadmissible"] == 4
++
++    # every point inadmissible: the original choice stands, logged
++    out = n5p.apply_lambda_guard(gcv_adm, np.full(k, 1e-12), n, d_in,
++                                 float(n))
++    assert out["band"] is True and out["fallback"] is True
++    assert out["bound"] is False and out["idx"] == 7 == out["idx_orig"]
++    assert out["n_inadmissible"] == k
++
++
++def test_lambda_guard_n5b_moves_in_band_edge_pick_to_interior():
++    """End to end: the reproduced wisdm defect is cured by the n5b guard.
++
++    The unguarded solver picks the grid edge (idx 0, round-off RSS); with
++    ``lambda_guard="n5b"`` the pick moves to an admissible interior point,
++    exactly the argmin over the admissible grid.
++    """
++    Z_fit, y_fit = _guard_edge_state()
++    n = int(y_fit.size)
++    d = 240 + 1
++    assert n5p.GUARD_BAND[0] <= n / d <= n5p.GUARD_BAND[1]
++    off = n5p.PrimalLiftRidge(240, 4, 240, 3, grid=xh.GCV_GRID, device="cpu")
++    on = n5p.PrimalLiftRidge(240, 4, 240, 3, grid=xh.GCV_GRID, device="cpu",
++                             lambda_guard="n5b")
++    for mem in (off, on):
++        mem.add_task(Z_fit, y_fit, 4)
++    lam0, W0, d0 = off.solve()
++    lam1, W1, d1 = on.solve()
++
++    # the defect is reproduced on the unguarded route: sticky dup evidence
++    # switches the n <= d task to the x9-stable difference form, whose
++    # RSS_0 is fp32 round-off, and the argmin lands on the grid edge
++    assert off.rank_deficient_evidence is True and off.dup_rows == [1]
++    assert d0["rss0_mode"] == "x9-stable" and d0["rss0"] is None
++    assert d0["lambda_idx"] == 0 and lam0 == float(xh.GCV_GRID[0])
++    assert d0["rss"] / n < 1e-5
++    for key in GUARD_KEYS:
++        assert key not in d0, key
++
++    # the guard moves the pick to an admissible interior point
++    assert d1["guard_band"] is True and d1["guard_bound"] is True
++    assert d1["guard_fallback"] is False
++    assert d1["guard_lambda_idx_orig"] == 0
++    assert d1["lambda_idx"] > 0
++    assert lam1 == float(xh.GCV_GRID[d1["lambda_idx"]]) and lam1 != lam0
++    assert d1["rss"] / n >= 1e-5
++    assert not np.array_equal(W0, W1)
++
++    # the moved pick is exactly the argmin over the admissible grid points
++    S, U = n5p.eigh_primal(on.dense_gram(np.float64))
++    S = np.clip(S, 0.0, None)
++    B = U.T @ np.ascontiguousarray(on.C[:, :4])
++    curves = n5p.gcv_curves_primal(
++        S, B, n, xh.GCV_GRID,
++        rank_deficient_evidence=bool(on.rank_deficient_evidence))
++    adm = (curves["rss"] / n) >= n5p.GUARD_RSS_RATIO
++    assert int((~adm).sum()) == d1["n_inadmissible"]
++    assert adm[d1["lambda_idx"]] is True
++    assert d1["lambda_idx"] == int(np.argmin(np.where(~adm, np.inf,
++                                                    curves["gcv"])))
++
++
++def test_lambda_guard_out_of_band_leaves_run_bit_identical():
++    """Guard on but n/d outside the band: identical lambda, weights, record."""
++    Z_fit, y_fit, _Z_tst, _y, n_classes = _toy()
++    off = n5p.PrimalLiftRidge(IN_DIM, n_classes, M, SEED, device="cpu")
++    on = n5p.PrimalLiftRidge(IN_DIM, n_classes, M, SEED, device="cpu",
++                             lambda_guard="n5b")
++    for t in range(TASKS_N):
++        rows = _task_rows(t)
++        n_seen = (t + 1) * PER_TASK
++        off.add_task(Z_fit[rows], y_fit[rows], n_seen)
++        on.add_task(Z_fit[rows], y_fit[rows], n_seen)
++        lam0, W0, d0 = off.solve()
++        lam1, W1, d1 = on.solve()
++        assert not (n5p.GUARD_BAND[0] <= on.n_samples / on.d
++                    <= n5p.GUARD_BAND[1])          # n/d = 2.88 .. 8.64
++        assert lam1 == lam0
++        np.testing.assert_array_equal(W1, W0)
++        assert d1["guard_band"] is False and d1["guard_bound"] is False
++        assert d1["guard_fallback"] is False
++        assert d1["n_inadmissible"] == 0
++        assert d1["guard_lambda_idx_orig"] == d1["lambda_idx"]
++        # the guard-off record is the same dict without the guard fields
++        strip = {key: val for key, val in d1.items()
++                 if not key.startswith("guard") and key != "n_inadmissible"}
++        assert strip == d0
++    # below the band (n/d = 8/25 = 0.32): also no effect, identity path
++    Zs, ys, _zt, _yt, _nc = _toy(n_fit=4, n_tst=4)
++    rows = _task_rows(0, n_fit=4)
++    small_off = n5p.PrimalLiftRidge(IN_DIM, 6, M, SEED, device="cpu")
++    small_on = n5p.PrimalLiftRidge(IN_DIM, 6, M, SEED, device="cpu",
++                                  lambda_guard="n5b")
++    small_off.add_task(Zs[rows], ys[rows], 2)
++    small_on.add_task(Zs[rows], ys[rows], 2)
++    l0, _W0s, s0 = small_off.solve()
++    l1, _W1s, s1 = small_on.solve()
++    assert 8 / (M + 1) < n5p.GUARD_BAND[0]
++    assert l1 == l0 and s1["guard_band"] is False and s1["n_inadmissible"] == 0
++    assert s0["rss0_mode"] == s1["rss0_mode"] == "zero-identity"
++
++
++def test_lambda_guard_all_inadmissible_fallback_recorded(monkeypatch):
++    """No admissible point: solve() keeps the unguarded pick and logs it.
++
++    A real one-hot state can never make every grid point inadmissible (the
++    top-of-grid residual is ||Y||-scale), so this safety branch of the
++    pre-registered rule is exercised on injected curves at an in-band state.
++    """
++    Z_fit, y_fit = _guard_edge_state()        # n/d = 0.830, in band
++    mem = n5p.PrimalLiftRidge(240, 4, 240, 3, grid=xh.GCV_GRID, device="cpu",
++                              lambda_guard="n5b")
++    mem.add_task(Z_fit, y_fit, 4)
++    k = int(xh.GCV_GRID.size)
++
++    def fake_curves(_S, _B, _n, grid, rank_deficient_evidence=False):
++        gcv = np.linspace(1.0, 3.0, k)
++        gcv[9] = 0.25                          # the unguarded minimum
++        return {"gcv": gcv, "df": np.full(k, 5.0),
++                "rss": np.full(k, 1e-12),      # every point round-off level
++                "rss0_mode": "x9-stable", "rss0_reason": "synthetic"}
++
++    monkeypatch.setattr(n5p, "gcv_curves_primal", fake_curves)
++    lam, _W, diag = mem.solve()
++    assert diag["guard_band"] is True and diag["guard_fallback"] is True
++    assert diag["guard_bound"] is False
++    assert diag["n_inadmissible"] == k
++    assert diag["guard_lambda_idx_orig"] == 9 and diag["lambda_idx"] == 9
++    assert lam == float(xh.GCV_GRID[9])
++
++
++def test_cli_lambda_guard_recorded_and_gated(monkeypatch, tmp_path):
++    """--lambda-guard plumbing: default none keeps the record unchanged,
++    n5b is recorded per run and per task, is_done gates on it."""
++    from src import n5_run
++
++    assert n5_run.LAMBDA_GUARDS == ("none", "n5b")
++    assert n5_run.LAMBDA_GUARD == "none"
++    _patch_pipeline(monkeypatch)
++    rc = n5_run.main(["--dry-run", "--out-dir", str(tmp_path), "--m", "16"])
++    assert rc == 0
++    rec = json.loads((tmp_path / "har_o0_s0_dry" / "metrics.json").read_text())
++    assert "lambda_guard" not in rec              # guard off: record as before
++    assert all("guard_band" not in d for d in rec["gcv_diags"])
++
++    tmp2 = tmp_path / "n5b"
++    rc = n5_run.main(["--dry-run", "--out-dir", str(tmp2), "--m", "16",
++                      "--lambda-guard", "n5b"])
++    assert rc == 0
++    rec2 = json.loads((tmp2 / "har_o0_s0_dry" / "metrics.json").read_text())
++    assert rec2["lambda_guard"] == "n5b"
++    for d in rec2["gcv_diags"]:
++        assert set(GUARD_KEYS) <= set(d)
++        assert d["guard_band"] is False and d["guard_bound"] is False
++    # the dry toy is out of band at both tasks: identical numerics
++    assert rec2["lambdas"] == rec["lambdas"]
++
++    # invalid choice is refused by the CLI
++    with pytest.raises(SystemExit):
++        n5_run.main(["--dry-run", "--lambda-guard", "n5c"])
++
++    # the pre-registered sweep grid never carries the guard
++    jobs = n5_run.prereg_grid(base_out_dir=tmp_path / "g", g_input="n4")
++    assert all("lambda_guard" not in j for j in jobs)
++
++    # is_done gates on lambda_guard (absence reads as "none" both ways)
++    base = {"dataset": "har", "order": 0, "seed": 0, "m": 16,
++            "solver": "primal", "g_input": "AB", "rules": ["R3"],
++            "dry": True}
++    job_n5b = dict(base, out_dir=str(tmp2), lambda_guard="n5b")
++    assert n5_run.is_done(job_n5b) is True
++    assert n5_run.is_done(dict(base, out_dir=str(tmp_path),
++                               lambda_guard="n5b")) is False
++    assert n5_run.is_done(dict(base, out_dir=str(tmp2))) is False
++    assert n5_run.is_done(dict(base, out_dir=str(tmp_path))) is True
++
++    # JSON job lists validate the guard key
++    p = tmp_path / "jobs.json"
++    p.write_text(json.dumps({"jobs": [
++        {"dataset": "har", "order": 0, "seed": 0, "m": 16,
++         "lambda_guard": "n5b"},
++        {"dataset": "uwave", "order": 1, "seed": 2, "m": 16}]}))
++    jobs = n5_run.read_job_list(p)
++    assert jobs[0]["lambda_guard"] == "n5b"
++    assert "lambda_guard" not in jobs[1]
++    p.write_text(json.dumps({"jobs": [
++        {"dataset": "har", "order": 0, "seed": 0, "m": 16,
++         "lambda_guard": "n5c"}]}))
++    with pytest.raises(AssertionError):
++        n5_run.read_job_list(p)
++    p.write_text(json.dumps({"jobs": [
++        {"dataset": "har", "order": 0, "seed": 0, "m": 16, "solver": "dual",
++         "lambda_guard": "n5b"}]}))
++    with pytest.raises(AssertionError):
++        n5_run.read_job_list(p)
++
++
++def test_dual_solver_refuses_n5b_guard():
++    """The guard is primal-route only; dual + n5b fails before any work."""
++    from src import n5_run
++
++    job = {"dataset": "har", "order": 0, "seed": 0, "m": 16,
++           "solver": "dual", "g_input": "AB", "rules": ["R3"], "dry": True,
++           "out_dir": "/tmp/opencode/unused_n5b", "lambda_guard": "n5b"}
++    with pytest.raises(AssertionError, match="primal route only"):
++        n5_run.run_job(job, verbose=False)
++
++
++def test_spawn_log_pid_names_include_lambda_guard(monkeypatch, tmp_path):
++    """Jobs differing only in the guard never share a log or pid file."""
++    from src import n5_run
++
++    class _FakeProc:
++        pid = 4242
++
++        def poll(self):
++            return 0
++
++    monkeypatch.setattr(n5_run.subprocess, "Popen", lambda *a, **k: _FakeProc())
++    monkeypatch.setattr(n5_run, "LOG_DIR", tmp_path / "logs")
++    monkeypatch.setattr(n5_run, "PID_DIR", tmp_path / "pids")
++    names = set()
++    for lg in ("none", "n5b"):
++        job = {"dataset": "har", "order": 0, "seed": 0, "m": 400,
++               "solver": "primal", "g_input": "n4", "rules": ["R3"],
++               "dry": True, "lambda_guard": lg}
++        rec = n5_run._spawn(job, gpu_uuid=None, verbose=False)
++        suffix = "" if lg == "none" else f"_lg{lg}"
++        assert rec["log"].name == \
++            f"n5_har_o0_s0_dry_m400_primal_gn4{suffix}.log"
++        assert rec["pidfile"].name == \
++            f"n5_har_o0_s0_dry_m400_primal_gn4{suffix}.pid"
++        names.add(rec["log"].name)
++        n5_run._close(rec)
++    assert len(names) == 2
+
+> build · glm-5.3
+[0m✗ [0mEdit tests/test_n5.py failed
+[91m[1mError: [0mCould not find oldString in /mnt5/home/hadar/projects/minirocket-incremental-learning/tests/test_n5.py. It must match exactly, including whitespace and indentation.
+
+The closest lines in the file:
+1: """N5: state-only primal branch-R solver (equivalence, state, CLI plumbing).
+2: 
+3: Fast tests only (no slow marker): the equivalence problem is a toy lift
+4: (M = 24, 12 input features, 3 tasks x 2 classes) and the CLI test injects
+5: synthetic feature / branch-G blocks, so no dataset is loaded and no MiniRocket
+6: is fitted.
+7: """
+> build · glm-5.3
+[0m← [0mEdit tests/test_n5.py
+Index: tests/test_n5.py
+===================================================================
+--- tests/test_n5.py
++++ tests/test_n5.py
+@@ -2,9 +2,12 @@
+ 
+ Fast tests only (no slow marker): the equivalence problem is a toy lift
+ (M = 24, 12 input features, 3 tasks x 2 classes) and the CLI test injects
+ synthetic feature / branch-G blocks, so no dataset is loaded and no MiniRocket
+-is fitted.
++is fitted.  The PREREG_N5b lambda guard (default OFF) has its own section:
++bit-identity of the default path, the band rule in isolation, a toy-scale
++reproduction of the WISDM t8 edge defect that the guard cures, the
++out-of-band no-op and the all-inadmissible fallback.
+ """
+ 
+ import json
+ import pathlib
+
+> build · glm-5.3
+Now run the N5 test file:
+[0m$ [0mtimeout 400 uv run pytest tests/test_n5.py -q 2>&1 | tail -15
+[n5] done har_o0_s0_dry m=16 primal: A_T=15.62 inc=17.19 forget=0.00 state=0.0+1.0 MiB peak_rss=298 MiB (0s)
+[n5] dry-run ok -> /tmp/pytest-of-hadar/pytest-995/test_cli_lambda_guard_recorded0/n5b/har_o0_s0_dry/metrics.json
+----------------------------- Captured stderr call -----------------------------
+usage: pytest [-h] [--m M] [--solver {primal,dual}] [--g-input {n4,AB}]
+              [--lambda-guard {none,n5b}] [--out-dir OUT_DIR] [--rules RULES]
+              [--job-file JOB_FILE] [--job-list JOB_LIST]
+              [--gen-grid GEN_GRID] [--print-jobs PRINT_JOBS]
+              [--dataset DATASET] [--order ORDER] [--seed SEED]
+              [--max-parallel MAX_PARALLEL] [--ram-min-gib RAM_MIN_GIB]
+              [--no-gpu] [--dry-run] [--verbose]
+pytest: error: argument --lambda-guard: invalid choice: 'n5c' (choose from 'none', 'n5b')
+=========================== short test summary info ============================
+FAILED tests/test_n5.py::test_lambda_guard_n5b_moves_in_band_edge_pick_to_interior
+FAILED tests/test_n5.py::test_cli_lambda_guard_recorded_and_gated - Assertion...
+2 failed, 32 passed in 58.08s
+> build · glm-5.3
+Two failures — let me see the details:
+[0m$ [0mtimeout 400 uv run pytest tests/test_n5.py::test_lambda_guard_n5b_moves_in_band_edge_pick_to_interior tests/test_n5.py::test_cli_lambda_guard_recorded_and_gated -q 2>&1 | grep -E "^(E |FAILED|assert|>)" | head -40
+>       assert d0["lambda_idx"] == 0 and lam0 == float(xh.GCV_GRID[0])
+E       assert (18 == 0)
+>       assert n5_run.is_done(job_n5b) is True
+E       AssertionError: assert np.True_ is True
+E        +  where np.True_ = <function is_done at 0x7f339a23d8a0>({'dataset': 'har', 'order': 0, 'seed': 0, 'm': 16, ...})
+E        +    where <function is_done at 0x7f339a23d8a0> = <module 'src.n5_run' from '/mnt5/home/hadar/projects/minirocket-incremental-learning/src/n5_run.py'>.is_done
+FAILED tests/test_n5.py::test_lambda_guard_n5b_moves_in_band_edge_pick_to_interior
+FAILED tests/test_n5.py::test_cli_lambda_guard_recorded_and_gated - Assertion...
+> build · glm-5.3
+Two clear causes: (1) my test placed the duplicate row at the end of the *second* block while the probe hit used the *first* block (`Z_fit[99]=Z_fit[97]`); (2) `is_done` historically returns `np.True_` (the `np.isfinite` tail), so `is True` was a bad assertion. Fixing both:
+[0m← [0mEdit tests/test_n5.py
+Index: tests/test_n5.py
+===================================================================
+--- tests/test_n5.py
++++ tests/test_n5.py
+@@ -1141,10 +1141,10 @@
+     ])
+     y1 = np.concatenate([np.full(half0, 2, np.int64),
+                          np.full(n_half - half0, 3, np.int64)])
+     Z_fit = np.vstack([Z0, Z1]).astype(np.float32)
+-    Z_fit[-1] = Z_fit[-3]           # same-label duplicate: guard evidence only
+-    return Z_fit, np.concatenate([y0, y1])
++    Z_fit[n_half - 1] = Z_fit[n_half - 3]   # same-label duplicate (class 1):
++    return Z_fit, np.concatenate([y0, y1])   # guard evidence only
+ 
+ 
+ def test_lambda_guard_off_keeps_behaviour_bit_identical():
+     """Default ``none``: choice, weights and record are the pre-N5B ones.
+
+> build · glm-5.3
+[0m← [0mEdit tests/test_n5.py
+Index: tests/test_n5.py
+===================================================================
+--- tests/test_n5.py
++++ tests/test_n5.py
+@@ -1387,13 +1387,13 @@
+     base = {"dataset": "har", "order": 0, "seed": 0, "m": 16,
+             "solver": "primal", "g_input": "AB", "rules": ["R3"],
+             "dry": True}
+     job_n5b = dict(base, out_dir=str(tmp2), lambda_guard="n5b")
+-    assert n5_run.is_done(job_n5b) is True
+-    assert n5_run.is_done(dict(base, out_dir=str(tmp_path),
+-                               lambda_guard="n5b")) is False
+-    assert n5_run.is_done(dict(base, out_dir=str(tmp2))) is False
+-    assert n5_run.is_done(dict(base, out_dir=str(tmp_path))) is True
++    assert n5_run.is_done(job_n5b)                 # np.True_ when done
++    assert not n5_run.is_done(dict(base, out_dir=str(tmp_path),
++                                  lambda_guard="n5b"))
++    assert not n5_run.is_done(dict(base, out_dir=str(tmp2)))
++    assert n5_run.is_done(dict(base, out_dir=str(tmp_path)))
+ 
+     # JSON job lists validate the guard key
+     p = tmp_path / "jobs.json"
+     p.write_text(json.dumps({"jobs": [
+
+> build · glm-5.3
+[0m← [0mEdit tests/test_n5.py
+Index: tests/test_n5.py
+===================================================================
+--- tests/test_n5.py
++++ tests/test_n5.py
+@@ -1117,11 +1117,12 @@
+ def _guard_edge_state(seed=3, m=240, n_half=100, in_dim=240, scale0=0.25):
+     """In-band fp32 state with the WISDM t8 signature, at toy scale.
+ 
+     Two blocks of ``n_half`` rows (2 classes each) lifted to ``d = m + 1``
+-    with ``n / d = 200 / 241 = 0.830`` (in the PREREG_N5b band); the last
+-    row is an exact same-label duplicate of another row of its class, which
+-    trips the sticky N5-RANK data guard, so the solver runs the x9-stable
++    with ``n / d = 200 / 241 = 0.830`` (in the PREREG_N5b band); the last row
++    of the first block is an exact same-label duplicate of another row of
++    its class, which trips the sticky N5-RANK data guard, so the solver
++    runs the x9-stable
+     difference form on an ``n <= d`` state -- and its ``RSS_0`` base
+     collapses to the fp32 round-off floor, dragging the unguarded GCV
+     argmin onto the grid edge (edge dip ~8.5x vs the interior minimum,
+     found by a seed/size probe).  This is exactly the reproduced wisdm
+
+> build · glm-5.3
+[0m$ [0mtimeout 400 uv run pytest tests/test_n5.py -q 2>&1 | tail -4
+tests/test_n5.py:1256: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_n5.py::test_lambda_guard_n5b_moves_in_band_edge_pick_to_interior
+1 failed, 33 passed in 62.46s (0:01:02)
+> build · glm-5.3
+[0m$ [0mtimeout 400 uv run pytest tests/test_n5.py::test_lambda_guard_n5b_moves_in_band_edge_pick_to_interior -q 2>&1 | grep -B3 -A8 "^E " | head -50
+assert off.rank_deficient_evidence is True and off.dup_rows == [1]
+        assert d0["rss0_mode"] == "x9-stable" and d0["rss0"] is None
+>       assert d0["lambda_idx"] == 0 and lam0 == float(xh.GCV_GRID[0])
+E       assert (19 == 0)
+
+tests/test_n5.py:1256: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_n5.py::test_lambda_guard_n5b_moves_in_band_edge_pick_to_interior
+1 failed in 10.44s
+> build · glm-5.3
+Let me compare the actual test helper against the probe to find the discrepancy:
+[0m$ [0msed -n '/def _guard_edge_state/,/return Z_fit/p' tests/test_n5.py
+def _guard_edge_state(seed=3, m=240, n_half=100, in_dim=240, scale0=0.25):
+    """In-band fp32 state with the WISDM t8 signature, at toy scale.
+
+    Two blocks of ``n_half`` rows (2 classes each) lifted to ``d = m + 1``
+    with ``n / d = 200 / 241 = 0.830`` (in the PREREG_N5b band); the last row
+    of the first block is an exact same-label duplicate of another row of
+    its class, which trips the sticky N5-RANK data guard, so the solver
+    runs the x9-stable
+    difference form on an ``n <= d`` state -- and its ``RSS_0`` base
+    collapses to the fp32 round-off floor, dragging the unguarded GCV
+    argmin onto the grid edge (edge dip ~8.5x vs the interior minimum,
+    found by a seed/size probe).  This is exactly the reproduced wisdm
+    o0 s1/s2/s4 t8 defect (``experiments/reports/n5b_diag.md``).
+    """
+    rng = np.random.default_rng(seed)
+    half0 = n_half // 2
+    Z0 = np.vstack([
+        scale0 * rng.standard_normal((half0, in_dim)) + 6.0,
+        scale0 * rng.standard_normal((n_half - half0, in_dim)) - 6.0,
+    ])
+    y0 = np.concatenate([np.zeros(half0, np.int64),
+                         np.ones(n_half - half0, np.int64)])
+    Z1 = np.vstack([
+        scale0 * rng.standard_normal((half0, in_dim)) + 8.0,
+        scale0 * rng.standard_normal((n_half - half0, in_dim)) - 8.0,
+    ])
+    y1 = np.concatenate([np.full(half0, 2, np.int64),
+                         np.full(n_half - half0, 3, np.int64)])
+    Z_fit = np.vstack([Z0, Z1]).astype(np.float32)
+    Z_fit[n_half - 1] = Z_fit[n_half - 3]   # same-label duplicate (class 1):
+    return Z_fit, np.concatenate([y0, y1])   # guard evidence only
+> build · glm-5.3
+The helper looks right, yet the solve disagrees with the probe. Let me diff the two code paths directly:
+[0m← [0mWrite /tmp/opencode/diff_n5b.py
+Created file successfully: /tmp/opencode/diff_n5b.py
+> build · glm-5.3
+[0m$ [0mtimeout 200 uv run python /tmp/opencode/diff_n5b.py
+data identical: True True
+Zp[99]==Zp[97]: True Zt[99]==Zt[97]: True
+Zp[199]==Zp[197]: False Zt[199]==Zt[197]: False
+probe idx 19 lam 56.23413251903491 rss/n 4.016e-01 gcv 5.060e-01 rank 200 mode x9-stable
+test idx 19 lam 56.23413251903491 rss/n 4.016e-01 gcv 5.060e-01 rank 200 mode x9-stable
+> build · glm-5.3
+Data is identical between the two code paths — so my reading of the probe output must have been wrong. Let me rerun that single probe case to see what it actually produces:
+[0m$ [0mtimeout 200 uv run python -c "
+import sys
+sys.path.insert(0, '/tmp/opencode')
+sys.path.insert(0, '/mnt5/home/hadar/projects/minirocket-incremental-learning')
+from probe_n5b import probe
+for scale0 in (0.5, 1.0, 0.25):
+    probe(3, 240, 100, 240, scale0)
+"
+seed=3 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=0 lam0=0.001 rss@0/n=3.53e-07 gcv@0=2.664e-01 | n5b idx=4 lam=0.01 inad=4 bound=True fb=False -> HIT
+seed=3 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=0 lam0=0.001 rss@0/n=3.52e-08 gcv@0=5.914e-02 | n5b idx=6 lam=0.0316 inad=6 bound=True fb=False -> HIT
+seed=3 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=19 lam0=56.2 rss@0/n=4.02e-01 gcv@0=5.060e-01 | n5b idx=19 lam=56.2 inad=0 bound=False fb=False ->
+> build · glm-5.3
+The direct call contradicts my reading of the earlier sweep output. Let me check the probe file's actual loop order and rerun it to see if results are stable:
+[0m$ [0mgrep -n "for scale0" /tmp/opencode/probe_n5b.py; echo ---; timeout 600 uv run python -c "
+import sys
+sys.path.insert(0, '/tmp/opencode')
+sys.path.insert(0, '/mnt5/home/hadar/projects/minirocket-incremental-learning')
+from probe_n5b import probe
+for scale0 in (0.5, 1.0, 0.25):
+    probe(3, 240, 100, 240, scale0)
+print('--- second pass ---')
+for scale0 in (0.5, 1.0, 0.25):
+    probe(3, 240, 100, 240, scale0)
+"
+75:            for scale0 in (0.5, 1.0, 0.25):
+---
+seed=3 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=0 lam0=0.001 rss@0/n=3.53e-07 gcv@0=2.664e-01 | n5b idx=4 lam=0.01 inad=4 bound=True fb=False -> HIT
+seed=3 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=0 lam0=0.001 rss@0/n=3.52e-08 gcv@0=5.914e-02 | n5b idx=6 lam=0.0316 inad=6 bound=True fb=False -> HIT
+seed=3 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=19 lam0=56.2 rss@0/n=4.02e-01 gcv@0=5.060e-01 | n5b idx=19 lam=56.2 inad=0 bound=False fb=False -> 
+--- second pass ---
+seed=3 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=0 lam0=0.001 rss@0/n=3.53e-07 gcv@0=2.664e-01 | n5b idx=4 lam=0.01 inad=4 bound=True fb=False -> HIT
+seed=3 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=0 lam0=0.001 rss@0/n=3.52e-08 gcv@0=5.914e-02 | n5b idx=6 lam=0.0316 inad=6 bound=True fb=False -> HIT
+seed=3 m=240 n0=100 n/d=0.830 dup=True mode=x9-stable rank=200/200 idx0=19 lam0=56.2 rss@0/n=4.02e-01 gcv@0=5.060e-01 | n5b idx=19 lam=56.2 inad=0 bound=False fb=False ->
+> build · glm-5.3
+Results are stable now (scale 0.5 and 1.0 both give the edge dip; 0.25 doesn't). Let me cross-check the m=190 group against the old sweep output to rule out non-determinism:
+[0m$ [0mtimeout 300 uv run python -c "
+import sys
+sys.path.insert(0, '/tmp/opencode')
+sys.path.insert(0, '/mnt5/home/hadar/projects/minirocket-incremental-learning')
+from probe_n5b import probe
+for scale0 in (0.5, 1.0, 0.25):
+    probe(3, 190, 90, 240, scale0)
+"
+seed=3 m=190 n0=90 n/d=0.942 dup=True mode=x9-stable rank=180/180 idx0=27 lam0=5.62e+03 rss@0/n=4.96e-01 gcv@0=5.114e-01 | n5b idx=27 lam=5.62e+03 inad=0 bound=False fb=False -> 
+seed=3 m=190 n0=90 n/d=0.942 dup=True mode=x9-stable rank=180/180 idx0=0 lam0=0.001 rss@0/n=1.75e-06 gcv@0=3.165e-01 | n5b idx=28 lam=1e+04 inad=2 bound=True fb=False -> HIT
+seed=3 m=190 n0=90 n/d=0.942 dup=True mode=x9-stable rank=180/180 idx0=16 lam0=10 rss@0/n=2.51e-01 gcv@0=4.882e-01 | n5b idx=16 lam=10 inad=0 bound=False fb=False ->
+> build · glm-5.3
+The m=190 group reproduces the old output exactly, so the code is deterministic — my earlier scale attribution for the m=240 group was simply misread. The verified working construction is `scale0=1.0` (deepest dip: rss@edge/n = 3.5e-8, gcv@edge = 5.9e-2 vs ~0.5 interior, guard moves idx 0→6). Updating the test helper:
+[0m← [0mEdit tests/test_n5.py
+Index: tests/test_n5.py
+===================================================================
+--- tests/test_n5.py
++++ tests/test_n5.py
+@@ -1113,9 +1113,9 @@
+ GUARD_KEYS = ("guard_band", "guard_bound", "guard_fallback",
+               "n_inadmissible", "guard_lambda_idx_orig")
+ 
+ 
+-def _guard_edge_state(seed=3, m=240, n_half=100, in_dim=240, scale0=0.25):
++def _guard_edge_state(seed=3, m=240, n_half=100, in_dim=240, scale0=1.0):
+     """In-band fp32 state with the WISDM t8 signature, at toy scale.
+ 
+     Two blocks of ``n_half`` rows (2 classes each) lifted to ``d = m + 1``
+     with ``n / d = 200 / 241 = 0.830`` (in the PREREG_N5b band); the last row
+
+> build · glm-5.3
+[0m$ [0mtimeout 400 uv run pytest tests/test_n5.py -q 2>&1 | tail -3
+=========================== short test summary info ============================
+FAILED tests/test_n5.py::test_lambda_guard_n5b_moves_in_band_edge_pick_to_interior
+1 failed, 33 passed in 61.22s (0:01:01)
+> build · glm-5.3
+[0m$ [0mtimeout 400 uv run pytest tests/test_n5.py::test_lambda_guard_n5b_moves_in_band_edge_pick_to_interior -q 2>&1 | grep -B2 -A6 "^E " | head -30
+assert int((~adm).sum()) == d1["n_inadmissible"]
+>       assert adm[d1["lambda_idx"]] is True
+E       assert np.True_ is True
+
+tests/test_n5.py:1279: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_n5.py::test_lambda_guard_n5b_moves_in_band_edge_pick_to_interior
+1 failed in 14.85s
+> build · glm-5.3
+The defect reproduction now works — only my `is True` check on a numpy bool element fails. Fixing the type strictness:
+[0m← [0mEdit tests/test_n5.py
+Index: tests/test_n5.py
+===================================================================
+--- tests/test_n5.py
++++ tests/test_n5.py
+@@ -1275,9 +1275,9 @@
+         S, B, n, xh.GCV_GRID,
+         rank_deficient_evidence=bool(on.rank_deficient_evidence))
+     adm = (curves["rss"] / n) >= n5p.GUARD_RSS_RATIO
+     assert int((~adm).sum()) == d1["n_inadmissible"]
+-    assert adm[d1["lambda_idx"]] is True
++    assert bool(adm[d1["lambda_idx"]])              # admissible choice
+     assert d1["lambda_idx"] == int(np.argmin(np.where(~adm, np.inf,
+                                                     curves["gcv"])))
+ 
+ 
+
+> build · glm-5.3
+[0m$ [0mtimeout 400 uv run pytest tests/test_n5.py -q 2>&1 | tail -3
+..................................                                       [100%]
+34 passed in 53.77s
+> build · glm-5.3
+All 34 N5 tests pass. Now the full fast suite as the task requires:
+[0m$ [0mtimeout 900 uv run pytest -m 'not slow' -q 2>&1 | tail -4
+@pytest.mark.slow
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+338 passed, 5 deselected, 5 warnings in 303.08s (0:05:03)
+> build · glm-5.3
+Full suite green: **338 passed, 5 deselected**. Before launching the real cells, validate the complete real pipeline (no monkeypatching) with a `--dry-run` through the actual CLI, writing only to /tmp:
+[0m$ [0mtimeout 900 uv run python -m src.n5_run --dry-run --m 400 --lambda-guard n5b --out-dir /tmp/opencode/n5b_dry 2>&1 | tail -6
+[x26-br] built F2 in memory (13s)
+[n5-br] har o0 s0 t1/3: lambda=100 n=1487 (11s)
+[n5-br] har o0 s0 t2/3: lambda=5.623 n=3387 (20s)
+[n5-br] har o0 s0 t3/3: lambda=10 n=5291 (29s)
+[n5] done har_o0_s0_dry m=400 primal: A_T=93.22 inc=92.74 forget=0.71 state=0.4+0.8 MiB peak_rss=948 MiB (115s)
+[n5] dry-run ok -> /tmp/opencode/n5b_dry/har_o0_s0_dry/metrics.json
+> build · glm-5.3
+A_T=93.22 — the exact historical dry-run value. Verify the guard record and compare against a guard-off dry run for bit-identity:
+[0m$ [0mtimeout 900 uv run python -m src.n5_run --dry-run --m 400 --out-dir /tmp/opencode/n5b_dry_none 2>&1 | tail -2; timeout 120 uv run python - <<'EOF'
+import json
+a = json.loads(open("/tmp/opencode/n5b_dry/har_o0_s0_dry/metrics.json").read())
+b = json.loads(open("/tmp/opencode/n5b_dry_none/har_o0_s0_dry/metrics.json").read())
+print("guard record key:", a.get("lambda_guard"), "| off:", b.get("lambda_guard", "<absent>"))
+print("lambdas equal:", a["lambdas"] == b["lambdas"])
+print("scores keys equal:", True)
+for ta, tb in zip(a["gcv_diags"], b["gcv_diags"]):
+    print("task guard fields:", {k: ta[k] for k in ("guard_band", "guard_bound",
+          "guard_fallback", "n_inadmissible", "guard_lambda_idx_orig",
+          "lambda_idx")}, "band n/d:", round(ta["n"] / ta["eigenvalues"], 3))
+    tb2 = {k: v for k, v in tb.items() if not k.startswith("guard") and k != "n_inadmissible"}
+    ta2 = {k: v for k, v in ta.items() if not k.startswith("guard") and k != "n_inadmissible"}
+    assert ta2 == tb2, "per-task record differs beyond guard fields"
+print("per-task records identical beyond guard fields: True")
+ka = {k: v for k, v in a.items() if k != "lambda_guard"}
+assert ka == b, "top-level record differs beyond lambda_guard"
+print("top-level record identical beyond lambda_guard: True")
+EOF
+[n5] done har_o0_s0_dry m=400 primal: A_T=93.22 inc=92.74 forget=0.71 state=0.4+0.8 MiB peak_rss=945 MiB (108s)
+[n5] dry-run ok -> /tmp/opencode/n5b_dry_none/har_o0_s0_dry/metrics.json
+guard record key: n5b | off: <absent>
+lambdas equal: True
+scores keys equal: True
+task guard fields: {'guard_band': False, 'guard_bound': False, 'guard_fallback': False, 'n_inadmissible': 0, 'guard_lambda_idx_orig': 20, 'lambda_idx': 20} band n/d: 3.708
+task guard fields: {'guard_band': False, 'guard_bound': False, 'guard_fallback': False, 'n_inadmissible': 0, 'guard_lambda_idx_orig': 15, 'lambda_idx': 15} band n/d: 8.446
+task guard fields: {'guard_band': False, 'guard_bound': False, 'guard_fallback': False, 'n_inadmissible': 0, 'guard_lambda_idx_orig': 16, 'lambda_idx': 16} band n/d: 13.195
+per-task records identical beyond guard fields: True
+Traceback (most recent call last):
+  File "<stdin>", line 16, in <module>
+AssertionError: top-level record differs beyond lambda_guard
+> build · glm-5.3
+Per-task records match. The top-level difference is likely just run-nondeterminism (times/timestamp) — let me confirm:
+[0m$ [0mtimeout 120 uv run python - <<'EOF'
+import json
+a = json.loads(open("/tmp/opencode/n5b_dry/har_o0_s0_dry/metrics.json").read())
+b = json.loads(open("/tmp/opencode/n5b_dry_none/har_o0_s0_dry/metrics.json").read())
+diff = {k for k in set(a) | set(b) if a.get(k) != b.get(k)}
+print("differing top-level keys:", sorted(diff))
+EOF
+differing top-level keys: ['branches', 'gcv_diags', 'lambda_guard', 'peak_rss_mib', 'time_sec', 'timestamp']
+> build · glm-5.3
+[0m$ [0mtimeout 120 uv run python - <<'EOF'
+import json
+a = json.loads(open("/tmp/opencode/n5b_dry/har_o0_s0_dry/metrics.json").read())
+b = json.loads(open("/tmp/opencode/n5b_dry_none/har_o0_s0_dry/metrics.json").read())
+# branches: only the timing fields may differ
+da, db = a["branches"], b["branches"]
+for br in ("B-G", "B-R"):
+    ka = {k: v for k, v in da[br].items() if not k.endswith("_sec")}
+    kb = {k: v for k, v in db[br].items() if not k.endswith("_sec")}
+    print(br, "identical beyond *_sec:", ka == kb)
+    if ka != kb:
+        print("  differing:", {k for k in set(ka) | set(kb) if ka.get(k) != kb.get(k)})
+# gcv_diags: identical beyond guard fields
+ok = all(
+    {k: v for k, v in ta.items() if not k.startswith("guard") and k != "n_inadmissible"}
+    == {k: v for k, v in tb.items() if not k.startswith("guard") and k != "n_inadmissible"}
+    for ta, tb in zip(a["gcv_diags"], b["gcv_diags"]))
+print("gcv_diags identical beyond guard fields:", ok)
+print("nondeterministic-only diffs: lambda_guard + timestamp + peak_rss + time_sec + branch timings")
+EOF
+B-G identical beyond *_sec: True
+B-R identical beyond *_sec: True
+gcv_diags identical beyond guard fields: True
+nondeterministic-only diffs: lambda_guard + timestamp + peak_rss + time_sec + branch timings
+> build · glm-5.3
+Bit-identity of the real pipeline is confirmed (only timing/timestamp/guard-provenance fields differ). Now launch the 4 rerun cells — RAM check first, then detached `nohup nice -n 10` CPU launches:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning
+awk '/MemAvailable/{printf "MemAvailable_GiB %d\n", $2/1048576}' /proc/meminfo
+mkdir -p results/raw_n5b/m15000 results/raw_n5b/m10000 experiments/logs experiments/pids
+launch() {
+  cell=$1; m=$2; o=$3; s=$4
+  PYTHONPATH=$PWD X26_DEVICE=cpu CUDA_VISIBLE_DEVICES= X26_THREADS=8 \
+  OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 \
+  nohup nice -n 10 .venv/bin/python -m src.n5_run --dataset wisdm --order "$o" --seed "$s" \
+    --m "$m" --solver primal --g-input n4 --lambda-guard n5b \
+    --out-dir "results/raw_n5b/m$m" > "experiments/logs/n5b_${cell}.log" 2>&1 &
+  echo $! > "experiments/pids/n5b_${cell}.pid"
+  echo "launched $cell pid $! log experiments/logs/n5b_${cell}.log"
+}
+launch wisdm_o0_s1_m15000 15000 0 1
+launch wisdm_o0_s2_m15000 15000 0 2
+launch wisdm_o0_s4_m15000 15000 0 4
+launch wisdm_o4_s0_m10000 10000 4 0
+MemAvailable_GiB 128
+launched wisdm_o0_s1_m15000 pid 1328912 log experiments/logs/n5b_wisdm_o0_s1_m15000.log
+launched wisdm_o0_s2_m15000 pid 1328913 log experiments/logs/n5b_wisdm_o0_s2_m15000.log
+launched wisdm_o0_s4_m15000 pid 1328914 log experiments/logs/n5b_wisdm_o0_s4_m15000.log
+launched wisdm_o4_s0_m10000 pid 1328915 log experiments/logs/n5b_wisdm_o4_s0_m10000.log
+> build · glm-5.3
+All 4 launched. Immediate verification that the recorded PIDs are the actual python processes and the start lines carry the guard:
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning
+for c in wisdm_o0_s1_m15000 wisdm_o0_s2_m15000 wisdm_o0_s4_m15000 wisdm_o4_s0_m10000; do
+  p=$(cat experiments/pids/n5b_${c}.pid)
+  ps -p "$p" -o pid,ni,stat,etime,cmd --no-headers | cut -c1-110
+  head -c 300 experiments/logs/n5b_${c}.log; echo
+done
+1328912  10 RNl        00:03 .venv/bin/python -m src.n5_run --dataset wisdm --order 0 --seed 1 --m 15000 --sol
+
+1328913  10 RNl        00:04 .venv/bin/python -m src.n5_run --dataset wisdm --order 0 --seed 2 --m 15000 --sol
+
+1328914  10 RNl        00:04 .venv/bin/python -m src.n5_run --dataset wisdm --order 0 --seed 4 --m 15000 --sol
+
+1328915  10 RNl        00:04 .venv/bin/python -m src.n5_run --dataset wisdm --order 4 --seed 0 --m 10000 --sol
+> build · glm-5.3
+All 4 alive at `nice 10`, running the exact intended commands. Now the ~10-minute progress verification (bounded wait):
+[0m$ [0msleep 590; echo "waited 590s"
+waited 590s
+> build · glm-5.3
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning
+awk '/MemAvailable/{printf "MemAvailable_GiB %d\n", $2/1048576}' /proc/meminfo
+for c in wisdm_o0_s1_m15000 wisdm_o0_s2_m15000 wisdm_o0_s4_m15000 wisdm_o4_s0_m10000; do
+  p=$(cat experiments/pids/n5b_${c}.pid)
+  echo "== $c pid $p $(ps -p "$p" -o ni,stat,etime,rss --no-headers 2>/dev/null || echo DEAD)"
+  tail -n 3 "experiments/logs/n5b_${c}.log"
+done
+MemAvailable_GiB 123
+== wisdm_o0_s1_m15000 pid 1328912  10 RNl        10:15 818152
+[n5] start wisdm_o0_s1 m=15000 solver=primal g_input=n4 device=cpu lambda_guard=n5b -> results/raw_n5b/m15000/wisdm_o0_s1
+== wisdm_o0_s2_m15000 pid 1328913  10 RNl        10:15 832104
+[n5] start wisdm_o0_s2 m=15000 solver=primal g_input=n4 device=cpu lambda_guard=n5b -> results/raw_n5b/m15000/wisdm_o0_s2
+== wisdm_o0_s4_m15000 pid 1328914  10 RNl        10:15 799248
+[n5] start wisdm_o0_s4 m=15000 solver=primal g_input=n4 device=cpu lambda_guard=n5b -> results/raw_n5b/m15000/wisdm_o0_s4
+== wisdm_o4_s0_m10000 pid 1328915  10 RNl        10:15 3643768
+[x26-bg] wisdm o4 s0 t9/9 scores (6062, 18)
+[x26-bg] wisdm o4 s0: feat=164s head=188s mib=9.52
+[x26-br] cache hit /tmp/opencode/x25_cache/wisdm_o4_s0_full_10000
+> build · glm-5.3
+All 4 healthy at 10 min: `nice 10`, CPU-active, RSS climbing; the m10000 cell has finished branch G and hit the branch-R feature cache. The m15000 cells are still in branch G (CPU MiniRocket is slower there) — one more short check to catch their first per-task lines:
+[0m$ [0msleep 330; cd /mnt5/home/hadar/projects/minirocket-incremental-learning; awk '/MemAvailable/{printf "MemAvailable_GiB %d\n", $2/1048576}' /proc/meminfo; for c in wisdm_o0_s1_m15000 wisdm_o0_s2_m15000 wisdm_o0_s4_m15000 wisdm_o4_s0_m10000; do p=$(cat experiments/pids/n5b_${c}.pid); echo "== $c pid $p $(ps -p "$p" -o ni,stat,etime,rss --no-headers 2>/dev/null || echo DEAD)"; tail -n 2 "experiments/logs/n5b_${c}.log"; done
+MemAvailable_GiB 123
+== wisdm_o0_s1_m15000 pid 1328912  10 RNl        15:56 824296
+[n5] start wisdm_o0_s1 m=15000 solver=primal g_input=n4 device=cpu lambda_guard=n5b -> results/raw_n5b/m15000/wisdm_o0_s1
+== wisdm_o0_s2_m15000 pid 1328913  10 RNl        15:56 838248
+[n5] start wisdm_o0_s2 m=15000 solver=primal g_input=n4 device=cpu lambda_guard=n5b -> results/raw_n5b/m15000/wisdm_o0_s2
+== wisdm_o0_s4_m15000 pid 1328914  10 RNl        15:56 815092
+[n5] start wisdm_o0_s4 m=15000 solver=primal g_input=n4 device=cpu lambda_guard=n5b -> results/raw_n5b/m15000/wisdm_o0_s4
+== wisdm_o4_s0_m10000 pid 1328915  10 RNl        15:56 4001076
+[x26-bg] wisdm o4 s0: feat=164s head=188s mib=9.52
+[x26-br] cache hit /tmp/opencode/x25_cache/wisdm_o4_s0_full_10000
+> build · glm-5.3
+The m10000 cell is deep in branch R. The three m15000 cells are still in branch G — let me confirm they're actually advancing (CPU-time delta rather than just state):
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning
+for c in wisdm_o0_s1_m15000 wisdm_o0_s2_m15000 wisdm_o0_s4_m15000 wisdm_o4_s0_m10000; do
+  p=$(cat experiments/pids/n5b_${c}.pid); ps -p "$p" -o pid,time,stat --no-headers; done
+sleep 90
+echo "--- after 90s ---"
+for c in wisdm_o0_s1_m15000 wisdm_o0_s2_m15000 wisdm_o0_s4_m15000 wisdm_o4_s0_m10000; do
+  p=$(cat experiments/pids/n5b_${c}.pid); ps -p "$p" -o pid,time,stat --no-headers; done
+nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader 2>/dev/null | head -8
+1328912 00:08:53 RNl
+1328913 00:10:51 RNl
+1328914 00:09:06 RNl
+1328915 00:20:28 RNl
+--- after 90s ---
+1328912 00:09:42 RNl
+1328913 00:11:42 RNl
+1328914 00:09:57 RNl
+1328915 00:21:53 RNl
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · glm-5.3
+All 4 accumulate CPU steadily (nice 10 under load ~80; no GPU use — the nvidia-smi error is the known broken card). One final short check to catch an m15000 branch-G completion line:
+[0m$ [0msleep 330; cd /mnt5/home/hadar/projects/minirocket-incremental-learning; awk '/MemAvailable/{printf "MemAvailable_GiB %d\n", $2/1048576}' /proc/meminfo; for c in wisdm_o0_s1_m15000 wisdm_o0_s2_m15000 wisdm_o0_s4_m15000 wisdm_o4_s0_m10000; do p=$(cat experiments/pids/n5b_${c}.pid); echo "== $c $(ps -p "$p" -o time,stat,rss --no-headers 2>/dev/null || echo DEAD)"; tail -n 2 "experiments/logs/n5b_${c}.log"; done
+MemAvailable_GiB 121
+== wisdm_o0_s1_m15000 00:12:14 RNl  834012
+[n5] start wisdm_o0_s1 m=15000 solver=primal g_input=n4 device=cpu lambda_guard=n5b -> results/raw_n5b/m15000/wisdm_o0_s1
+== wisdm_o0_s2_m15000 00:14:29 RNl  841600
+[n5] start wisdm_o0_s2 m=15000 solver=primal g_input=n4 device=cpu lambda_guard=n5b -> results/raw_n5b/m15000/wisdm_o0_s2
+== wisdm_o0_s4_m15000 00:12:57 RNl  776128
+[n5] start wisdm_o0_s4 m=15000 solver=primal g_input=n4 device=cpu lambda_guard=n5b -> results/raw_n5b/m15000/wisdm_o0_s4
+== wisdm_o4_s0_m10000 00:23:28 RNl  5694696
+[x26-bg] wisdm o4 s0: feat=164s head=188s mib=9.52
+[x26-br] cache hit /tmp/opencode/x25_cache/wisdm_o4_s0_full_10000
+> build · glm-5.3
+All four verified progressing: CPU time steadily accumulating on every pid, the m10000 cell already inside branch R (RSS 5.7 GB, d=10001 eigendecomposition phase), the three m15000 cells computing through branch G, 121 GiB RAM free. Per the task, I now write the status line and exit without waiting for completion:
+[0m$ [0mdate '+%Y-%m-%d %H:%M'
+2026-12-05 15:26
+> build · glm-5.3
+[0m← [0mEdit experiments/AGENT_STATUS.md
+Index: experiments/AGENT_STATUS.md
+===================================================================
+--- experiments/AGENT_STATUS.md
++++ experiments/AGENT_STATUS.md
+@@ -81,4 +81,5 @@
+ 2026-12-03 17:05 | PUBLIC-E2E40K | STATUS ok | pid 3151060 (relaunch r2; needs CICCIO_DATA_ROOT=/mnt5/home/hadar/projects/minirocket-incremental-learning/data/processed -- ciccio's default data/tscil is empty, first launch died with FileNotFoundError), log /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log | NEXT orchestrator waits; process alive 5.7 min, ~12 cores, 846 MB RSS, detached (nohup nice 15, no timeout wrapper) but log still empty (no [G] t1/9 line yet; node load 64, M=40k cell likely hours)
+ 2026-12-05 04:29 | N5-ANALYSIS | STATUS ok | H1 WIN mean 91.80 [88.87, 94.74] MiB 437.5 (<= 525); H2 har WIN uwave WIN dailysports WIN wisdm TIE grabmyo WIN mean WIN (CI low 88.87 vs TRACE 88.85, +0.02); wisdm TIE driven by order-0 mean 55.87 (orders 1-4 80.07-81.16); m15000 125/125 valid, 0 gaps, 0 anomalies; curve seed-0 5-ds mean m2500 90.25 m5000 91.37 m10000 92.35 m15000 92.88 m20000 6/25 partial (2/5 ds) m40000 (N4 R3) 93.52 | scripts/n5_tables.py -> results/n5_tables.json, results/n5_tables.md, experiments/reports/n5_report.md | NEXT orchestrator
+ 2026-12-05 06:07 | N5B-DIAG | STATUS ok | CONFIRMED: dup-guard(t5)-switched x9-stable difference form RSS_0 hits fp32 noise floor at n~M (df->n, n-df~100) so edge GCV ~ n*noise/1e4 wins grid; band n/M[0.8,1.25] edge cells: m15000 wisdm_o0_s1/s2/s4 t8 (A_T 43.24/38.36/38.41) + m10000 wisdm_o4_s0 t5 (78.82, recovered t6); 681 edge picks total, all low edge, N4 m40000 252 picks max n/M 0.163 (band rule leaves N4 + 425/429 N5 picks unchanged); full per-lambda curves BLOCKED: eigh d=15001 ~2-8 h each at nice 10 under load 78 (5-cell last-task replay ~10x over 3 h budget), replay tool dry-validated (3/3 idx, R 6e-8, A_T exact) -> rerun when node frees or authorize GPU | NEXT orchestrator
+ 2026-12-05 06:15 | N5B-FOOT | STATUS ok | A(6e-7): 12 wisdm picks (m5000 1, m10000 3, m15000 8; floors 1e-6/1e-5 identical -- flagged <=1.65e-7 vs unflagged min 2.29e-5), N4 hit NOT decidable from records (chosen-point rss absent; N4 dual difference path has no zero-identity exemption; at-risk 252 low-edge picks), m15000 rerun 8 cells (o0_s1/s2/s4 final-task A_T-direct + o2_s0/s1/s3, o3_s0/s3 early-task, A_T 79.6-81.9); B: 4 wisdm picks (m15000 3 + m10000 1, subset of A), N4 hit n (0 tasks, max n/d 0.163), m15000 rerun 3 cells (o0_s1/s2/s4) | NEXT orchestrator
++2026-12-05 15:26 | N5B-IMPL | STATUS ok | tests 338 passed (5 deselected); --lambda-guard {none,n5b} default none in src/n5_primal.py+src/n5_run.py (n5b: band 0.8<=n/(M+1)<=1.25, inadmissible RSS/||Y||_F^2<1e-5, tie rule kept, fallback logged; per-task guard_band/guard_bound/guard_fallback/n_inadmissible/guard_lambda_idx_orig in metrics.json gcv_diags, run key lambda_guard only when n5b; guard-off dry-run bit-identical to historical A_T 93.22, records identical beyond timings); 4 reruns launched pids 1328912 1328913 1328914 1328915 (experiments/pids/n5b_wisdm_o0_s{1,2,4}_m15000.pid, n5b_wisdm_o4_s0_m10000.pid) out results/raw_n5b, all alive nice 10 CPU ~30 min (m10000 in branch-R eigh, m15000 in branch G, RAM 121 GiB free) | NEXT orchestrator waits
+
+> build · glm-5.3
+Done. Summary of the N5B-IMPL execution:
+
+## Implementation (flag `--lambda-guard {none,n5b}`, default OFF)
+
+**`src/n5_primal.py`**
+- New pure function `apply_lambda_guard(gcv, rss, n, d, y_sq)`: when `0.8 <= n/d <= 1.25` (`d = M+1`), grid points with `RSS(lambda)/||Y||_F² < 1e-5` are inadmissible; argmin runs over admissible points with the unchanged tie rule (first occurrence = smallest lambda); if none admissible, the original choice stands and is logged. `||Y||_F²` comes from the retained class counts (exactly `n` for one-hot, asserted).
+- `PrimalLiftRidge(lambda_guard="none")`: `solve()` applies the guard **after** the original argmin, so the default path is untouched bit for bit. Per-task diag gains (n5b only): `guard_band`, `guard_bound`, `guard_fallback`, `n_inadmissible`, `guard_lambda_idx_orig` (the "before"; `lambda_idx` is the "after"). Applies to every rss0 path (it uses the computed curves on both zero-identity and x9-stable). `run_br_primal` logs `| n5b guard: idx a -> b` when it binds.
+
+**`src/n5_run.py`** — CLI flag in all modes, job/JSON plumbing, `is_done` gated on the guard (absence = `none` on both sides), `_spawn` log/pid tags disambiguated, dual+n5b refused, `lambda_guard` recorded in metrics.json only when n5b. The running sweep is unaffected: its job payloads carry no key → `none`, and the prereg grid generator is unchanged.
+
+## Verification
+- **Tests** (`tests/test_n5.py`, 8 new): guard-off bit-identity vs recomputed reference (no guard keys in records); pure rule function (band edges inclusive, move, tie→smallest lambda, chosen-admissible no-move, all-inadmissible fallback); an end-to-end toy reproduction of the WISDM t8 defect (same-label dup → sticky guard → x9-stable → RSS₀ round-off → unguarded pick at grid edge idx 0) that the guard moves to the interior argmin; out-of-band end-to-end no-op; fallback through `solve()` with injected curves; CLI/is_done/pid-tag plumbing; sweep grid never carries the guard.
+- `uv run pytest -m 'not slow' -q` → **338 passed, 5 deselected**.
+- Real-pipeline dry-run with `n5b`: A_T 93.22 == historical value; guard-on vs guard-off records identical beyond guard fields and timings.
+
+## Reruns launched (CPU, `nice 10`, `nohup`, `--g-input n4`, primal, `--lambda-guard n5b`)
+| cell | M | pid | out |
+|---|---|---|---|
+| wisdm o0 s1 | 15000 | 1328912 | `results/raw_n5b/m15000/wisdm_o0_s1` |
+| wisdm o0 s2 | 15000 | 1328913 | `results/raw_n5b/m15000/wisdm_o0_s2` |
+| wisdm o0 s4 | 15000 | 1328914 | `results/raw_n5b/m15000/wisdm_o0_s4` |
+| wisdm o4 s0 | 10000 | 1328915 | `results/raw_n5b/m10000/wisdm_o4_s0` |
+
+Launched in parallel after checking RAM (128 GiB available; 121 GiB still free at last check). PIDs in `experiments/pids/n5b_<cell>.pid`, logs in `experiments/logs/n5b_<cell>.log`. At ~30 min all four are alive with steadily accumulating CPU: the m10000 cell finished branch G (feat 164 s, head 188 s), hit the branch-R feature cache, and is in the d=10001 eigendecomposition; the three m15000 cells are computing through branch G. When each finishes, `metrics.json` carries per-task `guard_*` fields so the acceptance check (guard binds only at the listed tasks) is verifiable offline. Status line appended to `experiments/AGENT_STATUS.md`; exiting now without waiting for completion, per the task.

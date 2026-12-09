@@ -85,5 +85,5 @@ paper-writing), `PROMPTS/`, `PAPER_EVIDENCE.md`.
 
 ## Project snapshot
 Goal: show that training-free, exemplar-free random-kernel (ROCKET-family) features with closed-form heads are
-competitive with TRACE on TSCIL. Phase: N4 confirmatory sweep (one fused method for all 5 datasets) running.
+competitive with TRACE on TSCIL. Phase: main result done (N10, M=18500, WIN 5/5, mean 93.00; D41); paper drafted, public repo released. See `HANDOFF.md`.
 Decision authority: the user. Progress lives in `RESEARCH_STATE.md`.

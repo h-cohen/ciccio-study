@@ -1,0 +1,878 @@
+{
+  "generated_by": "scripts/n5_tables.py",
+  "generated_at": "2026-12-05T04:29:19",
+  "prereg": "PREREG_N5.md",
+  "metric": "rules.R3.final_acc (TSCIL A_T, official test split, w = 0.75 fixed, g_input n4, primal packed-Gram solver)",
+  "ci_rule": "95% CI = t(df=4) over the 5 order-level means; 5-dataset mean = per-order mean over datasets, CI over those 5 values",
+  "h1_rule": "WIN if CI low > TS-ACL 84.61 and mean retained state <= 525 MiB; TIE if the CI contains 84.61; LOSS otherwise",
+  "h2_rule": "WIN if CI low > TRACE, TIE if the CI contains TRACE, LOSS otherwise",
+  "retained_state_rule": "branch R (packed upper-triangle fp32 Gram + C + counts + standardizer + MiniRocket params) + branch G; data-free lift weights excluded and listed separately",
+  "unexpected_m_dirs": [],
+  "references": {
+    "trace_final": {
+      "har": 90.06,
+      "uwave": 93.22,
+      "dailysports": 98.52,
+      "wisdm": 80.02,
+      "grabmyo": 82.46
+    },
+    "trace_final_sd": {
+      "har": 1.1,
+      "uwave": 0.58,
+      "dailysports": 0.26,
+      "wisdm": 2.34,
+      "grabmyo": 0.9
+    },
+    "trace_mean": 88.85,
+    "trace_n0_final": {
+      "har": 89.55,
+      "uwave": 92.79,
+      "dailysports": 98.69,
+      "grabmyo": 73.82
+    },
+    "trace_n0_mean": 88.71,
+    "trace_memory_mib": {
+      "har": 4.94,
+      "uwave": 6.1,
+      "dailysports": 12.01,
+      "wisdm": 11.96,
+      "grabmyo": 10.82
+    },
+    "trace_memory_mean": 9.17,
+    "ts_acl_final": {
+      "har": 89.81,
+      "uwave": 93.83,
+      "dailysports": 97.41,
+      "wisdm": 80.22,
+      "grabmyo": 61.8
+    },
+    "ts_acl_mean": 84.61,
+    "offline_final": {
+      "har": 92.06,
+      "uwave": 95.02,
+      "dailysports": 98.5,
+      "wisdm": 85.83,
+      "grabmyo": 87.73
+    },
+    "offline_mean": 91.83,
+    "strong_go_mean": 88.85,
+    "go_mean": 84.61
+  },
+  "confirmatory_m15000": {
+    "m": 15000,
+    "expected_runs": 125,
+    "valid_runs": 125,
+    "gaps": [],
+    "anomalies": [],
+    "unexpected_cells": [],
+    "per_dataset": {
+      "har": {
+        "n_runs": 25,
+        "n_orders": 5,
+        "mean": 95.77480385342855,
+        "sd": 0.5761278533033956,
+        "order_means": {
+          "0": 95.67334360396292,
+          "1": 95.4308603754702,
+          "2": 95.37544897767091,
+          "3": 96.70020930601974,
+          "4": 95.69415700401898
+        },
+        "ci_lo": 95.10875938772186,
+        "ci_hi": 96.44084831913524,
+        "avg_inc_acc_mean": 95.50334823527048,
+        "forgetting_mean": 1.2539411359078696,
+        "wall_sec_mean": 3329.114700494558,
+        "mib_total_mean": 433.8165252685547,
+        "mib_state_R_mean": 430.4516876220703,
+        "mib_branch_G_mean": 3.364837646484375,
+        "mib_lift_weights_mean": 1150.6462097167969
+      },
+      "uwave": {
+        "n_runs": 25,
+        "n_orders": 5,
+        "mean": 97.86046823216194,
+        "sd": 0.18194641490341032,
+        "order_means": {
+          "0": 97.87631128185694,
+          "1": 97.71104479729647,
+          "2": 97.95151129229123,
+          "3": 97.88111275023324,
+          "4": 97.88236103913178
+        },
+        "ci_lo": 97.74980556825668,
+        "ci_hi": 97.9711308960672,
+        "avg_inc_acc_mean": 98.48680586535257,
+        "forgetting_mean": 0.6109588947927544,
+        "wall_sec_mean": 11181.941540226788,
+        "mib_total_mean": 432.13219451904297,
+        "mib_state_R_mean": 430.7356948852539,
+        "mib_branch_G_mean": 1.3964996337890625,
+        "mib_lift_weights_mean": 1145.6680297851562
+      },
+      "dailysports": {
+        "n_runs": 25,
+        "n_orders": 5,
+        "mean": 99.46666666666665,
+        "sd": 0.09831833602590286,
+        "order_means": {
+          "0": 99.46296296296296,
+          "1": 99.54629629629628,
+          "2": 99.46296296296296,
+          "3": 99.37037037037037,
+          "4": 99.49074074074073
+        },
+        "ci_lo": 99.38759681867167,
+        "ci_hi": 99.54573651466164,
+        "avg_inc_acc_mean": 99.30066798941797,
+        "forgetting_mean": 0.23888888888888946,
+        "wall_sec_mean": 9346.20276227951,
+        "mib_total_mean": 440.1334678649902,
+        "mib_state_R_mean": 431.8374168395996,
+        "mib_branch_G_mean": 8.296051025390625,
+        "mib_lift_weights_mean": 1223.7739562988281
+      },
+      "wisdm": {
+        "n_runs": 25,
+        "n_orders": 5,
+        "mean": 75.61402606415612,
+        "sd": 13.46449255186951,
+        "order_means": {
+          "0": 55.869488331397726,
+          "1": 81.156317382233,
+          "2": 80.42056653232984,
+          "3": 80.54887248993944,
+          "4": 80.07488558488059
+        },
+        "ci_lo": 61.90054321231651,
+        "ci_hi": 89.32750891599571,
+        "avg_inc_acc_mean": 86.45410361023328,
+        "forgetting_mean": 10.94385732497872,
+        "wall_sec_mean": 7438.500429150015,
+        "mib_total_mean": 441.37762985229494,
+        "mib_state_R_mean": 431.8541313171387,
+        "mib_branch_G_mean": 9.52349853515625,
+        "mib_lift_weights_mean": 1145.6680297851562
+      },
+      "grabmyo": {
+        "n_runs": 25,
+        "n_orders": 5,
+        "mean": 90.30204642305874,
+        "sd": 0.731334680987298,
+        "order_means": {
+          "0": 89.02161712296451,
+          "1": 90.50840796647064,
+          "2": 90.75745972015427,
+          "3": 90.34042127536131,
+          "4": 90.88232603034294
+        },
+        "ci_lo": 89.37542838553986,
+        "ci_hi": 91.22866446057759,
+        "avg_inc_acc_mean": 94.20830803865003,
+        "forgetting_mean": 3.6004985145889425,
+        "wall_sec_mean": 11027.953643815219,
+        "mib_total_mean": 440.04993896484376,
+        "mib_state_R_mean": 431.6057556152344,
+        "mib_branch_G_mean": 8.444183349609375,
+        "mib_lift_weights_mean": 1180.0003051757812
+      }
+    },
+    "five_dataset_mean": {
+      "n_datasets": 5,
+      "n_runs": 125,
+      "mean": 91.80360224789439,
+      "sd": 2.361668983025137,
+      "order_means": {
+        "0": 87.58074466062902,
+        "1": 92.87058536355332,
+        "2": 92.79358989708183,
+        "3": 92.96819723838482,
+        "4": 92.804894079823
+      },
+      "ci_lo": 88.87120289599758,
+      "ci_hi": 94.7360015997912,
+      "avg_inc_acc_mean": 94.79064674778488,
+      "forgetting_mean": 3.3296289518314355,
+      "wall_sec_mean": 8464.74261519322,
+      "mib_total_mean": 437.50195129394535,
+      "mib_state_R_mean": 431.2969372558594,
+      "mib_branch_G_mean": 6.205014038085937,
+      "mib_lift_weights_mean": 1169.1513061523438
+    },
+    "h1": {
+      "target_ts_acl_mean": 84.61,
+      "target_note": "TS-ACL 5-dataset mean, ~525 MiB",
+      "mib_budget": 525.0,
+      "mean": 91.80360224789439,
+      "ci_lo": 88.87120289599758,
+      "ci_hi": 94.7360015997912,
+      "mean_retained_mib": 437.50195129394535,
+      "verdict": "WIN"
+    },
+    "h2_per_dataset": {
+      "har": {
+        "trace_final": 90.06,
+        "verdict": "WIN"
+      },
+      "uwave": {
+        "trace_final": 93.22,
+        "verdict": "WIN"
+      },
+      "dailysports": {
+        "trace_final": 98.52,
+        "verdict": "WIN"
+      },
+      "wisdm": {
+        "trace_final": 80.02,
+        "verdict": "TIE"
+      },
+      "grabmyo": {
+        "trace_final": 82.46,
+        "verdict": "WIN"
+      }
+    },
+    "h2_mean": {
+      "trace_final": 88.85,
+      "verdict": "WIN"
+    }
+  },
+  "curve_seed0": {
+    "m2500": {
+      "m": 2500,
+      "seed": 0,
+      "orders": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "n_cells_expected": 25,
+      "n_cells_present": 25,
+      "complete": true,
+      "partial": false,
+      "per_dataset": {
+        "har": {
+          "n": 5,
+          "mean": 94.93496306250026,
+          "order_means": {
+            "0": 94.98840146916008,
+            "1": 94.6036287008896,
+            "2": 94.5015829798133,
+            "3": 95.87129163305322,
+            "4": 94.7099105295851
+          }
+        },
+        "uwave": {
+          "n": 5,
+          "mean": 97.71974189799676,
+          "order_means": {
+            "0": 97.84760134313531,
+            "1": 97.51018216091029,
+            "2": 97.65027304104215,
+            "3": 97.73064626049816,
+            "4": 97.86000668439782
+          }
+        },
+        "dailysports": {
+          "n": 5,
+          "mean": 98.99074074074075,
+          "order_means": {
+            "0": 99.12037037037038,
+            "1": 99.07407407407408,
+            "2": 98.88888888888889,
+            "3": 98.7037037037037,
+            "4": 99.16666666666667
+          }
+        },
+        "wisdm": {
+          "n": 5,
+          "mean": 71.0466352458125,
+          "order_means": {
+            "0": 70.36718357585207,
+            "1": 71.32381560836153,
+            "2": 71.51183544215702,
+            "3": 72.39528674541907,
+            "4": 69.63505485727286
+          }
+        },
+        "grabmyo": {
+          "n": 5,
+          "mean": 88.55988897840463,
+          "order_means": {
+            "0": 86.91036046813196,
+            "1": 88.55490800986342,
+            "2": 89.35207966905969,
+            "3": 89.01155376197902,
+            "4": 88.970542982989
+          }
+        }
+      },
+      "five_dataset_mean": {
+        "n_datasets_present": 5,
+        "mean": 90.25039398509098,
+        "sd": 0.33785699127037067,
+        "ci_lo": 89.83088912248911,
+        "ci_hi": 90.66989884769285,
+        "order_means": {
+          "0": 89.84678344532996,
+          "1": 90.21332171081978,
+          "2": 90.3809320041922,
+          "3": 90.74249642093064,
+          "4": 90.06843634418229
+        }
+      },
+      "gaps": [],
+      "anomalies": [],
+      "unexpected_cells": []
+    },
+    "m5000": {
+      "m": 5000,
+      "seed": 0,
+      "orders": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "n_cells_expected": 25,
+      "n_cells_present": 25,
+      "complete": true,
+      "partial": false,
+      "per_dataset": {
+        "har": {
+          "n": 5,
+          "mean": 95.28088970033329,
+          "order_means": {
+            "0": 94.99664353432651,
+            "1": 94.73408150819415,
+            "2": 95.49113810155337,
+            "3": 96.19011410354175,
+            "4": 94.99247125405073
+          }
+        },
+        "uwave": {
+          "n": 5,
+          "mean": 97.80347868595274,
+          "order_means": {
+            "0": 97.95966374323545,
+            "1": 97.67892180818222,
+            "2": 97.98600775279868,
+            "3": 97.6150626376492,
+            "4": 97.77773748789816
+          }
+        },
+        "dailysports": {
+          "n": 5,
+          "mean": 99.23148148148148,
+          "order_means": {
+            "0": 99.21296296296296,
+            "1": 99.35185185185186,
+            "2": 99.30555555555556,
+            "3": 98.93518518518518,
+            "4": 99.35185185185185
+          }
+        },
+        "wisdm": {
+          "n": 5,
+          "mean": 75.20941757434997,
+          "order_means": {
+            "0": 74.51588304460653,
+            "1": 75.68903889501026,
+            "2": 76.16824271518615,
+            "3": 75.6193951557954,
+            "4": 74.05452806115153
+          }
+        },
+        "grabmyo": {
+          "n": 5,
+          "mean": 89.33565104582495,
+          "order_means": {
+            "0": 87.77429152789892,
+            "1": 89.4852014901094,
+            "2": 90.03314300466425,
+            "3": 89.93339260034155,
+            "4": 89.4522266061106
+          }
+        }
+      },
+      "five_dataset_mean": {
+        "n_datasets_present": 5,
+        "mean": 91.3721836975885,
+        "sd": 0.37216121644830263,
+        "ci_lo": 90.91008451359693,
+        "ci_hi": 91.83428288158007,
+        "order_means": {
+          "0": 90.89188896260609,
+          "1": 91.38781911066958,
+          "2": 91.7968174259516,
+          "3": 91.65862993650262,
+          "4": 91.12576305221258
+        }
+      },
+      "gaps": [],
+      "anomalies": [],
+      "unexpected_cells": []
+    },
+    "m10000": {
+      "m": 10000,
+      "seed": 0,
+      "orders": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "n_cells_expected": 25,
+      "n_cells_present": 25,
+      "complete": true,
+      "partial": false,
+      "per_dataset": {
+        "har": {
+          "n": 5,
+          "mean": 95.69212817867984,
+          "order_means": {
+            "0": 95.21738017541382,
+            "1": 95.3444686625819,
+            "2": 95.33201562808779,
+            "3": 96.95942269348832,
+            "4": 95.60735373382731
+          }
+        },
+        "uwave": {
+          "n": 5,
+          "mean": 97.90392039843783,
+          "order_means": {
+            "0": 97.98451287460136,
+            "1": 97.6237437886101,
+            "2": 98.07047909514733,
+            "3": 97.84148546063297,
+            "4": 97.99938077319739
+          }
+        },
+        "dailysports": {
+          "n": 5,
+          "mean": 99.39814814814814,
+          "order_means": {
+            "0": 99.49074074074073,
+            "1": 99.39814814814814,
+            "2": 99.44444444444444,
+            "3": 99.12037037037038,
+            "4": 99.53703703703702
+          }
+        },
+        "wisdm": {
+          "n": 5,
+          "mean": 78.82742049325864,
+          "order_means": {
+            "0": 78.62917545205498,
+            "1": 79.22259705168528,
+            "2": 78.67290828567714,
+            "3": 78.79727184768049,
+            "4": 78.81514982919539
+          }
+        },
+        "grabmyo": {
+          "n": 5,
+          "mean": 89.91870992825896,
+          "order_means": {
+            "0": 88.29748136673871,
+            "1": 89.95036207283212,
+            "2": 90.68930037548728,
+            "3": 90.34871377364883,
+            "4": 90.30769205258792
+          }
+        }
+      },
+      "five_dataset_mean": {
+        "n_datasets_present": 5,
+        "mean": 92.3480654293567,
+        "sd": 0.26070542486151677,
+        "ci_lo": 92.02435688916974,
+        "ci_hi": 92.67177396954365,
+        "order_means": {
+          "0": 91.92385812190994,
+          "1": 92.30786394477153,
+          "2": 92.4418295657688,
+          "3": 92.61345282916417,
+          "4": 92.45332268516901
+        }
+      },
+      "gaps": [],
+      "anomalies": [],
+      "unexpected_cells": []
+    },
+    "m15000": {
+      "m": 15000,
+      "seed": 0,
+      "orders": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "n_cells_expected": 25,
+      "n_cells_present": 25,
+      "complete": true,
+      "partial": false,
+      "per_dataset": {
+        "har": {
+          "n": 5,
+          "mean": 95.7240028087492,
+          "order_means": {
+            "0": 95.52417075273911,
+            "1": 95.3555060357805,
+            "2": 95.32629532645511,
+            "3": 96.8987872913919,
+            "4": 95.51525463737941
+          }
+        },
+        "uwave": {
+          "n": 5,
+          "mean": 97.92196769971423,
+          "order_means": {
+            "0": 97.98582915930848,
+            "1": 97.68237082790812,
+            "2": 98.04375074449122,
+            "3": 97.81370565159713,
+            "4": 98.08418211526616
+          }
+        },
+        "dailysports": {
+          "n": 5,
+          "mean": 99.50925925925927,
+          "order_means": {
+            "0": 99.53703703703702,
+            "1": 99.58333333333333,
+            "2": 99.39814814814814,
+            "3": 99.49074074074073,
+            "4": 99.53703703703704
+          }
+        },
+        "wisdm": {
+          "n": 5,
+          "mean": 80.96683433433547,
+          "order_means": {
+            "0": 79.72337699350261,
+            "1": 81.58306996936247,
+            "2": 81.87575925925073,
+            "3": 80.88202685979896,
+            "4": 80.76993858976263
+          }
+        },
+        "grabmyo": {
+          "n": 5,
+          "mean": 90.29909544393523,
+          "order_means": {
+            "0": 88.92033341328965,
+            "1": 90.28246110390089,
+            "2": 90.96343099920715,
+            "3": 90.72256175546394,
+            "4": 90.60668994781459
+          }
+        }
+      },
+      "five_dataset_mean": {
+        "n_datasets_present": 5,
+        "mean": 92.88423190919868,
+        "sd": 0.32860110079445476,
+        "ci_lo": 92.47621975257208,
+        "ci_hi": 93.29224406582527,
+        "order_means": {
+          "0": 92.33814947117537,
+          "1": 92.89734825405705,
+          "2": 93.12147689551048,
+          "3": 93.16156445979853,
+          "4": 92.90262046545196
+        }
+      },
+      "gaps": [],
+      "anomalies": [],
+      "unexpected_cells": [
+        "dailysports_o0_s1",
+        "dailysports_o0_s2",
+        "dailysports_o0_s3",
+        "dailysports_o0_s4",
+        "dailysports_o1_s1",
+        "dailysports_o1_s2",
+        "dailysports_o1_s3",
+        "dailysports_o1_s4",
+        "dailysports_o2_s1",
+        "dailysports_o2_s2",
+        "dailysports_o2_s3",
+        "dailysports_o2_s4",
+        "dailysports_o3_s1",
+        "dailysports_o3_s2",
+        "dailysports_o3_s3",
+        "dailysports_o3_s4",
+        "dailysports_o4_s1",
+        "dailysports_o4_s2",
+        "dailysports_o4_s3",
+        "dailysports_o4_s4",
+        "grabmyo_o0_s1",
+        "grabmyo_o0_s2",
+        "grabmyo_o0_s3",
+        "grabmyo_o0_s4",
+        "grabmyo_o1_s1",
+        "grabmyo_o1_s2",
+        "grabmyo_o1_s3",
+        "grabmyo_o1_s4",
+        "grabmyo_o2_s1",
+        "grabmyo_o2_s2",
+        "grabmyo_o2_s3",
+        "grabmyo_o2_s4",
+        "grabmyo_o3_s1",
+        "grabmyo_o3_s2",
+        "grabmyo_o3_s3",
+        "grabmyo_o3_s4",
+        "grabmyo_o4_s1",
+        "grabmyo_o4_s2",
+        "grabmyo_o4_s3",
+        "grabmyo_o4_s4",
+        "har_o0_s1",
+        "har_o0_s2",
+        "har_o0_s3",
+        "har_o0_s4",
+        "har_o1_s1",
+        "har_o1_s2",
+        "har_o1_s3",
+        "har_o1_s4",
+        "har_o2_s1",
+        "har_o2_s2",
+        "har_o2_s3",
+        "har_o2_s4",
+        "har_o3_s1",
+        "har_o3_s2",
+        "har_o3_s3",
+        "har_o3_s4",
+        "har_o4_s1",
+        "har_o4_s2",
+        "har_o4_s3",
+        "har_o4_s4",
+        "uwave_o0_s1",
+        "uwave_o0_s2",
+        "uwave_o0_s3",
+        "uwave_o0_s4",
+        "uwave_o1_s1",
+        "uwave_o1_s2",
+        "uwave_o1_s3",
+        "uwave_o1_s4",
+        "uwave_o2_s1",
+        "uwave_o2_s2",
+        "uwave_o2_s3",
+        "uwave_o2_s4",
+        "uwave_o3_s1",
+        "uwave_o3_s2",
+        "uwave_o3_s3",
+        "uwave_o3_s4",
+        "uwave_o4_s1",
+        "uwave_o4_s2",
+        "uwave_o4_s3",
+        "uwave_o4_s4",
+        "wisdm_o0_s1",
+        "wisdm_o0_s2",
+        "wisdm_o0_s3",
+        "wisdm_o0_s4",
+        "wisdm_o1_s1",
+        "wisdm_o1_s2",
+        "wisdm_o1_s3",
+        "wisdm_o1_s4",
+        "wisdm_o2_s1",
+        "wisdm_o2_s2",
+        "wisdm_o2_s3",
+        "wisdm_o2_s4",
+        "wisdm_o3_s1",
+        "wisdm_o3_s2",
+        "wisdm_o3_s3",
+        "wisdm_o3_s4",
+        "wisdm_o4_s1",
+        "wisdm_o4_s2",
+        "wisdm_o4_s3",
+        "wisdm_o4_s4"
+      ],
+      "note": "seed-0-only row so the curve is like-for-like; the confirmatory verdicts use the 125-run table"
+    },
+    "m20000": {
+      "m": 20000,
+      "seed": 0,
+      "orders": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "n_cells_expected": 25,
+      "n_cells_present": 6,
+      "complete": false,
+      "partial": true,
+      "per_dataset": {
+        "har": {
+          "n": 0,
+          "mean": null,
+          "order_means": {}
+        },
+        "uwave": {
+          "n": 0,
+          "mean": null,
+          "order_means": {}
+        },
+        "dailysports": {
+          "n": 0,
+          "mean": null,
+          "order_means": {}
+        },
+        "wisdm": {
+          "n": 1,
+          "mean": 81.72650120456308,
+          "order_means": {
+            "0": 81.72650120456308
+          }
+        },
+        "grabmyo": {
+          "n": 5,
+          "mean": 90.52999470098683,
+          "order_means": {
+            "0": 89.13626928573728,
+            "1": 90.55665239304322,
+            "2": 91.22093370145862,
+            "3": 91.11287210492166,
+            "4": 90.6232460197733
+          }
+        }
+      },
+      "five_dataset_mean": {
+        "n_datasets_present": 2,
+        "mean": 89.78901789286941,
+        "sd": null,
+        "ci_lo": null,
+        "ci_hi": null,
+        "order_means": {
+          "0": 85.43138524515018,
+          "1": 90.55665239304322,
+          "2": 91.22093370145862,
+          "3": 91.11287210492166,
+          "4": 90.6232460197733
+        }
+      },
+      "gaps": [
+        "m20000/har_o0_s0: missing",
+        "m20000/har_o1_s0: missing",
+        "m20000/har_o2_s0: missing",
+        "m20000/har_o3_s0: missing",
+        "m20000/har_o4_s0: missing",
+        "m20000/uwave_o0_s0: missing",
+        "m20000/uwave_o1_s0: missing",
+        "m20000/uwave_o2_s0: missing",
+        "m20000/uwave_o3_s0: missing",
+        "m20000/uwave_o4_s0: missing",
+        "m20000/dailysports_o0_s0: missing",
+        "m20000/dailysports_o1_s0: missing",
+        "m20000/dailysports_o2_s0: missing",
+        "m20000/dailysports_o3_s0: missing",
+        "m20000/dailysports_o4_s0: missing",
+        "m20000/wisdm_o1_s0: missing",
+        "m20000/wisdm_o2_s0: missing",
+        "m20000/wisdm_o3_s0: missing",
+        "m20000/wisdm_o4_s0: missing"
+      ],
+      "anomalies": [],
+      "unexpected_cells": [],
+      "partial_note": "sweep still running at analysis time; more cells can land afterwards"
+    },
+    "m40000": {
+      "m": 40000,
+      "seed": 0,
+      "orders": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "n_cells_expected": 25,
+      "n_cells_present": 25,
+      "complete": true,
+      "partial": false,
+      "per_dataset": {
+        "har": {
+          "n": 5,
+          "mean": 95.88249734043302,
+          "order_means": {
+            "0": 95.64217773282785,
+            "1": 95.39845273155252,
+            "2": 95.53992712774453,
+            "3": 97.21067327224982,
+            "4": 95.62125583779034
+          }
+        },
+        "uwave": {
+          "n": 5,
+          "mean": 97.94279942896617,
+          "order_means": {
+            "0": 97.95748448810667,
+            "1": 97.6521799312582,
+            "2": 98.04226239085838,
+            "3": 97.89691783313852,
+            "4": 98.1651525014691
+          }
+        },
+        "dailysports": {
+          "n": 5,
+          "mean": 99.49074074074073,
+          "order_means": {
+            "0": 99.53703703703702,
+            "1": 99.35185185185185,
+            "2": 99.49074074074073,
+            "3": 99.44444444444443,
+            "4": 99.62962962962962
+          }
+        },
+        "wisdm": {
+          "n": 5,
+          "mean": 83.38873077416542,
+          "order_means": {
+            "0": 83.1316468199531,
+            "1": 83.61020860204289,
+            "2": 83.83121336128222,
+            "3": 83.44076525557449,
+            "4": 82.92981983197446
+          }
+        },
+        "grabmyo": {
+          "n": 5,
+          "mean": 90.88878116278319,
+          "order_means": {
+            "0": 89.63466904894031,
+            "1": 90.78085530072872,
+            "2": 91.52829247558199,
+            "3": 91.20413490180557,
+            "4": 91.29595408685935
+          }
+        }
+      },
+      "five_dataset_mean": {
+        "n_datasets_present": 5,
+        "mean": 93.5187098894177,
+        "sd": 0.2602847576732827,
+        "ci_lo": 93.1955236765336,
+        "ci_hi": 93.84189610230182,
+        "order_means": {
+          "0": 93.18060302537299,
+          "1": 93.35870968348684,
+          "2": 93.68648721924157,
+          "3": 93.83938714144257,
+          "4": 93.52836237754457
+        }
+      },
+      "gaps": [],
+      "anomalies": [],
+      "unexpected_cells": [],
+      "source": "N4 R3 records: results/raw_n4/*/metrics.json, rules.R3.final_acc (M = 40000 per PREREG_N4.md)",
+      "n_n4_runs_total": 125
+    }
+  }
+}

@@ -1,0 +1,249 @@
+{
+  "run_id": "har_o3_s0",
+  "exp_id": "n5",
+  "dataset": "har",
+  "order": 3,
+  "seed": 0,
+  "dry": false,
+  "status": "ok",
+  "device": "cuda:0",
+  "device_requested": "cuda:0",
+  "cpu_fallback": false,
+  "m": 10000,
+  "solver": "primal",
+  "rule": "R3",
+  "w": 0.75,
+  "g_input": "n4",
+  "git_hash": "a01b21ff4ac100cca34a616454de2eb8106abd53",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T22:05:57",
+  "n_kernels": 10000,
+  "p_bg": 64,
+  "feature": "F2",
+  "d_raw": 20109,
+  "n_classes": 6,
+  "n_tasks": 3,
+  "class_order": [
+    5,
+    4,
+    2,
+    0,
+    1,
+    3
+  ],
+  "tasks": [
+    [
+      5,
+      4
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      1,
+      3
+    ]
+  ],
+  "n_test": 2947,
+  "n_fit": 5291,
+  "n_task0_fit": 2004,
+  "tau": 0.49999999730629674,
+  "lambdas": [
+    0.001,
+    10.0,
+    562.341325190349
+  ],
+  "gcv_diags": [
+    {
+      "lambda": 0.001,
+      "lambda_idx": 0,
+      "gcv_min": 0.0002856313215960827,
+      "rss": 1.4009789666576294e-11,
+      "df": 2003.9900857069565,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 2004,
+      "n_seen": 2,
+      "rank": 2004,
+      "eigenvalues": 10001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 381.54602432250977,
+      "G_packed_mib": 190.79208755493164,
+      "gram_storage": "packed_upper_fp32"
+    },
+    {
+      "lambda": 10.0,
+      "lambda_idx": 16,
+      "gcv_min": 0.0011536455586335912,
+      "rss": 0.0042953751766343935,
+      "df": 3487.1765536445214,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 3603,
+      "n_seen": 4,
+      "rank": 3603,
+      "eigenvalues": 10001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 381.54602432250977,
+      "G_packed_mib": 190.79208755493164,
+      "gram_storage": "packed_upper_fp32"
+    },
+    {
+      "lambda": 562.341325190349,
+      "lambda_idx": 23,
+      "gcv_min": 0.06440520760974205,
+      "rss": 63.25836103712933,
+      "df": 3011.354291510292,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 5291,
+      "n_seen": 6,
+      "rank": 5291,
+      "eigenvalues": 10001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 381.54602432250977,
+      "G_packed_mib": 190.79208755493164,
+      "gram_storage": "packed_upper_fp32"
+    }
+  ],
+  "rules": {
+    "R3": {
+      "final_acc": 96.95942269348832,
+      "avg_inc_acc": 98.68868752900495,
+      "forgetting": 0.8160029302712578,
+      "per_task_final": [
+        98.22263797942001,
+        98.58078602620087,
+        94.07484407484408
+      ],
+      "acc_matrix": [
+        [
+          99.43872778297475,
+          NaN,
+          NaN
+        ],
+        [
+          99.90645463049579,
+          99.34497816593887,
+          NaN
+        ],
+        [
+          98.22263797942001,
+          98.58078602620087,
+          94.07484407484408
+        ]
+      ],
+      "pooled_steps": [
+        99.43872778297475,
+        99.64735516372795,
+        96.97997964031218
+      ],
+      "retained_mib": 195.14046478271484,
+      "note": "w = 0.75 fixed (no VAL selection)"
+    }
+  },
+  "branches": {
+    "B-G": {
+      "branch": "B-G",
+      "g_input": "n4",
+      "retained_mib": 3.364837646484375,
+      "d_raw": 1260,
+      "n_kernels": 10000,
+      "n_ch": null,
+      "K_mean": 32.0,
+      "n_fit": 5291,
+      "n_tst": 2947,
+      "time_feat_sec": 13.286878749728203,
+      "time_head_sec": 28.726510111242533,
+      "time_sec": 42.38382277265191
+    },
+    "B-R": {
+      "branch": "B-R",
+      "solver": "primal",
+      "m": 10000,
+      "retained_mib": 191.24994277954102,
+      "state_bytes": 200540100,
+      "gram_storage": "packed_upper_fp32",
+      "d_raw": 20109,
+      "tau": 0.49999999730629674,
+      "lambdas": [
+        0.001,
+        10.0,
+        562.341325190349
+      ],
+      "rss0_modes": [
+        "zero-identity",
+        "zero-identity",
+        "zero-identity"
+      ],
+      "dup_rows": [
+        0,
+        0,
+        0
+      ],
+      "rank_deficient_evidence": false,
+      "n_fit": 5291,
+      "n_tst": 2947,
+      "cache_hit": false,
+      "g_accumulated": true,
+      "time_feat_sec": 21.595586832612753,
+      "time_head_sec": 561.8227498941123,
+      "time_sec": 574.3647416755557
+    }
+  },
+  "memory": {
+    "solver": "primal",
+    "gram_storage": "packed_upper_fp32",
+    "mib_G": 190.79208755493164,
+    "mib_C": 0.4578094482421875,
+    "mib_standardizer": 0.3068389892578125,
+    "mib_minirocket": 0.21857070922851562,
+    "mib_labels_counts": 0.0003204345703125,
+    "mib_state_R": 191.77562713623047,
+    "mib_state_R_complete": true,
+    "standardizer_source": "measured",
+    "minirocket_source": "measured (fitted Params)",
+    "mib_lift_weights": 767.0974731445312,
+    "mib_G_branch": 3.364837646484375,
+    "mib_total_state": 195.14046478271484,
+    "mib_total_deployment": 962.2379379272461,
+    "mib_rows_retained": 0.0,
+    "state_mib": 190.79208755493164,
+    "state_mib_dense": 381.54602432250977,
+    "mib_G_dense": 381.54602432250977,
+    "d": 10001,
+    "n_classes": 6,
+    "d_raw": 20109
+  },
+  "state_mib": 190.79208755493164,
+  "state_mib_dense": 381.54602432250977,
+  "peak_rss_mib": 4482.609375,
+  "time_sec": {
+    "branch_G": 42.39509715512395,
+    "branch_R": 595.9611733071506,
+    "fuse": 0.021752718836069107,
+    "total": 638.3838186152279
+  }
+}

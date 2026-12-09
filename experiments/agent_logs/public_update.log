@@ -1,0 +1,1107 @@
+[0m
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio 
+[0m✱ [0mGlob "**/*.py" [90min /mnt5/home/hadar/projects/ciccio · 17 matches[0m
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/ciccio/features.py 
+[0m✗ [0mRead /mnt5/home/hadar/projects/ciccio/ciccio/solver.py failed
+[91m[1mError: [0mFile not found: /mnt5/home/hadar/projects/ciccio/ciccio/solver.py
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/ciccio/branch_g.py 
+[0m✱ [0mGrep "gcv|GCV|lambda" [90min /mnt5/home/hadar/projects/ciccio · 51 matches[0m
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py 
+> build · glm-5.3
+Now let me read the remaining core files: `scripts/memory.py`, `protocol.py`, `scripts/make_tables.py`, and the README.
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/README.md 
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/scripts/memory.py 
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/tests/test_solver.py 
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/scripts/make_tables.py 
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/ciccio/protocol.py 
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/scripts/run.py 
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/tests/test_pipeline.py 
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/tests/conftest.py 
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/tests/test_tables.py 
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/ciccio/metrics.py 
+> build · glm-5.3
+[0m→ [0mRead experiments/pids/public_e2e40k.pid 
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && git status --short && git log --oneline -n 5 && cat .python-version && cat pyproject.toml && ls results/ && ls runs 2>/dev/null | head -5; ls data 2>/dev/null
+12e9872 Merge GitHub initial commit (keep local files)
+7bdaf81 CICCIO: training-free, exemplar-free class-incremental time-series classification (code and paper results)
+fdc41f3 Initial commit
+3.11
+[project]
+name = "ciccio"
+version = "1.0.0"
+description = "Training-free, exemplar-free random-kernel features for task-incremental time-series classification"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "aeon==1.6.0",
+    "numpy==2.4.6",
+    "pytest==9.2.0",
+    "scikit-learn==1.9.1",
+    "scipy==1.17.1",
+    "torch==2.15.0",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv]
+# aeon 1.6 caps numba<0.64, whose numba.np.arraymath still references the
+# numpy 2.0 removal ``np.trapz``; aeon's numba kernels work with a newer numba,
+# so the cap is overridden rather than downgrading numpy.
+override-dependencies = ["numba>=0.68.1"]
+expected.csv
+ginput_arms_m40000.csv
+k1_m40000.csv
+main_m40000.csv
+memory_curve.csv
+README.md
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/ciccio/data.py 
+[0m$ [0mps -p 3151060 -o pid,etime,stat,args 2>/dev/null; echo "---"; nvidia-smi --query-compute-apps=pid,used_memory --format=csv 2>/dev/null | head -5
+PID     ELAPSED STAT COMMAND
+3151060  2-09:30:24 RNl  /mnt5/home/hadar/projects/ciccio/.venv/bin/python -u scripts/run.py --dataset wisdm --order 0 --seed 0 --m 40000 --device cpu --out-dir /tmp/ciccio_e2e/runs40k
+---
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+> build · glm-5.3
+The long check run (pid 3151060, WISDM o0 s0 M=40000, CPU) is alive and uses this repo's venv — I won't touch it. Let me find the data root it uses and look at the remaining files.
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/ciccio/fusion.py 
+[0m$ [0mtr '\0' '\n' < /proc/3151060/environ | grep -iE "ciccio|uv_|venv|python" ; echo "--- cwd:"; readlink /proc/3151060/cwd
+CICCIO_DATA_ROOT=/mnt5/home/hadar/projects/minirocket-incremental-learning/data/processed
+PATH=/mnt5/home/hadar/projects/ciccio/.venv/bin:/home/hadar/.local/bin:/run/user/1040/fnm_multishells/2075059_1795627364661/bin:/home/hadar/.local/share/fnm:/home/hadar/.opencode/bin:/home/hadar/.local/bin:/usr/local/cuda-12.6/bin:/home/hadar/.local/bin:/run/user/1040/fnm_multishells/2069975_1795627138633/bin:/home/hadar/.local/share/fnm:/home/hadar/.opencode/bin:/home/hadar/.local/bin:/usr/local/cuda-12.6/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+PWD=/mnt5/home/hadar/projects/ciccio
+UV_RUN_RECURSION_DEPTH=1
+VIRTUAL_ENV=/mnt5/home/hadar/projects/ciccio/.venv
+--- cwd:
+/mnt5/home/hadar/projects/ciccio
+> build · glm-5.3
+The repo structure is clear. Let me read the last few files to complete the picture.
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/scripts/run_grid.py 
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/ciccio/__init__.py 
+> build · glm-5.3
+The picture is complete. Now let me establish the baseline: acceptance grep and the test suite before any change.
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && grep -rniE --exclude-dir=.venv --exclude=uv.lock "claude|opencode|deepseek|/home/|/mnt5|hadar|N4|N5|N9|x26|PREREG|DECISIONS|rkf" . ; echo "grep-exit=$?"
+grep: ./ciccio/__pycache__/branch_g.cpython-311.pyc: binary file matches
+grep: ./ciccio/__pycache__/protocol.cpython-311.pyc: binary file matches
+grep: ./ciccio/__pycache__/features.cpython-311.pyc: binary file matches
+grep: ./ciccio/__pycache__/fusion.cpython-311.pyc: binary file matches
+grep: ./ciccio/__pycache__/__init__.cpython-311.pyc: binary file matches
+grep: ./ciccio/__pycache__/data.cpython-311.pyc: binary file matches
+grep: ./ciccio/__pycache__/branch_r.cpython-311.pyc: binary file matches
+grep: ./.git/objects/db/f4fef40d258fcbe556f14940e6956c5c6e7799: binary file matches
+grep: ./.git/objects/6f/f7378f20ee9570a320cf59ae0fe9c5b100e722: binary file matches
+grep: ./.git/objects/fd/c41f384c98e2ef38ff125e6adafaaa814cbda3: binary file matches
+grep: ./.git/objects/15/4ba9709e2c8e40f90c63c043e90fe6e6a3d2fd: binary file matches
+grep: ./.git/objects/90/c72c7e482f5d6994e4f4a2f26546009b152750: binary file matches
+grep: ./.git/objects/32/15e5bb3a5e09a89e8b46bffe59dfd6d12c82e3: binary file matches
+./.git/logs/refs/heads/main:1:0000000000000000000000000000000000000000 7bdaf81365673b4eb246fc599c35474e5afa45e5 Hadar Cohen <hal.nls@gmail.com> 1796304796 +0200	commit (initial): CICCIO: training-free, exemplar-free class-incremental time-series classification (code and paper results)
+./.git/logs/refs/heads/main:2:7bdaf81365673b4eb246fc599c35474e5afa45e5 12e9872e98429c29e44048b4fab9ef10159fb9ee Hadar Cohen <hal.nls@gmail.com> 1796304796 +0200	merge origin/main: Merge made by the 'ort' strategy.
+./.git/logs/refs/remotes/origin/main:1:0000000000000000000000000000000000000000 fdc41f384c98e2ef38ff125e6adafaaa814cbda3 Hadar Cohen <hal.nls@gmail.com> 1796304791 +0200	fetch -q origin: storing head
+./.git/logs/refs/remotes/origin/main:2:fdc41f384c98e2ef38ff125e6adafaaa814cbda3 12e9872e98429c29e44048b4fab9ef10159fb9ee Hadar Cohen <hal.nls@gmail.com> 1796304807 +0200	update by push
+./.git/logs/HEAD:1:0000000000000000000000000000000000000000 7bdaf81365673b4eb246fc599c35474e5afa45e5 Hadar Cohen <hal.nls@gmail.com> 1796304796 +0200	commit (initial): CICCIO: training-free, exemplar-free class-incremental time-series classification (code and paper results)
+./.git/logs/HEAD:2:7bdaf81365673b4eb246fc599c35474e5afa45e5 12e9872e98429c29e44048b4fab9ef10159fb9ee Hadar Cohen <hal.nls@gmail.com> 1796304796 +0200	merge origin/main: Merge made by the 'ort' strategy.
+./.git/config:7:	name = Hadar Cohen
+./.git/hooks/pre-rebase.sample:96:The workflow assumed here is:
+./.git/hooks/pre-rebase.sample:114:With this workflow, you would want to know:
+./LICENSE:3:Copyright (c) 2026 Hadar Cohen
+grep-exit=0
+> build · glm-5.3
+The raw grep hits pre-existing items: the author's copyright in LICENSE, and `.git`/`__pycache__` internals (binary/metadata). Let me verify the working-tree text files specifically, then run the baseline test suite.
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && grep -rniIE --exclude-dir=.venv --exclude-dir=.git --exclude-dir=__pycache__ --exclude=uv.lock "claude|opencode|deepseek|/home/|/mnt5|hadar|N4|N5|N9|x26|PREREG|DECISIONS|rkf" . ; echo "grep-exit=$?"; ls -la results/ | head; du -sh .venv 2>/dev/null
+./LICENSE:3:Copyright (c) 2026 Hadar Cohen
+grep-exit=0
+total 72
+drwxrwxr-x 2 hadar hadar  4096 Dec  2 23:41 .
+drwxrwxr-x 8 hadar hadar  4096 Dec  3 15:33 ..
+-rw-rw-r-- 1 hadar hadar   174 Dec  2 21:09 expected.csv
+-rw-rw-r-- 1 hadar hadar 28167 Dec  2 20:42 ginput_arms_m40000.csv
+-rw-rw-r-- 1 hadar hadar 11168 Dec  2 20:29 k1_m40000.csv
+-rw-rw-r-- 1 hadar hadar 11471 Dec  2 20:38 main_m40000.csv
+-rw-rw-r-- 1 hadar hadar  1313 Dec  2 20:46 memory_curve.csv
+-rw-rw-r-- 1 hadar hadar  1617 Dec  2 23:41 README.md
+1.3G	.venv
+> build · glm-5.3
+Baseline working-tree grep is clean except the pre-existing author copyright in LICENSE. Now the baseline test suite, plus a look at the current CPU load for the co-running 40k job.
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && ps -p 3151060 -o pid,%cpu,rss --no-headers; uptime
+3151060  974 47771584
+ 02:34:48 up 236 days, 14:25, 25 users,  load average: 87.11, 84.48, 83.20
+> build · glm-5.3
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && time uv run pytest -q 2>&1 | tail -15
+.................                                                        [100%]
+17 passed in 19.26s
+
+real	0m23.113s
+user	1m14.544s
+sys	0m1.710s
+> build · glm-5.3
+Baseline is green (17 passed). Now I'll launch the **before** e2e run (UWave o0 s0, M=10000, CPU, current unmodified code) in the background, capped at 8 threads to coexist with the running 40k job.
+[0m$ [0mmkdir -p /tmp/opencode/public_update/before /tmp/opencode/public_update/after && cd /mnt5/home/hadar/projects/ciccio && CICCIO_DATA_ROOT=/mnt5/home/hadar/projects/minirocket-incremental-learning/data/processed OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 uv run python scripts/run.py --dataset uwave --order 0 --seed 0 --m 10000 --device cpu --out-dir /tmp/opencode/public_update/before --quiet > /tmp/opencode/public_update/before_run.log 2>&1; echo "exit=$?"; cat /tmp/opencode/public_update/before_run.log
+Command moved to the background (shell ID: sh_248c6d8aa001W2HIKaGWS3Rl8o).
+PID: 1915913
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_248c6d8aa001W2HIKaGWS3Rl8o.out
+> build · glm-5.3
+While the before-run executes, I'll design the synthetic in-band guard case. The scratch script replicates the guard math against the current code to find a toy where the unguarded GCV minimum sits at the round-off edge.
+[0m← [0mWrite /tmp/opencode/public_update/explore_guard.py
+Created file successfully: /tmp/opencode/public_update/explore_guard.py
+> build · glm-5.3
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && OMP_NUM_THREADS=4 uv run --no-sync python /tmp/opencode/public_update/explore_guard.py 2>&1 | tail -25
+m=20 d=21 n_fit=7 n=14 n/d=0.667 band=False mode=zero-identity dup=0 unguarded_idx=12 lam=1 ratio@un=3.87e-02 adm=41/41 first_adm=0 guarded_idx=12 lam=1 gcv un=0.1662 guard=0.1662
+m=20 d=21 n_fit=8 n=16 n/d=0.762 band=False mode=zero-identity dup=0 unguarded_idx=14 lam=3.16 ratio@un=8.71e-02 adm=41/41 first_adm=0 guarded_idx=14 lam=3.16 gcv un=0.2095 guard=0.2095
+m=20 d=21 n_fit=9 n=18 n/d=0.857 band=True mode=zero-identity dup=0 unguarded_idx=14 lam=3.16 ratio@un=8.38e-02 adm=41/41 first_adm=0 guarded_idx=14 lam=3.16 gcv un=0.188 guard=0.188
+m=20 d=21 n_fit=10 n=20 n/d=0.952 band=True mode=zero-identity dup=0 unguarded_idx=0 lam=0.001 ratio@un=1.81e-04 adm=41/41 first_adm=0 guarded_idx=0 lam=0.001 gcv un=0.0136 guard=0.0136
+m=20 d=21 n_fit=11 n=22 n/d=1.048 band=True mode=spectrum dup=0 unguarded_idx=13 lam=1.78 ratio@un=6.39e-02 adm=41/41 first_adm=0 guarded_idx=13 lam=1.78 gcv un=0.1531 guard=0.1531
+m=20 d=21 n_fit=12 n=24 n/d=1.143 band=True mode=spectrum dup=0 unguarded_idx=13 lam=1.78 ratio@un=6.25e-02 adm=41/41 first_adm=0 guarded_idx=13 lam=1.78 gcv un=0.1406 guard=0.1406
+m=20 d=21 n_fit=15 n=30 n/d=1.429 band=False mode=spectrum dup=0 unguarded_idx=13 lam=1.78 ratio@un=7.61e-02 adm=41/41 first_adm=0 guarded_idx=13 lam=1.78 gcv un=0.1524 guard=0.1524
+m=20 d=21 n_fit=16 n=32 n/d=1.524 band=False mode=spectrum dup=0 unguarded_idx=13 lam=1.78 ratio@un=7.60e-02 adm=41/41 first_adm=0 guarded_idx=13 lam=1.78 gcv un=0.1463 guard=0.1463
+m=20 d=21 n_fit=18 n=36 n/d=1.714 band=False mode=spectrum dup=0 unguarded_idx=13 lam=1.78 ratio@un=8.42e-02 adm=41/41 first_adm=0 guarded_idx=13 lam=1.78 gcv un=0.1553 guard=0.1553
+m=20 d=21 n_fit=20 n=40 n/d=1.905 band=False mode=spectrum dup=0 unguarded_idx=12 lam=1 ratio@un=8.97e-02 adm=41/41 first_adm=0 guarded_idx=12 lam=1 gcv un=0.1762 guard=0.1762
+m=30 d=31 n_fit=7 n=14 n/d=0.452 band=False mode=zero-identity dup=0 unguarded_idx=0 lam=0.001 ratio@un=2.25e-07 adm=37/41 first_adm=4 guarded_idx=4 lam=0.01 gcv un=0.0524 guard=0.05864
+m=30 d=31 n_fit=8 n=16 n/d=0.516 band=False mode=zero-identity dup=0 unguarded_idx=0 lam=0.001 ratio@un=1.29e-06 adm=39/41 first_adm=2 guarded_idx=2 lam=0.00316 gcv un=0.1221 guard=0.1257
+m=30 d=31 n_fit=9 n=18 n/d=0.581 band=False mode=zero-identity dup=0 unguarded_idx=0 lam=0.001 ratio@un=2.62e-06 adm=39/41 first_adm=2 guarded_idx=2 lam=0.00316 gcv un=0.0947 guard=0.09535
+m=30 d=31 n_fit=10 n=20 n/d=0.645 band=False mode=zero-identity dup=0 unguarded_idx=15 lam=5.62 ratio@un=7.66e-02 adm=41/41 first_adm=0 guarded_idx=15 lam=5.62 gcv un=0.1883 guard=0.1883
+m=30 d=31 n_fit=11 n=22 n/d=0.710 band=False mode=zero-identity dup=0 unguarded_idx=15 lam=5.62 ratio@un=8.58e-02 adm=41/41 first_adm=0 guarded_idx=15 lam=5.62 gcv un=0.198 guard=0.198
+m=30 d=31 n_fit=12 n=24 n/d=0.774 band=False mode=zero-identity dup=0 unguarded_idx=3 lam=0.00562 ratio@un=3.59e-04 adm=41/41 first_adm=0 guarded_idx=3 lam=0.00562 gcv un=0.09709 guard=0.09709
+m=30 d=31 n_fit=15 n=30 n/d=0.968 band=True mode=zero-identity dup=0 unguarded_idx=0 lam=0.001 ratio@un=1.83e-04 adm=41/41 first_adm=0 guarded_idx=0 lam=0.001 gcv un=0.03468 guard=0.03468
+m=30 d=31 n_fit=16 n=32 n/d=1.032 band=True mode=spectrum dup=0 unguarded_idx=0 lam=0.001 ratio@un=1.42e-03 adm=41/41 first_adm=0 guarded_idx=0 lam=0.001 gcv un=0.15 guard=0.15
+m=30 d=31 n_fit=18 n=36 n/d=1.161 band=True mode=spectrum dup=0 unguarded_idx=13 lam=1.78 ratio@un=6.55e-02 adm=41/41 first_adm=0 guarded_idx=13 lam=1.78 gcv un=0.1511 guard=0.1511
+m=30 d=31 n_fit=20 n=40 n/d=1.290 band=False mode=spectrum dup=0 unguarded_idx=15 lam=5.62 ratio@un=1.00e-01 adm=41/41 first_adm=0 guarded_idx=15 lam=5.62 gcv un=0.1734 guard=0.1734
+> build · glm-5.3
+The scan shows the pattern: near the band's center the unguarded minimum often sits on the grid edge, but the edge residual only dips below the 1e-5 line in deeper over-parameterization. Scaling the toy's rows shifts the GCV curve left on the log grid (RSS scales as `c^-4`) — let me verify a scaled in-band case where the edge minimum is inadmissible.
+[0m← [0mWrite /tmp/opencode/public_update/explore_guard2.py
+Created file successfully: /tmp/opencode/public_update/explore_guard2.py
+> build · glm-5.3
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && OMP_NUM_THREADS=4 uv run --no-sync python /tmp/opencode/public_update/explore_guard2.py 2>&1 | tail -12
+m=20 n_fit=10 scale= 1.0 n=20 n/d=0.952 band=True mode=zero-identity un_idx=0 ratio@un=1.81e-04 n_adm=41 first_adm=0 guarded_idx=0 lam_un=0.001 lam_guard=0.001 moved=False
+m=20 n_fit=10 scale= 3.0 n=20 n/d=0.952 band=True mode=zero-identity un_idx=0 ratio@un=3.46e-06 n_adm=40 first_adm=1 guarded_idx=1 lam_un=0.001 lam_guard=0.00178 moved=True
+m=20 n_fit=10 scale=10.0 n=20 n/d=0.952 band=True mode=zero-identity un_idx=0 ratio@un=2.03e-07 n_adm=37 first_adm=4 guarded_idx=4 lam_un=0.001 lam_guard=0.01 moved=True
+m=20 n_fit=10 scale=30.0 n=20 n/d=0.952 band=True mode=zero-identity un_idx=0 ratio@un=1.48e-07 n_adm=37 first_adm=4 guarded_idx=4 lam_un=0.001 lam_guard=0.01 moved=True
+m=30 n_fit=15 scale= 1.0 n=30 n/d=0.968 band=True mode=zero-identity un_idx=0 ratio@un=1.83e-04 n_adm=41 first_adm=0 guarded_idx=0 lam_un=0.001 lam_guard=0.001 moved=False
+m=20 n_fit=12 scale= 1.0 n=24 n/d=1.143 band=True mode=spectrum un_idx=13 ratio@un=6.25e-02 n_adm=41 first_adm=0 guarded_idx=13 lam_un=1.78 lam_guard=1.78 moved=False
+m=30 n_fit=15 scale=10.0 n=30 n/d=0.968 band=True mode=zero-identity un_idx=6 ratio@un=1.18e-04 n_adm=41 first_adm=0 guarded_idx=6 lam_un=0.0316 lam_guard=0.0316 moved=False
+m=20 n_fit=12 scale=10.0 n=24 n/d=1.143 band=True mode=spectrum un_idx=22 ratio@un=1.18e-01 n_adm=41 first_adm=0 guarded_idx=22 lam_un=316 lam_guard=316 moved=False
+> build · glm-5.3
+The `scale=10, m=20, n_fit=10` case is exactly the target: in band (n/d=0.952), unguarded minimum at the grid edge with RSS/n = 2e-7 (round-off territory), guard moves it to an interior admissible point (idx 4). Let me do a one-time sanity check on the before-run, then start editing.
+[0m$ [0mps -p 1915913 -o pid,etime,stat,%cpu --no-headers 2>/dev/null; wc -c /tmp/opencode/public_update/before_run.log; ls /tmp/opencode/public_update/before/uwave_o0_s0/ 2>/dev/null
+1915913       02:26 S     0.0
+0 /tmp/opencode/public_update/before_run.log
+> build · glm-5.3
+[0m$ [0mps --ppid 1915913 -o pid,etime,stat,%cpu,args --no-headers 2>/dev/null; pgrep -f "scripts/run.py --dataset uwave" | head -3
+1915920       02:30 Sl    0.0 uv run python scripts/run.py --dataset uwave --order 0 --seed 0 --m 10000 --device cpu --out-dir /tmp/opencode/public_update/before --quiet
+1915913
+1915920
+1915943
+> build · glm-5.3
+[0m$ [0mps -p 1915943 -o pid,etime,stat,%cpu,rss,args --no-headers 2>/dev/null
+1915943       02:33 Rl    438 760088 /mnt5/home/hadar/projects/ciccio/.venv/bin/python scripts/run.py --dataset uwave --order 0 --seed 0 --m 10000 --device cpu --out-dir /tmp/opencode/public_update/before --quiet
+> build · glm-5.3
+The python child (pid 1915943) is computing at ~4.4 cores — imports long finished, so editing source files is safe. Now I'll make the `branch_r.py` changes: module docstring first.
+[0m✗ [0mEdit /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py failed
+[91m[1mError: [0mCould not find oldString in /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py. It must match exactly, including whitespace and indentation.
+
+The closest lines in the file:
+11:     lift       ``phi(z) = [relu(z R), 1]`` with ``R`` a fixed Gaussian matrix,
+12:                entries ``N(0, 1/d)``, no bias;
+> build · glm-5.3
+Alignment spacing differs — let me re-read those exact lines to copy them precisely.
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py [90m[limit=15, offset=9][0m
+> build · glm-5.3
+[0m$ [0msed -n '11,17p' /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py | cat -A | head -10
+lift       ``phi(z) = [relu(z R), 1]`` with ``R`` a fixed Gaussian matrix,$
+               entries ``N(0, 1/d)``, no bias;$
+    head       exact recursive ridge on the lifted rows, retained as the packed$
+               upper triangle of ``G = sum phi phi^T`` (float32), ``C = sum phi$
+               y^T`` (float64) and the per-class counts; the ridge penalty is$
+               re-selected after every task by exact GCV computed from that$
+               state (``logspace(-3, 7, 41)``, smallest lambda on ties).$
+> build · glm-5.3
+[0m$ [0mawk 'NR>=11 && NR<=17 { n=match($0, /[^ ]/); printf "line %d: lead=%d text=%s\n", NR, n-1, substr($0, n, 20) }' /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+line 11: lead=4 text=lift       ``phi(z) 
+line 12: lead=15 text=entries ``N(0, 1/d)`
+line 13: lead=4 text=head       exact rec
+line 14: lead=15 text=upper triangle of ``
+line 15: lead=15 text=y^T`` (float64) and 
+line 16: lead=15 text=re-selected after ev
+line 17: lead=15 text=state (``logspace(-3
+> build · glm-5.3
+The file uses 15-space continuation indents. Now the module docstring edits, with exact spacing:
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+Index: /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
++++ /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+@@ -8,9 +8,11 @@
+                (8 per channel) and the channel-covariance block
+                (``log(x x^T / L + eps I)`` upper triangle);
+     standardiser per-feature mean/std of the first task's fit rows, frozen;
+     lift       ``phi(z) = [relu(z R), 1]`` with ``R`` a fixed Gaussian matrix,
+-               entries ``N(0, 1/d)``, no bias;
++               entries ``N(0, 1/d)``, no bias; ``R`` is regenerated from its
++               seed whenever rows are lifted and freed right after (never
++               part of the retained state);
+     head       exact recursive ridge on the lifted rows, retained as the packed
+                upper triangle of ``G = sum phi phi^T`` (float32), ``C = sum phi
+                y^T`` (float64) and the per-class counts; the ridge penalty is
+                re-selected after every task by exact GCV computed from that
+
+> build · glm-5.3
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+Index: /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
++++ /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+@@ -15,9 +15,13 @@
+     head       exact recursive ridge on the lifted rows, retained as the packed
+                upper triangle of ``G = sum phi phi^T`` (float32), ``C = sum phi
+                y^T`` (float64) and the per-class counts; the ridge penalty is
+                re-selected after every task by exact GCV computed from that
+-               state (``logspace(-3, 7, 41)``, smallest lambda on ties).
++               state (``logspace(-3, 7, 41)``, smallest lambda on ties); near
++               the interpolation threshold, ``0.8 <= n/d <= 1.25`` with ``n``
++               the rows seen and ``d = M + 1``, grid points whose residual falls
++               below ``1e-5`` of ``||Y||_F^2`` are inadmissible (the unguarded
++               argmin if none is admissible).
+ 
+ No lifted row of a past task is retained: the task's rows are folded into
+ ``(G, C)`` and erased.  ``G`` is stored as the packed upper triangle
+ ``(M+1)(M+2)/2`` float32 entries, i.e. half the dense ``(M+1)^2`` block, and
+
+> build · glm-5.3
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+Index: /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
++++ /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+@@ -22,12 +22,13 @@
+                below ``1e-5`` of ``||Y||_F^2`` are inadmissible (the unguarded
+                argmin if none is admissible).
+ 
+ No lifted row of a past task is retained: the task's rows are folded into
+-``(G, C)`` and erased.  ``G`` is stored as the packed upper triangle
+-``(M+1)(M+2)/2`` float32 entries, i.e. half the dense ``(M+1)^2`` block, and
+-reconstructed to a dense matrix only transiently for the eigendecomposition of
+-the solve.
++``(G, C)`` and erased.  The lift matrix is likewise never kept between tasks
++(it is regenerated from its seed for every lift and freed right after).  ``G``
++is stored as the packed upper triangle ``(M+1)(M+2)/2`` float32 entries, i.e.
++half the dense ``(M+1)^2`` block, and reconstructed to a dense matrix only
++transiently for the eigendecomposition of the solve.
+ """
+ 
+ from __future__ import annotations
+ 
+
+> build · glm-5.3
+Now the guard constants and the GCV selection functions:
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+Index: /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
++++ /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+@@ -41,8 +41,13 @@
+ 
+ N_KERNELS = 10_000
+ LIFT_M = 40_000
+ GCV_GRID = np.logspace(-3, 7, 41)
++#: near-interpolation band of ``n/d`` (rows seen / lifted dimension) that arms
++#: the GCV lambda guard
++GUARD_BAND = (0.8, 1.25)
++#: ``RSS(lambda)/||Y||_F^2`` below which an in-band grid point is inadmissible
++GUARD_RSS_REL = 1e-5
+ LIFT_CHUNK = 2048
+ GRAM_CHUNK = 4096
+ STATE_DTYPE = np.float32
+ EIGH_DRIVER = "evr"
+
+> build · glm-5.3
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+Index: /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
++++ /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+@@ -195,15 +195,51 @@
+ 
+ # --------------------------------------------------------------------------- #
+ # exact GCV from the primal eigensystem
+ # --------------------------------------------------------------------------- #
+-def select_lambda_index(gcv: np.ndarray) -> int:
+-    """Grid index of the GCV minimum; the smallest lambda wins a tie."""
++def select_lambda_index(gcv: np.ndarray, admissible=None) -> int:
++    """Grid index of the GCV minimum; the smallest lambda wins a tie.
++
++    With ``admissible`` (a boolean mask over the grid) the argmin runs over
++    the admissible points only, still preferring the smallest lambda on a
++    tie; an all-inadmissible grid falls back to the unguarded argmin.
++    """
+     gcv = np.asarray(gcv, dtype=np.float64).reshape(-1)
+     assert gcv.size > 0 and np.isfinite(gcv).all()
++    if admissible is not None:
++        admissible = np.asarray(admissible, dtype=bool).reshape(-1)
++        assert admissible.size == gcv.size
++        keep = np.flatnonzero(admissible)
++        if keep.size > 0:
++            return int(keep[np.argmin(gcv[keep])])
+     return int(np.argmin(gcv))
+ 
+ 
++def lambda_guard_mask(n: int, d: int, rss: np.ndarray,
++                      y_norm_sq: float) -> np.ndarray | None:
++    """Admissible grid points, or ``None`` when the guard is off.
++
++    Near the interpolation threshold, ``0.8 <= n/d <= 1.25`` with ``n`` the
++    rows seen and ``d = M + 1``, the exact-GCV curve can bottom out on a
++    round-off edge of the grid: the fit interpolates the targets, the residual
++    at the smallest lambdas is float noise, and the argmin lands on whatever
++    grid point that noise happens to favour.  In the band, grid points whose
++    residual is below ``GUARD_RSS_REL`` of ``||Y||_F^2`` are therefore
++    inadmissible; outside the band the guard is off and ``None`` is returned,
++    leaving the selection untouched.
++    """
++    n, d = int(n), int(d)
++    assert n > 1 and d > 0
++    ratio = float(n) / float(d)
++    lo, hi = GUARD_BAND
++    if not (lo <= ratio <= hi):
++        return None
++    rss = np.asarray(rss, dtype=np.float64).reshape(-1)
++    assert rss.size > 0 and np.isfinite(rss).all() and (rss >= 0.0).all()
++    assert float(y_norm_sq) > 0.0
++    return rss / float(y_norm_sq) >= GUARD_RSS_REL
++
++
+ def gcv_curves_primal(S: np.ndarray, B: np.ndarray, n: int, grid,
+                       rank_deficient_evidence: bool = False) -> dict:
+     """Exact GCV curves from the primal eigensystem (``G = U diag(S) U^T``).
+ 
+
+> build · glm-5.3
+Now the `memory_accounting` docstring:
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+Index: /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
++++ /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+@@ -333,10 +333,12 @@
+     """Retained-state breakdown of branch R (and deployment with branch G).
+ 
+     ``mib_state_R`` = packed Gram + ``C`` + standardiser + MiniRocket
+     parameters + counts, i.e. everything branch R keeps between two tasks.  The
+-    lift projection matrix is data-free (regenerable from the seed) and is
+-    reported separately as ``mib_lift_weights``.
++    lift projection matrix is regenerated from its seed whenever rows are
++    lifted and freed right after -- 0 MiB retained, its transient peak
++    reported as ``mib_lift_weights`` (``mib_total_deployment`` is the
++    hypothetical total if the matrix were held instead of regenerated).
+     """
+     m, n_classes, d_raw = int(m), int(n_classes), int(d_raw)
+     d = m + 1
+     g_bytes = gram_packed_size(d) * 4
+
+> build · glm-5.3
+Now the `PrimalLiftRidge` class: docstring, `__init__` (drop the resident matrix), `_lift_matrix`, and the freed-after-use `lift`:
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+Index: /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
++++ /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+@@ -379,10 +379,16 @@
+ # --------------------------------------------------------------------------- #
+ # the head
+ # --------------------------------------------------------------------------- #
+ class PrimalLiftRidge:
+-    """Exact-recursive ridge over a fixed ReLU lift, retained as (G, C, n)."""
++    """Exact-recursive ridge over a fixed ReLU lift, retained as (G, C, n).
+ 
++    The lift matrix itself is never retained: it is regenerated from its seed
++    (same generator, same draw) whenever rows are lifted and freed right after,
++    so the retained state is the packed Gram ``G``, the cross-product ``C``
++    and the counts only.
++    """
++
+     def __init__(self, in_dim: int, n_classes: int, m: int, seed: int,
+                  grid=GCV_GRID, device="cpu", gram_dtype=STATE_DTYPE,
+                  eigh_device: str = "cpu"):
+         import torch
+@@ -396,14 +402,8 @@
+         self.grid = np.asarray(grid, dtype=np.float64)
+         self.device = torch.device(device)
+         self.gram_dtype = np.dtype(gram_dtype)
+         self.eigh_device = str(eigh_device)
+-        rng = np.random.default_rng(self.seed)
+-        R = rng.standard_normal((self.in_dim, self.m), dtype=np.float64)
+-        R /= np.sqrt(float(self.in_dim))
+-        self.R = torch.from_numpy(
+-            np.ascontiguousarray(R, dtype=np.float32)).to(self.device)
+-        del R
+         self.gram_storage = GRAM_STORAGE
+         self.G = np.zeros(gram_packed_size(self.d), dtype=self.gram_dtype)
+         self.C = np.zeros((self.d, self.n_classes), dtype=np.float64)
+         self.class_counts = np.zeros(self.n_classes, dtype=np.int64)
+
+> build · glm-5.3
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+Index: /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
++++ /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+@@ -414,21 +414,42 @@
+         self.lambdas: list[float] = []
+         self.gcv_diags: list[dict] = []
+         self.sec = {"lift": 0.0, "gram": 0.0, "solve": 0.0}
+ 
++    def _lift_matrix(self):
++        """``(in_dim, M)`` lift matrix, regenerated from the seed.
++
++        Same generator and same draw as the one-shot construction of the
++        resident-matrix path, so every regeneration is bit-identical; the
++        caller frees the matrix after the lift.
++        """
++        import torch
++
++        rng = np.random.default_rng(self.seed)
++        R = rng.standard_normal((self.in_dim, self.m), dtype=np.float64)
++        R /= np.sqrt(float(self.in_dim))
++        return torch.from_numpy(
++            np.ascontiguousarray(R, dtype=np.float32)).to(self.device)
++
+     def lift(self, Z: np.ndarray):
+-        """``[relu(z R), 1]``, float32 on the device."""
++        """``[relu(z R), 1]``, float32 on the device.
++
++        ``R`` is regenerated from the seed for this lift and freed right
++        after; it is not part of the retained state.
++        """
+         import torch
+ 
+         Z = np.asarray(Z, dtype=np.float32)
+         assert Z.ndim == 2 and Z.shape[1] == self.in_dim, Z.shape
++        R = self._lift_matrix()
+         out = torch.empty((Z.shape[0], self.d), dtype=torch.float32,
+                           device=self.device)
+         for i0 in range(0, Z.shape[0], LIFT_CHUNK):
+             i1 = min(i0 + LIFT_CHUNK, Z.shape[0])
+             Zb = torch.from_numpy(np.ascontiguousarray(Z[i0:i1])).to(self.device)
+-            out[i0:i1, :self.m] = torch.relu(Zb @ self.R)
++            out[i0:i1, :self.m] = torch.relu(Zb @ R)
+             out[i0:i1, self.m] = 1.0
++        del R
+         assert out.shape == (Z.shape[0], self.d)
+         assert bool(torch.isfinite(out).all())
+         return out
+ 
+
+> build · glm-5.3
+Now the `solve()` method — guard wiring and diagnostics:
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+Index: /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
++++ /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+@@ -524,9 +524,14 @@
+     def dense_gram(self, dtype=None) -> np.ndarray:
+         return gram_packed_dense(self.G, self.d, dtype=dtype)
+ 
+     def solve(self, grid=None):
+-        """Choose lambda by exact GCV; return float64 weights (d' x n_seen)."""
++        """Choose lambda by exact GCV over the admissible grid points.
++
++        The near-interpolation guard (``lambda_guard_mask``) is always on: it
++        rules grid points inadmissible only when ``n/d`` sits in the band.
++        Returns float64 weights (d' x n_seen).
++        """
+         grid = self.grid if grid is None else np.asarray(grid, dtype=np.float64)
+         n = int(self.n_samples)
+         assert n > 1 and self.n_seen > 0
+         t0 = time.perf_counter()
+
+> build · glm-5.3
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+Index: /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
++++ /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+@@ -546,9 +546,11 @@
+         B = U.T @ C
+         curves = gcv_curves_primal(
+             S, B, n, grid,
+             rank_deficient_evidence=bool(self.rank_deficient_evidence))
+-        idx = select_lambda_index(curves["gcv"])
++        # the targets are one-hot, so ||Y||_F^2 is exactly the rows seen
++        admissible = lambda_guard_mask(n, self.d, curves["rss"], float(n))
++        idx = select_lambda_index(curves["gcv"], admissible=admissible)
+         lam = float(grid[idx])
+         pos = signal_directions(S, n)
+         inv = np.zeros_like(S)
+         inv[pos] = 1.0 / (S[pos] + lam)
+
+> build · glm-5.3
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+Index: /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
++++ /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+@@ -557,8 +557,11 @@
+         W = np.ascontiguousarray(U @ (B * inv[:, None]), dtype=np.float64)
+         diag = {
+             "lambda": lam, "lambda_idx": idx,
+             "gcv_min": float(curves["gcv"][idx]),
++            "lambda_guard": bool(admissible is not None),
++            "guard_inadmissible": (None if admissible is None
++                                   else int(np.count_nonzero(~admissible))),
+             "rss": float(curves["rss"][idx]), "df": float(curves["df"][idx]),
+             "rss0": (None if "rss0" not in curves else float(curves["rss0"])),
+             "rss0_mode": str(curves["rss0_mode"]),
+             "rss0_reason": str(curves.get("rss0_reason", "")),
+
+> build · glm-5.3
+Let me verify the edited regions and check for any lingering `self.R` references:
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py [90m[limit=120, offset=196][0m
+[0m✱ [0mGrep "self\.R|\.R\b|solver\.R" [90min /mnt5/home/hadar/projects/ciccio · 1 match[0m
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py [90m[limit=130, offset=375][0m
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py [90m[limit=70, offset=524][0m
+> build · glm-5.3
+`branch_r.py` is done. Now `scripts/memory.py`:
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/scripts/memory.py
+Index: /mnt5/home/hadar/projects/ciccio/scripts/memory.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/scripts/memory.py
++++ /mnt5/home/hadar/projects/ciccio/scripts/memory.py
+@@ -3,10 +3,11 @@
+ 
+ Branch R keeps the packed upper triangle of the Gram ``G = sum phi phi^T``
+ (float32, ``(M+1)(M+2)/2`` entries), the cross-product ``C`` (float64,
+ ``(M+1) x n_classes``) and the per-class counts; the ReLU projection matrix is
+-data-free (regenerated from the seed) and is reported separately.  Branch G
+-keeps its per-class GMM parameters plus the PCA basis and the standardiser.
++regenerated from its seed whenever rows are lifted and freed right after --
++0 MiB retained, its transient peak reported separately.  Branch G keeps its
++per-class GMM parameters plus the PCA basis and the standardiser.
+ 
+ Either print a formula breakdown for a given lift width, or read the measured
+ breakdown stored in a run's ``metrics.json``.
+ 
+
+> build · glm-5.3
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/scripts/memory.py
+Index: /mnt5/home/hadar/projects/ciccio/scripts/memory.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/scripts/memory.py
++++ /mnt5/home/hadar/projects/ciccio/scripts/memory.py
+@@ -54,11 +54,10 @@
+             ("branch R: labels + counts", mem["mib_labels_counts"]),
+             ("branch R total", mem["mib_state_R"]),
+             ("branch G total", mem["mib_G_branch"] or 0.0),
+             ("total retained state", mem["mib_total_state"]),
+-            ("lift projection (data-free)",
+-             mem["mib_lift_weights"]),
+-            ("total with lift (deployment)", mem["mib_total_deployment"]),
++            ("lift (regenerated, not retained)", 0.0),
++            ("lift transient peak (per lift)", mem["mib_lift_weights"]),
+             ("dense Gram reference", mem["mib_G_dense"]),
+         ]
+         print(f"# {rec.get('run_id', args.run)} (m={rec.get('m')})")
+         for label, value in rows:
+
+> build · glm-5.3
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/scripts/memory.py
+Index: /mnt5/home/hadar/projects/ciccio/scripts/memory.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/scripts/memory.py
++++ /mnt5/home/hadar/projects/ciccio/scripts/memory.py
+@@ -73,9 +73,10 @@
+         ("branch R: cross-product C (fp64)", mem["mib_C"]),
+         ("branch R: standardiser", mem["mib_standardizer"]),
+         ("branch R: labels + counts", mem["mib_labels_counts"]),
+         ("branch R total (without MiniRocket params)", mem["mib_state_R"]),
+-        ("lift projection (data-free)", mem["mib_lift_weights"]),
++        ("lift (regenerated, not retained)", 0.0),
++        ("lift transient peak (per lift)", mem["mib_lift_weights"]),
+         ("dense Gram reference", mem["mib_G_dense"]),
+     ]
+     print(f"# formula, m={args.m}, d_raw={args.d_raw}, "
+           f"n_classes={args.n_classes}")
+
+> build · glm-5.3
+Now the test file. First, extend the `_toy` helper with a `scale` factor (exact for the default 1.0), then update the retention test:
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+Index: /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
++++ /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+@@ -10,17 +10,18 @@
+ N_FIT, IN_DIM, M, SEED = 12, 6, 20, 7
+ 
+ 
+ def _toy(n_tasks=N_TASKS, per_task=PER_TASK, n_fit=N_FIT, in_dim=IN_DIM,
+-         seed=SEED):
++         seed=SEED, scale=1.0):
+     rng = np.random.default_rng(seed)
+     n_classes = n_tasks * per_task
+     centers = rng.standard_normal((n_classes, in_dim)) * 1.5
+     Z, y = [], []
+     for c in range(n_classes):
+         Z.append(centers[c] + rng.standard_normal((n_fit, in_dim)))
+         y.append(np.full(n_fit, c))
+-    return (np.vstack(Z).astype(np.float32), np.concatenate(y), n_classes)
++    return (np.vstack(Z).astype(np.float32) * np.float32(scale),
++            np.concatenate(y), n_classes)
+ 
+ 
+ def _task_rows(t, n_fit=N_FIT, per_task=PER_TASK):
+     lo = t * per_task * n_fit
+
+> build · glm-5.3
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+Index: /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
++++ /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+@@ -118,10 +118,10 @@
+             elif torch.is_tensor(value):
+                 shape = tuple(value.shape)
+             if shape is not None:
+                 assert int(shape[0]) != seen, (name, shape)
+-    # the only arrays with a row axis are the data-free projection and (d, K)
+-    assert tuple(solver.R.shape) == (IN_DIM, M)
++    # no lift matrix is retained either, and (d, K) is the only row axis left
++    assert not hasattr(solver, "R")
+     assert solver.C.shape == (M + 1, n_classes)
+ 
+ 
+ def test_gcv_tie_picks_the_smallest_lambda():
+
+> build · glm-5.3
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+Index: /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
++++ /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+@@ -100,9 +100,9 @@
+     np.testing.assert_array_equal(branch_r.gram_packed_dense(packed, d), A)
+ 
+ 
+ def test_no_past_task_rows_are_retained():
+-    """No retained array has a row axis, and add_task frees the lifted rows."""
++    """No retained array has a row axis; no lift matrix is retained either."""
+     Z, y, n_classes = _toy()
+     solver = branch_r.PrimalLiftRidge(IN_DIM, n_classes, M, SEED)
+     assert not hasattr(solver, "phi")
+     seen = 0
+
+> build · glm-5.3
+Now add the two new test groups — lift regeneration and the lambda guard — after the GCV tie test:
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+Index: /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
++++ /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+@@ -135,8 +135,110 @@
+     lam, _W, diag = solver.solve()
+     assert diag["lambda_idx"] == 0 and lam == grid[0]
+ 
+ 
++def test_lambda_guard_band_and_masked_selection():
++    """The band is [0.8, 1.25] of n/d; in it RSS/||Y||_F^2 < 1e-5 is
++    inadmissible; the masked argmin keeps the smallest-lambda tie rule."""
++    rss = np.array([1e-9, 1e-6, 1e-5, 1e-3])
++    # the band boundaries are inside, one step out of them is not
++    assert branch_r.lambda_guard_mask(4, 5, rss, 4.0) is not None      # 0.80
++    assert branch_r.lambda_guard_mask(5, 4, rss, 5.0) is not None      # 1.25
++    assert branch_r.lambda_guard_mask(4, 6, rss, 4.0) is None         # 0.67
++    assert branch_r.lambda_guard_mask(7, 4, rss, 7.0) is None         # 1.75
++    np.testing.assert_array_equal(branch_r.lambda_guard_mask(4, 5, rss, 1.0),
++                                  [False, False, True, True])
++    # masked argmin: the edge minimum is inadmissible, an admissible tie
++    # selects the smaller lambda, an empty mask is the unguarded argmin
++    gcv = np.array([0.10, 0.05, 0.05, 0.30])
++    assert branch_r.select_lambda_index(gcv) == 0
++    mask = np.array([False, True, True, True])
++    assert branch_r.select_lambda_index(gcv, admissible=mask) == 1
++    assert branch_r.select_lambda_index(
++        gcv, admissible=np.zeros(gcv.size, dtype=bool)) == 0
++
++
++def _unguarded_curves(solver):
++    """The exact GCV curves recomputed from the solver's retained state."""
++    n = int(solver.n_samples)
++    G = solver.dense_gram(np.float64)
++    S, U = branch_r.eigh_primal(G)
++    S = np.clip(S, 0.0, None)
++    B = U.T @ np.ascontiguousarray(solver.C[:, :solver.n_seen])
++    return branch_r.gcv_curves_primal(S, B, n, branch_r.GCV_GRID), n
++
++
++def test_lambda_guard_moves_an_edge_minimum_to_the_interior():
++    """In band, an interpolating fit whose unguarded GCV minimum sits on the
++    round-off edge of the grid (residual ~2e-7 of ``||Y||_F^2``) is guarded:
++    the edge points are ruled inadmissible and the choice moves inside."""
++    Z, y, _nc = _toy(n_tasks=1, per_task=2, n_fit=10, scale=10.0)
++    solver = branch_r.PrimalLiftRidge(IN_DIM, 2, M, SEED)      # d = M + 1 = 21
++    solver.add_task(Z, y, 2)
++    n = int(solver.n_samples)
++    assert 0.8 <= n / solver.d <= 1.25                        # n = 20, d = 21
++
++    curves, n = _unguarded_curves(solver)
++    unguarded = branch_r.select_lambda_index(curves["gcv"])
++    assert unguarded == 0                                     # the grid edge
++    assert curves["rss"][unguarded] / float(n) < branch_r.GUARD_RSS_REL
++
++    lam, _W, diag = solver.solve()
++    idx = int(diag["lambda_idx"])
++    assert diag["lambda_guard"] is True
++    assert diag["guard_inadmissible"] == 4
++    assert idx > unguarded                                   # moved inside
++    assert curves["rss"][idx] / float(n) >= branch_r.GUARD_RSS_REL
++    assert lam == float(branch_r.GCV_GRID[idx])
++
++
++def test_lambda_guard_out_of_band_leaves_the_selection_untouched():
++    """Out of the band the guard is off: solve() returns the unguarded argmin."""
++    Z, y, _nc = _toy(n_tasks=1, per_task=2, n_fit=20)         # n = 40 > 1.25 d
++    solver = branch_r.PrimalLiftRidge(IN_DIM, 2, M, SEED)
++    solver.add_task(Z, y, 2)
++    n = int(solver.n_samples)
++    assert n / solver.d > 1.25
++    curves, n = _unguarded_curves(solver)
++    _lam, _W, diag = solver.solve()
++    assert diag["lambda_guard"] is False
++    assert diag["guard_inadmissible"] is None
++    assert diag["lambda_idx"] == branch_r.select_lambda_index(curves["gcv"])
++
++
++def test_lift_matrix_is_regenerated_not_retained():
++    """R is regenerated from the seed per lift, freed after, and bit-identical
++    to the resident-matrix path."""
++    Z, y, n_classes = _toy()
++    solver = branch_r.PrimalLiftRidge(IN_DIM, n_classes, M, SEED)
++    assert not hasattr(solver, "R")
++
++    # the old resident-matrix construction: same generator, same draw
++    rng = np.random.default_rng(SEED)
++    R = rng.standard_normal((IN_DIM, M), dtype=np.float64)
++    R /= np.sqrt(float(IN_DIM))
++    resident = torch.from_numpy(np.ascontiguousarray(R, dtype=np.float32))
++    regen = solver._lift_matrix()
++    assert torch.equal(regen, resident)
++    assert torch.equal(solver._lift_matrix(), regen)      # every regeneration
++
++    # lifted features are bit-identical to the resident-matrix lift
++    Phi = solver.lift(Z)
++    manual = torch.empty((Z.shape[0], solver.d), dtype=torch.float32)
++    for i0 in range(0, Z.shape[0], branch_r.LIFT_CHUNK):
++        i1 = min(i0 + branch_r.LIFT_CHUNK, Z.shape[0])
++        Zb = torch.from_numpy(np.ascontiguousarray(Z[i0:i1]))
++        manual[i0:i1, :M] = torch.relu(Zb @ resident)
++        manual[i0:i1, M:] = 1.0
++    assert torch.equal(Phi, manual)
++    assert torch.equal(solver.lift(Z), Phi)
++
++    # nothing shaped like the lift matrix is retained after a lift
++    for value in vars(solver).values():
++        assert not (torch.is_tensor(value)
++                    and tuple(value.shape) == (IN_DIM, M))
++
++
+ def test_rss0_rule_follows_dimension_and_data_guard():
+     """``n <= d`` without duplicate evidence uses the interpolating identity."""
+     rng = np.random.default_rng(0)
+     n, d = 6, 9
+
+> build · glm-5.3
+Let me tidy the redundant `n` assignments in the two guard tests:
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+Index: /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
++++ /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+@@ -173,12 +173,10 @@
+     the edge points are ruled inadmissible and the choice moves inside."""
+     Z, y, _nc = _toy(n_tasks=1, per_task=2, n_fit=10, scale=10.0)
+     solver = branch_r.PrimalLiftRidge(IN_DIM, 2, M, SEED)      # d = M + 1 = 21
+     solver.add_task(Z, y, 2)
+-    n = int(solver.n_samples)
+-    assert 0.8 <= n / solver.d <= 1.25                        # n = 20, d = 21
+-
+     curves, n = _unguarded_curves(solver)
++    assert 0.8 <= n / solver.d <= 1.25                        # n = 20, d = 21
+     unguarded = branch_r.select_lambda_index(curves["gcv"])
+     assert unguarded == 0                                     # the grid edge
+     assert curves["rss"][unguarded] / float(n) < branch_r.GUARD_RSS_REL
+ 
+
+> build · glm-5.3
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+Index: /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
++++ /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+@@ -193,11 +193,10 @@
+     """Out of the band the guard is off: solve() returns the unguarded argmin."""
+     Z, y, _nc = _toy(n_tasks=1, per_task=2, n_fit=20)         # n = 40 > 1.25 d
+     solver = branch_r.PrimalLiftRidge(IN_DIM, 2, M, SEED)
+     solver.add_task(Z, y, 2)
+-    n = int(solver.n_samples)
+-    assert n / solver.d > 1.25
+     curves, n = _unguarded_curves(solver)
++    assert n / solver.d > 1.25
+     _lam, _W, diag = solver.solve()
+     assert diag["lambda_guard"] is False
+     assert diag["guard_inadmissible"] is None
+     assert diag["lambda_idx"] == branch_r.select_lambda_index(curves["gcv"])
+
+> build · glm-5.3
+Now the README — the two specified edits only:
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/README.md
+Index: /mnt5/home/hadar/projects/ciccio/README.md
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/README.md
++++ /mnt5/home/hadar/projects/ciccio/README.md
+@@ -47,9 +47,12 @@
+ no bias) and a constant column.  The ridge head keeps the exact recursive
+ sufficient statistics `G = sum phi phi^T` (packed upper triangle, float32),
+ `C = sum phi y^T` (float64) and the per-class counts; the penalty is re-selected
+ after every task by exact GCV from that state alone (`logspace(-3, 7, 41)`,
+-smallest lambda on ties).
++smallest lambda on ties); near the interpolation threshold
++(`0.8 <= n/(M+1) <= 1.25`, `n` rows seen) grid points whose residual falls below
++`1e-5` of `||Y||_F^2` are ruled inadmissible, keeping the GCV minimum off the
++round-off edge of the grid.
+ 
+ **Fusion.** `f = w z(s_G) + (1 - w) z(s_R)` with `w = 0.75`, where `z` is the
+ per-sample standardisation of the score vector across the classes seen so far
+ (no fitted state).  Alternative `--fusion rank`.
+
+> build · glm-5.3
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/README.md
+Index: /mnt5/home/hadar/projects/ciccio/README.md
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/README.md
++++ /mnt5/home/hadar/projects/ciccio/README.md
+@@ -175,11 +175,12 @@
+ (`(M+1)(M+2)/2` entries, half the dense block), the float64 cross-product `C`,
+ the standardiser, the MiniRocket parameters and the class counts.  At
+ `M = 40000` that is ~3.0 GiB (the dense Gram would be 5.96 GiB); at
+ `M = 10000`, ~190 MiB.  Branch G keeps only its per-class mixtures, the PCA
+-basis and the standardiser: 1-10 MiB.  The ReLU projection matrix is data-free
+-(regenerated from the seed) and is reported separately (~3 GiB at `M = 40000`);
+-it is state at deployment but learns nothing from the data.
++basis and the standardiser: 1-10 MiB.  The ReLU projection matrix is regenerated
++from its seed whenever a task's rows are lifted and freed right afterwards:
++0 MiB retained (~3 GiB transient peak at `M = 40000`, reported separately); it
++is data-free and learns nothing from the data.
+ 
+ ## Numerical reproducibility
+ 
+ Kernel parameters come from aeon's `MiniRocket.fit` with a fixed seed; the
+
+> build · glm-5.3
+[93m[1m! [0mretrying (attempt 2): Rate limit exceeded. Please try again later.
+All edits are in. Running the test suite:
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && uv run pytest -q 2>&1 | tail -8
+E       assert 1 == 0
+E        +  where 1 = <function select_lambda_index at 0x7f2ee9093c40>(array([0.1 , 0.05, 0.05, 0.3 ]))
+E        +    where <function select_lambda_index at 0x7f2ee9093c40> = branch_r.select_lambda_index
+
+tests/test_solver.py:153: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_solver.py::test_lambda_guard_band_and_masked_selection - as...
+1 failed, 20 passed in 18.23s
+> build · glm-5.3
+The unit test itself had a slip: the unguarded argmin of `[0.10, 0.05, 0.05, 0.30]` is index 1, not the edge. Fixing the test numbers so the edge really is the unguarded minimum:
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+Index: /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
++++ /mnt5/home/hadar/projects/ciccio/tests/test_solver.py
+@@ -148,9 +148,9 @@
+     np.testing.assert_array_equal(branch_r.lambda_guard_mask(4, 5, rss, 1.0),
+                                   [False, False, True, True])
+     # masked argmin: the edge minimum is inadmissible, an admissible tie
+     # selects the smaller lambda, an empty mask is the unguarded argmin
+-    gcv = np.array([0.10, 0.05, 0.05, 0.30])
++    gcv = np.array([0.05, 0.10, 0.10, 0.30])
+     assert branch_r.select_lambda_index(gcv) == 0
+     mask = np.array([False, True, True, True])
+     assert branch_r.select_lambda_index(gcv, admissible=mask) == 1
+     assert branch_r.select_lambda_index(
+
+> build · glm-5.3
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && uv run pytest -q 2>&1 | tail -4
+.....................                                                    [100%]
+21 passed in 14.34s
+> build · glm-5.3
+All 21 tests pass. Now the tables check and a look at the rewritten `memory.py` output:
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && uv run --no-sync python scripts/make_tables.py --check 2>&1 | tail -3 && echo "---- memory.py formula mode:" && uv run --no-sync python scripts/memory.py --m 40000 --d-raw 20022 --n-classes 18
+| grabmyo | 90.89 | 89.51 | 89.59 | 88.57 |
+| **mean** | 93.40 | 93.13 | 93.02 | 92.93 |
+
+---- memory.py formula mode:
+# formula, m=40000, d_raw=20022, n_classes=18
+branch R: packed Gram (fp32)                      3051.99 MiB
+branch R: cross-product C (fp64)                     5.49 MiB
+branch R: standardiser                               0.31 MiB
+branch R: labels + counts                            0.00 MiB
+branch R total (without MiniRocket params)        3057.79 MiB
+lift (regenerated, not retained)                     0.00 MiB
+lift transient peak (per lift)                    3055.11 MiB
+dense Gram reference                              6103.82 MiB
+> build · glm-5.3
+The check line is at the top of the output — let me capture it properly:
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && uv run --no-sync python scripts/make_tables.py --check 2>&1 | grep -E "^(OK|MISMATCH)|^  " 
+OK: rebuilt means match /mnt5/home/hadar/projects/ciccio/results/expected.csv
+  5-dataset mean 93.40 [93.07, 93.73]
+> build · glm-5.3
+Tables check passes (mean 93.40 [93.07, 93.73], matching the README). Now the acceptance grep over the changed tree:
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && grep -rniIE --exclude-dir=.venv --exclude-dir=.git --exclude-dir=__pycache__ --exclude=uv.lock "claude|opencode|deepseek|/home/|/mnt5|hadar|N4|N5|N9|x26|PREREG|DECISIONS|rkf" . ; echo "grep-exit=$?"
+./LICENSE:3:Copyright (c) 2026 Hadar Cohen
+grep-exit=0
+> build · glm-5.3
+Only the pre-existing author copyright line matches — my changes add nothing. While the before-run finishes, let me validate `memory.py --run` mode with a synthetic record:
+[0m$ [0mcd /tmp/opencode/public_update && cat > fake_metrics.json <<'EOF'
+{"run_id": "uwave_o0_s0", "m": 10000,
+ "memory": {"mib_G": 190.75, "mib_C": 0.34, "mib_standardiser": 0.15,
+  "mib_minirocket": 0.08, "mib_labels_counts": 0.0, "mib_state_R": 191.32,
+  "mib_G_branch": 5.0, "mib_total_state": 196.32,
+  "mib_lift_weights": 762.9, "mib_G_dense": 381.5}}
+EOF
+/mnt5/home/hadar/projects/ciccio/.venv/bin/python /mnt5/home/hadar/projects/ciccio/scripts/memory.py --run fake_metrics.json
+Traceback (most recent call last):
+  File "/mnt5/home/hadar/projects/ciccio/scripts/memory.py", line 89, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/mnt5/home/hadar/projects/ciccio/scripts/memory.py", line 52, in main
+    ("branch R: standardiser", mem["mib_standardizer"]),
+                               ~~~^^^^^^^^^^^^^^^^^^^^
+KeyError: 'mib_standardizer'
+> build · glm-5.3
+My fake record had a typo'd key (`mib_standardiser` vs the code's `mib_standardizer`) — fixing the fake, not the script:
+[0m$ [0mcd /tmp/opencode/public_update && cat > fake_metrics.json <<'EOF'
+{"run_id": "uwave_o0_s0", "m": 10000,
+ "memory": {"mib_G": 190.75, "mib_C": 0.34, "mib_standardizer": 0.15,
+  "mib_minirocket": 0.08, "mib_labels_counts": 0.0, "mib_state_R": 191.32,
+  "mib_G_branch": 5.0, "mib_total_state": 196.32,
+  "mib_lift_weights": 762.9, "mib_G_dense": 381.5}}
+EOF
+/mnt5/home/hadar/projects/ciccio/.venv/bin/python /mnt5/home/hadar/projects/ciccio/scripts/memory.py --run fake_metrics.json
+# uwave_o0_s0 (m=10000)
+branch R: packed Gram (fp32)               190.75 MiB
+branch R: cross-product C (fp64)             0.34 MiB
+branch R: standardiser                       0.15 MiB
+branch R: MiniRocket parameters              0.08 MiB
+branch R: labels + counts                    0.00 MiB
+branch R total                             191.32 MiB
+branch G total                               5.00 MiB
+total retained state                       196.32 MiB
+lift (regenerated, not retained)             0.00 MiB
+lift transient peak (per lift)             762.90 MiB
+dense Gram reference                       381.50 MiB
+> build · glm-5.3
+`memory.py` renders both modes correctly. Let me do a final audit read of the new test block and the finished `memory.py`:
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/tests/test_solver.py [90m[limit=100, offset=126][0m
+> build · glm-5.3
+The before-run is still executing. Meanwhile, I'll prepare the before/after comparison script so it's ready the moment both runs exist:
+[0m← [0mWrite /tmp/opencode/public_update/compare_runs.py
+Created file successfully: /tmp/opencode/public_update/compare_runs.py
+> build · glm-5.3
+Everything except the e2e comparison is done. Current state while the **before** run (old code) finishes on the loaded machine:
+
+- **Lambda guard** (`ciccio/branch_r.py`): `GUARD_BAND = (0.8, 1.25)`, `GUARD_RSS_REL = 1e-5`; new `lambda_guard_mask()` armed only when `0.8 <= n/d <= 1.25` (n = rows seen, d = M+1); `select_lambda_index()` takes an admissibility mask (same smallest-lambda tie rule; unguarded argmin if none admissible); wired into `solve()` with `lambda_guard` / `guard_inadmissible` diagnostics. Out of band the selection is untouched by construction.
+- **Lift regeneration**: `PrimalLiftRidge` no longer holds `R`; `_lift_matrix()` regenerates it from the seed (same generator, same draw → bit-identical) and `lift()` frees it right after; `memory_accounting` docstring updated.
+- **Tests**: 21 passed — new: guard band/masked-selection unit test, in-band synthetic (n/d=0.952, unguarded minimum at the grid edge with RSS/‖Y‖²≈2e-7, guard moves it to interior idx 4), out-of-band no-effect, lift bit-identity vs. the old resident-matrix path.
+- **`scripts/memory.py`**: lift reported as "regenerated, not retained" (0 MiB) with the transient peak on its own line; both modes verified.
+- **README**: one guard sentence in Method (Branch R), lift-regeneration sentence in Memory — no other edits.
+- `make_tables.py --check` → OK (mean 93.40 [93.07, 93.73]); acceptance grep → only the pre-existing author copyright in LICENSE.
+- The co-running M=40000 check job (pid 3151060) is untouched; the venv is unchanged.
+
+I'll resume when the before-run completes, then run the **after** e2e (UWave o0 s0, M=10000, CPU) and compare A_T.
+[90mwaiting for 1 background job[0m
+> build · glm-5.3
+The **before** run finished: A_T = 97.99 (state 193.4 MiB). Launching the **after** run with the new code, identical command and environment:
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && CICCIO_DATA_ROOT=/mnt5/home/hadar/projects/minirocket-incremental-learning/data/processed OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 uv run python scripts/run.py --dataset uwave --order 0 --seed 0 --m 10000 --device cpu --out-dir /tmp/opencode/public_update/after --quiet > /tmp/opencode/public_update/after_run.log 2>&1; echo "exit=$?"; cat /tmp/opencode/public_update/after_run.log
+Command moved to the background (shell ID: sh_248f4a2d9001xgPREA3LAMtXBH).
+PID: 1969677
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_248f4a2d9001xgPREA3LAMtXBH.out
+> build · glm-5.3
+While it runs, let me extract the baseline details from the before-run's metrics for the final report:
+[0m$ [0mcd /tmp/opencode/public_update && /mnt5/home/hadar/projects/ciccio/.venv/bin/python - <<'EOF'
+import json
+rec = json.loads(open("before/uwave_o0_s0/metrics.json").read())
+print("run:", rec["run_id"], "m=", rec["m"], "device=", rec["device"])
+print("A_T =", rec["metrics"]["final_acc"])
+print("lambdas =", ["%.4g" % v for v in rec["lambdas"]])
+for d in rec["gcv_diags"]:
+    print(f"  n={d['n']:4d} n/d={d['n'] / (rec['m'] + 1):.4f} lam={d['lambda']:.4g} "
+          f"rss0_mode={d['rss0_mode']} keys_have_guard={'lambda_guard' in d}")
+EOF
+run: uwave_o0_s0 m= 10000 device= cpu
+A_T = 97.98526372681863
+lambdas = ['0.001', '0.001', '0.001', '0.001']
+  n= 152 n/d=0.0152 lam=0.001 rss0_mode=zero-identity keys_have_guard=False
+  n= 318 n/d=0.0318 lam=0.001 rss0_mode=zero-identity keys_have_guard=False
+  n= 488 n/d=0.0488 lam=0.001 rss0_mode=zero-identity keys_have_guard=False
+  n= 641 n/d=0.0641 lam=0.001 rss0_mode=zero-identity keys_have_guard=False
+> build · glm-5.3
+Baseline captured: A_T = 97.98526372681863, lambdas all `1e-3` over the 4 tasks, max n/d = 0.064 — far below the 0.8 band edge, confirming the guard is inactive on this cell. The after-run is executing with the new code; I'll compare when it completes.
+> build · glm-5.3
+The after-run completed with the same headline A_T. Now the exact comparison:
+[0m$ [0mcd /tmp/opencode/public_update && /mnt5/home/hadar/projects/ciccio/.venv/bin/python compare_runs.py before/uwave_o0_s0/metrics.json after/uwave_o0_s0/metrics.json; echo "cmp-exit=$?"
+before: A_T=97.985264 lambdas=['0.001', '0.001', '0.001', '0.001']
+       max n/d over tasks=0.0641  lambda_guard=[None, None, None, None]
+after : A_T=97.985264 lambdas=['0.001', '0.001', '0.001', '0.001']
+       max n/d over tasks=0.0641  lambda_guard=[False, False, False, False]
+identical A_T: True
+identical lambdas: True
+cmp-exit=0
+> build · glm-5.3
+Bit-identical A_T (97.985264), identical lambdas, and the new diagnostics confirm the guard stayed inactive (max n/d = 0.064). Let me check the AGENT_STATUS.md format, verify the co-running job is untouched, and glance at .gitignore:
+[0m→ [0mRead experiments/AGENT_STATUS.md 
+[0m$ [0mps -p 3151060 -o pid,etime,stat --no-headers; cat /mnt5/home/hadar/projects/ciccio/.gitignore; date "+%Y-%m-%d %H:%M"
+3151060  2-10:43:57 RNl
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+data/
+runs/
+*.egg-info/
+.DS_Store
+2026-12-06 03:43
+> build · glm-5.3
+Everything is verified. The 40k job is untouched, `.gitignore` covers all build artifacts, so the working tree contains exactly my four file edits. Appending the status line to AGENT_STATUS.md:
+[0m← [0mEdit experiments/AGENT_STATUS.md
+Index: experiments/AGENT_STATUS.md
+===================================================================
+--- experiments/AGENT_STATUS.md
++++ experiments/AGENT_STATUS.md
+@@ -95,4 +95,5 @@
+ 7. Arm memory (accounting, wisdm n_cls=18): B=4 x m=7500 Gram 429.3 MiB (single M=15000: 429.2 — memory-matched), B=8 x m=5000 381.7 MiB (spec: ~430/~382); eigh cost B(M/B)^3, about half a single M=15000 run per spec.
+ 8. Out of scope, flagged: the spec's "lift regeneration" (R regenerated per task, freed) is not in this task's Do list and says "applied in the public repo"; NOT done here. Running jobs (N5 sweep tail, 4 n5b GPU reruns) untouched; no git operations.
+ 2026-12-06 03:20 | N9-IMPL | STATUS ok | tests 353 fast (15 new n9, test_n5 34/34 bit-identical default); dry-run 20 (nothing launched); smoke A_T 97.67 (uwave o0 s0 B=2 m=400 CPU, 225 s) | NEXT orchestrator review
+ 2026-12-06 03:32 | REVIEW-N9 | STATUS ok | APPROVE | NEXT orchestrator
++2026-12-06 03:43 | PUBLIC-UPDATE | STATUS ok | public repo ciccio: lambda guard (band 0.8<=n/(M+1)<=1.25, RSS/||Y||_F^2<1e-5 inadmissible, smallest-lambda tie rule, unguarded fallback; diag lambda_guard/guard_inadmissible) + lift R regenerated from seed per lift and freed (bit-identical, not retained; memory.py lift 0 MiB retained + transient peak row; README Method+Memory only) | pytest 21 passed; make_tables --check OK 93.40 [93.07, 93.73]; grep clean except pre-existing LICENSE author line | e2e uwave_o0_s0 M=10000 CPU A_T 97.985264 before == after, lambdas 4x1e-3 identical, guard inactive there (max n/d 0.0641) | 40k pid 3151060 + venv untouched | NEXT orchestrator commit+push
+
+> build · glm-5.3
+PUBLIC-UPDATE complete — report:
+
+1. **Lambda guard** (`ciccio/branch_r.py`, always on): `lambda_guard_mask()` arms only when `0.8 <= n/(M+1) <= 1.25` (n = rows seen); in band, grid points with `RSS(lambda)/||Y||_F^2 < 1e-5` are inadmissible; `select_lambda_index` argmins over admissible points with the same smallest-lambda tie rule and falls back to the unguarded argmin if none is admissible; `solve()` records `lambda_guard` / `guard_inadmissible` in the GCV diagnostics. Out of band the selection is untouched by construction.
+2. **Lift regeneration**: `PrimalLiftRidge` no longer retains `R`; `_lift_matrix()` regenerates it from the seed (same generator, same draw → bit-identical) inside every `lift()` call and frees it right after; `memory_accounting` docstring updated.
+3. **`scripts/memory.py`** now prints the lift as "regenerated, not retained" (0.00 MiB) with the transient peak on its own line (both modes verified); **README** got exactly the two specified edits (one guard sentence in Method/branch-R, lift-regeneration sentence in Memory).
+4. **Tests**: `uv run pytest -q` → 21 passed; new tests: guard band boundaries + masked selection (tie/fallback), synthetic in-band case (n/d=0.952, unguarded minimum at the grid edge with RSS/‖Y‖²≈2e-7 → guard moves it to interior idx 4), out-of-band no-effect through `solve()`, and lifted features bit-identical to the old resident-matrix path.
+5. **Tables**: `make_tables.py --check` → OK, 5-dataset mean 93.40 [93.07, 93.73].
+6. **Grep**: working tree clean except the pre-existing author copyright in `LICENSE:3` (`Hadar Cohen`, the repo's own copyright line — pre-dates this change, not mine to remove); `.git`/`__pycache__` binary/metadata matches are outside the working tree and gitignored.
+7. **E2e** (UWave o0 s0, M=10000, CPU, identical env): A_T **97.985264 before == 97.985264 after** (exact), lambdas 4×1e-3 identical; guard inactive there as predicted (max n/d = 0.0641, `lambda_guard=False` in all 4 task diagnostics).
+8. Co-running M=40000 check (pid 3151060) and the venv were untouched; no git operations, no dependency changes, no numerics changes beyond the guard.
+9. Files changed: `ciccio/branch_r.py`, `scripts/memory.py`, `tests/test_solver.py`, `README.md` (build artifacts are gitignored); scratch + e2e outputs left under `/tmp/opencode/public_update/`.
+10. Status line appended to `experiments/AGENT_STATUS.md` — **NEXT: orchestrator commit+push**.

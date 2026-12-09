@@ -1,0 +1,249 @@
+{
+  "run_id": "har_o1_s0",
+  "exp_id": "n5",
+  "dataset": "har",
+  "order": 1,
+  "seed": 0,
+  "dry": false,
+  "status": "ok",
+  "device": "cuda:0",
+  "device_requested": "cuda:0",
+  "cpu_fallback": false,
+  "m": 10000,
+  "solver": "primal",
+  "rule": "R3",
+  "w": 0.75,
+  "g_input": "n4",
+  "git_hash": "a01b21ff4ac100cca34a616454de2eb8106abd53",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T21:55:13",
+  "n_kernels": 10000,
+  "p_bg": 64,
+  "feature": "F2",
+  "d_raw": 20109,
+  "n_classes": 6,
+  "n_tasks": 3,
+  "class_order": [
+    0,
+    1,
+    5,
+    4,
+    2,
+    3
+  ],
+  "tasks": [
+    [
+      0,
+      1
+    ],
+    [
+      5,
+      4
+    ],
+    [
+      2,
+      3
+    ]
+  ],
+  "n_test": 2947,
+  "n_fit": 5291,
+  "n_task0_fit": 1656,
+  "tau": 0.49999998654121613,
+  "lambdas": [
+    0.001,
+    3.1622776601683795,
+    1000.0
+  ],
+  "gcv_diags": [
+    {
+      "lambda": 0.001,
+      "lambda_idx": 0,
+      "gcv_min": 0.00787731030504535,
+      "rss": 2.2174160551891893e-11,
+      "df": 1655.9978409396433,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 1656,
+      "n_seen": 2,
+      "rank": 1656,
+      "eigenvalues": 10001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 381.54602432250977,
+      "G_packed_mib": 190.79208755493164,
+      "gram_storage": "packed_upper_fp32"
+    },
+    {
+      "lambda": 3.1622776601683795,
+      "lambda_idx": 14,
+      "gcv_min": 0.0009736613907358882,
+      "rss": 0.002337690769709687,
+      "df": 3566.2588883839367,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 3660,
+      "n_seen": 4,
+      "rank": 3660,
+      "eigenvalues": 10001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 381.54602432250977,
+      "G_packed_mib": 190.79208755493164,
+      "gram_storage": "packed_upper_fp32"
+    },
+    {
+      "lambda": 1000.0,
+      "lambda_idx": 24,
+      "gcv_min": 0.04444599779145073,
+      "rss": 96.59839523572741,
+      "df": 1899.9241309854015,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 5291,
+      "n_seen": 6,
+      "rank": 5291,
+      "eigenvalues": 10001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 381.54602432250977,
+      "G_packed_mib": 190.79208755493164,
+      "gram_storage": "packed_upper_fp32"
+    }
+  ],
+  "rules": {
+    "R3": {
+      "final_acc": 95.3444686625819,
+      "avg_inc_acc": 91.11364583458783,
+      "forgetting": 1.6757874208080874,
+      "per_task_final": [
+        94.51913133402276,
+        97.66136576239475,
+        93.85290889132821
+      ],
+      "acc_matrix": [
+        [
+          79.21406411582213,
+          NaN,
+          NaN
+        ],
+        [
+          97.20785935884177,
+          100.0,
+          NaN
+        ],
+        [
+          94.51913133402276,
+          97.66136576239475,
+          93.85290889132821
+        ]
+      ],
+      "pooled_steps": [
+        79.21406411582213,
+        98.6738703339882,
+        95.45300305395318
+      ],
+      "retained_mib": 195.14046478271484,
+      "note": "w = 0.75 fixed (no VAL selection)"
+    }
+  },
+  "branches": {
+    "B-G": {
+      "branch": "B-G",
+      "g_input": "n4",
+      "retained_mib": 3.364837646484375,
+      "d_raw": 1260,
+      "n_kernels": 10000,
+      "n_ch": null,
+      "K_mean": 32.0,
+      "n_fit": 5291,
+      "n_tst": 2947,
+      "time_feat_sec": 16.734977699816227,
+      "time_head_sec": 22.75258692353964,
+      "time_sec": 40.305984266102314
+    },
+    "B-R": {
+      "branch": "B-R",
+      "solver": "primal",
+      "m": 10000,
+      "retained_mib": 191.24994277954102,
+      "state_bytes": 200540100,
+      "gram_storage": "packed_upper_fp32",
+      "d_raw": 20109,
+      "tau": 0.49999998654121613,
+      "lambdas": [
+        0.001,
+        3.1622776601683795,
+        1000.0
+      ],
+      "rss0_modes": [
+        "zero-identity",
+        "zero-identity",
+        "zero-identity"
+      ],
+      "dup_rows": [
+        0,
+        0,
+        0
+      ],
+      "rank_deficient_evidence": false,
+      "n_fit": 5291,
+      "n_tst": 2947,
+      "cache_hit": false,
+      "g_accumulated": true,
+      "time_feat_sec": 25.388397499918938,
+      "time_head_sec": 1032.891772184521,
+      "time_sec": 1045.9202831573784
+    }
+  },
+  "memory": {
+    "solver": "primal",
+    "gram_storage": "packed_upper_fp32",
+    "mib_G": 190.79208755493164,
+    "mib_C": 0.4578094482421875,
+    "mib_standardizer": 0.3068389892578125,
+    "mib_minirocket": 0.21857070922851562,
+    "mib_labels_counts": 0.0003204345703125,
+    "mib_state_R": 191.77562713623047,
+    "mib_state_R_complete": true,
+    "standardizer_source": "measured",
+    "minirocket_source": "measured (fitted Params)",
+    "mib_lift_weights": 767.0974731445312,
+    "mib_G_branch": 3.364837646484375,
+    "mib_total_state": 195.14046478271484,
+    "mib_total_deployment": 962.2379379272461,
+    "mib_rows_retained": 0.0,
+    "state_mib": 190.79208755493164,
+    "state_mib_dense": 381.54602432250977,
+    "mib_G_dense": 381.54602432250977,
+    "d": 10001,
+    "n_classes": 6,
+    "d_raw": 20109
+  },
+  "state_mib": 190.79208755493164,
+  "state_mib_dense": 381.54602432250977,
+  "peak_rss_mib": 4481.6328125,
+  "time_sec": {
+    "branch_G": 40.310010232031345,
+    "branch_R": 1071.3101228661835,
+    "fuse": 0.04191529005765915,
+    "total": 1111.6765020415187
+  }
+}

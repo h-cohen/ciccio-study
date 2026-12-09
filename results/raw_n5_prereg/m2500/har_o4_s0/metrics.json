@@ -1,0 +1,249 @@
+{
+  "run_id": "har_o4_s0",
+  "exp_id": "n5",
+  "dataset": "har",
+  "order": 4,
+  "seed": 0,
+  "dry": false,
+  "status": "ok",
+  "device": "cuda:0",
+  "device_requested": "cuda:0",
+  "cpu_fallback": false,
+  "m": 2500,
+  "solver": "primal",
+  "rule": "R3",
+  "w": 0.75,
+  "g_input": "n4",
+  "git_hash": "a01b21ff4ac100cca34a616454de2eb8106abd53",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T19:37:51",
+  "n_kernels": 10000,
+  "p_bg": 64,
+  "feature": "F2",
+  "d_raw": 20109,
+  "n_classes": 6,
+  "n_tasks": 3,
+  "class_order": [
+    1,
+    0,
+    3,
+    5,
+    2,
+    4
+  ],
+  "tasks": [
+    [
+      1,
+      0
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      2,
+      4
+    ]
+  ],
+  "n_test": 2947,
+  "n_fit": 5291,
+  "n_task0_fit": 1656,
+  "tau": 0.49199802059966924,
+  "lambdas": [
+    177.82794100389228,
+    56.23413251903491,
+    316.2277660168379
+  ],
+  "gcv_diags": [
+    {
+      "lambda": 177.82794100389228,
+      "lambda_idx": 21,
+      "gcv_min": 0.01584281103235098,
+      "rss": 6.130416957765896,
+      "df": 855.504210180585,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 1656,
+      "n_seen": 2,
+      "rank": 1656,
+      "eigenvalues": 2501,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 23.86093521118164,
+      "G_packed_mib": 11.935237884521484,
+      "gram_storage": "packed_upper_fp32"
+    },
+    {
+      "lambda": 56.23413251903491,
+      "lambda_idx": 19,
+      "gcv_min": 0.007915296892391763,
+      "rss": 8.182130185371498,
+      "df": 1662.1351568394202,
+      "rss0": null,
+      "rss0_mode": "x9-stable",
+      "rss0_reason": "n>d",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 3588,
+      "n_seen": 4,
+      "rank": 2501,
+      "eigenvalues": 2501,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 23.86093521118164,
+      "G_packed_mib": 11.935237884521484,
+      "gram_storage": "packed_upper_fp32"
+    },
+    {
+      "lambda": 316.2277660168379,
+      "lambda_idx": 22,
+      "gcv_min": 0.06132660997992885,
+      "rss": 186.18524812279284,
+      "df": 1283.0985373864842,
+      "rss0": null,
+      "rss0_mode": "x9-stable",
+      "rss0_reason": "n>d",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 5291,
+      "n_seen": 6,
+      "rank": 2501,
+      "eigenvalues": 2501,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 23.86093521118164,
+      "G_packed_mib": 11.935237884521484,
+      "gram_storage": "packed_upper_fp32"
+    }
+  ],
+  "rules": {
+    "R3": {
+      "final_acc": 94.7099105295851,
+      "avg_inc_acc": 90.64390841734519,
+      "forgetting": 2.9694242023078012,
+      "per_task_final": [
+        93.58841778697001,
+        93.48249027237354,
+        97.05882352941177
+      ],
+      "acc_matrix": [
+        [
+          79.21406411582213,
+          NaN,
+          NaN
+        ],
+        [
+          96.17373319544984,
+          99.80544747081711,
+          NaN
+        ],
+        [
+          93.58841778697001,
+          93.48249027237354,
+          97.05882352941177
+        ]
+      ],
+      "pooled_steps": [
+        79.21406411582213,
+        98.04511278195488,
+        94.67254835425857
+      ],
+      "retained_mib": 15.940292358398438,
+      "note": "w = 0.75 fixed (no VAL selection)"
+    }
+  },
+  "branches": {
+    "B-G": {
+      "branch": "B-G",
+      "g_input": "n4",
+      "retained_mib": 3.364837646484375,
+      "d_raw": 1260,
+      "n_kernels": 10000,
+      "n_ch": null,
+      "K_mean": 32.0,
+      "n_fit": 5291,
+      "n_tst": 2947,
+      "time_feat_sec": 8.086393747478724,
+      "time_head_sec": 17.175597872585058,
+      "time_sec": 25.70789348706603
+    },
+    "B-R": {
+      "branch": "B-R",
+      "solver": "primal",
+      "m": 2500,
+      "retained_mib": 12.04977035522461,
+      "state_bytes": 12635100,
+      "gram_storage": "packed_upper_fp32",
+      "d_raw": 20109,
+      "tau": 0.49199802059966924,
+      "lambdas": [
+        177.82794100389228,
+        56.23413251903491,
+        316.2277660168379
+      ],
+      "rss0_modes": [
+        "zero-identity",
+        "x9-stable",
+        "x9-stable"
+      ],
+      "dup_rows": [
+        0,
+        0,
+        0
+      ],
+      "rank_deficient_evidence": false,
+      "n_fit": 5291,
+      "n_tst": 2947,
+      "cache_hit": false,
+      "g_accumulated": true,
+      "time_feat_sec": 15.967121120542288,
+      "time_head_sec": 28.89129411801696,
+      "time_sec": 30.903286825865507
+    }
+  },
+  "memory": {
+    "solver": "primal",
+    "gram_storage": "packed_upper_fp32",
+    "mib_G": 11.935237884521484,
+    "mib_C": 0.1144866943359375,
+    "mib_standardizer": 0.3068389892578125,
+    "mib_minirocket": 0.21857070922851562,
+    "mib_labels_counts": 0.0003204345703125,
+    "mib_state_R": 12.575454711914062,
+    "mib_state_R_complete": true,
+    "standardizer_source": "measured",
+    "minirocket_source": "measured (fitted Params)",
+    "mib_lift_weights": 191.7743682861328,
+    "mib_G_branch": 3.364837646484375,
+    "mib_total_state": 15.940292358398438,
+    "mib_total_deployment": 207.71466064453125,
+    "mib_rows_retained": 0.0,
+    "state_mib": 11.935237884521484,
+    "state_mib_dense": 23.86093521118164,
+    "mib_G_dense": 23.86093521118164,
+    "d": 2501,
+    "n_classes": 6,
+    "d_raw": 20109
+  },
+  "state_mib": 11.935237884521484,
+  "state_mib_dense": 23.86093521118164,
+  "peak_rss_mib": 3940.515625,
+  "time_sec": {
+    "branch_G": 25.712911412119865,
+    "branch_R": 46.87115761637688,
+    "fuse": 0.017377439886331558,
+    "total": 72.60768414661288
+  }
+}

@@ -1,0 +1,1217 @@
+[0m
+> build · glm-5.3
+I'll start by reading the study and public-code metrics files to compare them.
+[0m$ [0mls -la /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4/wisdm_o0_s0/ && du -sh /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4/wisdm_o0_s0/metrics.json
+total 3440
+drwxrwxr-x   2 hadar hadar    4096 Nov 27 17:04 .
+drwxrwxr-x 127 hadar hadar    4096 Nov 29 01:07 ..
+-rw-rw-r--   1 hadar hadar   24450 Nov 27 17:04 metrics.json
+-rw-rw-r--   1 hadar hadar 3488560 Nov 27 17:04 scores.npz
+24K	/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4/wisdm_o0_s0/metrics.json
+[0m$ [0mfind /tmp/ciccio_e2e/runs40k -name "metrics.json" -exec du -sh {} \; 2>/dev/null; ls -la /tmp/ciccio_e2e/ 2>/dev/null
+12K	/tmp/ciccio_e2e/runs40k/wisdm_o0_s0/metrics.json
+total 7768
+drwxrwxr-x    4 hadar hadar    4096 Dec  3 16:54 .
+drwxrwxrwt 2453 root  root  7921664 Dec  6 20:06 ..
+drwxrwxr-x    3 hadar hadar    4096 Dec  3 06:17 runs10k
+drwxrwxr-x    3 hadar hadar    4096 Dec  6 19:55 runs40k
+-rw-rw-r--    1 hadar hadar     906 Dec  3 06:17 wisdm_o0_s0_m10000.log
+-rw-rw-r--    1 hadar hadar     331 Dec  3 06:40 wisdm_o0_s0_m40000.log
+-rw-rw-r--    1 hadar hadar     927 Dec  6 19:55 wisdm_o0_s0_m40000_r2.log
+> build · glm-5.3
+Both metrics files are small. Let me read them.
+[0m→ [0mRead /tmp/ciccio_e2e/runs40k/wisdm_o0_s0/metrics.json 
+[0m→ [0mRead results/raw_n4/wisdm_o0_s0/metrics.json 
+> build · glm-5.3
+I have both files. Now let me look at the surrounding records: the run logs, the 10k runs, and the N5 check.
+[0m$ [0mfind /tmp/ciccio_e2e/runs40k /tmp/ciccio_e2e/runs10k -type f | head -50
+/tmp/ciccio_e2e/runs40k/wisdm_o0_s0/metrics.json
+/tmp/ciccio_e2e/runs40k/wisdm_o0_s0/scores.npz
+/tmp/ciccio_e2e/runs10k/wisdm_o0_s0/metrics.json
+/tmp/ciccio_e2e/runs10k/wisdm_o0_s0/scores.npz
+[0m$ [0mcat /tmp/ciccio_e2e/wisdm_o0_s0_m40000.log /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log /tmp/ciccio_e2e/wisdm_o0_s0_m10000.log
+[G] wisdm o0 s0 t1/9 n_seen=2 (9s)
+[G] wisdm o0 s0 t2/9 n_seen=4 (20s)
+[G] wisdm o0 s0 t3/9 n_seen=6 (34s)
+[G] wisdm o0 s0 t4/9 n_seen=8 (54s)
+[G] wisdm o0 s0 t5/9 n_seen=10 (73s)
+[G] wisdm o0 s0 t6/9 n_seen=12 (97s)
+[G] wisdm o0 s0 t7/9 n_seen=14 (118s)
+[G] wisdm o0 s0 t8/9 n_seen=16 (133s)
+[G] wisdm o0 s0 t9/9 n_seen=18 (156s)
+[G] wisdm o0 s0 t1/9 n_seen=2 (12s)
+[G] wisdm o0 s0 t2/9 n_seen=4 (25s)
+[G] wisdm o0 s0 t3/9 n_seen=6 (47s)
+[G] wisdm o0 s0 t4/9 n_seen=8 (69s)
+[G] wisdm o0 s0 t5/9 n_seen=10 (89s)
+[G] wisdm o0 s0 t6/9 n_seen=12 (114s)
+[G] wisdm o0 s0 t7/9 n_seen=14 (172s)
+[G] wisdm o0 s0 t8/9 n_seen=16 (218s)
+[G] wisdm o0 s0 t9/9 n_seen=18 (257s)
+[R] wisdm o0 s0 t1/9: lambda=0.001 n=1605 (46783s)
+[R] wisdm o0 s0 t2/9: lambda=0.001 n=3270 (91673s)
+[R] wisdm o0 s0 t3/9: lambda=17.78 n=4920 (134333s)
+[R] wisdm o0 s0 t4/9: lambda=177.8 n=6541 (182034s)
+[R] wisdm o0 s0 t5/9: lambda=316.2 n=8171 (218862s)
+[R] wisdm o0 s0 t6/9: lambda=316.2 n=9740 (234081s)
+[R] wisdm o0 s0 t7/9: lambda=562.3 n=11347 (240597s)
+[R] wisdm o0 s0 t8/9: lambda=562.3 n=12938 (244956s)
+[R] wisdm o0 s0 t9/9: lambda=562.3 n=14542 (265037s)
+wisdm_o0_s0 m=40000 fusion=z w=0.75: A_T=83.91 inc=85.99 forget=3.98 state=3067.6 MiB -> /tmp/ciccio_e2e/runs40k/wisdm_o0_s0
+[G] wisdm o0 s0 t1/9 n_seen=2 (10s)
+[G] wisdm o0 s0 t2/9 n_seen=4 (20s)
+[G] wisdm o0 s0 t3/9 n_seen=6 (33s)
+[G] wisdm o0 s0 t4/9 n_seen=8 (50s)
+[G] wisdm o0 s0 t5/9 n_seen=10 (70s)
+[G] wisdm o0 s0 t6/9 n_seen=12 (91s)
+[G] wisdm o0 s0 t7/9 n_seen=14 (119s)
+[G] wisdm o0 s0 t8/9 n_seen=16 (149s)
+[G] wisdm o0 s0 t9/9 n_seen=18 (180s)
+[R] wisdm o0 s0 t1/9: lambda=0.001 n=1605 (653s)
+[R] wisdm o0 s0 t2/9: lambda=56.23 n=3270 (1319s)
+[R] wisdm o0 s0 t3/9: lambda=100 n=4920 (1956s)
+[R] wisdm o0 s0 t4/9: lambda=316.2 n=6541 (2615s)
+[R] wisdm o0 s0 t5/9: lambda=316.2 n=8171 (3251s)
+[R] wisdm o0 s0 t6/9: lambda=562.3 n=9740 (3858s)
+[R] wisdm o0 s0 t7/9: lambda=562.3 n=11347 (4518s)
+[R] wisdm o0 s0 t8/9: lambda=562.3 n=12938 (5172s)
+[R] wisdm o0 s0 t9/9: lambda=562.3 n=14542 (5774s)
+wisdm_o0_s0 m=10000 fusion=z w=0.75: A_T=78.68 inc=83.17 forget=6.08 state=202.2 MiB -> /tmp/ciccio_e2e/runs10k/wisdm_o0_s0
+> build · glm-5.3
+The public logs confirm per-task lambdas. Now let me check the N5 check directory and find the study's M=10000 record.
+[0m$ [0mls -la /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_check/ && find /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_check -type f | head -20
+total 16
+drwxrwxr-x  3 hadar hadar 4096 Dec  2 17:09 .
+drwxrwxr-x 67 hadar hadar 4096 Dec  6 15:03 ..
+-rw-rw-r--  1 hadar hadar   15 Dec  2 17:03 jobs.txt
+drwxrwxr-x  2 hadar hadar 4096 Dec  2 17:09 wisdm_o0_s0
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_check/jobs.txt
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_check/wisdm_o0_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_check/wisdm_o0_s0/scores.npz
+[0m$ [0mgrep -rl "78.629\|78.62" /mnt5/home/hadar/projects/minirocket-incremental-learning/results/ --include="metrics.json" 2>/dev/null | head; echo ---; grep -rl '"m": 10000' /mnt5/home/hadar/projects/minirocket-incremental-learning/results/ --include="metrics.json" 2>/dev/null | head
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_x14/wisdm_x13base_pca256_h2c_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_x14/wisdm_x13base_rnd512_h1k_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_rank/wisdm_o0_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n6/grabmyo_o4_s1/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n6/grabmyo_o0_s3/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_e1b/wisdm_o0_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_x1/wisdm_F5_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_x1/wisdm_F5_s1/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_x1/wisdm_F1_s4/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n2/grabmyo_B_o4_s0/metrics.json
+---
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_rank/wisdm_o0_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_e1b/uwave_o0_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_e1b/wisdm_o0_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_e1b/grabmyo_o0_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_e1b/har_o0_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_e1b/dailysports_o0_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5/e1_smoke_dual/har_o0_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5/e1_m10000_dual/uwave_o0_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5/e1_m10000_dual/wisdm_o0_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5/e1_m10000_dual/grabmyo_o0_s0/metrics.json
+> build · glm-5.3
+[0m$ [0mgrep -o '"final_acc": [0-9.]*' /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_check/wisdm_o0_s0/metrics.json | head -3; grep -o '"lambdas": \[[^]]*\]' /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_check/wisdm_o0_s0/metrics.json; grep -o '"m": [0-9]*\|"device": "[^"]*"\|"source": "[^"]*"\|"reused[^"]*": "[^"]*"' /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_check/wisdm_o0_s0/metrics.json | head
+"final_acc": 83.1316468199531
+"device": "cuda:0"
+"m": 40000
+"m": 40000
+[0m$ [0mgrep -rl "78.629" /mnt5/home/hadar/projects/minirocket-incremental-learning/results/ 2>/dev/null | head; echo ---; ls /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5/
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_rank/wisdm_o0_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_e1b/wisdm_o0_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5b_diag/scan_edges.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/n5_tables.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5/e1_m10000_primal/wisdm_o0_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/m10000/wisdm_o0_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_rfix/wisdm_o0_s0/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/n4_posthoc/posthoc.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n7/AB/wisdm_o3_s1/metrics.json
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_pack/wisdm_o0_s0/metrics.json
+---
+e1
+e1_m10000
+e1_m10000_dual
+e1_m10000_primal
+e1_smoke
+e1_smoke_dual
+e1_smoke_primal
+> build · glm-5.3
+[0m$ [0mgrep -o '"final_acc": [0-9.]*\|"lambdas": \[[^]]*\]\|"device": "[^"]*"\|"time_head_sec": [0-9.]*' /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5/e1_m10000_primal/wisdm_o0_s0/metrics.json | head -10
+"device": "cuda:0"
+"final_acc": 78.62917545205498
+"time_head_sec": 189.5972428098321
+"time_head_sec": 2252.9732878170907
+[0m$ [0mgrep -o '"final_acc": [0-9.]*\|"lambdas": \[[^]]*\]\|"device": "[^"]*"\|"m": [0-9]*\|"gram_storage": "[^"]*"' /tmp/ciccio_e2e/runs10k/wisdm_o0_s0/metrics.json | head -12
+"m": 10000
+"device": "cpu"
+"gram_storage": "packed_upper_fp32"
+"gram_storage": "packed_upper_fp32"
+"gram_storage": "packed_upper_fp32"
+"gram_storage": "packed_upper_fp32"
+"gram_storage": "packed_upper_fp32"
+"gram_storage": "packed_upper_fp32"
+"gram_storage": "packed_upper_fp32"
+"gram_storage": "packed_upper_fp32"
+"gram_storage": "packed_upper_fp32"
+"final_acc": 78.67741941539703
+> build · glm-5.3
+[0m$ [0mpython3 - <<'EOF'
+import json
+s=json.load(open('/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5/e1_m10000_primal/wisdm_o0_s0/metrics.json'))
+p=json.load(open('/tmp/ciccio_e2e/runs10k/wisdm_o0_s0/metrics.json'))
+def get(d,*keys):
+    for k in keys:
+        if k in d: d=d[k]
+        else: return None
+    return d
+# study file structure may differ; find lambdas anywhere
+def find(d,key,path=""):
+    out=[]
+    if isinstance(d,dict):
+        for k,v in d.items():
+            if k==key: out.append((path+"/"+k,v))
+            out+=find(v,key,path+"/"+k)
+    elif isinstance(d,list):
+        for i,v in enumerate(d): out+=find(v,key,path+f"[{i}]")
+    return out
+print("STUDY 10k lambdas:",find(s,"lambdas"))
+print("PUBLIC 10k lambdas:",find(p,"lambdas"))
+print("STUDY 10k final:",find(s,"final_acc"))
+print("PUBLIC 10k final:",find(p,"final_acc"))
+print("STUDY solver keys:",[k for k in s.keys()])
+print("PUBLIC top keys:",list(p.keys()))
+EOF
+STUDY 10k lambdas: [('/lambdas', [1.7782794100389228, 56.23413251903491, 100.0, 316.2277660168379, 316.2277660168379, 0.001, 562.341325190349, 562.341325190349, 562.341325190349]), ('/branches/B-R/lambdas', [1.7782794100389228, 56.23413251903491, 100.0, 316.2277660168379, 316.2277660168379, 0.001, 562.341325190349, 562.341325190349, 562.341325190349])]
+PUBLIC 10k lambdas: [('/lambdas', [0.001, 56.23413251903491, 100.0, 316.2277660168379, 316.2277660168379, 562.341325190349, 562.341325190349, 562.341325190349, 562.341325190349]), ('/branches/R/lambdas', [0.001, 56.23413251903491, 100.0, 316.2277660168379, 316.2277660168379, 562.341325190349, 562.341325190349, 562.341325190349, 562.341325190349])]
+STUDY 10k final: [('/rules/R3/final_acc', 78.62917545205498)]
+PUBLIC 10k final: [('/metrics/final_acc', 78.67741941539703)]
+STUDY solver keys: ['run_id', 'exp_id', 'dataset', 'order', 'seed', 'dry', 'status', 'device', 'm', 'solver', 'rule', 'w', 'git_hash', 'git_dirty', 'timestamp', 'n_kernels', 'p_bg', 'feature', 'd_raw', 'n_classes', 'n_tasks', 'class_order', 'tasks', 'n_test', 'n_fit', 'n_task0_fit', 'tau', 'lambdas', 'gcv_diags', 'rules', 'branches', 'memory', 'state_mib', 'peak_rss_mib', 'time_sec']
+PUBLIC top keys: ['run_id', 'dataset', 'order', 'seed', 'm', 'k', 'g_input', 'fusion', 'w', 'n_kernels', 'p', 'device', 'status', 'n_classes', 'n_tasks', 'class_order', 'tasks', 'n_test', 'd_raw_R', 'd_raw_G', 'n_ch_G', 'tau', 'lambdas', 'gcv_diags', 'metrics', 'branches', 'memory', 'state_mib', 'state_mib_dense', 'time_sec']
+> build · glm-5.3
+Now let me examine the N5 check run (dual, 40k) and the original x26 run that N4 reused, to confirm the solver route and per-task data.
+[0m$ [0mpython3 - <<'EOF'
+import json
+n5=json.load(open('/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_check/wisdm_o0_s0/metrics.json'))
+print("N5check keys:", list(n5.keys()))
+print("solver:", n5.get("solver"), "| device:", n5.get("device"), "| m:", n5.get("m"), "| status:", n5.get("status"))
+print("git:", n5.get("git_hash"), n5.get("git_dirty"))
+print("lambdas:", n5.get("lambdas"))
+for k in ("rule","w"):
+    print(k, n5.get(k))
+print("R3 final:", n5.get("rules",{}).get("R3",{}).get("final_acc"))
+print("top final:", [ (k,v) for k,v in n5.items() if "final" in k.lower() or k=="n5" ])
+EOF
+N5check keys: ['run_id', 'exp_id', 'dataset', 'order', 'seed', 'dry', 'status', 'device', 'device_requested', 'cpu_fallback', 'm', 'solver', 'rule', 'w', 'g_input', 'git_hash', 'git_dirty', 'timestamp', 'n_kernels', 'p_bg', 'feature', 'd_raw', 'n_classes', 'n_tasks', 'class_order', 'tasks', 'n_test', 'n_fit', 'n_task0_fit', 'tau', 'lambdas', 'gcv_diags', 'rules', 'branches', 'memory', 'state_mib', 'state_mib_dense', 'peak_rss_mib', 'time_sec']
+solver: dual | device: cuda:0 | m: 40000 | status: ok
+git: f56a12dc64a6c7425a35f91bc49bb59306a43462 True
+lambdas: [0.001, 17.78279410038923, 56.23413251903491, 562.341325190349, 562.341325190349, 1000.0, 1000.0, 1000.0, 1000.0]
+rule R3
+w 0.75
+R3 final: 83.1316468199531
+top final: []
+[0m$ [0mpython3 - <<'EOF'
+import json
+x=json.load(open('/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_x26/wisdm_o0_s0/metrics.json'))
+print("x26 keys:", sorted(x.keys()))
+print("solver:", x.get("solver"), "| device:", x.get("device"), "| m_br:", x.get("m_br"), x.get("m"))
+print("lambdas:", x.get("lambdas"), x.get("branches",{}).get("B-R",{}).get("lambdas"))
+print("R3 final:", x.get("rules",{}).get("R3",{}).get("final_acc"), "| n4 block:", x.get("n4"))
+print("tau:", x.get("tau"))
+print("source/reuse:", x.get("source"), x.get("reused_from"))
+EOF
+x26 keys: ['branches', 'class_order', 'dataset', 'device', 'dry', 'exp_id', 'git_hash', 'm_br', 'n_classes', 'n_kernels', 'n_tasks', 'n_test', 'order', 'p_bg', 'rules', 'run_id', 'seed', 'selection', 'status', 'tasks', 'tau', 'time_sec', 'timestamp', 'val_labels', 'val_rows', 'val_seen']
+solver: None | device: cuda:0 | m_br: 40000 None
+lambdas: None [0.001, 17.78279410038923, 56.23413251903491, 562.341325190349, 562.341325190349, 1000.0, 1000.0, 1000.0, 1000.0]
+R3 final: 83.1316468199531 | n4 block: None
+tau: 0.5002229225677871
+source/reuse: None None
+> build · glm-5.3
+The N5 check (dual) reproduces the study exactly. Now let me compare GCV diagnostics between the dual N5 check and the public primal 40k run — this is where the lambda divergence should originate.
+[0m$ [0mpython3 - <<'EOF'
+import json
+n5=json.load(open('/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_check/wisdm_o0_s0/metrics.json'))
+pub=json.load(open('/tmp/ciccio_e2e/runs40k/wisdm_o0_s0/metrics.json'))
+d5=n5.get("gcv_diags",[]); dp=pub.get("gcv_diags",[])
+print(f"{'task':>4} {'n':>6} | dual: lambda gcv_min          rss           df     | primal: lambda gcv_min         rss           df")
+for i in range(max(len(d5),len(dp))):
+    a=d5[i] if i<len(d5) else None; b=dp[i] if i<len(dp) else None
+    if a and b:
+        print(f"{i:>4} {a['n']:>6} | {a['lambda']:>9.4g} {a['gcv_min']:.6f} {a['rss']:.4g} {a['df']:.1f} | {b['lambda']:>9.4g} {b['gcv_min']:.6f} {b['rss']:.4g} {b['df']:.1f}")
+    elif a:
+        print(f"{i:>4} {a['n']:>6} | {a['lambda']:>9.4g} {a['gcv_min']:.6f} {a['rss']:.4g} {a['df']:.1f} | (missing)")
+    else:
+        print(f"{i:>4} {b['n']:>6} | (missing) | {b['lambda']:>9.4g} {b['gcv_min']:.6f} {b['rss']:.4g} {b['df']:.1f}")
+print()
+print("N5 rules keys:", list(n5.get("rules",{}).keys()))
+print("N5 branches keys:", list(n5.get("branches",{}).keys()))
+EOF
+task      n | dual: lambda gcv_min          rss           df     | primal: lambda gcv_min         rss           df
+Traceback (most recent call last):
+  File "<stdin>", line 6, in <module>
+TypeError: object of type 'NoneType' has no len()
+> build · glm-5.3
+[0m$ [0mpython3 - <<'EOF'
+import json
+n5=json.load(open('/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_check/wisdm_o0_s0/metrics.json'))
+print("gcv_diags type:", type(n5.get("gcv_diags")), "value:", n5.get("gcv_diags"))
+print("g_input:", n5.get("g_input"))
+b=n5.get("branches",{})
+print("branches:", {k: sorted(v.keys()) for k,v in b.items()})
+for k,v in b.items():
+    print(k, "lambdas:", v.get("lambdas"))
+    for kk in v:
+        if "gcv" in kk: print("  ", kk, v[kk])
+print("rules:", {k: v.get("note") for k,v in n5.get("rules",{}).items()})
+for k,v in n5.get("rules",{}).items():
+    print(k, "final_acc:", v.get("final_acc"))
+EOF
+gcv_diags type: <class 'NoneType'> value: None
+g_input: n4
+branches: {'B-G': ['K_mean', 'branch', 'd_raw', 'g_input', 'n_ch', 'n_fit', 'n_kernels', 'n_tst', 'retained_mib', 'time_feat_sec', 'time_head_sec', 'time_sec'], 'B-R': ['branch', 'cache_hit', 'd_raw', 'dup_rows', 'g_accumulated', 'gram_storage', 'lambdas', 'm', 'n_fit', 'n_tst', 'rank_deficient_evidence', 'retained_mib', 'rss0_modes', 'solver', 'state_bytes', 'tau', 'time_feat_sec', 'time_head_sec', 'time_sec']}
+B-G lambdas: None
+B-R lambdas: [0.001, 17.78279410038923, 56.23413251903491, 562.341325190349, 562.341325190349, 1000.0, 1000.0, 1000.0, 1000.0]
+rules: {'R3': 'w = 0.75 fixed (no VAL selection)'}
+R3 final_acc: 83.1316468199531
+> build · glm-5.3
+The N5 check confirms dual lambdas match x26 exactly. Now let me compare the 10k runs (both primal, different devices) in detail — taus, lambdas, per-task divergence — to isolate device vs solver effects.
+[0m$ [0mpython3 - <<'EOF'
+import json
+s10=json.load(open('/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5/e1_m10000_primal/wisdm_o0_s0/metrics.json'))
+p10=json.load(open('/tmp/ciccio_e2e/runs10k/wisdm_o0_s0/metrics.json'))
+print("STUDY10k: solver",s10.get("solver"),"device",s10.get("device"),"tau",s10.get("tau"),"m",s10.get("m"))
+print("PUB10k  : device",p10.get("device"),"tau",p10.get("tau"),"m",p10.get("m"))
+print("study lambdas:",s10.get("lambdas"))
+print("pub   lambdas:",p10.get("lambdas"))
+# per-task acc matrices
+sr=s10.get("rules",{}).get("R3",{}).get("acc_matrix")
+pr=p10.get("metrics",{}).get("acc_matrix")
+import math
+def nan_eq(a,b):
+    return (math.isnan(a) and math.isnan(b)) or a==b
+first=None
+for i in range(len(sr)):
+    for j in range(len(sr[i])):
+        if not nan_eq(sr[i][j],pr[i][j]):
+            first=(i,j,sr[i][j],pr[i][j]); break
+    if first: break
+print("first acc_matrix divergence (study vs pub, 10k):", first)
+# gcv diag comparison at differing tasks
+gs=s10.get("gcv_diags"); gp=p10.get("gcv_diags")
+if gs and gp:
+    for i,(a,b) in enumerate(zip(gs,gp)):
+        lam_s=a.get("lambda"); lam_p=b.get("lambda")
+        mark=" <-- DIFF" if lam_s!=lam_p else ""
+        print(f"t{i}: n={a.get('n')} study lam={lam_s} gcv={a.get('gcv_min'):.6g} | pub lam={lam_p} gcv={b.get('gcv_min'):.6g}{mark}")
+EOF
+STUDY10k: solver primal device cuda:0 tau 0.49844665956670764 m 10000
+PUB10k  : device cpu tau 0.4999990199615717 m 10000
+study lambdas: [1.7782794100389228, 56.23413251903491, 100.0, 316.2277660168379, 316.2277660168379, 0.001, 562.341325190349, 562.341325190349, 562.341325190349]
+pub   lambdas: [0.001, 56.23413251903491, 100.0, 316.2277660168379, 316.2277660168379, 562.341325190349, 562.341325190349, 562.341325190349, 562.341325190349]
+first acc_matrix divergence (study vs pub, 10k): (1, 0, 84.17910447761194, 84.32835820895522)
+t0: n=1605 study lam=1.7782794100389228 gcv=0.115312 | pub lam=0.001 gcv=0.114708 <-- DIFF
+t1: n=3270 study lam=56.23413251903491 gcv=0.237363 | pub lam=56.23413251903491 gcv=0.237102
+t2: n=4920 study lam=100.0 gcv=0.317704 | pub lam=100.0 gcv=0.316734
+t3: n=6541 study lam=316.2277660168379 gcv=0.338417 | pub lam=316.2277660168379 gcv=0.337359
+t4: n=8171 study lam=316.2277660168379 gcv=0.396967 | pub lam=316.2277660168379 gcv=0.395775
+t5: n=9740 study lam=0.001 gcv=0.00477206 | pub lam=562.341325190349 gcv=0.453519 <-- DIFF
+t6: n=11347 study lam=562.341325190349 gcv=0.497066 | pub lam=562.341325190349 gcv=0.496001
+t7: n=12938 study lam=562.341325190349 gcv=0.519566 | pub lam=562.341325190349 gcv=0.518644
+t8: n=14542 study lam=562.341325190349 gcv=0.53764 | pub lam=562.341325190349 gcv=0.536857
+> build · glm-5.3
+The 10k comparison is revealing: same solver on different devices gives near-identical finals despite two lambda flips. Now let me check whether the public 40k run recorded per-branch scores (to get R-only/G-only accuracy), by inspecting the scores.npz record.
+[0m$ [0mpython3 - <<'EOF'
+import zipfile
+for p in ['/tmp/ciccio_e2e/runs40k/wisdm_o0_s0/scores.npz',
+          '/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4/wisdm_o0_s0/scores.npz']:
+    z=zipfile.ZipFile(p)
+    print(p)
+    for n in z.namelist()[:30]:
+        print("  ", n, z.getinfo(n).file_size)
+    print("   total entries:", len(z.namelist()))
+EOF
+/tmp/ciccio_e2e/runs40k/wisdm_o0_s0/scores.npz
+   G_t0.npy 48624
+   G_t1.npy 97120
+   G_t2.npy 145616
+   G_t3.npy 194112
+   G_t4.npy 242608
+   G_t5.npy 291104
+   G_t6.npy 339600
+   G_t7.npy 388096
+   G_t8.npy 436592
+   R_t0.npy 48624
+   R_t1.npy 97120
+   R_t2.npy 145616
+   R_t3.npy 194112
+   R_t4.npy 242608
+   R_t5.npy 291104
+   R_t6.npy 339600
+   R_t7.npy 388096
+   R_t8.npy 436592
+   y_test.npy 48624
+   test_task.npy 48624
+   total entries: 20
+/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4/wisdm_o0_s0/scores.npz
+   G_t0.npy 48624
+   G_t1.npy 97120
+   G_t2.npy 145616
+   G_t3.npy 194112
+   G_t4.npy 242608
+   G_t5.npy 291104
+   G_t6.npy 339600
+   G_t7.npy 388096
+   G_t8.npy 436592
+   R_t0.npy 48624
+   R_t1.npy 97120
+   R_t2.npy 145616
+   R_t3.npy 194112
+   R_t4.npy 242608
+   R_t5.npy 291104
+   R_t6.npy 339600
+   R_t7.npy 388096
+   R_t8.npy 436592
+   total entries: 18
+> build · glm-5.3
+Both score archives store per-task branch scores. Let me compute branch-only accuracies from these records (pure arithmetic on stored predictions, no model runs), first validating my method against the study's recorded R0a/R0b matrices.
+[0m$ [0mpython3 - <<'EOF'
+import numpy as np, json, math
+S='/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4/wisdm_o0_s0/'
+P='/tmp/ciccio_e2e/runs40k/wisdm_o0_s0/'
+pub=np.load(P+'scores.npz'); stu=np.load(S+'scores.npz')
+y=pub['y_test']; tt=pub['test_task']
+print("y shape",y.shape,"test_task uniq",np.unique(tt))
+tasks=json.load(open(S+'metrics.json'))['tasks']
+def acc_matrix(branch_prefix):
+    M=np.full((9,9),np.nan)
+    for k in range(9):
+        sc=np.asarray(pub[branch_prefix+f'_t{k}']) if branch_prefix is None else None
+    return M
+def acc_from_scores(sc,k):
+    # columns = seen classes at step k in order of tasks
+    seen=[c for t in tasks[:k+1] for c in t]
+    pred=np.array(seen)[np.argmax(sc,axis=1)]
+    row=[None]*9
+    for j in range(k+1):
+        m=tt==j
+        row[j]=100.0*np.mean(pred[m]==y[m])
+    return row
+Rstu=[[None]*9 for _ in range(9)]; Rpub=[[None]*9 for _ in range(9)]
+Gstu=[[None]*9 for _ in range(9)]; Gpub=[[None]*9 for _ in range(9)]
+maxdiffs={'G':[], 'R':[]}
+for k in range(9):
+    gs=np.asarray(stu[f'G_t{k}'],dtype=np.float64); gp=np.asarray(pub[f'G_t{k}'],dtype=np.float64)
+    rs=np.asarray(stu[f'R_t{k}'],dtype=np.float64); rp=np.asarray(pub[f'R_t{k}'],dtype=np.float64)
+    assert gs.shape==gp.shape==rs.shape==rp.shape, (k,gs.shape,gp.shape,rs.shape,rp.shape)
+    maxdiffs['G'].append(float(np.max(np.abs(gs-gp)))); maxdiffs['R'].append(float(np.max(np.abs(rs-rp))))
+    Gstu[k]=acc_from_scores(gs,k); Gpub[k]=acc_from_scores(gp,k)
+    Rstu[k]=acc_from_scores(rs,k); Rpub[k]=acc_from_scores(rp,k)
+print("score max-abs-diff per step G:", [f"{d:.3g}" for d in maxdiffs['G']])
+print("score max-abs-diff per step R:", [f"{d:.3g}" for d in maxdiffs['R']])
+# validate against study metrics R0a/R0b acc_matrix
+mj=json.load(open(S+'metrics.json'))['rules']
+def close(a,b): return (isinstance(a,float) and math.isnan(a) and b is None) or (b is not None and abs(a-b)<1e-9)
+okG=okR=True
+for k in range(9):
+    for j in range(k+1):
+        if abs(Gstu[k][j]-mj['R0a']['acc_matrix'][k][j])>1e-6: okG=False
+        if abs(Rstu[k][j]-mj['R0b']['acc_matrix'][k][j])>1e-6: okR=False
+print("study G-only reproduces R0a:",okG," study R-only reproduces R0b:",okR)
+print()
+print("final-step per-task  (study dual | public primal)")
+print("task  R-only: stu   pub    G-only: stu   pub    fused: stu   pub")
+fused_s=mj['R3']['acc_matrix']; fused_p=json.load(open(P+'metrics.json'))['metrics']['acc_matrix']
+for j in range(9):
+    print(f" t{j}:  {Rstu[8][j]:6.2f} {Rpub[8][j]:6.2f}   {Gstu[8][j]:6.2f} {Gpub[8][j]:6.2f}   {fused_s[8][j]:6.2f} {fused_p[8][j]:6.2f}")
+print(f" A_T:  R stu={np.mean([Rstu[8][j] for j in range(9)]):.4f} pub={np.mean([Rpub[8][j] for j in range(9)]):.4f}")
+print(f"       G stu={np.mean([Gstu[8][j] for j in range(9)]):.4f} pub={np.mean([Gpub[8][j] for j in range(9)]):.4f}")
+# first divergence per branch
+def first_div(A,B):
+    for k in range(9):
+        for j in range(k+1):
+            if abs(A[k][j]-B[k][j])>1e-9: return (k,j,A[k][j],B[k][j])
+    return None
+print("first divergence R-only (step,task,stu,pub):",first_div(Rstu,Rpub))
+print("first divergence G-only (step,task,stu,pub):",first_div(Gstu,Gpub))
+def first_div_f(a,b):
+    for k in range(9):
+        for j in range(k+1):
+            x,yv=a[k][j],b[k][j]
+            if not(math.isnan(x) and math.isnan(yv)) and abs(x-yv)>1e-9: return (k,j,x,yv)
+print("first divergence fused  (step,task,stu,pub):",first_div_f(fused_s,fused_p))
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+ModuleNotFoundError: No module named 'numpy'
+> build · glm-5.3
+No numpy available. The .npy format is simple though — I can parse these records with pure stdlib (`struct` + `array`).
+[0m$ [0mpython3 - <<'EOF'
+import struct, array, json, math, re
+
+def load_npy(path):
+    with open(path,'rb') as f: buf=f.read()
+    assert buf[:6]==b'\x93NUMPY', "not npy"
+    major,minor=buf[6],buf[7]
+    if major==1: hlen=struct.unpack('<H',buf[8:10])[0]; off=10
+    else: hlen=struct.unpack('<I',buf[8:12])[0]; off=12
+    header=buf[off:off+hlen].decode('ascii')
+    descr=re.search(r"'descr':\s*'([^']+)'",header).group(1)
+    shape=eval(re.search(r"'shape':\s*\(([^)]*)\)",header).group(1))
+    fortran=re.search(r"'fortran_order':\s*(\w+)",header).group(1)
+    dt=descr.replace('<','').replace('=','').replace('|','')
+    tc={'f4':'f','f8':'d'}[dt]
+    a=array.array(tc); a.frombytes(buf[off+hlen:off+hlen+array.array(tc).itemsize*int(__import__('math').prod([s for s in shape if s]))])
+    return a,shape,tc
+
+S='/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4/wisdm_o0_s0/'
+P='/tmp/ciccio_e2e/runs40k/wisdm_o0_s0/'
+y,_sh,_=load_npy(P+'y_test.npy'); tt,_sh2,_=load_npy(P+'test_task.npy')
+mj=json.load(open(S+'metrics.json'))
+pm=json.load(open(P+'metrics.json'))
+tasks=mj['tasks']
+n_test=mj['n_test']
+def argmaxrow(a,shape,row,ncol):
+    base=row*ncol; best=0; bv=a[base]
+    for c in range(1,ncol):
+        v=a[base+c]
+        if v>bv: bv=v;best=c
+    return best
+def acc_matrix(prefix,root):
+    M=[[None]*9 for _ in range(9)]
+    for k in range(9):
+        a,shape,_=load_npy(root+f'{prefix}_t{k}.npy')
+        ncol=shape[1]; seen=[c for t in tasks[:k+1] for c in t]
+        # per-task row counts
+        preds=[seen[argmaxrow(a,shape,r,ncol)] for r in range(n_test)]
+        for j in range(k+1):
+            cnt=0;ok=0
+            for r in range(n_test):
+                if tt[r]==j:
+                    cnt+=1; ok+= (preds[r]==y[r])
+            M[k][j]=100.0*ok/cnt
+    return M
+def maxdiff(prefix):
+    out=[]
+    for k in range(9):
+        a,sa,_=load_npy(S+f'{prefix}_t{k}.npy'); b,sb,_=load_npy(P+f'{prefix}_t{k}.npy')
+        assert sa==sb
+        out.append(max(abs(a[i]-b[i]) for i in range(len(a))))
+    return out
+Gstu=acc_matrix('G',S); Gpub=acc_matrix('G',P)
+Rstu=acc_matrix('R',S); Rpub=acc_matrix('R',P)
+print("score max-abs-diff per step G:", [f"{d:.3g}" for d in maxdiff('G')])
+print("score max-abs-diff per step R:", [f"{d:.3g}" for d in maxdiff('R')])
+okG=all(abs(Gstu[k][j]-mj['rules']['R0a']['acc_matrix'][k][j])<1e-6 for k in range(9) for j in range(k+1))
+okR=all(abs(Rstu[k][j]-mj['rules']['R0b']['acc_matrix'][k][j])<1e-6 for k in range(9) for j in range(k+1))
+print("study G-only reproduces R0a:",okG,"| study R-only reproduces R0b:",okR)
+fused_s=mj['rules']['R3']['acc_matrix']; fused_p=pm['metrics']['acc_matrix']
+print()
+print("final-step (t8) per-task accuracy:  R-only stu/pub | G-only stu/pub | fused stu/pub")
+for j in range(9):
+    print(f" task{j}: {Rstu[8][j]:6.2f}/{Rpub[8][j]:6.2f}  {Gstu[8][j]:6.2f}/{Gpub[8][j]:6.2f}  {fused_s[8][j]:6.2f}/{fused_p[8][j]:6.2f}")
+def mean(row): return sum(row)/len(row)
+print(f" A_T R-only: stu {mean([Rstu[8][j] for j in range(9)]):.4f} pub {mean([Rpub[8][j] for j in range(9)]):.4f}")
+print(f" A_T G-only: stu {mean([Gstu[8][j] for j in range(9)]):.4f} pub {mean([Gpub[8][j] for j in range(9)]):.4f}")
+def first_div(A,B):
+    for k in range(9):
+        for j in range(k+1):
+            if abs(A[k][j]-B[k][j])>1e-9: return (k,j,round(A[k][j],4),round(B[k][j],4))
+print("first divergence R-only  (step,task,stu,pub):",first_div(Rstu,Rpub))
+print("first divergence G-only  (step,task,stu,pub):",first_div(Gstu,Gpub))
+def fd_f(a,b):
+    for k in range(9):
+        for j in range(k+1):
+            x,z=a[k][j],b[k][j]
+            if not(math.isnan(x) and math.isnan(z)) and abs(x-z)>1e-9: return (k,j,round(x,4),round(z,4))
+print("first divergence fused   (step,task,stu,pub):",fd_f(fused_s,fused_p))
+# per-step pooled R-only at each step for context
+print()
+print("pooled per-step R-only acc (all seen tasks): stu vs pub")
+for k in range(9):
+    ws=mean([Rstu[k][j] for j in range(k+1)]); wp=mean([Rpub[k][j] for j in range(k+1)])
+    print(f" step{k}: {ws:6.2f} vs {wp:6.2f}  diff {ws-wp:+.2f}")
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 20, in <module>
+  File "<stdin>", line 4, in load_npy
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/ciccio_e2e/runs40k/wisdm_o0_s0/y_test.npy'
+> build · glm-5.3
+The .npy files are inside the .npz zip archives. Let me adapt to read them from the zip in memory.
+[0m$ [0mpython3 - <<'EOF'
+import struct, array, json, math, re, zipfile
+
+def npy_from_zip(z, name):
+    buf=z.read(name)
+    assert buf[:6]==b'\x93NUMPY'
+    major=buf[6]
+    if major==1: hlen=struct.unpack('<H',buf[8:10])[0]; off=10
+    else: hlen=struct.unpack('<I',buf[8:12])[0]; off=12
+    header=buf[off:off+hlen].decode('ascii')
+    descr=re.search(r"'descr':\s*'([^']+)'",header).group(1)
+    shp=re.search(r"'shape':\s*\(([^)]*)\)",header).group(1)
+    shape=tuple(int(s) for s in shp.split(',') if s.strip())
+    tc={'f4':'f','f8':'d'}[descr.replace('<','').replace('=','').replace('|','')]
+    n=1
+    for s in shape: n*=s
+    a=array.array(tc); a.frombytes(buf[off+hlen:off+hlen+a.itemsize*n])
+    return a,shape
+
+S='/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4/wisdm_o0_s0/'
+P='/tmp/ciccio_e2e/runs40k/wisdm_o0_s0/'
+zS=zipfile.ZipFile(S+'scores.npz'); zP=zipfile.ZipFile(P+'scores.npz')
+y,_=npy_from_zip(zP,'y_test.npy'); tt,_=npy_from_zip(zP,'test_task.npy')
+mj=json.load(open(S+'metrics.json')); pm=json.load(open(P+'metrics.json'))
+tasks=mj['tasks']; n_test=mj['n_test']
+
+def acc_matrix(prefix,z):
+    M=[[None]*9 for _ in range(9)]
+    for k in range(9):
+        a,shape=npy_from_zip(z,f'{prefix}_t{k}.npy')
+        ncol=shape[1]; seen=[c for t in tasks[:k+1] for c in t]
+        preds=[seen[max(range(ncol),key=lambda c:a[r*ncol+c])] for r in range(n_test)]
+        for j in range(k+1):
+            cnt=ok=0
+            for r in range(n_test):
+                if tt[r]==j:
+                    cnt+=1; ok+=(preds[r]==y[r])
+            M[k][j]=100.0*ok/cnt
+    return M
+def maxdiff(prefix):
+    out=[]
+    for k in range(9):
+        a,sa=npy_from_zip(zS,f'{prefix}_t{k}.npy'); b,sb=npy_from_zip(zP,f'{prefix}_t{k}.npy')
+        assert sa==sb
+        out.append(max(abs(a[i]-b[i]) for i in range(len(a))))
+    return out
+Gstu=acc_matrix('G',zS); Gpub=acc_matrix('G',zP)
+Rstu=acc_matrix('R',zS); Rpub=acc_matrix('R',zP)
+print("score max-abs-diff/step G:",[f"{d:.3g}" for d in maxdiff('G')])
+print("score max-abs-diff/step R:",[f"{d:.3g}" for d in maxdiff('R')])
+okG=all(abs(Gstu[k][j]-mj['rules']['R0a']['acc_matrix'][k][j])<1e-6 for k in range(9) for j in range(k+1))
+okR=all(abs(Rstu[k][j]-mj['rules']['R0b']['acc_matrix'][k][j])<1e-6 for k in range(9) for j in range(k+1))
+print("study G-only == R0a:",okG,"| study R-only == R0b:",okR)
+fused_s=mj['rules']['R3']['acc_matrix']; fused_p=pm['metrics']['acc_matrix']
+print()
+print("final-step per-task:  R-only stu|pub   G-only stu|pub   fused stu|pub")
+for j in range(9):
+    print(f"  t{j}: {Rstu[8][j]:6.2f}|{Rpub[8][j]:6.2f}   {Gstu[8][j]:6.2f}|{Gpub[8][j]:6.2f}   {fused_s[8][j]:6.2f}|{fused_p[8][j]:6.2f}")
+m=lambda r: sum(r)/len(r)
+print(f" A_T R-only: stu {m([Rstu[8][j] for j in range(9)]):.4f} pub {m([Rpub[8][j] for j in range(9)]):.4f}")
+print(f" A_T G-only: stu {m([Gstu[8][j] for j in range(9)]):.4f} pub {m([Gpub[8][j] for j in range(9)]):.4f}")
+def fd(A,B):
+    for k in range(9):
+        for j in range(k+1):
+            if abs(A[k][j]-B[k][j])>1e-9: return (k,j,round(A[k][j],4),round(B[k][j],4))
+print("first divergence R-only (step,task,stu,pub):",fd(Rstu,Rpub))
+print("first divergence G-only (step,task,stu,pub):",fd(Gstu,Gpub))
+def fdf(a,b):
+    for k in range(9):
+        for j in range(k+1):
+            x,z=a[k][j],b[k][j]
+            if not(math.isnan(x) and math.isnan(z)) and abs(x-z)>1e-9: return (k,j,round(x,4),round(z,4))
+print("first divergence fused  (step,task,stu,pub):",fdf(fused_s,fused_p))
+print()
+print("pooled per-step R-only: stu vs pub (diff)")
+for k in range(9):
+    ws=m([Rstu[k][j] for j in range(k+1)]); wp=m([Rpub[k][j] for j in range(k+1)])
+    print(f"  step{k}: {ws:6.2f} {wp:6.2f} ({ws-wp:+.2f})")
+print("pooled per-step G-only: stu vs pub (diff)")
+for k in range(9):
+    ws=m([Gstu[k][j] for j in range(k+1)]); wp=m([Gpub[k][j] for j in range(k+1)])
+    print(f"  step{k}: {ws:6.2f} {wp:6.2f} ({ws-wp:+.2f})")
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 22, in <module>
+  File "<stdin>", line 13, in npy_from_zip
+KeyError: 'i8'
+> build · glm-5.3
+[0m$ [0mpython3 - <<'EOF'
+import struct, array, json, math, re, zipfile
+
+TC={'f4':'f','f8':'d','i8':'q','i4':'i','u4':'I'}
+def npy_from_zip(z,name):
+    buf=z.read(name); assert buf[:6]==b'\x93NUMPY'
+    major=buf[6]
+    if major==1: hlen=struct.unpack('<H',buf[8:10])[0]; off=10
+    else: hlen=struct.unpack('<I',buf[8:12])[0]; off=12
+    header=buf[off:off+hlen].decode('ascii')
+    descr=re.search(r"'descr':\s*'([^']+)'",header).group(1)
+    shp=re.search(r"'shape':\s*\(([^)]*)\)",header).group(1)
+    shape=tuple(int(s) for s in shp.split(',') if s.strip())
+    tc=TC[descr.replace('<','').replace('=','').replace('|','')]
+    n=1
+    for s in shape: n*=s
+    a=array.array(tc); a.frombytes(buf[off+hlen:off+hlen+a.itemsize*n])
+    return a,shape
+
+S='/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4/wisdm_o0_s0/'
+P='/tmp/ciccio_e2e/runs40k/wisdm_o0_s0/'
+zS=zipfile.ZipFile(S+'scores.npz'); zP=zipfile.ZipFile(P+'scores.npz')
+y,_=npy_from_zip(zP,'y_test.npy'); tt,_=npy_from_zip(zP,'test_task.npy')
+mj=json.load(open(S+'metrics.json')); pm=json.load(open(P+'metrics.json'))
+tasks=mj['tasks']; n_test=mj['n_test']
+print("y dtype check: first5",list(y[:5]),"tt uniq",sorted(set(tt)))
+
+def acc_matrix(prefix,z):
+    M=[[None]*9 for _ in range(9)]
+    for k in range(9):
+        a,shape=npy_from_zip(z,f'{prefix}_t{k}.npy')
+        ncol=shape[1]; seen=[c for t in tasks[:k+1] for c in t]
+        preds=[seen[max(range(ncol),key=lambda c:a[r*ncol+c])] for r in range(n_test)]
+        for j in range(k+1):
+            cnt=ok=0
+            for r in range(n_test):
+                if tt[r]==j:
+                    cnt+=1; ok+=(preds[r]==y[r])
+            M[k][j]=100.0*ok/cnt
+    return M
+def maxdiff(prefix):
+    out=[]
+    for k in range(9):
+        a,sa=npy_from_zip(zS,f'{prefix}_t{k}.npy'); b,sb=npy_from_zip(zP,f'{prefix}_t{k}.npy')
+        assert sa==sb
+        out.append(max(abs(a[i]-b[i]) for i in range(len(a))))
+    return out
+Gstu=acc_matrix('G',zS); Gpub=acc_matrix('G',zP)
+Rstu=acc_matrix('R',zS); Rpub=acc_matrix('R',zP)
+print("score max-abs-diff/step G:",[f"{d:.3g}" for d in maxdiff('G')])
+print("score max-abs-diff/step R:",[f"{d:.3g}" for d in maxdiff('R')])
+okG=all(abs(Gstu[k][j]-mj['rules']['R0a']['acc_matrix'][k][j])<1e-6 for k in range(9) for j in range(k+1))
+okR=all(abs(Rstu[k][j]-mj['rules']['R0b']['acc_matrix'][k][j])<1e-6 for k in range(9) for j in range(k+1))
+print("study G-only == R0a:",okG,"| study R-only == R0b:",okR)
+fused_s=mj['rules']['R3']['acc_matrix']; fused_p=pm['metrics']['acc_matrix']
+print()
+print("final-step per-task:  R-only stu|pub   G-only stu|pub   fused stu|pub")
+for j in range(9):
+    print(f"  t{j}: {Rstu[8][j]:6.2f}|{Rpub[8][j]:6.2f}   {Gstu[8][j]:6.2f}|{Gpub[8][j]:6.2f}   {fused_s[8][j]:6.2f}|{fused_p[8][j]:6.2f}")
+m=lambda r: sum(r)/len(r)
+print(f" A_T R-only: stu {m([Rstu[8][j] for j in range(9)]):.4f} pub {m([Rpub[8][j] for j in range(9)]):.4f}")
+print(f" A_T G-only: stu {m([Gstu[8][j] for j in range(9)]):.4f} pub {m([Gpub[8][j] for j in range(9)]):.4f}")
+def fd(A,B):
+    for k in range(9):
+        for j in range(k+1):
+            if abs(A[k][j]-B[k][j])>1e-9: return (k,j,round(A[k][j],4),round(B[k][j],4))
+print("first divergence R-only (step,task,stu,pub):",fd(Rstu,Rpub))
+print("first divergence G-only (step,task,stu,pub):",fd(Gstu,Gpub))
+def fdf(a,b):
+    for k in range(9):
+        for j in range(k+1):
+            x,z=a[k][j],b[k][j]
+            if not(math.isnan(x) and math.isnan(z)) and abs(x-z)>1e-9: return (k,j,round(x,4),round(z,4))
+print("first divergence fused  (step,task,stu,pub):",fdf(fused_s,fused_p))
+print()
+print("pooled per-step R-only: stu vs pub (diff)")
+for k in range(9):
+    ws=m([Rstu[k][j] for j in range(k+1)]); wp=m([Rpub[k][j] for j in range(k+1)])
+    print(f"  step{k}: {ws:6.2f} {wp:6.2f} ({ws-wp:+.2f})")
+print("pooled per-step G-only: stu vs pub (diff)")
+for k in range(9):
+    ws=m([Gstu[k][j] for j in range(k+1)]); wp=m([Gpub[k][j] for j in range(k+1)])
+    print(f"  step{k}: {ws:6.2f} {wp:6.2f} ({ws-wp:+.2f})")
+EOF
+y dtype check: first5 [10, 7, 16, 1, 8] tt uniq [0, 1, 2, 3, 4, 5, 6, 7, 8]
+score max-abs-diff/step G: ['0.00977', '0.00977', '0.0316', '0.0316', '0.0316', '0.0316', '0.0316', '0.0316', '0.0412']
+score max-abs-diff/step R: ['0.0312', '0.0905', '0.384', '0.394', '0.4', '1.15', '0.617', '0.589', '0.793']
+study G-only == R0a: False | study R-only == R0b: False
+
+final-step per-task:  R-only stu|pub   G-only stu|pub   fused stu|pub
+  t0:   0.00|  0.00     0.00|  0.00    76.42| 77.91
+  t1:   1.29|  1.01     5.61|  5.61    79.14| 80.86
+  t2:   0.73|  0.73     2.04|  2.04    81.95| 81.51
+  t3:   0.15|  0.15     0.00|  0.00    95.85| 96.15
+  t4:   2.65|  2.50     6.47|  6.47    79.71| 80.59
+  t5:   2.91|  2.60     4.89|  4.89    83.33| 84.40
+  t6:   0.90|  1.19     1.49|  1.49    75.82| 77.31
+  t7:   2.56|  1.81     9.65|  9.65    89.29| 88.54
+  t8:   1.80|  1.50     0.90|  0.90    86.68| 87.87
+ A_T R-only: stu 1.4421 pub 1.2759
+ A_T G-only: stu 3.4507 pub 3.4507
+first divergence R-only (step,task,stu,pub): (0, 0, 6.5672, 6.4179)
+first divergence G-only (step,task,stu,pub): None
+first divergence fused  (step,task,stu,pub): (1, 0, 85.6716, 85.9701)
+
+pooled per-step R-only: stu vs pub (diff)
+  step0:   6.57   6.42 (+0.15)
+  step1:   2.66   2.81 (-0.15)
+  step2:   3.87   3.72 (+0.15)
+  step3:  12.14  12.47 (-0.33)
+  step4:  10.72  10.63 (+0.09)
+  step5:   0.66   0.62 (+0.05)
+  step6:   1.25   1.18 (+0.06)
+  step7:   0.83   0.90 (-0.08)
+  step8:   1.44   1.28 (+0.17)
+pooled per-step G-only: stu vs pub (diff)
+  step0:  16.57  16.57 (+0.00)
+  step1:   9.22   9.22 (+0.00)
+  step2:   8.68   8.68 (+0.00)
+  step3:  11.12  11.12 (+0.00)
+  step4:   9.11   9.11 (+0.00)
+  step5:   1.55   1.55 (+0.00)
+  step6:   3.04   3.04 (+0.00)
+  step7:   2.06   2.06 (+0.00)
+  step8:   3.45   3.45 (+0.00)
+> build · glm-5.3
+The G branch is bit-identical between runs, but my accuracy numbers are clearly wrong (column mapping issue). Let me debug the npy headers directly.
+[0m$ [0mpython3 - <<'EOF'
+import struct, zipfile, re
+P='/tmp/ciccio_e2e/runs40k/wisdm_o0_s0/'
+z=zipfile.ZipFile(P+'scores.npz')
+for name in ['G_t0.npy','G_t8.npy','y_test.npy','test_task.npy']:
+    buf=z.read(name)
+    major=buf[6]
+    if major==1: hlen=struct.unpack('<H',buf[8:10])[0]; off=10
+    else: hlen=struct.unpack('<I',buf[8:12])[0]; off=12
+    print(name, "v",buf[6],buf[7], "hlen",hlen, "off",off)
+    print("  header:", repr(buf[off:off+hlen].decode('ascii')))
+# peek first values of G_t0 assuming C order float32
+import array
+buf=z.read('G_t0.npy'); hlen=struct.unpack('<H',buf[8:10])[0]; off=10
+a=array.array('f'); a.frombytes(buf[off+hlen:off+hlen+4*12])
+print("first 12 floats G_t0 (C-order row0):", [round(x,4) for x in a])
+EOF
+G_t0.npy v 1 0 hlen 118 off 10
+  header: "{'descr': '<f4', 'fortran_order': False, 'shape': (6062, 2), }                                                       \n"
+G_t8.npy v 1 0 hlen 118 off 10
+  header: "{'descr': '<f4', 'fortran_order': False, 'shape': (6062, 18), }                                                      \n"
+y_test.npy v 1 0 hlen 118 off 10
+  header: "{'descr': '<i8', 'fortran_order': False, 'shape': (6062,), }                                                         \n"
+test_task.npy v 1 0 hlen 118 off 10
+  header: "{'descr': '<i8', 'fortran_order': False, 'shape': (6062,), }                                                         \n"
+first 12 floats G_t0 (C-order row0): [61.3344, 169.9035, -145.0431, -132.7673, -52.8505, 8.0486, -9714.3662, -6679.6021, 20.7689, 27.3521, -32.3064, -34.8726]
+> build · glm-5.3
+Parse is correct but values are surprising. Let me check the (test_task, y) alignment and test alternative column mappings against the study's recorded R0a/R0b matrices.
+[0m$ [0mpython3 - <<'EOF'
+import struct, array, json, math, re, zipfile
+TC={'f4':'f','f8':'d','i8':'q','i4':'i'}
+def npy(z,name):
+    buf=z.read(name); hlen=struct.unpack('<H',buf[8:10])[0]; off=10
+    header=buf[off:off+hlen].decode('ascii')
+    descr=re.search(r"'descr':\s*'([^']+)'",header).group(1)
+    shape=tuple(int(s) for s in re.search(r"'shape':\s*\(([^)]*)\)",header).group(1).split(',') if s.strip())
+    tc=TC[descr.replace('<','').replace('=','').replace('|','')]
+    n=1
+    for s in shape: n*=s
+    a=array.array(tc); a.frombytes(buf[off+hlen:off+hlen+a.itemsize*n]); return a,shape
+P='/tmp/ciccio_e2e/runs40k/wisdm_o0_s0/'
+zP=zipfile.ZipFile(P+'scores.npz')
+y,_=npy(zP,'y_test.npy'); tt,_=npy(zP,'test_task.npy')
+print("first 20 (tt,y):", list(zip(tt[:20],y[:20])))
+# class distribution per test task
+mj=json.load(open('/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4/wisdm_o0_s0/metrics.json'))
+tasks=mj['tasks']
+from collections import Counter
+for j,t in enumerate(tasks):
+    cnt=Counter(int(y[r]) for r in range(len(y)) if tt[r]==j)
+    print(f"test task {j} classes {t}: counts {dict(cnt)}")
+EOF
+first 20 (tt,y): [(1, 10), (4, 7), (4, 16), (5, 1), (6, 8), (4, 16), (5, 9), (4, 7), (1, 17), (6, 4), (8, 15), (2, 14), (8, 15), (7, 5), (5, 1), (0, 11), (0, 11), (2, 14), (4, 7), (2, 14)]
+test task 0 classes [11, 3]: counts {11: 336, 3: 334}
+test task 1 classes [17, 10]: counts {10: 360, 17: 335}
+test task 2 classes [13, 14]: counts {14: 344, 13: 343}
+test task 3 classes [0, 2]: counts {0: 353, 2: 322}
+test task 4 classes [16, 7]: counts {7: 342, 16: 338}
+test task 5 classes [1, 9]: counts {1: 339, 9: 315}
+test task 6 classes [8, 4]: counts {8: 330, 4: 340}
+test task 7 classes [12, 5]: counts {5: 311, 12: 352}
+test task 8 classes [6, 15]: counts {15: 328, 6: 340}
+> build · glm-5.3
+The (y, tt) record is self-consistent, so the row/column convention of the score matrices must differ from my assumption. Let me test alternative row/column mappings against the study's recorded R0b (B-R only) matrix.
+[0m$ [0mpython3 - <<'EOF'
+import struct, array, json, re, zipfile
+TC={'f4':'f','f8':'d','i8':'q','i4':'i'}
+def npy(z,name):
+    buf=z.read(name); hlen=struct.unpack('<H',buf[8:10])[0]; off=10
+    header=buf[off:off+hlen].decode('ascii')
+    descr=re.search(r"'descr':\s*'([^']+)'",header).group(1)
+    shape=tuple(int(s) for s in re.search(r"'shape':\s*\(([^)]*)\)",header).group(1).split(',') if s.strip())
+    tc=TC[descr.replace('<','').replace('=','').replace('|','')]
+    n=1
+    for s in shape: n*=s
+    a=array.array(tc); a.frombytes(buf[off+hlen:off+hlen+a.itemsize*n]); return a,shape
+S='/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4/wisdm_o0_s0/'
+P='/tmp/ciccio_e2e/runs40k/wisdm_o0_s0/'
+zS=zipfile.ZipFile(S+'scores.npz'); zP=zipfile.ZipFile(P+'scores.npz')
+y,_=npy(zP,'y_test.npy'); tt,_=npy(zP,'test_task.npy')
+mj=json.load(open(S+'metrics.json')); tasks=mj['tasks']; n=6062
+R0b=mj['rules']['R0b']['acc_matrix']; R0a=mj['rules']['R0a']['acc_matrix']
+def acc(a,shape,k,colmode,rowmode):
+    ncol=shape[1]
+    seen=[c for t in tasks[:k+1] for c in t]
+    if colmode=='sorted': seen=sorted(seen)
+    correct=[0]*(k+1); tot=[0]*(k+1)
+    idx_by_task={j:[r for r in range(n) if tt[r]==j] for j in range(9)}
+    for r in range(n):
+        if rowmode=='aligned': row=r; j=tt[r]
+        else:
+            pass
+    if rowmode=='aligned':
+        rows=range(n)
+    else:
+        rows=None
+    # build grouped order: task blocks in ascending task, within-task keep official relative order? try both
+    if rowmode=='grouped':
+        order=[]
+        for j in range(9): order+= idx_by_task[j]
+        rowmap={real:order[real] for real in range(n)}
+    for r in range(n):
+        if rowmode=='aligned': real=r; j=tt[r]
+        else: real=rowmap[r]; j=tt[real]
+        base=r*ncol
+        best=max(range(ncol),key=lambda c:a[base+c])
+        pred=seen[best]
+        if j<=k:
+            tot[j]+=1
+            if pred==y[real]: correct[j]+=1
+    return [100.0*correct[j]/tot[j] if tot[j] else None for j in range(k+1)]
+for colmode in ('tasks','sorted'):
+    for rowmode in ('aligned','grouped'):
+        a,shape=npy(zS,'R_t8.npy')
+        row=acc(a,shape,8,colmode,rowmode)
+        print(f"R_t8 colmode={colmode:7s} rowmode={rowmode:8s} A_T={sum(row)/9:.4f}  (recorded R0b final={sum(R0b[8])/9:.4f})")
+EOF
+R_t8 colmode=tasks   rowmode=aligned  A_T=1.4421  (recorded R0b final=82.5694)
+R_t8 colmode=tasks   rowmode=grouped  A_T=5.4606  (recorded R0b final=82.5694)
+R_t8 colmode=sorted  rowmode=aligned  A_T=82.5694  (recorded R0b final=82.5694)
+R_t8 colmode=sorted  rowmode=grouped  A_T=5.0457  (recorded R0b final=82.5694)
+> build · glm-5.3
+Found it — columns are in **sorted** class order. Let me redo the full analysis with the correct mapping and validate against the study's recorded matrices.
+[0m$ [0mpython3 - <<'EOF'
+import struct, array, json, re, zipfile, math
+TC={'f4':'f','f8':'d','i8':'q','i4':'i'}
+def npy(z,name):
+    buf=z.read(name); hlen=struct.unpack('<H',buf[8:10])[0]; off=10
+    header=buf[off:off+hlen].decode('ascii')
+    descr=re.search(r"'descr':\s*'([^']+)'",header).group(1)
+    shape=tuple(int(s) for s in re.search(r"'shape':\s*\(([^)]*)\)",header).group(1).split(',') if s.strip())
+    tc=TC[descr.replace('<','').replace('=','').replace('|','')]
+    n=1
+    for s in shape: n*=s
+    a=array.array(tc); a.frombytes(buf[off+hlen:off+hlen+a.itemsize*n]); return a,shape
+S='/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n4/wisdm_o0_s0/'
+P='/tmp/ciccio_e2e/runs40k/wisdm_o0_s0/'
+zS=zipfile.ZipFile(S+'scores.npz'); zP=zipfile.ZipFile(P+'scores.npz')
+y,_=npy(zP,'y_test.npy'); tt,_=npy(zP,'test_task.npy')
+mj=json.load(open(S+'metrics.json')); pm=json.load(open(P+'metrics.json'))
+tasks=mj['tasks']; N=6062
+def acc_matrix(prefix,z):
+    M=[[None]*9 for _ in range(9)]
+    for k in range(9):
+        a,shape=npy(z,f'{prefix}_t{k}.npy'); ncol=shape[1]
+        seen=sorted([c for t in tasks[:k+1] for c in t])
+        preds=[seen[max(range(ncol),key=lambda c:a[r*ncol+c])] for r in range(N)]
+        for j in range(k+1):
+            tot=ok=0
+            for r in range(N):
+                if tt[r]==j:
+                    tot+=1; ok+=(preds[r]==y[r])
+            M[k][j]=100.0*ok/tot
+    return M
+Gstu=acc_matrix('G',zS); Gpub=acc_matrix('G',zP)
+Rstu=acc_matrix('R',zS); Rpub=acc_matrix('R',zP)
+okG=all(abs(Gstu[k][j]-mj['rules']['R0a']['acc_matrix'][k][j])<1e-6 for k in range(9) for j in range(k+1))
+okR=all(abs(Rstu[k][j]-mj['rules']['R0b']['acc_matrix'][k][j])<1e-6 for k in range(9) for j in range(k+1))
+print("VALIDATION: study G-only==R0a:",okG," study R-only==R0b:",okR)
+lam_s=mj['branches']['B-R']['lambdas']; lam_p=pm['lambdas']
+fused_s=mj['rules']['R3']['acc_matrix']; fused_p=pm['metrics']['acc_matrix']
+print()
+print("task | lambda stu/pub (grid idx) | R-only final stu|pub | G-only final stu|pub | fused final stu|pub")
+for j in range(9):
+    print(f"  t{j} | {lam_s[j]:>7.4g}/{lam_p[j]:<7.4g} | {Rstu[8][j]:6.2f}|{Rpub[8][j]:6.2f} | {Gstu[8][j]:6.2f}|{Gpub[8][j]:6.2f} | {fused_s[8][j]:6.2f}|{fused_p[8][j]:6.2f}")
+m=lambda r: sum(r)/len(r)
+print(f" A_T: R-only {m([Rstu[8][j] for j in range(9)]):.4f} vs {m([Rpub[8][j] for j in range(9)]):.4f} (diff {m([Rstu[8][j] for j in range(9)])-m([Rpub[8][j] for j in range(9)]):+.3f})")
+print(f"      G-only {m([Gstu[8][j] for j in range(9)]):.4f} vs {m([Gpub[8][j] for j in range(9)]):.4f} (diff {m([Gstu[8][j] for j in range(9)])-m([Gpub[8][j] for j in range(9)]):+.3f})")
+print(f"      fused  {m([fused_s[8][j] for j in range(9)]):.4f} vs {m([fused_p[8][j] for j in range(9)]):.4f}")
+def fd(A,B,tol=1e-9):
+    for k in range(9):
+        for j in range(k+1):
+            if abs(A[k][j]-B[k][j])>tol: return (k,j,round(A[k][j],3),round(B[k][j],3))
+    return None
+def fdf(a,b):
+    for k in range(9):
+        for j in range(k+1):
+            x,z=a[k][j],b[k][j]
+            if not(math.isnan(x) and math.isnan(z)) and abs(x-z)>1e-9: return (k,j,round(x,3),round(z,3))
+print("first divergence R-only (step,task,stu,pub):",fd(Rstu,Rpub))
+print("first divergence G-only (step,task,stu,pub):",fd(Gstu,Gpub))
+print("first divergence fused  (step,task,stu,pub):",fdf(fused_s,fused_p))
+print()
+print("pooled per-step:  R-only stu vs pub | G-only stu vs pub")
+for k in range(9):
+    rs=m([Rstu[k][j] for j in range(k+1)]); rp=m([Rpub[k][j] for j in range(k+1)])
+    gs=m([Gstu[k][j] for j in range(k+1)]); gp=m([Gpub[k][j] for j in range(k+1)])
+    print(f"  step{k}: R {rs:6.2f}|{rp:6.2f} ({rs-rp:+.2f})   G {gs:6.2f}|{gp:6.2f} ({gs-gp:+.2f})")
+EOF
+VALIDATION: study G-only==R0a: True  study R-only==R0b: True
+
+task | lambda stu/pub (grid idx) | R-only final stu|pub | G-only final stu|pub | fused final stu|pub
+  t0 |   0.001/0.001   |  75.82| 78.21 |  45.52| 45.52 |  76.42| 77.91
+  t1 |   17.78/0.001   |  78.56| 80.72 |  50.07| 50.07 |  79.14| 80.86
+  t2 |   56.23/17.78   |  80.35| 80.35 |  64.77| 64.77 |  81.95| 81.51
+  t3 |   562.3/177.8   |  94.96| 95.41 |  92.89| 92.89 |  95.85| 96.15
+  t4 |   562.3/316.2   |  80.88| 82.94 |  44.85| 44.85 |  79.71| 80.59
+  t5 |    1000/316.2   |  82.57| 83.79 |  60.86| 60.86 |  83.33| 84.40
+  t6 |    1000/562.3   |  75.67| 77.46 |  56.72| 56.72 |  75.82| 77.31
+  t7 |    1000/562.3   |  87.48| 88.24 |  72.55| 72.55 |  89.29| 88.54
+  t8 |    1000/562.3   |  86.83| 88.17 |  52.25| 52.25 |  86.68| 87.87
+ A_T: R-only 82.5694 vs 83.9211 (diff -1.352)
+      G-only 60.0531 vs 60.0531 (diff +0.000)
+      fused  83.1316 vs 83.9058
+first divergence R-only (step,task,stu,pub): (0, 0, 93.433, 93.582)
+first divergence G-only (step,task,stu,pub): None
+first divergence fused  (step,task,stu,pub): (1, 0, 85.672, 85.97)
+
+pooled per-step:  R-only stu vs pub | G-only stu vs pub
+  step0: R  93.43| 93.58 (-0.15)   G  83.43| 83.43 (+0.00)
+  step1: R  90.84| 90.54 (+0.29)   G  69.62| 69.62 (+0.00)
+  step2: R  86.41| 86.66 (-0.25)   G  69.95| 69.95 (+0.00)
+  step3: R  89.09| 89.31 (-0.22)   G  75.22| 75.22 (+0.00)
+  step4: R  86.93| 87.66 (-0.73)   G  68.54| 68.54 (+0.00)
+  step5: R  85.37| 86.49 (-1.12)   G  67.53| 67.53 (+0.00)
+  step6: R  83.26| 84.81 (-1.54)   G  63.60| 63.60 (+0.00)
+  step7: R  83.05| 84.09 (-1.05)   G  63.23| 63.23 (+0.00)
+  step8: R  82.57| 83.92 (-1.35)   G  60.05| 60.05 (+0.00)
+> build · glm-5.3
+Method validated (both recorded matrices reproduced exactly). The picture is now clear. Let me do a final triangulation: check whether the study repo has any 40k PRIMAL wisdm_o0_s0 run, and look at existing reports on the dual/primal question.
+[0m$ [0mfor d in raw_n5/e1 raw_n5/e1_smoke raw_n5/e1_smoke_primal raw_n5_prereg/m10000 raw_n5_rfix raw_n5_pack raw_n5_e1b raw_n5_rank; do f=/mnt5/home/hadar/projects/minirocket-incremental-learning/results/$d/wisdm_o0_s0/metrics.json; if [ -f "$f" ]; then echo "== $d"; grep -o '"m": [0-9]*\|"solver": "[a-z]*"\|"device": "[^"]*"\|"final_acc": [0-9.]*\|"lambdas": \[[^]]*\]' "$f" | head -6; fi; done 2>/dev/null; ls /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/ 2>/dev/null
+== raw_n5_prereg/m10000
+"device": "cuda:0"
+"m": 10000
+"solver": "primal"
+"final_acc": 78.62917545205498
+"solver": "primal"
+"m": 10000
+== raw_n5_rfix
+"device": "cuda:0"
+"m": 10000
+"solver": "primal"
+"final_acc": 78.62917545205498
+"solver": "primal"
+"m": 10000
+== raw_n5_pack
+"device": "cuda:0"
+"m": 10000
+"solver": "primal"
+"final_acc": 78.62917545205498
+"solver": "primal"
+"m": 10000
+== raw_n5_e1b
+"device": "cuda:0"
+"m": 10000
+"solver": "primal"
+"final_acc": 78.62917545205498
+"solver": "primal"
+"m": 10000
+== raw_n5_rank
+"device": "cuda:0"
+"m": 10000
+"solver": "primal"
+"final_acc": 78.62917545205498
+"solver": "primal"
+"m": 10000
+jobs_n5_prereg.json
+m10000
+m15000
+m20000
+m2500
+m5000
+[0m$ [0mgrep -rl "dual\|primal" /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/*.md 2>/dev/null | head; echo ---; ls -t /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/ | head -20
+/mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/g0_audit.md
+/mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n4_grabmyo_r_diag.md
+/mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n4_report.md
+/mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n5b_diag.md
+/mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n5b_footprint.md
+/mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n5_dup_audit.md
+/mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n8_novelty.md
+/mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x12_report.md
+/mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x14_report.md
+/mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/x16_stage1_dry.md
+---
+citation_check.md
+n5b_footprint.md
+n5b_diag.md
+n5_report.md
+n8_diag.md
+n5_dup_audit.md
+n8_novelty.md
+n7_report.md
+n6_report.md
+n4_posthoc.md
+g0_audit.md
+n4_grabmyo_r_diag.md
+n4_report.md
+n4_selection_diag.md
+x26_report.md
+x26_report.md.lock
+n3w_report.md
+x25_report.md
+n2_report.md
+x25_report.md.lock
+> build · glm-5.3
+[0m$ [0mfor d in e1 e1_smoke e1_smoke_primal e1_smoke_dual e1_m10000 e1_m10000_dual; do f=/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5/$d/wisdm_o0_s0/metrics.json; if [ -f "$f" ]; then echo "== $d"; grep -o '"m": [0-9]*\|"solver": "[a-z]*"\|"device": "[^"]*"\|"dry": [a-z]*\|"status": "[^"]*"\|"final_acc": [0-9.]*\|"lambdas": \[[^]]*\]' "$f" | head -8; fi; done; echo "=== m20000:"; grep -o '"solver": "[a-z]*"\|"device": "[^"]*"\|"final_acc": [0-9.]*\|"lambdas": \[[^]]*\]' /mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/m20000/wisdm_o0_s0/metrics.json | head -5
+== e1_m10000_dual
+"dry": false
+"status": "ok"
+"device": "cuda:0"
+"m": 10000
+"solver": "dual"
+"final_acc": 78.69796836692417
+"solver": "dual"
+"m": 10000
+=== m20000:
+"device": "cuda:0"
+"solver": "primal"
+"final_acc": 81.72650120456308
+"solver": "primal"
+"solver": "primal"
+[0m$ [0mgrep -n -i "dual\|primal" /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n5_report.md | head -20; echo ===; grep -n -i "dual\|primal" /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n5b_diag.md | head -20
+===
+16:Artefact, not a genuine minimum: (i) the same cells at t7 (n/M=0.863) chose idx 23 with a real residual (rss 2341-2346); at t8 the x9-stable difference base n - sum B^2/s collapses to the fp32 noise floor (rss/n ~ 1e-7, cond ~1e14 at n~M — the failure mode documented on the task-6 repro in `src/n5_primal.py`); (ii) n-df = (n-rank) + ~65 directions below the grid edge 1e-3 (92.4-28 = 64.4 etc.), i.e. round-off directions; (iii) GCV_edge = n*noise/(~100)^2 ~ 2e-3 vs interior ~0.5.
+> build · glm-5.3
+[0m$ [0msed -n '1,40p' /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/n5b_diag.md
+# N5B-DIAG — GCV lambda-rule near n ~ M (D29, spec Phase 1, diagnostic only) — 2026-12-05
+
+Replay check: `gcv_diags` stores only the CHOSEN grid point per task (no per-lambda curves, no spectrum), so full curves need a replay. `scripts/n5b_diag.py` (scan|records|replay|dry) is validated end-to-end on the one recorded CPU run (dry, har o0 s0, M=400): lambda_idx [20,15,16] reproduced 3/3, chosen diagnostics bit-exact, R scores to 6e-8 (fp32 storage), fused A_T 93.2175 = recorded.
+The M=15000 replay itself is compute-blocked today: fp64 eigh of the packed state measured 570 s at d=4000 (nice 10, load 78/40; the running sweep owns the memory bandwidth), i.e. 2-8 h per decomposition at d=15001 — the 5-cell "last-task" replay alone exceeds the 3 h CPU budget ~10x. [NEEDS INPUT] rerun when the node frees (~2-3 h) or authorize a GPU window. No test accuracy per lambda was computed anywhere (records + chosen-lambda predictions only).
+
+## WISDM o0 s0-s4, m15000, last task (records; n=14542, d=15001, n/M=0.969)
+
+| cell | idx | lam | n-df | rss | rss/n | gcv | rss0 path | A_T |
+|---|---|---|---|---|---|---|---|---|
+| s0 | 24 | 1e3 | 10115 | 3858 | 0.27 | 0.548 | zero-identity (no dup all run) | 79.72 |
+| s1 | 0 | 1e-3 | 92.4 | 1.46e-3 | 1.0e-7 | 2.5e-3 | x9-stable (dup t5) | 43.24 |
+| s2 | 0 | 1e-3 | 112.3 | 1.39e-3 | 9.6e-8 | 1.6e-3 | x9-stable (dup t5) | 38.36 |
+| s3 | 23 | 562 | 9115 | 2936 | 0.20 | 0.514 | x9-stable (dup t5) | 79.61 |
+| s4 | 0 | 1e-3 | 110.2 | 1.22e-3 | 8.4e-8 | 1.5e-3 | x9-stable (dup t5) | 38.41 |
+
+Artefact, not a genuine minimum: (i) the same cells at t7 (n/M=0.863) chose idx 23 with a real residual (rss 2341-2346); at t8 the x9-stable difference base n - sum B^2/s collapses to the fp32 noise floor (rss/n ~ 1e-7, cond ~1e14 at n~M — the failure mode documented on the task-6 repro in `src/n5_primal.py`); (ii) n-df = (n-rank) + ~65 directions below the grid edge 1e-3 (92.4-28 = 64.4 etc.), i.e. round-off directions; (iii) GCV_edge = n*noise/(~100)^2 ~ 2e-3 vs interior ~0.5.
+The t5 duplicate guard (1 row) flips these cells off the protected zero-identity path exactly at n~M; s3 ran the same path but its edge GCV stayed above the interior min (quantifying its idx-0 point needs the replay). The degenerate shape (df->n, RSS->0) also exists harmlessly at t0 in every cell (idx 0, n-df ~ 7e-3, n/M <= 0.11): the defect is band-specific, not shape-specific.
+
+## Edge scan (all complete records; grid edges idx 0 = 1e-3, 40 = 1e7; band n/M in [0.8, 1.25])
+
+681 edge tasks, ALL at the low edge (never idx 40). N4 M=40000: 252 (dailysports 120, uwave 89, har 23, wisdm 20), max n/M 0.163, none in band -> a band-conditioned rule leaves the N4 headline arm untouched. N5: 429 (m15000: ds 152, uwave 100, har 50, wisdm 30; m2500 11, m5000 29, m10000 55, m20000 1 so far), every non-band pick at n/M <= 0.488; the 31 late (t>=5) non-band picks are dailysports, A_T 99.4-99.6 (harmless).
+In band exactly 4: wisdm_o0_s1/s2/s4 m15000 t8 (A_T 43.24/38.36/38.41) and wisdm_o4_s0 m10000 t5 (n/M 0.969, same signature: idx 0, rss 1.6e-3, n-df 121, x9-stable/dup), which recovered at t6 (n>d) and finished 78.82 within siblings' 78.63-79.22 — a mid-run band edge-pick is transient; the m15000 collapse is fatal only because the edge lands on the FINAL task.
+
+HYPOTHESIS CONFIRMED (record level; per-lambda curves pending the deferred replay): the idx-0 minimum is a numerical artefact — the dup-guard-switched x9-stable difference form's RSS_0 hits the fp32 noise floor as n -> M (df -> n, n-df ~ 100) and the argmin falls on the grid edge; it fires only in the n/M ~ [0.8, 1.25] band, never at M=40000.
+Phase-2 footprint on records: band-exclusion amends exactly the 4 band cells; an n-df >= tau*n grid cut at tau=0.25/0.5 would also move 185/359 healthy interior picks (incl. every t1-t4 pick of wisdm s0-s4) and is unchecked against N4 (no df stored) — it fails "leave every M=40000 choice unchanged" as it stands.
+
+Artifacts: `scripts/n5b_diag.py`; `results/raw_n5b_diag/{scan_edges,records_wisdm_o0,replay_dry_har_o0_s0_m400_all}.json`; logs `experiments/logs/n5b_*.log`.
+[0m$ [0mpython3 - <<'EOF'
+import json
+p20=json.load(open('/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5_prereg/m20000/wisdm_o0_s0/metrics.json'))
+print("m20000 study primal cuda:0 lambdas:", p20.get("lambdas"))
+print("m20000 final_acc:", p20.get("rules",{}).get("R3",{}).get("final_acc"))
+d10=json.load(open('/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5/e1_m10000_dual/wisdm_o0_s0/metrics.json'))
+print("m10000 study dual cuda:0 lambdas:", d10.get("lambdas"))
+print("m10000 dual final_acc:", d10.get("rules",{}).get("R3",{}).get("final_acc"))
+EOF
+m20000 study primal cuda:0 lambdas: [0.001, 17.78279410038923, 56.23413251903491, 177.82794100389228, 316.2277660168379, 562.341325190349, 562.341325190349, 562.341325190349, 562.341325190349]
+m20000 final_acc: 81.72650120456308
+m10000 study dual cuda:0 lambdas: [3.1622776601683795, 56.23413251903491, 100.0, 316.2277660168379, 316.2277660168379, 562.341325190349, 562.341325190349, 562.341325190349, 562.341325190349]
+m10000 dual final_acc: 78.69796836692417
+> build · glm-5.3
+I now have complete triangulation. Let me check the AGENT_STATUS.md format before writing the outputs.
+[0m$ [0mtail -n 8 /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/AGENT_STATUS.md; echo ===; head -n 5 /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/AGENT_STATUS.md
+6. Smoke (uwave o0 s0, B=2, m=400, CPU, --g-input n4 --lambda-guard n5b, 225 s): A_T 97.6748, inc 98.74, forget 0.42; per-block lambdas differ (t1: 31.6 vs 10.0, own GCV); guard band hit per block at t3 (n/d 1.217, no binding); mib_state_R 1.25 MiB = 2 x 0.332 (G) + shared; out results/raw_n9_smoke/b2_m400/uwave_o0_s0/, log experiments/logs/n9_smoke_uwave_o0_s0.log, pid experiments/pids/n9_smoke_uwave_o0_s0.pid.
+7. Arm memory (accounting, wisdm n_cls=18): B=4 x m=7500 Gram 429.3 MiB (single M=15000: 429.2 — memory-matched), B=8 x m=5000 381.7 MiB (spec: ~430/~382); eigh cost B(M/B)^3, about half a single M=15000 run per spec.
+8. Out of scope, flagged: the spec's "lift regeneration" (R regenerated per task, freed) is not in this task's Do list and says "applied in the public repo"; NOT done here. Running jobs (N5 sweep tail, 4 n5b GPU reruns) untouched; no git operations.
+2026-12-06 03:20 | N9-IMPL | STATUS ok | tests 353 fast (15 new n9, test_n5 34/34 bit-identical default); dry-run 20 (nothing launched); smoke A_T 97.67 (uwave o0 s0 B=2 m=400 CPU, 225 s) | NEXT orchestrator review
+2026-12-06 03:32 | REVIEW-N9 | STATUS ok | APPROVE | NEXT orchestrator
+2026-12-06 04:00 | N9-LAUNCH | STATUS ok | scripts/n9_launch.sh only: arms repinned to D35 (B=4 m=7500, B=3 m=9000, B=2 m=11000; 8x5000 dropped) via launcher-pinned N9_ARMS override reusing reviewed pilot_grid_n9 provenance (primal g=n4 lg=n5b R3, grabmyo-first, out results/raw_n9/b<B>_m<m>/), src/ untouched; dry-run 30 ok (3 arms x 2 ds x o0-4 s0, unique cells); fast suite 351/353 pass -- 2 failures are the stale 20-job launcher pins in tests/test_n9.py (superseded by D35; repin needs a follow-up task, tests/ was outside this task's forbidden scope); launched nohup: supervisor pid 1998321 (experiments/pids/n9_pilot_raw_n9.pid, log experiments/logs/n9_pilot_raw_n9_launch.log), ram 183 GiB, 5 free GPUs -> max_parallel 5; +10 min: first 5 jobs (grabmyo b4 o0-4, one/GPU) running, branch G done (feat ~60s, head ~270s, 8.44 MiB), branch R in progress, RSS ~6.7 GiB/worker, RAM avail 153 GiB, no restarts; other jobs (n5_dispatch_m15000 1764106, m20000 uwave 1245482, public_e2e40k 3151060) untouched | NEXT orchestrator waits (b4 grabmyo wave ~1.5-2.5 h/cell est, then wisdm b4, then b3/b2 arms)
+2026-12-06 03:43 | PUBLIC-UPDATE | STATUS ok | public repo ciccio: lambda guard (band 0.8<=n/(M+1)<=1.25, RSS/||Y||_F^2<1e-5 inadmissible, smallest-lambda tie rule, unguarded fallback; diag lambda_guard/guard_inadmissible) + lift R regenerated from seed per lift and freed (bit-identical, not retained; memory.py lift 0 MiB retained + transient peak row; README Method+Memory only) | pytest 21 passed; make_tables --check OK 93.40 [93.07, 93.73]; grep clean except pre-existing LICENSE author line | e2e uwave_o0_s0 M=10000 CPU A_T 97.985264 before == after, lambdas 4x1e-3 identical, guard inactive there (max n/d 0.0641) | 40k pid 3151060 + venv untouched | NEXT orchestrator commit+push
+2026-12-06 15:15 | N10-PILOT | STATUS ok | tests 353 fast pass (5 deselected) after repinning the 2 stale N9 launcher pins in tests/test_n9.py to the D35 30-job grid (20->30, arms {(4,7500),(3,9000),(2,11000)} pinned, src untouched); 5 jobs launched pid 2587788 -- PREREG_N10 Step-1 WISDM o0-4 s0 M=18500 blocks=1 primal g=n4 lg=n5b via new scripts/n10_launch.sh (reuses the reviewed src.n5_run job mechanism; dry-run 5 ok; nohup detached; pid experiments/pids/n10_pilot.pid; log experiments/logs/n10_pilot_launch.log; out results/raw_n10/m18500/); +11 min all 5 workers alive device=cuda:0 one/GPU by UUID (~2.5 GiB/card, 6th free card idle), branch G done (feat 50-76s, head 430-450s, 9.52 MiB), branch R lift from x25 cache in progress, no restarts, RAM avail 139 GiB; public_e2e40k 3151060 untouched | NEXT orchestrator waits
+===
+2026-11-27 23:54 | JOB 0 | STATUS stopped | orchestrator stopped all N4 processes (supervisor 1770474, dispatcher 1770496, workers); 10/125 runs done | NEXT agent follows RUNBOOK_AGENT.md Job 1
+2026-11-28 00:24 | JOB 3 | STATUS ok | n4_selection_diag.md written for 10 runs; branch R task-0 VAL acc < 60% in 10 runs | NEXT none
+2026-11-28 00:25 | JOB 2 | STATUS ok | ledger backfill: n1 +255, n3w +25, n4 +5 records | checks N1 C1 mean 82.2713 (target 82.27+-0.01) PASS, N3 WISDM mean 83.4835 (target 83.48+-0.01) PASS | NEXT none
+2026-11-28 00:26 | JOB 1 | STATUS ok | n4 launcher + watchdog started (supervisor 2108001, watchdog 2110737) | count 10/125 | NEXT monitor via orchestrator every 2-3 h
+2026-11-28 00:28:17 | JOB 0 | STATUS ok | dispatched Jobs 1-3: launcher+watchdog up (supervisor 2108001, watchdog 2110737), ledger backfilled (n1 +255, n3w +25, n4 +5, checks PASS), n4_selection_diag.md written (10 runs); n4 10/125; leftover pytest 1770458 left untouched | NEXT monitor every 2-3 h via exec_loop; Job 4 when count=125
+> build · glm-5.3
+One subtlety to nail down: the public 40k t1 pick (λ=0.001, rss≈0) rides the zero-identity rss0 path, while the public 10k t1 picked 56.23. Let me compare the rss0/guard diagnostics between the two public runs.
+[0m$ [0mpython3 - <<'EOF'
+import json
+p10=json.load(open('/tmp/ciccio_e2e/runs10k/wisdm_o0_s0/metrics.json'))
+p40=json.load(open('/tmp/ciccio_e2e/runs40k/wisdm_o0_s0/metrics.json'))
+print("PUBLIC 10k (Dec 3, pre-guard) gcv_diags:")
+for i,d in enumerate(p10.get("gcv_diags",[])):
+    print(f" t{i}: lam={d['lambda']:<9.4g} gcv={d['gcv_min']:.5g} rss={d['rss']:.4g} rss0={d.get('rss0')} mode={d.get('rss0_mode')} reason={d.get('rss0_reason')}")
+print()
+print("PUBLIC 40k (Dec 6, guard on) gcv_diags:")
+for i,d in enumerate(p40.get("gcv_diags",[])):
+    print(f" t{i}: lam={d['lambda']:<9.4g} gcv={d['gcv_min']:.5g} rss={d['rss']:.4g} rss0={d.get('rss0')} mode={d.get('rss0_mode')} reason={d.get('rss0_reason')}")
+print()
+print("10k keys of diag:", list(p10['gcv_diags'][0].keys()))
+s10=json.load(open('/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n5/e1_m10000_primal/wisdm_o0_s0/metrics.json'))
+print()
+print("STUDY 10k primal gcv_diags:")
+for i,d in enumerate(s10.get("gcv_diags",[])):
+    print(f" t{i}: lam={d['lambda']:<9.4g} gcv={d['gcv_min']:.5g} rss={d['rss']:.4g} rss0={d.get('rss0')} mode={d.get('rss0_mode')} reason={d.get('rss0_reason')}")
+EOF
+PUBLIC 10k (Dec 3, pre-guard) gcv_diags:
+ t0: lam=0.001     gcv=0.11471 rss=9.465e-09 rss0=0.0 mode=zero-identity reason=n<=d, no-dup-evidence
+ t1: lam=56.23     gcv=0.2371 rss=53.97 rss0=0.0 mode=zero-identity reason=n<=d, no-dup-evidence
+ t2: lam=100       gcv=0.31673 rss=194.4 rss0=0.0 mode=zero-identity reason=n<=d, no-dup-evidence
+ t3: lam=316.2     gcv=0.33736 rss=590 rss0=0.0 mode=zero-identity reason=n<=d, no-dup-evidence
+ t4: lam=316.2     gcv=0.39578 rss=1029 rss0=0.0 mode=zero-identity reason=n<=d, no-dup-evidence
+ t5: lam=562.3     gcv=0.45352 rss=1799 rss0=0.0 mode=zero-identity reason=n<=d, no-dup-evidence
+ t6: lam=562.3     gcv=0.496 rss=2505 rss0=None mode=spectrum reason=n>d
+ t7: lam=562.3     gcv=0.51864 rss=3120 rss0=None mode=spectrum reason=n>d
+ t8: lam=562.3     gcv=0.53686 rss=3863 rss0=None mode=spectrum reason=n>d
+
+PUBLIC 40k (Dec 6, guard on) gcv_diags:
+ t0: lam=0.001     gcv=0.092383 rss=3.613e-10 rss0=0.0 mode=zero-identity reason=n<=d, no-dup-evidence
+ t1: lam=0.001     gcv=0.19231 rss=1.673e-09 rss0=0.0 mode=zero-identity reason=n<=d, no-dup-evidence
+ t2: lam=17.78     gcv=0.24483 rss=0.7629 rss0=0.0 mode=zero-identity reason=n<=d, no-dup-evidence
+ t3: lam=177.8     gcv=0.27561 rss=45.92 rss0=0.0 mode=zero-identity reason=n<=d, no-dup-evidence
+ t4: lam=316.2     gcv=0.33014 rss=196.9 rss0=0.0 mode=zero-identity reason=n<=d, no-dup-evidence
+ t5: lam=316.2     gcv=0.39172 rss=276.1 rss0=0.0 mode=zero-identity reason=n<=d, no-dup-evidence
+ t6: lam=562.3     gcv=0.4287 rss=727.8 rss0=0.0 mode=zero-identity reason=n<=d, no-dup-evidence
+ t7: lam=562.3     gcv=0.44635 rss=910.5 rss0=0.0 mode=zero-identity reason=n<=d, no-dup-evidence
+ t8: lam=562.3     gcv=0.45283 rss=1170 rss0=0.0 mode=zero-identity reason=n<=d, no-dup-evidence
+
+10k keys of diag: ['lambda', 'lambda_idx', 'gcv_min', 'rss', 'df', 'rss0', 'rss0_mode', 'rss0_reason', 'dup_rows_in_task', 'rank_deficient_evidence', 'n', 'n_seen', 'rank', 'gram_storage', 'G_solve_mib', 'G_packed_mib']
+
+STUDY 10k primal gcv_diags:
+ t0: lam=1.778     gcv=0.11531 rss=0.02875 rss0=None mode=None reason=None
+ t1: lam=56.23     gcv=0.23736 rss=54.07 rss0=None mode=None reason=None
+ t2: lam=100       gcv=0.3177 rss=195.1 rss0=None mode=None reason=None
+ t3: lam=316.2     gcv=0.33842 rss=592.1 rss0=None mode=None reason=None
+ t4: lam=316.2     gcv=0.39697 rss=1033 rss0=None mode=None reason=None
+ t5: lam=0.001     gcv=0.0047721 rss=0.001956 rss0=None mode=None reason=None
+ t6: lam=562.3     gcv=0.49707 rss=2511 rss0=None mode=None reason=None
+ t7: lam=562.3     gcv=0.51957 rss=3126 rss0=None mode=None reason=None
+ t8: lam=562.3     gcv=0.53764 rss=3870 rss0=None mode=None reason=None
+> build · glm-5.3
+All evidence is in hand. Let me get the current time, then write the report and status line.
+[0m$ [0mdate "+%Y-%m-%d %H:%M"
+2026-12-06 20:15
+> build · glm-5.3
+[0m← [0mWrite experiments/reports/e2e40k_diff.md
+Created file successfully: experiments/reports/e2e40k_diff.md
+> build · glm-5.3
+Now the status line in AGENT_STATUS.md:
+[0m$ [0mprintf '%s\n' "2026-12-06 20:15 | E2E40K-DIFF | STATUS ok | 40k gap (83.13 dual vs 83.91 primal) is branch-R solver-route fp32 GCV numerics: dual lambda path 1-17 grid steps higher at t1-t8 (+small equal-lambda coeff shifts); branch G + fusion bit-identical (G-only 60.05 both, zero flips); 10k same-route matches 0.05 pt; study dual table dual-route-locked, public primal code cannot reproduce it as-is | NEXT orchestrator" >> /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/AGENT_STATUS.md && tail -n 1 /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/AGENT_STATUS.md
+2026-12-06 20:15 | E2E40K-DIFF | STATUS ok | 40k gap (83.13 dual vs 83.91 primal) is branch-R solver-route fp32 GCV numerics: dual lambda path 1-17 grid steps higher at t1-t8 (+small equal-lambda coeff shifts); branch G + fusion bit-identical (G-only 60.05 both, zero flips); 10k same-route matches 0.05 pt; study dual table dual-route-locked, public primal code cannot reproduce it as-is | NEXT orchestrator
+> build · glm-5.3
+[0m$ [0mwc -l /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/e2e40k_diff.md
+18 /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/reports/e2e40k_diff.md
+> build · glm-5.3
+Done. Both deliverables are written — no models were run, no code touched; everything came from existing records (`metrics.json`, `scores.npz`, run logs).
+
+## Findings
+
+**Q1 — Per-task divergence** (public branch-only accs aren't in its `metrics.json`, so I recomputed them from the stored `scores.npz`, validating the method first: it reproduces the study's recorded R0a/R0b matrices bit-exactly):
+
+| | t0 | t1 | t2 | t3 | t4 | t5 | t6 | t7 | t8 |
+|---|---|---|---|---|---|---|---|---|---|
+| λ dual / primal | .001/.001 | **17.78/.001** | 56.2/17.8 | 562/178 | 562/316 | 1000/316 | 1000/562 | 1000/562 | 1000/562 |
+| R-only stu/pub | 75.8/78.2 | 78.6/80.7 | 80.4/80.4 | 95.0/95.4 | 80.9/82.9 | 82.6/83.8 | 75.7/77.5 | 87.5/88.2 | 86.8/88.2 |
+| fused stu/pub | 76.4/77.9 | 79.1/80.9 | 82.0/81.5 | 95.9/96.1 | 79.7/80.6 | 83.3/84.4 | 75.8/77.3 | 89.3/88.5 | 86.7/87.9 |
+
+First divergence: **branch G never** (identical predictions all 9 steps, A_T 60.0531 both); **branch R at step 0** despite *identical* λ=0.001 (1/670 rows flips — pure route numerics); **λ paths split at t1**; **fused at step 1** (step 0 bit-identical). A_T: R-only 82.57 vs 83.92, fused 83.13 vs 83.91.
+
+**Q2 — Cause: branch R only.** The dual route (n×n Gram, dense fp32, cuda:0) evaluates GCV rss/df differently from the primal (d×d packed fp32, CPU), so argmins land 1–17 grid steps higher in the dual at every task t1–t8, compounding through the recursive state (−0.15 pt at step 0 → −1.35 pt at step 8). Not G, not fusion, not device. The M=10000 match is fully consistent: both runs primal → 78.629 vs 78.677 (0.05 pt) despite cuda:0-vs-CPU, λ agreeing 7/9 (t0 near-tie; t5 was the study's known GPU fp32 edge artifact at n/M≈0.97, avoided on CPU). Study dual-10k = 78.698, also within 0.07 pt — same route ⇒ match; route change ⇒ gap.
+
+**Q3 — Verdict:** the study's M=40000 value (83.1316) is **dual-route-locked** (reproduced twice in-study: x26 and `raw_n5_check`, identical λ and A_T) and **cannot be reproduced by the public primal code as-is** — that code faithfully returns its own primal-route result (83.9058, higher on this cell). Matching 83.13 requires running the dual route. Caveat noted in the report: no per-λ GCV curves are stored for the 40k dual runs, so the low-λ mechanism is inferred from recorded argmins + 10k evidence (the replay that would settle it is compute-blocked per `n5b_diag.md`).
+
+**Outputs:**
+- `experiments/reports/e2e40k_diff.md` (18 lines)
+- Status line appended to `experiments/AGENT_STATUS.md` (STATUS ok, NEXT orchestrator)

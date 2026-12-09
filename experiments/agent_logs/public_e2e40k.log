@@ -1,0 +1,395 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by checking the repo state and environment.
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && tail -n 5 experiments/AGENT_STATUS.md 2>/dev/null; echo "---"; date
+5. Verdict: still degenerate at production scale -- fd1024 lambda 1.8e4..5.6e5, rfd1024 1.8e3..1e6, i.e. 2-3 orders above the exact arm's 1e-3..562, R-only 44.9-48.6 vs exact 82.6 (old rule: fd 35.3, rfd1024 69.8, i.e. FD +13, RFD -25).
+6. Cause (fd l=1024, per task, experiments/logs/n8_fix_lambda_diag_wisdm_o0_s0_m40000.log): T_perp = 7.8e5..6.7e7, k_perp = 582..13519, a_perp = 1.3e3..5.1e3, c_perp_sq = 1.1e4..3.6e7, and the closed-form RSS(0) is NEGATIVE at all 9 tasks (-5.5e2..-2.2e4), so the floor at 0 leaves lambda chosen by the df/gap term alone (df 53..499, gap 1418..14270). The full-space residual cannot discriminate lambda on a sketch state that under-estimates the Gram eigenvalues while its C mass outside the span dwarfs ||Y||^2. Pilot not launched.
+2026-12-02 07:16 | N8-FIX | STATUS failed | fd1024 R-only 48.56 / fused 59.98 (lambda 1.8e4..5.6e5), rfd1024 44.87 / 58.53 (1.8e3..1e6) vs exact 82.6 -- new full-space GCV still over-regularises at M=40k (RSS0 closed form negative at all 9 tasks, floored; a_perp 1.3e3..5.1e3), pilot stays blocked; --no-exact launcher flag + --print-cmd done, 328 fast tests + dry-run ok | NEXT orchestrator
+2026-12-02 18:49 | N8-DIAG | STATUS ok | oracle fused A_T at l=1024: FD 74.05 / RFD 72.57 (GCV 59.98/58.53, exact 83.13); best single and per-task lambda identical, still -9.1/-10.6 fused at l=1024 -- no lambda closes the gap, l=2048 79.37/78.45 (-3.8/-4.7) at 319 MiB, GCV 19-29 pt off the optimum; Delta_eff/lambda 4.7-4.95 (FD), Delta_eff/trace(G) <= 2.9e-5; first sweep pass discarded (arrival-order column bug, fixed + regression test, 16 n8 tests pass); `experiments/reports/n8_diag.md` | NEXT orchestrator
+2026-12-03 06:18 | PUBLIC-RESUME | STATUS ok | repo /mnt5/home/hadar/projects/ciccio: pytest 17 passed; make_tables --check reproduces M=40k means HAR 95.84 UWave 97.88 DSports 99.52 WISDM 82.87 GrabMyo 90.89 mean 93.40 (results/ CSVs verified line-by-line vs study raw_n4/n6/n7/raw_n5_prereg); acceptance grep (incl rkf) empty; e2e WISDM o0 s0 M=10000 A_T 78.677 vs study 78.629 (+0.048, CPU vs study cuda:0, lambdas 8/9 identical); M=40000 launched pid 2593862, log /tmp/ciccio_e2e/wisdm_o0_s0_m40000.log, out /tmp/ciccio_e2e/runs40k -- CPU-only torch pin makes one cell ~4 h (10k), so the 40k cell is unlikely to finish inside its 4 h timeout; no 40k diff yet | NEXT orchestrator
+---
+Thu 03 Dec 2026 16:54:39 IST
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && ls -d .venv 2>/dev/null; ls /tmp/ciccio_e2e 2>/dev/null | head -20; echo "---"; ls experiments/pids 2>/dev/null
+.venv
+runs10k
+wisdm_o0_s0_m10000.log
+wisdm_o0_s0_m40000.log
+---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && tail -n 15 /tmp/ciccio_e2e/wisdm_o0_s0_m40000.log 2>/dev/null; echo "--- old pid check:"; ps -p 2593862 -o pid,etime,stat,cmd 2>/dev/null || echo "2593862 not running"
+[G] wisdm o0 s0 t1/9 n_seen=2 (9s)
+[G] wisdm o0 s0 t2/9 n_seen=4 (20s)
+[G] wisdm o0 s0 t3/9 n_seen=6 (34s)
+[G] wisdm o0 s0 t4/9 n_seen=8 (54s)
+[G] wisdm o0 s0 t5/9 n_seen=10 (73s)
+[G] wisdm o0 s0 t6/9 n_seen=12 (97s)
+[G] wisdm o0 s0 t7/9 n_seen=14 (118s)
+[G] wisdm o0 s0 t8/9 n_seen=16 (133s)
+[G] wisdm o0 s0 t9/9 n_seen=18 (156s)
+--- old pid check:
+    PID     ELAPSED STAT CMD
+2593862 not running
+[0m$ [0mps -eo pid,etime,cmd | grep -E "scripts/run.py" | grep -v grep | head -20; echo "--- load:"; uptime
+2391409    14:20:45 timeout 4h uv run python -u scripts/run.py --dataset wisdm --order 0 --seed 0 --m 10000 --device cpu --out-dir /tmp/ciccio_e2e/runs10k
+--- load:
+ 16:54:44 up 234 days,  4:45, 27 users,  load average: 42.72, 43.46, 42.97
+> build · deepseek-v4.1-flash
+Old 40k process is gone (killed); no metrics.json. Launching the new run detached with no timeout wrapper.
+[0m$ [0mmkdir -p /tmp/ciccio_e2e/runs40k && cd /mnt5/home/hadar/projects/ciccio && nohup nice -n 15 uv run python -u scripts/run.py --dataset wisdm --order 0 --seed 0 --m 40000 --device cpu --out-dir /tmp/ciccio_e2e/runs40k > /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log 2>&1 & 
+echo "shell bg pid $!"
+shell bg pid 3146061
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 6; ps -eo pid,ppid,etime,stat,cmd | grep -E "scripts/run.py --dataset wisdm --order 0 --seed 0 --m 40000" | grep -v grep
+(no output)
+> build · deepseek-v4.1-flash
+[0m$ [0mcat /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log; echo "--- ps tree:"; ps -eo pid,ppid,etime,stat,cmd | grep -E "run.py|uv run" | grep -v grep
+Traceback (most recent call last):
+  File "/mnt5/home/hadar/projects/ciccio/scripts/run.py", line 82, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/mnt5/home/hadar/projects/ciccio/scripts/run.py", line 48, in main
+    record = protocol.run_cell(
+             ^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/ciccio/ciccio/protocol.py", line 73, in run_cell
+    bg = branch_g.run(dataset, order, seed, g_input=g_input, k_fixed=int(k),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/ciccio/ciccio/branch_g.py", line 451, in run
+    blocks = tsdata.dev_split(dataset, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/ciccio/ciccio/data.py", line 204, in dev_split
+    X_tr, y_tr, X_te, y_te = load_dataset(dataset)
+                             ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/ciccio/ciccio/data.py", line 113, in load_dataset
+    X_tr = _as_samples(_load_pickle(root / "x_train.pkl"),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt5/home/hadar/projects/ciccio/ciccio/data.py", line 76, in _load_pickle
+    raise FileNotFoundError(
+FileNotFoundError: data/tscil/WISDM/x_train.pkl is missing; download the benchmark pickles into data/tscil (see README, 'Data')
+--- ps tree:
+1764103 1764099    23:52:03 Sl   uv run python -m src.n5_run --job-list results/raw_n5_prereg/jobs_n5_prereg.json --m 15000 --g-input n4 --out-dir results/raw_n5_prereg --max-parallel 6 --verbose
+2391409 2391403    14:21:07 T    timeout 4h uv run python -u scripts/run.py --dataset wisdm --order 0 --seed 0 --m 10000 --device cpu --out-dir /tmp/ciccio_e2e/runs10k
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && ls -la data 2>/dev/null | head -20; echo "--- tscil:"; ls -la data/tscil 2>/dev/null | head -20
+--- tscil:
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && sed -n 1,60p ciccio/data.py
+"""TSCIL benchmark data, class orders, task streams and row splits.
+
+The benchmark is the task-incremental time-series dataset collection of Qiao et
+al. (KDD 2024).  The loader reads the upstream *preprocessed* pickles verbatim
+(no value is altered) and only transposes ``(N, L, C) -> (N, C, L)``.
+
+Directory layout under ``$CICCIO_DATA_ROOT`` (default ``data/tscil``)::
+
+    <root>/<dataset_dir>/x_train.pkl
+    <root>/<dataset_dir>/state_train.pkl
+    <root>/<dataset_dir>/x_test.pkl
+    <root>/<dataset_dir>/state_test.pkl
+
+Protocol facts reproduced here:
+
+* class order of run ``o`` is ``np.random.RandomState(1234 + o).permutation(C)``;
+* two classes per task, ``n_classes // 2`` tasks, official test split only for
+  evaluation;
+* every task's *training* classes are split per class into 80 % fit / 10 %
+  early-stop / 10 % validation rows (the early-stop block is unused by the
+  closed-form heads but kept so the split is the protocol's split).
+
+The input normalisation reproduces the fixed, non-fitted per-sample layers of
+the benchmark models: LayerNorm over channels (HAR, DailySports), InstanceNorm
+over time (UWave), identity (WISDM).  GrabMyo is identity in this pipeline: the
+per-time-step channel LayerNorm of the benchmark removes exactly the
+cross-channel amplitude information the EMG features rely on.
+"""
+
+from __future__ import annotations
+
+import os
+import pickle
+from pathlib import Path
+
+import numpy as np
+
+DATA_ROOT_ENV = "CICCIO_DATA_ROOT"
+DEFAULT_DATA_ROOT = Path("data") / "tscil"
+SEED_BASE = 1234
+CLASSES_PER_TASK = 2
+EPS = 1e-5
+
+DATASETS = {
+    "har": dict(dir="HAR_inertial", n_classes=6, n_tasks=3,
+                length=128, channels=9, norm="layer"),
+    "uwave": dict(dir="UWave", n_classes=8, n_tasks=4,
+                  length=315, channels=3, norm="instance"),
+    "dailysports": dict(dir="DailySports", n_classes=18, n_tasks=9,
+                        length=125, channels=45, norm="layer"),
+    "wisdm": dict(dir="WISDM", n_classes=18, n_tasks=9,
+                  length=200, channels=3, norm="none"),
+    "grabmyo": dict(dir="GRABMyo", n_classes=16, n_tasks=8,
+                    length=128, channels=28, norm="none"),
+}
+
+for _info in DATASETS.values():
+    _info["classes_per_task"] = _info["n_classes"] // _info["n_tasks"]
+> build · deepseek-v4.1-flash
+[0m$ [0mfind /mnt5 -maxdepth 6 -name "x_train.pkl" -path "*WISDM*" 2>/dev/null | head; echo "--- env hints in repo:"; cd /mnt5/home/hadar/projects/ciccio && grep -rn "CICCIO_DATA_ROOT" --include="*.md" --include="*.py" --include="*.sh" --include="Makefile" . 2>/dev/null | head -20
+--- env hints in repo:
+./ciccio/data.py:7:Directory layout under ``$CICCIO_DATA_ROOT`` (default ``data/tscil``)::
+./ciccio/data.py:38:DATA_ROOT_ENV = "CICCIO_DATA_ROOT"
+./README.md:82:`data/tscil/<Dataset>/` (or point `CICCIO_DATA_ROOT` at another root):
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && grep -rn "tscil\|DATA_ROOT" README.md | head -20; echo "--- study repo data:"; ls -la /mnt5/home/hadar/projects/minirocket-incremental-learning/data 2>/dev/null | head
+82:`data/tscil/<Dataset>/` (or point `CICCIO_DATA_ROOT` at another root):
+85:data/tscil/<Dataset>/x_train.pkl
+86:data/tscil/<Dataset>/state_train.pkl
+87:data/tscil/<Dataset>/x_test.pkl
+88:data/tscil/<Dataset>/state_test.pkl
+--- study repo data:
+total 24
+drwxrwxr-x  6 hadar hadar 4096 Nov 25 19:34 .
+drwxrwxr-x 19 hadar hadar 4096 Dec  2 20:23 ..
+drwxrwxr-x  2 hadar hadar 4096 Nov 25 19:26 logs
+drwxrwxr-x  7 hadar hadar 4096 Nov 25 19:27 processed
+drwxrwxr-x  3 hadar hadar 4096 Nov 25 19:26 raw
+drwxrwxr-x  2 hadar hadar 4096 Nov 25 19:34 saved
+[0m$ [0mfind /mnt5 /home /data /scratch -maxdepth 8 -type d -name "WISDM*" 2>/dev/null | head -20
+Command moved to the background (shell ID: sh_23c68cd52001sheqSeWU7e8KKg).
+PID: 3148738
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_23c68cd52001sheqSeWU7e8KKg.out
+
+The command did not finish within its timeout of 120 seconds and was moved to the background. Do not start another copy while it is running.
+> build · deepseek-v4.1-flash
+[0m$ [0mls -la /mnt5/home/hadar/projects/minirocket-incremental-learning/data/processed; echo "---"; ls -la /tmp/ciccio_e2e/runs10k
+total 28
+drwxrwxr-x 7 hadar hadar 4096 Nov 25 19:27 .
+drwxrwxr-x 6 hadar hadar 4096 Nov 25 19:34 ..
+drwxrwxr-x 2 hadar hadar 4096 May 18  2023 DailySports
+drwxrwxr-x 2 hadar hadar 4096 Jun 17  2023 GRABMyo
+drwxrwxr-x 2 hadar hadar 4096 Sep 17  2023 HAR_inertial
+drwxrwxr-x 2 hadar hadar 4096 Sep 17  2023 UWave
+drwxrwxr-x 2 hadar hadar 4096 Sep 18  2023 WISDM
+---
+total 12
+drwxrwxr-x 3 hadar hadar 4096 Dec  3 06:17 .
+drwxrwxr-x 4 hadar hadar 4096 Dec  3 16:54 ..
+drwxrwxr-x 2 hadar hadar 4096 Dec  3 06:17 wisdm_o0_s0
+> build · deepseek-v4.1-flash
+[0m$ [0mls -la /mnt5/home/hadar/projects/minirocket-incremental-learning/data/processed/WISDM | head; echo "--- metrics:"; ls -la /tmp/ciccio_e2e/runs10k/wisdm_o0_s0
+total 113856
+drwxrwxr-x 2 hadar hadar     4096 Sep 18  2023 .
+drwxrwxr-x 7 hadar hadar     4096 Nov 25 19:27 ..
+-rw-rw-r-- 1 hadar hadar    48647 Sep 18  2023 state_test.pkl
+-rw-rw-r-- 1 hadar hadar   145632 Sep 18  2023 state_train.pkl
+-rw-rw-r-- 1 hadar hadar 29097764 Sep 18  2023 x_test.pkl
+-rw-rw-r-- 1 hadar hadar 87283364 Sep 18  2023 x_train.pkl
+--- metrics:
+total 3440
+drwxrwxr-x 2 hadar hadar    4096 Dec  3 06:17 .
+drwxrwxr-x 3 hadar hadar    4096 Dec  3 06:17 ..
+-rw-rw-r-- 1 hadar hadar   10004 Dec  3 06:17 metrics.json
+-rw-rw-r-- 1 hadar hadar 3499410 Dec  3 06:17 scores.npz
+> build · deepseek-v4.1-flash
+Found it: the launcher needs `CICCIO_DATA_ROOT` (default `data/tscil` is empty). Relaunching with the study data root.
+[0m$ [0mkill 3148738 2>/dev/null; cd /mnt5/home/hadar/projects/ciccio && sed -n 1,60p scripts/run.py
+#!/usr/bin/env python
+"""Run one cell: dataset, class order, seed -> metrics.json + scores.npz.
+
+Example::
+
+    uv run python scripts/run.py --dataset wisdm --order 0 --seed 0 --m 40000
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from ciccio import branch_g, branch_r, fusion, protocol  # noqa: E402
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--dataset", required=True,
+                   choices=("har", "uwave", "dailysports", "wisdm", "grabmyo"))
+    p.add_argument("--order", type=int, default=0, help="class order index 0-4")
+    p.add_argument("--seed", type=int, default=0, help="split seed 0-4")
+    p.add_argument("--m", type=int, default=branch_r.LIFT_M,
+                   help="lift width M (default 40000)")
+    p.add_argument("--k", type=int, default=branch_g.K_FIXED,
+                   help="branch-G GMM components (default 32; K=1 ablation)")
+    p.add_argument("--g-input", default="full", choices=branch_g.G_INPUTS,
+                   help="branch-G channel arm (default full = the method)")
+    p.add_argument("--fusion", default="z", choices=fusion.FUSIONS)
+    p.add_argument("--w", type=float, default=fusion.W,
+                   help="fusion weight on branch G (z fusion only, default 0.75)")
+    p.add_argument("--n-kernels", type=int, default=branch_g.N_KERNELS)
+    p.add_argument("--p", type=int, default=branch_g.P_PCA)
+    p.add_argument("--device", default="cpu", help="cpu or cuda[:N]")
+    p.add_argument("--out-dir", default="runs", help="output tree")
+    p.add_argument("--quiet", action="store_true")
+    return p
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    record = protocol.run_cell(
+        args.dataset, args.order, args.seed, m=args.m, k=args.k,
+        g_input=args.g_input, kind=args.fusion, w=args.w,
+        n_kernels=args.n_kernels, p=args.p, device=args.device,
+        verbose=not args.quiet)
+
+    rdir = Path(args.out_dir) / record["run_id"]
+    rdir.mkdir(parents=True, exist_ok=True)
+    scores = record.pop("scores")
+    y_test = record.pop("y_test")
+    test_task = record.pop("test_task")
+    arrays = {}
+    for t, S in enumerate(scores["G"]):
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && CICCIO_DATA_ROOT=/mnt5/home/hadar/projects/minirocket-incremental-learning/data/processed nohup nice -n 15 uv run python -u scripts/run.py --dataset wisdm --order 0 --seed 0 --m 40000 --device cpu --out-dir /tmp/ciccio_e2e/runs40k > /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log 2>&1 &
+echo "bg $!"; sleep 20; echo "--- ps:"; ps -eo pid,ppid,etime,stat,cmd | grep -E "m 40000" | grep -v grep; echo "--- log:"; tail -n 8 /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log
+bg 3151043
+--- ps:
+3151052 3151043       00:20 SNl  uv run python -u scripts/run.py --dataset wisdm --order 0 --seed 0 --m 40000 --device cpu --out-dir /tmp/ciccio_e2e/runs40k
+3151060 3151052       00:20 RNl  /mnt5/home/hadar/projects/ciccio/.venv/bin/python -u scripts/run.py --dataset wisdm --order 0 --seed 0 --m 40000 --device cpu --out-dir /tmp/ciccio_e2e/runs40k
+--- log:
+> build · deepseek-v4.1-flash
+Python process is up (pid 3151060, `nice` + detached). Writing the pid file.
+[0m$ [0mecho 3151060 > /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/public_e2e40k.pid && cat /mnt5/home/hadar/projects/minirocket-incremental-learning/experiments/pids/public_e2e40k.pid && ps -p 3151060 -o pid,etime,stat,pcpu,rss,cmd --no-headers
+3151060
+3151060       00:26 RNl   232 780060 /mnt5/home/hadar/projects/ciccio/.venv/bin/python -u scripts/run.py --dataset wisdm --order 0 --seed 0 --m 40000 --device cpu --out-dir /tmp/ciccio_e2e/runs40k
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 55; tail -n 6 /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log; echo "--- alive:"; ps -p 3151060 -o pid,etime,stat,pcpu,rss --no-headers || echo DEAD
+--- alive:
+3151060       01:23 RNl   957 805696
+> build · deepseek-v4.1-flash
+[0m$ [0mwc -l /tmp/ciccio_e2e/wisdm_o0_s0_m40000.log; head -n 12 /tmp/ciccio_e2e/wisdm_o0_s0_m40000.log; echo "=== new log size:"; ls -l /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log; echo "=== old 10k log head:"; head -n 6 /tmp/ciccio_e2e/wisdm_o0_s0_m10000.log
+9 /tmp/ciccio_e2e/wisdm_o0_s0_m40000.log
+[G] wisdm o0 s0 t1/9 n_seen=2 (9s)
+[G] wisdm o0 s0 t2/9 n_seen=4 (20s)
+[G] wisdm o0 s0 t3/9 n_seen=6 (34s)
+[G] wisdm o0 s0 t4/9 n_seen=8 (54s)
+[G] wisdm o0 s0 t5/9 n_seen=10 (73s)
+[G] wisdm o0 s0 t6/9 n_seen=12 (97s)
+[G] wisdm o0 s0 t7/9 n_seen=14 (118s)
+[G] wisdm o0 s0 t8/9 n_seen=16 (133s)
+[G] wisdm o0 s0 t9/9 n_seen=18 (156s)
+=== new log size:
+-rw-rw-r-- 1 hadar hadar 0 Dec  3 16:59 /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log
+=== old 10k log head:
+[G] wisdm o0 s0 t1/9 n_seen=2 (10s)
+[G] wisdm o0 s0 t2/9 n_seen=4 (20s)
+[G] wisdm o0 s0 t3/9 n_seen=6 (33s)
+[G] wisdm o0 s0 t4/9 n_seen=8 (50s)
+[G] wisdm o0 s0 t5/9 n_seen=10 (70s)
+[G] wisdm o0 s0 t6/9 n_seen=12 (91s)
+> build · deepseek-v4.1-flash
+[0m$ [0mcat /proc/3151060/io 2>/dev/null; echo "--- threads:"; ls /proc/3151060/task | wc -l; echo "--- states:"; for t in /proc/3151060/task/*; do awk '{print $3}' $t/stat; done | sort | uniq -c; echo "--- wchan:"; cat /proc/3151060/wchan 2>/dev/null; echo; echo "--- rss MB:"; awk '/VmRSS/{print $2/1024}' /proc/3151060/status
+rchar: 180767716
+wchar: 32
+syscr: 5555
+syscw: 1
+read_bytes: 69632
+write_bytes: 0
+cancelled_write_bytes: 0
+--- threads:
+98
+--- states:
+     20 R
+     78 S
+--- wchan:
+0
+--- rss MB:
+790.812
+> build · deepseek-v4.1-flash
+[0m$ [0mwhich py-spy 2>/dev/null; sleep 80; echo "=== log:"; cat /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log; echo "=== alive:"; ps -p 3151060 -o pid,etime,stat,pcpu,rss --no-headers || echo DEAD; echo "=== load:"; uptime
+=== log:
+=== alive:
+3151060       03:09 RNl  1242 826176
+=== load:
+ 17:02:39 up 234 days,  4:53, 27 users,  load average: 62.68, 52.14, 46.18
+> build · deepseek-v4.1-flash
+[0m$ [0ma=$(awk '{print $14+$15}' /proc/3151060/stat); r=$(awk '/VmRSS/{print $2}' /proc/3151060/status); sleep 30; b=$(awk '{print $14+$15}' /proc/3151060/stat); r2=$(awk '/VmRSS/{print $2}' /proc/3151060/status); echo "cpu_ticks_delta=$((b-a)) (~$(( (b-a)/100 ))s of CPU in 30s wall)"; echo "rss_kb $r -> $r2"; echo "log bytes: $(stat -c %s /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log)"
+cpu_ticks_delta=33873 (~338s of CPU in 30s wall)
+rss_kb 826176 -> 830272
+log bytes: 0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/ciccio && grep -n "\[G\]\|print(" ciccio/branch_g.py | head -20; echo "--- run_cell order:"; sed -n 55,100p ciccio/protocol.py
+480:            print(f"[G] {dataset} o{order} s{seed} t{len(scores)}/{len(tasks)} "
+--- run_cell order:
+        "per_task_best": [float(v) for v in best_per_task],
+    }
+
+
+def run_cell(dataset: str, order: int, seed: int, m: int = branch_r.LIFT_M,
+             k: int = branch_g.K_FIXED, g_input: str = "full",
+             kind: str = "z", w: float = fusion.W,
+             n_kernels: int = branch_g.N_KERNELS, p: int = branch_g.P_PCA,
+             device: str = "cpu", verbose: bool = False) -> dict:
+    """Run one cell and return its metrics record plus per-step scores."""
+    dataset = str(dataset)
+    order, seed, m = int(order), int(seed), int(m)
+    assert dataset in tsdata.DATASETS, dataset
+    assert g_input in branch_g.G_INPUTS, g_input
+    assert kind in fusion.FUSIONS, kind
+    t_all = time.perf_counter()
+
+    t0 = time.perf_counter()
+    bg = branch_g.run(dataset, order, seed, g_input=g_input, k_fixed=int(k),
+                      n_kernels=int(n_kernels), p=int(p), device=device,
+                      verbose=verbose)
+    t_bg = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
+    br = branch_r.run(dataset, order, seed, m=int(m),
+                      n_kernels=int(n_kernels), device=device,
+                      erase_past_rows=True, verbose=verbose)
+    t_br = time.perf_counter() - t0
+
+    tasks = br["tasks"]
+    y_test = np.asarray(br["y_test"], dtype=np.int64)
+    assert np.array_equal(y_test, np.asarray(bg["y_test"], dtype=np.int64))
+    seen_steps = [np.asarray(s, dtype=np.int64) for s in br["seen_steps"]]
+    T = len(tasks)
+    assert len(seen_steps) == T
+    for a, b in zip(seen_steps, bg["seen_steps"]):
+        assert np.array_equal(a, np.asarray(b, dtype=np.int64)), "seen order"
+    test_idx = [np.flatnonzero(np.isin(y_test, np.asarray(t, dtype=np.int64)))
+                for t in tasks]
+    assert np.unique(np.concatenate(test_idx)).size == y_test.size
+    task_of_row = np.empty(y_test.size, dtype=np.int64)
+    for t, idx in enumerate(test_idx):
+        task_of_row[idx] = t
+
+    t0 = time.perf_counter()
+    preds = fusion.predictions(kind, bg["scores"], br["scores"], seen_steps,
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 90; echo "=== log:"; cat /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log; echo "=== alive:"; ps -p 3151060 -o pid,etime,stat,pcpu --no-headers || echo DEAD; uptime
+=== log:
+=== alive:
+3151060       05:34 RNl  1205
+ 17:05:04 up 234 days,  4:55, 28 users,  load average: 64.45, 56.87, 48.83
+> build · deepseek-v4.1-flash
+[0m$ [0mls -la /tmp/ciccio_e2e/runs40k; grep -c . /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log; ps -p 3151060 -o etime,stat,pcpu,rss --no-headers
+total 8
+drwxrwxr-x 2 hadar hadar 4096 Dec  3 16:54 .
+drwxrwxr-x 4 hadar hadar 4096 Dec  3 16:54 ..
+0
+      05:42 RNl  1203 846656
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /mnt5/home/hadar/projects/minirocket-incremental-learning && printf '%s\n' "2026-12-03 17:05 | PUBLIC-E2E40K | STATUS ok | pid 3151060 (relaunch r2; needs CICCIO_DATA_ROOT=/mnt5/home/hadar/projects/minirocket-incremental-learning/data/processed -- ciccio's default data/tscil is empty, first launch died with FileNotFoundError), log /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log | NEXT orchestrator waits; process alive 5.7 min, ~12 cores, 846 MB RSS, detached (nohup nice 15, no timeout wrapper) but log still empty (no [G] t1/9 line yet; node load 64, M=40k cell likely hours)" >> experiments/AGENT_STATUS.md && tail -n 2 experiments/AGENT_STATUS.md
+2026-12-03 06:18 | PUBLIC-RESUME | STATUS ok | repo /mnt5/home/hadar/projects/ciccio: pytest 17 passed; make_tables --check reproduces M=40k means HAR 95.84 UWave 97.88 DSports 99.52 WISDM 82.87 GrabMyo 90.89 mean 93.40 (results/ CSVs verified line-by-line vs study raw_n4/n6/n7/raw_n5_prereg); acceptance grep (incl rkf) empty; e2e WISDM o0 s0 M=10000 A_T 78.677 vs study 78.629 (+0.048, CPU vs study cuda:0, lambdas 8/9 identical); M=40000 launched pid 2593862, log /tmp/ciccio_e2e/wisdm_o0_s0_m40000.log, out /tmp/ciccio_e2e/runs40k -- CPU-only torch pin makes one cell ~4 h (10k), so the 40k cell is unlikely to finish inside its 4 h timeout; no 40k diff yet | NEXT orchestrator
+2026-12-03 17:05 | PUBLIC-E2E40K | STATUS ok | pid 3151060 (relaunch r2; needs CICCIO_DATA_ROOT=/mnt5/home/hadar/projects/minirocket-incremental-learning/data/processed -- ciccio's default data/tscil is empty, first launch died with FileNotFoundError), log /tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log | NEXT orchestrator waits; process alive 5.7 min, ~12 cores, 846 MB RSS, detached (nohup nice 15, no timeout wrapper) but log still empty (no [G] t1/9 line yet; node load 64, M=40k cell likely hours)
+> build · deepseek-v4.1-flash
+Done.
+
+- Launched detached with no timeout wrapper: python pid **3151060** (`nohup nice -n 15 uv run … --m 40000 --device cpu`), log `/tmp/ciccio_e2e/wisdm_o0_s0_m40000_r2.log`, out `/tmp/ciccio_e2e/runs40k`.
+- **The given command as written fails instantly**: `FileNotFoundError: data/tscil/WISDM/x_train.pkl` — `data/tscil` is empty; the benchmark pickles live in the study repo. Relaunched with `CICCIO_DATA_ROOT=/mnt5/home/hadar/projects/minirocket-incremental-learning/data/processed` (no code/flag change needed; `run.py` has no data-root flag).
+- PID written to `experiments/pids/public_e2e40k.pid`; status line appended to `experiments/AGENT_STATUS.md`.
+- Health at T+5.7 min: alive, `RNl`, ~12 cores, 846 MB RSS, no crash — but the log is still empty (no `[G] t1/9` line). First launch attempt is cleaned up; nothing else touched (N5 sweep and GPUs untouched, no git, no rm/pkill).
+- Caveat for the orchestrator: node load is 64 on 40 cores, and the earlier 10k cell took ~4 h, so the 40k cell will be many hours; the empty log at 6 min is load-driven slowness, not (yet) evidence of a hang.

@@ -1,14 +1,21 @@
 # Handoff — 2026-12-09 (+0200)
 
-## Resume task
-1. Check `experiments/AGENT_STATUS.md` for `PUBLIC-N10` and `N10-RECORDS` lines.
-2. PUBLIC-N10 ok: in `/mnt5/home/hadar/projects/ciccio` review `git diff --stat`, commit (no attribution lines),
-   push to main (user consented). Expected README mean 93.00 [92.73, 93.27], ~665 MiB.
-3. N10-RECORDS ok: commit `experiments/results.jsonl`.
-4. Paper: memory-curve figure incl. 18.5k point (93.00, ~665 MiB); w-sensitivity figure; overview diagram.
+## State
+- **No process is running.** All experiments are complete; nothing is queued.
+- Main result done: PREREG_N10, M=18500, 125 runs, WIN 5/5 vs TRACE, mean 93.00 [92.73, 93.27] (D41).
+- Paper (`paper/main.pdf`) complete: all numbers filled, figures in place (overview, memory curve, w sensitivity),
+  no `[PENDING]` or stubs. Numbers trace to `results/raw_n10/m18500/`, N5, N6, N7, N4 post-hoc (see `paper/FACTS.md`,
+  `PAPER_EVIDENCE.md`).
+- Public repo https://github.com/h-cohen/ciccio (local `/mnt5/home/hadar/projects/ciccio`) at af9dc25: M=18500
+  default, README main table = D41, 125-run CSV `results/main_m18500.csv`.
+- Study repo pushed to https://github.com/h-cohen/ciccio-study (branch `master` -> remote `main`).
 
-## Main result (D41)
-N10 M=18500, 125 runs: WIN 5/5 vs TRACE; mean 93.00 [92.73, 93.27]. Paper numbers filled (commit 3957e99).
+## Next actions (user to choose; none authorized yet)
+1. Paper polish / submission target (venue, page limit); internal read-through.
+2. Optional (not required, D40 + finalize ruling): ablations remain at M=40000 dual route, labelled as such.
+3. Housekeeping: check the opencode automation `aut_22e955ef1001PvhfYDYk45hzT6` (created by a worker on
+   2026-12-01) is deleted.
 
-## Escalation
-Any new experiment needs user authorization. Paper uses primal-route results only (D40).
+## Rules to keep
+Paper: primal-route results only (D40); lambda-guard amendment not described (D31); w=0.75 is a hyperparameter.
+Any new experiment needs user authorization + spec/pre-registration (`CLAUDE.md`).

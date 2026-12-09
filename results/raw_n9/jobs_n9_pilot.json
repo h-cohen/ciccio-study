@@ -1,0 +1,454 @@
+{
+ "jobs": [
+  {
+   "dataset": "grabmyo",
+   "order": 0,
+   "seed": 0,
+   "m": 7500,
+   "blocks": 4,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 0,
+   "out_dir": "results/raw_n9/b4_m7500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 1,
+   "seed": 0,
+   "m": 7500,
+   "blocks": 4,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 1,
+   "out_dir": "results/raw_n9/b4_m7500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 2,
+   "seed": 0,
+   "m": 7500,
+   "blocks": 4,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 2,
+   "out_dir": "results/raw_n9/b4_m7500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 3,
+   "seed": 0,
+   "m": 7500,
+   "blocks": 4,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 3,
+   "out_dir": "results/raw_n9/b4_m7500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 4,
+   "seed": 0,
+   "m": 7500,
+   "blocks": 4,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 4,
+   "out_dir": "results/raw_n9/b4_m7500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 0,
+   "seed": 0,
+   "m": 7500,
+   "blocks": 4,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 5,
+   "out_dir": "results/raw_n9/b4_m7500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 1,
+   "seed": 0,
+   "m": 7500,
+   "blocks": 4,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 6,
+   "out_dir": "results/raw_n9/b4_m7500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 2,
+   "seed": 0,
+   "m": 7500,
+   "blocks": 4,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 7,
+   "out_dir": "results/raw_n9/b4_m7500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 3,
+   "seed": 0,
+   "m": 7500,
+   "blocks": 4,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 8,
+   "out_dir": "results/raw_n9/b4_m7500"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 4,
+   "seed": 0,
+   "m": 7500,
+   "blocks": 4,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 9,
+   "out_dir": "results/raw_n9/b4_m7500"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 0,
+   "seed": 0,
+   "m": 9000,
+   "blocks": 3,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 10,
+   "out_dir": "results/raw_n9/b3_m9000"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 1,
+   "seed": 0,
+   "m": 9000,
+   "blocks": 3,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 11,
+   "out_dir": "results/raw_n9/b3_m9000"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 2,
+   "seed": 0,
+   "m": 9000,
+   "blocks": 3,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 12,
+   "out_dir": "results/raw_n9/b3_m9000"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 3,
+   "seed": 0,
+   "m": 9000,
+   "blocks": 3,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 13,
+   "out_dir": "results/raw_n9/b3_m9000"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 4,
+   "seed": 0,
+   "m": 9000,
+   "blocks": 3,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 14,
+   "out_dir": "results/raw_n9/b3_m9000"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 0,
+   "seed": 0,
+   "m": 9000,
+   "blocks": 3,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 15,
+   "out_dir": "results/raw_n9/b3_m9000"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 1,
+   "seed": 0,
+   "m": 9000,
+   "blocks": 3,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 16,
+   "out_dir": "results/raw_n9/b3_m9000"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 2,
+   "seed": 0,
+   "m": 9000,
+   "blocks": 3,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 17,
+   "out_dir": "results/raw_n9/b3_m9000"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 3,
+   "seed": 0,
+   "m": 9000,
+   "blocks": 3,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 18,
+   "out_dir": "results/raw_n9/b3_m9000"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 4,
+   "seed": 0,
+   "m": 9000,
+   "blocks": 3,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 19,
+   "out_dir": "results/raw_n9/b3_m9000"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 0,
+   "seed": 0,
+   "m": 11000,
+   "blocks": 2,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 20,
+   "out_dir": "results/raw_n9/b2_m11000"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 1,
+   "seed": 0,
+   "m": 11000,
+   "blocks": 2,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 21,
+   "out_dir": "results/raw_n9/b2_m11000"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 2,
+   "seed": 0,
+   "m": 11000,
+   "blocks": 2,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 22,
+   "out_dir": "results/raw_n9/b2_m11000"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 3,
+   "seed": 0,
+   "m": 11000,
+   "blocks": 2,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 23,
+   "out_dir": "results/raw_n9/b2_m11000"
+  },
+  {
+   "dataset": "grabmyo",
+   "order": 4,
+   "seed": 0,
+   "m": 11000,
+   "blocks": 2,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 24,
+   "out_dir": "results/raw_n9/b2_m11000"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 0,
+   "seed": 0,
+   "m": 11000,
+   "blocks": 2,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 25,
+   "out_dir": "results/raw_n9/b2_m11000"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 1,
+   "seed": 0,
+   "m": 11000,
+   "blocks": 2,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 26,
+   "out_dir": "results/raw_n9/b2_m11000"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 2,
+   "seed": 0,
+   "m": 11000,
+   "blocks": 2,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 27,
+   "out_dir": "results/raw_n9/b2_m11000"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 3,
+   "seed": 0,
+   "m": 11000,
+   "blocks": 2,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 28,
+   "out_dir": "results/raw_n9/b2_m11000"
+  },
+  {
+   "dataset": "wisdm",
+   "order": 4,
+   "seed": 0,
+   "m": 11000,
+   "blocks": 2,
+   "solver": "primal",
+   "g_input": "n4",
+   "lambda_guard": "n5b",
+   "rules": [
+    "R3"
+   ],
+   "prio": 29,
+   "out_dir": "results/raw_n9/b2_m11000"
+  }
+ ]
+}

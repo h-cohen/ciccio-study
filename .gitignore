@@ -26,3 +26,17 @@ experiments/locks/
 *.lock
 !uv.lock
 !gpu/uv.lock
+
+# editor / LaTeX build artifacts
+*.swp
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+pitch/*.aux
+pitch/*.log
+pitch/*.out
+pitch/*.nav
+pitch/*.snm
+pitch/*.toc

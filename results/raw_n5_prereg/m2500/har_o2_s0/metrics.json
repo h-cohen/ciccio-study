@@ -1,0 +1,249 @@
+{
+  "run_id": "har_o2_s0",
+  "exp_id": "n5",
+  "dataset": "har",
+  "order": 2,
+  "seed": 0,
+  "dry": false,
+  "status": "ok",
+  "device": "cuda:0",
+  "device_requested": "cuda:0",
+  "cpu_fallback": false,
+  "m": 2500,
+  "solver": "primal",
+  "rule": "R3",
+  "w": 0.75,
+  "g_input": "n4",
+  "git_hash": "a01b21ff4ac100cca34a616454de2eb8106abd53",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T19:36:48",
+  "n_kernels": 10000,
+  "p_bg": 64,
+  "feature": "F2",
+  "d_raw": 20109,
+  "n_classes": 6,
+  "n_tasks": 3,
+  "class_order": [
+    2,
+    4,
+    0,
+    1,
+    5,
+    3
+  ],
+  "tasks": [
+    [
+      2,
+      4
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      5,
+      3
+    ]
+  ],
+  "n_test": 2947,
+  "n_fit": 5291,
+  "n_task0_fit": 1703,
+  "tau": 0.4998432193517872,
+  "lambdas": [
+    10.0,
+    100.0,
+    177.82794100389228
+  ],
+  "gcv_diags": [
+    {
+      "lambda": 10.0,
+      "lambda_idx": 16,
+      "gcv_min": 0.0008476299500243808,
+      "rss": 0.07903647840037267,
+      "df": 1304.5095040881906,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 1703,
+      "n_seen": 2,
+      "rank": 1703,
+      "eigenvalues": 2501,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 23.86093521118164,
+      "G_packed_mib": 11.935237884521484,
+      "gram_storage": "packed_upper_fp32"
+    },
+    {
+      "lambda": 100.0,
+      "lambda_idx": 20,
+      "gcv_min": 0.030802811236224675,
+      "rss": 42.260292859731784,
+      "df": 1212.276671178165,
+      "rss0": null,
+      "rss0_mode": "x9-stable",
+      "rss0_reason": "n>d",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 3359,
+      "n_seen": 4,
+      "rank": 2501,
+      "eigenvalues": 2501,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 23.86093521118164,
+      "G_packed_mib": 11.935237884521484,
+      "gram_storage": "packed_upper_fp32"
+    },
+    {
+      "lambda": 177.82794100389228,
+      "lambda_idx": 21,
+      "gcv_min": 0.06006291836577708,
+      "rss": 186.04903617616796,
+      "df": 1242.6376431304025,
+      "rss0": null,
+      "rss0_mode": "x9-stable",
+      "rss0_reason": "n>d",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 5291,
+      "n_seen": 6,
+      "rank": 2501,
+      "eigenvalues": 2501,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 23.86093521118164,
+      "G_packed_mib": 11.935237884521484,
+      "gram_storage": "packed_upper_fp32"
+    }
+  ],
+  "rules": {
+    "R3": {
+      "final_acc": 94.5015829798133,
+      "avg_inc_acc": 96.1237349752198,
+      "forgetting": 0.9103641456582636,
+      "per_task_final": [
+        97.16386554621849,
+        92.76111685625646,
+        93.57976653696498
+      ],
+      "acc_matrix": [
+        [
+          99.89495798319328,
+          NaN,
+          NaN
+        ],
+        [
+          99.89495798319328,
+          88.21096173733196,
+          NaN
+        ],
+        [
+          97.16386554621849,
+          92.76111685625646,
+          93.57976653696498
+        ]
+      ],
+      "pooled_steps": [
+        99.89495798319328,
+        94.00729546638874,
+        94.46895147607736
+      ],
+      "retained_mib": 15.940292358398438,
+      "note": "w = 0.75 fixed (no VAL selection)"
+    }
+  },
+  "branches": {
+    "B-G": {
+      "branch": "B-G",
+      "g_input": "n4",
+      "retained_mib": 3.364837646484375,
+      "d_raw": 1260,
+      "n_kernels": 10000,
+      "n_ch": null,
+      "K_mean": 32.0,
+      "n_fit": 5291,
+      "n_tst": 2947,
+      "time_feat_sec": 7.3586429208517075,
+      "time_head_sec": 18.32360392063856,
+      "time_sec": 25.984299775213003
+    },
+    "B-R": {
+      "branch": "B-R",
+      "solver": "primal",
+      "m": 2500,
+      "retained_mib": 12.04977035522461,
+      "state_bytes": 12635100,
+      "gram_storage": "packed_upper_fp32",
+      "d_raw": 20109,
+      "tau": 0.4998432193517872,
+      "lambdas": [
+        10.0,
+        100.0,
+        177.82794100389228
+      ],
+      "rss0_modes": [
+        "zero-identity",
+        "x9-stable",
+        "x9-stable"
+      ],
+      "dup_rows": [
+        0,
+        0,
+        0
+      ],
+      "rank_deficient_evidence": false,
+      "n_fit": 5291,
+      "n_tst": 2947,
+      "cache_hit": false,
+      "g_accumulated": true,
+      "time_feat_sec": 29.888000160455704,
+      "time_head_sec": 23.47342137992382,
+      "time_sec": 27.378831081092358
+    }
+  },
+  "memory": {
+    "solver": "primal",
+    "gram_storage": "packed_upper_fp32",
+    "mib_G": 11.935237884521484,
+    "mib_C": 0.1144866943359375,
+    "mib_standardizer": 0.3068389892578125,
+    "mib_minirocket": 0.21857070922851562,
+    "mib_labels_counts": 0.0003204345703125,
+    "mib_state_R": 12.575454711914062,
+    "mib_state_R_complete": true,
+    "standardizer_source": "measured",
+    "minirocket_source": "measured (fitted Params)",
+    "mib_lift_weights": 191.7743682861328,
+    "mib_G_branch": 3.364837646484375,
+    "mib_total_state": 15.940292358398438,
+    "mib_total_deployment": 207.71466064453125,
+    "mib_rows_retained": 0.0,
+    "state_mib": 11.935237884521484,
+    "state_mib_dense": 23.86093521118164,
+    "mib_G_dense": 23.86093521118164,
+    "d": 2501,
+    "n_classes": 6,
+    "d_raw": 20109
+  },
+  "state_mib": 11.935237884521484,
+  "state_mib_dense": 23.86093521118164,
+  "peak_rss_mib": 3938.30078125,
+  "time_sec": {
+    "branch_G": 25.987799990922213,
+    "branch_R": 57.26750677078962,
+    "fuse": 0.01716303825378418,
+    "total": 83.29651307314634
+  }
+}

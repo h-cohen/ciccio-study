@@ -1,0 +1,249 @@
+{
+  "run_id": "har_o3_s0",
+  "exp_id": "n5",
+  "dataset": "har",
+  "order": 3,
+  "seed": 0,
+  "dry": false,
+  "status": "ok",
+  "device": "cuda:0",
+  "device_requested": "cuda:0",
+  "cpu_fallback": false,
+  "m": 20000,
+  "solver": "primal",
+  "rule": "R3",
+  "w": 0.75,
+  "g_input": "n4",
+  "git_hash": "14e64b7b8d57193a17419b4da8c3445ed38ecdf7",
+  "git_dirty": true,
+  "timestamp": "2026-12-05T19:57:26",
+  "n_kernels": 10000,
+  "p_bg": 64,
+  "feature": "F2",
+  "d_raw": 20109,
+  "n_classes": 6,
+  "n_tasks": 3,
+  "class_order": [
+    5,
+    4,
+    2,
+    0,
+    1,
+    3
+  ],
+  "tasks": [
+    [
+      5,
+      4
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      1,
+      3
+    ]
+  ],
+  "n_test": 2947,
+  "n_fit": 5291,
+  "n_task0_fit": 2004,
+  "tau": 0.4999999984935988,
+  "lambdas": [
+    0.001,
+    0.001,
+    100.0
+  ],
+  "gcv_diags": [
+    {
+      "lambda": 0.001,
+      "lambda_idx": 0,
+      "gcv_min": 0.0001914883707839276,
+      "rss": 1.8451124324185182e-12,
+      "df": 2003.9956057063632,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 2004,
+      "n_seen": 2,
+      "rank": 2004,
+      "eigenvalues": 20001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 1526.0314979553223,
+      "G_packed_mib": 763.053897857666,
+      "gram_storage": "packed_upper_fp32"
+    },
+    {
+      "lambda": 0.001,
+      "lambda_idx": 0,
+      "gcv_min": 0.0005945234448837128,
+      "rss": 4.233838093476017e-12,
+      "df": 3602.9949345881582,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 3603,
+      "n_seen": 4,
+      "rank": 3603,
+      "eigenvalues": 20001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 1526.0314979553223,
+      "G_packed_mib": 763.053897857666,
+      "gram_storage": "packed_upper_fp32"
+    },
+    {
+      "lambda": 100.0,
+      "lambda_idx": 20,
+      "gcv_min": 0.05621024171592017,
+      "rss": 4.0106614913410175,
+      "df": 4676.574603517494,
+      "rss0": 0.0,
+      "rss0_mode": "zero-identity",
+      "rss0_reason": "n<=d, no-dup-evidence",
+      "dup_rows_in_task": 0,
+      "rank_deficient_evidence": false,
+      "n": 5291,
+      "n_seen": 6,
+      "rank": 5291,
+      "eigenvalues": 20001,
+      "estimator": "primal",
+      "eigh_dtype": "float64",
+      "eigh_driver": "evr",
+      "eigh_device": "cpu",
+      "gram_dtype": "float32",
+      "G_solve_mib": 1526.0314979553223,
+      "G_packed_mib": 763.053897857666,
+      "gram_storage": "packed_upper_fp32"
+    }
+  ],
+  "rules": {
+    "R3": {
+      "final_acc": 96.61466241423022,
+      "avg_inc_acc": 98.50840770723342,
+      "forgetting": 0.6392607328673799,
+      "per_task_final": [
+        98.22263797942001,
+        98.68995633187772,
+        92.93139293139293
+      ],
+      "acc_matrix": [
+        [
+          99.43872778297475,
+          NaN,
+          NaN
+        ],
+        [
+          99.81290926099157,
+          99.0174672489083,
+          NaN
+        ],
+        [
+          98.22263797942001,
+          98.68995633187772,
+          92.93139293139293
+        ]
+      ],
+      "pooled_steps": [
+        99.43872778297475,
+        99.44584382871537,
+        96.64065151001017
+      ],
+      "retained_mib": 767.8600387573242,
+      "note": "w = 0.75 fixed (no VAL selection)"
+    }
+  },
+  "branches": {
+    "B-G": {
+      "branch": "B-G",
+      "g_input": "n4",
+      "retained_mib": 3.364837646484375,
+      "d_raw": 1260,
+      "n_kernels": 10000,
+      "n_ch": null,
+      "K_mean": 32.0,
+      "n_fit": 5291,
+      "n_tst": 2947,
+      "time_feat_sec": 14.610119320452213,
+      "time_head_sec": 39.63456080853939,
+      "time_sec": 54.723565846681595
+    },
+    "B-R": {
+      "branch": "B-R",
+      "solver": "primal",
+      "m": 20000,
+      "retained_mib": 763.9695167541504,
+      "state_bytes": 801080100,
+      "gram_storage": "packed_upper_fp32",
+      "d_raw": 20109,
+      "tau": 0.4999999984935988,
+      "lambdas": [
+        0.001,
+        0.001,
+        100.0
+      ],
+      "rss0_modes": [
+        "zero-identity",
+        "zero-identity",
+        "zero-identity"
+      ],
+      "dup_rows": [
+        0,
+        0,
+        0
+      ],
+      "rank_deficient_evidence": false,
+      "n_fit": 5291,
+      "n_tst": 2947,
+      "cache_hit": false,
+      "g_accumulated": true,
+      "time_feat_sec": 18.267882347106934,
+      "time_head_sec": 7837.068810489029,
+      "time_sec": 7861.1316450461745
+    }
+  },
+  "memory": {
+    "solver": "primal",
+    "gram_storage": "packed_upper_fp32",
+    "mib_G": 763.053897857666,
+    "mib_C": 0.9155731201171875,
+    "mib_standardizer": 0.3068389892578125,
+    "mib_minirocket": 0.21857070922851562,
+    "mib_labels_counts": 0.0003204345703125,
+    "mib_state_R": 764.4952011108398,
+    "mib_state_R_complete": true,
+    "standardizer_source": "measured",
+    "minirocket_source": "measured (fitted Params)",
+    "mib_lift_weights": 1534.1949462890625,
+    "mib_G_branch": 3.364837646484375,
+    "mib_total_state": 767.8600387573242,
+    "mib_total_deployment": 2302.0549850463867,
+    "mib_rows_retained": 0.0,
+    "state_mib": 763.053897857666,
+    "state_mib_dense": 1526.0314979553223,
+    "mib_G_dense": 1526.0314979553223,
+    "d": 20001,
+    "n_classes": 6,
+    "d_raw": 20109
+  },
+  "state_mib": 763.053897857666,
+  "state_mib_dense": 1526.0314979553223,
+  "peak_rss_mib": 12120.44921875,
+  "time_sec": {
+    "branch_G": 54.7277894616127,
+    "branch_R": 7879.649032913148,
+    "fuse": 0.02309194952249527,
+    "total": 7934.403684843332
+  }
+}

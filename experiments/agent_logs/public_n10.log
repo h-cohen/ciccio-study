@@ -1,0 +1,855 @@
+[0m
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio 
+[0m✱ [0mGlob "results/raw_n10/m18500/*/metrics.json" [90min . · 125 matches[0m
+> build · glm-5.3
+125 run records confirmed. Now let me explore the public repo structure.
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/results 
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/scripts 
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/ciccio 
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/results/README.md 
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/scripts/make_tables.py 
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/README.md 
+> build · glm-5.3
+Now let me look at the rest of the repo: scripts, package code, tests, and the current CSV schemas.
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/scripts/run_grid.py 
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/scripts/run.py 
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/scripts/memory.py 
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/ciccio/metrics.py 
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py 
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/ciccio/protocol.py 
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/tests 
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/tests/test_tables.py 
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/tests/conftest.py 
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/tests/test_solver.py 
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/tests/test_pipeline.py 
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/tests/test_features.py 
+> build · glm-5.3
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/results/main_m40000.csv [90m[limit=10][0m
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/results/expected.csv 
+[0m✱ [0mGrep "40000|40_000|4\.0e4|m40000" [90min /mnt5/home/hadar/projects/ciccio · 25 matches[0m
+> build · glm-5.3
+The CSV schema is `dataset,order,seed,final_acc,avg_inc_acc,forgetting,retained_mib_G,device`. Now let me inspect a source metrics.json to map fields correctly.
+[0m→ [0mRead results/raw_n10/m18500/har_o0_s0/metrics.json 
+> build · glm-5.3
+Now let me check the old CSV ordering/format, the memory curve CSV, and the study repo's evidence for the intended memory/TS-ACL phrasing.
+[0m✱ [0mGrep "665|666 MiB|about 665" [90min . · 12 matches[0m
+[0m$ [0mtail -n 6 /mnt5/home/hadar/projects/ciccio/results/main_m40000.csv; wc -l /mnt5/home/hadar/projects/ciccio/results/main_m40000.csv; head -n 3 /mnt5/home/hadar/projects/ciccio/results/memory_curve.csv; cut -d, -f1 /mnt5/home/hadar/projects/ciccio/results/main_m40000.csv | uniq -c | head; cut -d, -f8 /mnt5/home/hadar/projects/ciccio/results/main_m40000.csv | sort | uniq -c
+wisdm,3,4,83.69482325157963,88.8415055007638,5.7286702217877865,9.52349853515625,cuda:0
+wisdm,4,0,82.92981983197446,87.8854204517694,5.7686448278130165,9.52349853515625,cuda:0
+wisdm,4,1,81.9605925734408,87.30032156175425,5.771085590544931,9.52349853515625,cuda:0
+wisdm,4,2,80.94583851924783,86.19850755097417,6.234329103953925,9.52349853515625,cuda:0
+wisdm,4,3,81.35165873603519,87.0446916097684,6.927474350752685,9.52349853515625,cuda:0
+wisdm,4,4,82.287652390088,86.60897078023612,5.790804000219662,9.52349853515625,cuda:0
+126 /mnt5/home/hadar/projects/ciccio/results/main_m40000.csv
+m,dataset,order,seed,final_acc,avg_inc_acc,forgetting,retained_mib,g_input,device
+10000,grabmyo,0,0,88.29748136673871,93.84445478949058,4.227410737108585,200.9924087524414,full,cuda:0
+10000,grabmyo,1,0,89.95036207283212,94.0159634001809,3.5142559283846673,200.9924087524414,full,cuda:0
+      1 dataset
+     25 dailysports
+     25 grabmyo
+     25 har
+     25 uwave
+     25 wisdm
+      8 cpu
+    117 cuda:0
+      1 device
+> build · glm-5.3
+The study repo confirms the intended "~665 MiB" phrasing. Let me check how TS-ACL is cited in the paper evidence so the README line is accurate.
+[0m✱ [0mGrep "TS-ACL" [90min . · 30 matches[0m
+> build · glm-5.3
+The study repo confirms: TS-ACL is arXiv 2410.15954, mean 84.61; "~665 MiB" is the intended README phrasing. Before editing, let me see the current `make_tables.py` output to learn the exact convention used for the README's retained-state column (formula vs measured).
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/.git/config 
+[0m$ [0muv run python scripts/make_tables.py 2>&1 | head -n 30
+# Tables
+
+### Main results, M = 40000, fused z-score (w = 0.75)
+
+| dataset | A_T mean | SD | 95% CI | reference | verdict | state (MiB) |
+|---|---|---|---|---|---|---|
+| har | 95.84 | 0.70 | [95.04, 96.64] | 90.06 | WIN | 3057 |
+| uwave | 97.88 | 0.17 | [97.77, 97.98] | 93.22 | WIN | 3056 |
+| dailysports | 99.52 | 0.10 | [99.46, 99.58] | 98.52 | WIN | 3066 |
+| wisdm | 82.87 | 0.77 | [82.03, 83.71] | 80.02 | WIN | 3067 |
+| grabmyo | 90.89 | 0.74 | [89.97, 91.82] | 82.46 | WIN | 3066 |
+| **mean** | 93.40 | | [93.07, 93.73] | 88.85 | WIN | |
+
+### Retained state at M = 40000 (released solver)
+
+| dataset | packed Gram | C + counts + standardiser | branch G (measured) | total | lift (data-free) |
+|---|---|---|---|---|---|
+| har | 3052 | 2 | 3 | 3057 | 3068 |
+| uwave | 3052 | 3 | 1 | 3056 | 3055 |
+| dailysports | 3052 | 6 | 8 | 3066 | 3263 |
+| wisdm | 3052 | 6 | 10 | 3067 | 3055 |
+| grabmyo | 3052 | 5 | 8 | 3066 | 3147 |
+| **mean** | | | | 3063 | |
+
+### Lift-width curve (branch R, w = 0.75)
+
+| dataset | M | runs | A_T mean | 95% CI |
+|---|---|---|---|---|
+| grabmyo | 10000 | 5 | 89.92 | [88.75, 91.09] |
+| wisdm | 10000 | 5 | 78.83 | [78.54, 79.12] |
+> build · glm-5.3
+Current `make_tables.py` output matches the old README exactly (formula-based state column), so the new README must follow the same convention. Let me check a few formatting details before generating the new CSV.
+[0m$ [0mfile results/main_m40000.csv results/memory_curve.csv; tail -c 60 results/main_m40000.csv | od -c | tail -n 3; cut -d, -f1 results/memory_curve.csv | sort -u | tr '\n' ' '; echo; grep -rn "93\.4\|93\.40" --include="*.md" --include="*.py" --include="*.csv" . | grep -v "\.venv" | head -n 10
+results/main_m40000.csv:  CSV text
+results/memory_curve.csv: CSV text
+0000040   6   2   ,   9   .   5   2   3   4   9   8   5   3   5   1   5
+0000060   6   2   5   ,   c   u   d   a   :   0  \r  \n
+0000074
+10000 15000 m 
+./README.md:20:| **mean** | **93.40** | **[93.07, 93.73]** | 88.85 | 3063 MiB |
+./results/ginput_arms_m40000.csv:152:x,grabmyo,0,0,87.7993574874649,93.4938481850994,8.444183349609375,cpu
+./results/ginput_arms_m40000.csv:155:x,grabmyo,0,3,87.5165350458748,93.4819935162086,8.444183349609375,cpu
+./results/ginput_arms_m40000.csv:156:x,grabmyo,0,4,87.3424419018279,93.46882893958366,8.444183349609375,cpu
+./results/ginput_arms_m40000.csv:173:x,grabmyo,4,1,89.10332303300171,93.48411989707884,8.444183349609375,cpu
+./results/ginput_arms_m40000.csv:285:xw,grabmyo,1,3,89.38535710278512,93.46491252766558,8.444183349609375,cpu
+./results/expected.csv:7:mean,93.40,93.07,93.73
+> build · glm-5.3
+Old CSV uses `\r\n` (csv.writer default) — I'll match that. `memory_curve.csv` has only m=10000/15000 rows, so it stays untouched. Now I'll write the CSV generator (scratch file in /tmp/opencode) and run it.
+[0m← [0mWrite /tmp/opencode/n10_gen_main_csv.py
+Created file successfully: /tmp/opencode/n10_gen_main_csv.py
+> build · glm-5.3
+[0m$ [0m/mnt5/home/hadar/projects/ciccio/.venv/bin/python /tmp/opencode/n10_gen_main_csv.py && head -n 4 results/main_m18500.csv && tail -n 2 results/main_m18500.csv && wc -l results/main_m18500.csv
+wrote 125 rows -> /mnt5/home/hadar/projects/ciccio/results/main_m18500.csv
+datasets: {'har': 25, 'uwave': 25, 'dailysports': 25, 'wisdm': 25, 'grabmyo': 25}
+branch-G MiB per dataset: {'har': [3.364837646484375], 'uwave': [1.3964996337890625], 'dailysports': [8.296051025390625], 'wisdm': [9.52349853515625], 'grabmyo': [8.444183349609375]}
+dataset,order,seed,final_acc,avg_inc_acc,forgetting,retained_mib_G,device
+dailysports,0,0,99.53703703703702,99.29567166372722,0.23148148148148254,8.296051025390625,cuda:0
+dailysports,0,1,99.39814814814814,99.31148956496179,0.37037037037036985,8.296051025390625,cuda:0
+dailysports,0,2,99.35185185185186,99.31946281599059,0.4166666666666651,8.296051025390625,cuda:0
+wisdm,4,3,80.37050358612672,86.38952228064188,7.032147024150599,9.52349853515625,cuda:0
+wisdm,4,4,80.80366646477945,86.01927581411975,6.608808985067179,9.52349853515625,cuda:0
+126 results/main_m18500.csv
+> build · glm-5.3
+The CSV is generated. DailySports o0_s0 matches the old row bit-for-bit, which I want to sanity-check (G-dominated fusion can saturate, but let me confirm the sets genuinely differ overall).
+[0m$ [0m/mnt5/home/hadar/projects/ciccio/.venv/bin/python - <<'EOF'
+import csv
+
+def load(p):
+    with open(p, newline="") as fh:
+        return {(r["dataset"], int(r["order"]), int(r["seed"])): r
+                for r in csv.DictReader(fh)}
+
+old = load("results/main_m40000.csv")
+new = load("results/main_m18500.csv")
+same_keys = set(old) == set(new)
+same_final = [k for k in old if float(old[k]["final_acc"]) == float(new[k]["final_acc"])]
+diff_final = [k for k in old if float(old[k]["final_acc"]) != float(new[k]["final_acc"])]
+print("same key set:", same_keys, "| rows:", len(new))
+print("identical final_acc:", len(same_final), "| differing:", len(diff_final))
+from collections import Counter
+print("identical per dataset:", Counter(k[0] for k in same_final))
+print("diff max abs:", max(abs(float(old[k]["final_acc"]) - float(new[k]["final_acc"])) for k in old))
+EOF
+same key set: True | rows: 125
+identical final_acc: 7 | differing: 118
+identical per dataset: Counter({'dailysports': 6, 'uwave': 1})
+diff max abs: 2.6260881721192675
+> build · glm-5.3
+Only 7/125 cells coincide (near-ceiling saturation on DailySports/UWave) — the record set is genuinely the new M=18500 grid. Now I'll drop the M=40000 CSVs and update `expected.csv`.
+[0m$ [0mrm results/main_m40000.csv results/k1_m40000.csv results/ginput_arms_m40000.csv && ls results
+expected.csv
+main_m18500.csv
+memory_curve.csv
+README.md
+> build · glm-5.3
+[0m← [0mWrite /mnt5/home/hadar/projects/ciccio/results/expected.csv
+Wrote file successfully: /mnt5/home/hadar/projects/ciccio/results/expected.csv
+> build · glm-5.3
+Now the `make_tables.py` edits: docstring, `MAIN_M`, file names, and optional ablation CSVs.
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/scripts/make_tables.py
+Index: /mnt5/home/hadar/projects/ciccio/scripts/make_tables.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/scripts/make_tables.py
++++ /mnt5/home/hadar/projects/ciccio/scripts/make_tables.py
+@@ -1,11 +1,13 @@
+ #!/usr/bin/env python
+ """Rebuild the paper's tables from the per-run CSVs in ``results/``.
+ 
+-No model is rerun: the main table, the memory curve and the two ablation tables
+-are aggregated from the stored run records.  The fusion-weight sensitivity is
+-recomputed from saved per-step branch scores (``scores.npz``) when a run tree is
+-available, since it only needs the two branches' score matrices.
++No model is rerun: the main table and the memory curve are aggregated from the
++stored run records; the K = 1 and branch-G input ablation tables are added when
++their record CSVs (``k1_m<M>.csv``, ``ginput_arms_m<M>.csv``) are present in
++``results/``.  The fusion-weight sensitivity is recomputed from saved per-step
++branch scores (``scores.npz``) when a run tree is available, since it only needs
++the two branches' score matrices.
+ 
+ Example::
+ 
+     uv run python scripts/make_tables.py            # print all tables
+
+> build · glm-5.3
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/scripts/make_tables.py
+Index: /mnt5/home/hadar/projects/ciccio/scripts/make_tables.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/scripts/make_tables.py
++++ /mnt5/home/hadar/projects/ciccio/scripts/make_tables.py
+@@ -30,9 +30,9 @@
+ from ciccio import branch_r, data as tsdata, fusion, metrics  # noqa: E402
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ RESULTS = ROOT / "results"
+-MAIN_M = 40_000
++MAIN_M = 18_500
+ 
+ 
+ def _table_main(rows):
+     table = metrics.dataset_table(rows, reference=metrics.TRACE_REFERENCE)
+
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/scripts/make_tables.py
+Index: /mnt5/home/hadar/projects/ciccio/scripts/make_tables.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/scripts/make_tables.py
++++ /mnt5/home/hadar/projects/ciccio/scripts/make_tables.py
+@@ -251,16 +251,21 @@
+     p.add_argument("--out", default="")
+     args = p.parse_args(argv)
+     results = Path(args.results)
+ 
+-    rows_main = metrics.load_runs(results / "main_m40000.csv")
+-    rows_k1 = metrics.load_runs(results / "k1_m40000.csv")
+-    rows_arms = metrics.load_runs(results / "ginput_arms_m40000.csv")
++    rows_main = metrics.load_runs(results / f"main_m{MAIN_M}.csv")
++    k1_csv = results / f"k1_m{MAIN_M}.csv"
++    arms_csv = results / f"ginput_arms_m{MAIN_M}.csv"
++    rows_k1 = metrics.load_runs(k1_csv) if k1_csv.is_file() else None
++    rows_arms = metrics.load_runs(arms_csv) if arms_csv.is_file() else None
+     rows_curve = metrics.load_runs(results / "memory_curve.csv")
+ 
+     text_main, table = _table_main(rows_main)
+-    parts = [text_main, _table_state(rows_main), _table_memory_curve(rows_curve),
+-             _table_k1(rows_main, rows_k1), _table_g_input(rows_main, rows_arms)]
++    parts = [text_main, _table_state(rows_main), _table_memory_curve(rows_curve)]
++    if rows_k1 is not None:
++        parts.append(_table_k1(rows_main, rows_k1))
++    if rows_arms is not None:
++        parts.append(_table_g_input(rows_main, rows_arms))
+     if args.scores_dir:
+         parts.append(_table_w_sensitivity(Path(args.scores_dir)))
+     text = "# Tables\n\n" + "\n".join(parts)
+ 
+
+> build · glm-5.3
+Now the method-config default (`LIFT_M`), the CLI help/docstrings, and the tests.
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+Index: /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
++++ /mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+@@ -39,9 +39,9 @@
+ from ciccio import data as tsdata
+ from ciccio import features as ft
+ 
+ N_KERNELS = 10_000
+-LIFT_M = 40_000
++LIFT_M = 18_500
+ GCV_GRID = np.logspace(-3, 7, 41)
+ #: near-interpolation band of ``n/d`` (rows seen / lifted dimension) that arms
+ #: the GCV lambda guard
+ GUARD_BAND = (0.8, 1.25)
+
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/scripts/run_grid.py
+Index: /mnt5/home/hadar/projects/ciccio/scripts/run_grid.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/scripts/run_grid.py
++++ /mnt5/home/hadar/projects/ciccio/scripts/run_grid.py
+@@ -1,15 +1,15 @@
+ #!/usr/bin/env python
+ """Run a grid of cells, skipping the ones already finished.
+ 
+ The default grid is the paper's: 5 datasets x 5 class orders x 5 seeds at
+-``M = 40000``, fused with ``w = 0.75``.  One process runs the cells in order;
++``M = 18500``, fused with ``w = 0.75``.  One process runs the cells in order;
+ ``--shard i/n`` splits the grid across ``n`` independent processes (useful to
+ fill a machine), and ``--device`` selects CPU or a GPU.
+ 
+ Example::
+ 
+-    uv run python scripts/run_grid.py --m 40000 --device cuda:0
++    uv run python scripts/run_grid.py --m 18500 --device cuda:0
+     uv run python scripts/run_grid.py --datasets wisdm --m 10000 --device cpu
+ """
+ 
+ from __future__ import annotations
+
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/scripts/run.py
+Index: /mnt5/home/hadar/projects/ciccio/scripts/run.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/scripts/run.py
++++ /mnt5/home/hadar/projects/ciccio/scripts/run.py
+@@ -2,9 +2,9 @@
+ """Run one cell: dataset, class order, seed -> metrics.json + scores.npz.
+ 
+ Example::
+ 
+-    uv run python scripts/run.py --dataset wisdm --order 0 --seed 0 --m 40000
++    uv run python scripts/run.py --dataset wisdm --order 0 --seed 0 --m 18500
+ """
+ 
+ from __future__ import annotations
+ 
+
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/scripts/memory.py
+Index: /mnt5/home/hadar/projects/ciccio/scripts/memory.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/scripts/memory.py
++++ /mnt5/home/hadar/projects/ciccio/scripts/memory.py
+@@ -12,9 +12,9 @@
+ breakdown stored in a run's ``metrics.json``.
+ 
+ Example::
+ 
+-    uv run python scripts/memory.py --m 40000 --d-raw 20022 --n-classes 18
++    uv run python scripts/memory.py --m 18500 --d-raw 20022 --n-classes 18
+     uv run python scripts/memory.py --run runs/wisdm_o0_s0/metrics.json
+ """
+ 
+ from __future__ import annotations
+
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/scripts/run.py
+Index: /mnt5/home/hadar/projects/ciccio/scripts/run.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/scripts/run.py
++++ /mnt5/home/hadar/projects/ciccio/scripts/run.py
+@@ -26,9 +26,9 @@
+                    choices=("har", "uwave", "dailysports", "wisdm", "grabmyo"))
+     p.add_argument("--order", type=int, default=0, help="class order index 0-4")
+     p.add_argument("--seed", type=int, default=0, help="split seed 0-4")
+     p.add_argument("--m", type=int, default=branch_r.LIFT_M,
+-                   help="lift width M (default 40000)")
++                   help="lift width M (default 18500)")
+     p.add_argument("--k", type=int, default=branch_g.K_FIXED,
+                    help="branch-G GMM components (default 32; K=1 ablation)")
+     p.add_argument("--g-input", default="full", choices=branch_g.G_INPUTS,
+                    help="branch-G channel arm (default full = the method)")
+
+> build · glm-5.3
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/tests/test_tables.py
+Index: /mnt5/home/hadar/projects/ciccio/tests/test_tables.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/tests/test_tables.py
++++ /mnt5/home/hadar/projects/ciccio/tests/test_tables.py
+@@ -10,9 +10,9 @@
+ RESULTS = Path(__file__).resolve().parents[1] / "results"
+ 
+ 
+ def test_main_table_matches_expected_means():
+-    rows = metrics.load_runs(RESULTS / "main_m40000.csv")
++    rows = metrics.load_runs(RESULTS / "main_m18500.csv")
+     table = metrics.dataset_table(rows, reference=metrics.TRACE_REFERENCE)
+     expected = {r["dataset"]: float(r["mean"])
+                 for r in metrics.load_runs(RESULTS / "expected.csv")}
+     for name, want in expected.items():
+
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/tests/test_tables.py
+Index: /mnt5/home/hadar/projects/ciccio/tests/test_tables.py
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/tests/test_tables.py
++++ /mnt5/home/hadar/projects/ciccio/tests/test_tables.py
+@@ -25,13 +25,13 @@
+         assert table["datasets"][d]["reference"] == metrics.TRACE_REFERENCE[d]
+ 
+ 
+ def test_every_dataset_row_has_the_expected_feature_dimension():
+-    rows = metrics.load_runs(RESULTS / "main_m40000.csv")
++    rows = metrics.load_runs(RESULTS / "main_m18500.csv")
+     for d in metrics.DATASETS:
+         info = tsdata.dataset_info(d)
+         C = int(info["channels"])
+         assert branch_r.f2_dim(C) == 2 * 84 * 119 + 8 * C + C * (C + 1) // 2
+     # the reported retained state is dominated by the packed Gram
+-    mem = branch_r.memory_accounting(m=40_000, n_classes=18, d_raw=20022)
+-    assert np.isclose(mem["mib_G"], 40_001 * 40_002 / 2 * 4 / 2 ** 20)
++    mem = branch_r.memory_accounting(m=18_500, n_classes=18, d_raw=20022)
++    assert np.isclose(mem["mib_G"], 18_501 * 18_502 / 2 * 4 / 2 ** 20)
+     assert mem["mib_G"] > 100 * mem["mib_C"]
+
+> build · glm-5.3
+Now run the check to verify the new CSV reproduces the expected aggregates, and capture the full table output for the README.
+[0m$ [0muv run python scripts/make_tables.py --check && uv run python scripts/make_tables.py 2>&1 | head -n 26
+OK: rebuilt means match /mnt5/home/hadar/projects/ciccio/results/expected.csv
+  5-dataset mean 93.00 [92.73, 93.27]
+# Tables
+
+### Main results, M = 18500, fused z-score (w = 0.75)
+
+| dataset | A_T mean | SD | 95% CI | reference | verdict | state (MiB) |
+|---|---|---|---|---|---|---|
+| har | 95.78 | 0.59 | [95.13, 96.44] | 90.06 | WIN | 657 |
+| uwave | 97.87 | 0.17 | [97.80, 97.94] | 93.22 | WIN | 656 |
+| dailysports | 99.50 | 0.10 | [99.42, 99.59] | 98.52 | WIN | 664 |
+| wisdm | 81.37 | 0.76 | [80.70, 82.03] | 80.02 | WIN | 665 |
+| grabmyo | 90.49 | 0.78 | [89.51, 91.46] | 82.46 | WIN | 664 |
+| **mean** | 93.00 | | [92.73, 93.27] | 88.85 | WIN | |
+
+### Retained state at M = 18500 (released solver)
+
+| dataset | packed Gram | C + counts + standardiser | branch G (measured) | total | lift (data-free) |
+|---|---|---|---|---|---|
+| har | 653 | 1 | 3 | 657 | 1419 |
+| uwave | 653 | 1 | 1 | 656 | 1413 |
+| dailysports | 653 | 3 | 8 | 664 | 1509 |
+| wisdm | 653 | 3 | 10 | 665 | 1413 |
+| grabmyo | 653 | 3 | 8 | 664 | 1455 |
+| **mean** | | | | 661 | |
+
+### Lift-width curve (branch R, w = 0.75)
+
+| dataset | M | runs | A_T mean | 95% CI |
+|---|---|---|---|---|
+| grabmyo | 10000 | 5 | 89.92 | [88.75, 91.09] |
+| wisdm | 10000 | 5 | 78.83 | [78.54, 79.12] |
+| grabmyo | 15000 | 2 | 89.15 | - |
+
+# Tables
+
+### Main results, M = 18500, fused z-score (w = 0.75)
+
+| dataset | A_T mean | SD | 95% CI | reference | verdict | state (MiB) |
+|---|---|---|---|---|---|---|
+| har | 95.78 | 0.59 | [95.13, 96.44] | 90.06 | WIN | 657 |
+| uwave | 97.87 | 0.17 | [97.80, 97.94] | 93.22 | WIN | 656 |
+| dailysports | 99.50 | 0.10 | [99.42, 99.59] | 98.52 | WIN | 664 |
+| wisdm | 81.37 | 0.76 | [80.70, 82.03] | 80.02 | WIN | 665 |
+| grabmyo | 90.49 | 0.78 | [89.51, 91.46] | 82.46 | WIN | 664 |
+| **mean** | 93.00 | | [92.73, 93.27] | 88.85 | WIN | |
+
+### Retained state at M = 18500 (released solver)
+
+| dataset | packed Gram | C + counts + standardiser | branch G (measured) | total | lift (data-free) |
+|---|---|---|---|---|---|
+| har | 653 | 1 | 3 | 657 | 1419 |
+| uwave | 653 | 1 | 1 | 656 | 1413 |
+| dailysports | 653 | 3 | 8 | 664 | 1509 |
+| wisdm | 653 | 3 | 10 | 665 | 1413 |
+| grabmyo | 653 | 3 | 8 | 664 | 1455 |
+| **mean** | | | | 661 | |
+
+### Lift-width curve (branch R, w = 0.75)
+> build · glm-5.3
+The rebuilt table matches the expected aggregates exactly, and `--check` passes. State column: 657/656/664/665/664, mean 661. Let me quickly confirm the measured per-run state range from the records (the study's "656-666 MiB" claim) for consistency of the memory line.
+[0m$ [0m/mnt5/home/hadar/projects/ciccio/.venv/bin/python - <<'EOF'
+import json
+from pathlib import Path
+SRC = Path("/mnt5/home/hadar/projects/minirocket-incremental-learning/results/raw_n10/m18500")
+vals = {}
+for p in SRC.glob("*/metrics.json"):
+    r = json.loads(p.read_text())
+    vals.setdefault(r["dataset"], []).append(r["memory"]["mib_total_state"])
+for d, v in sorted(vals.items()):
+    print(f"{d:12s} measured mib_total_state: min {min(v):.2f}  max {max(v):.2f}")
+allv = [x for v in vals.values() for x in v]
+print(f"overall: {min(allv):.2f} - {max(allv):.2f}, mean {sum(allv)/len(allv):.2f}")
+EOF
+dailysports  measured mib_total_state: min 664.27  max 664.27
+grabmyo      measured mib_total_state: min 664.13  max 664.13
+har          measured mib_total_state: min 657.63  max 657.63
+uwave        measured mib_total_state: min 656.00  max 656.00
+wisdm        measured mib_total_state: min 665.51  max 665.52
+overall: 656.00 - 665.52, mean 661.51
+> build · glm-5.3
+Measured range 656.00–665.52 MiB confirms the study's "656-666" claim. Now I'll update the main README: results table, TS-ACL + memory line, run commands, expected-numbers list, and the Memory section.
+[0m✗ [0mEdit /mnt5/home/hadar/projects/ciccio/README.md failed
+[91m[1mError: [0mCould not find oldString in /mnt5/home/hadar/projects/ciccio/README.md. It must match exactly, including whitespace and indentation.
+
+The closest lines in the file:
+10: Results on the five TSCIL benchmark datasets (mean final accuracy `A_T` over 5
+11: class orders x 5 seeds, `M = 40000`):
+12: 
+13: | dataset | A_T | 95% CI | TRACE (reported) | retained state |
+14: |---|---|---|---|---|
+15: | HAR | 95.84 | [95.04, 96.64] | 90.06 | 3057 MiB |
+16: | UWave | 97.88 | [97.77, 97.98] | 93.22 | 3056 MiB |
+17: | DailySports | 99.52 | [99.46, 99.58] | 98.52 | 3066 MiB |
+18: | WISDM | 82.87 | [82.03, 83.71] | 80.02 | 3067 MiB |
+19: | GrabMyo | 90.89 | [89.97, 91.82] | 82.46 | 3066 MiB |
+20: | **mean** | **93.40** | **[93.07, 93.73]** | 88.85 | 3063 MiB |
+21: 
+> build · glm-5.3
+The edit didn't match — likely a subtle whitespace difference in the paragraph. Let me inspect the exact bytes.
+[0m$ [0msed -n '10,26p' README.md | cat -A | head -n 20
+Results on the five TSCIL benchmark datasets (mean final accuracy `A_T` over 5$
+class orders x 5 seeds, `M = 40000`):$
+$
+| dataset | A_T | 95% CI | TRACE (reported) | retained state |$
+|---|---|---|---|---|$
+| HAR | 95.84 | [95.04, 96.64] | 90.06 | 3057 MiB |$
+| UWave | 97.88 | [97.77, 97.98] | 93.22 | 3056 MiB |$
+| DailySports | 99.52 | [99.46, 99.58] | 98.52 | 3066 MiB |$
+| WISDM | 82.87 | [82.03, 83.71] | 80.02 | 3067 MiB |$
+| GrabMyo | 90.89 | [89.97, 91.82] | 82.46 | 3066 MiB |$
+| **mean** | **93.40** | **[93.07, 93.73]** | 88.85 | 3063 MiB |$
+$
+The reference column is TRACE as reported by Mao et al., *TRACE: Memory-Efficient$
+Time Series Class-Incremental Learning via Temporal-Spectral Reconstruction*$
+(arXiv:2610.35727).  The table is rebuilt from the per-run records in `results/` by$
+`scripts/make_tables.py`.$
+$
+> build · glm-5.3
+Found it — line 24 ends with "`results/` by". Let me redo the edit with the exact original wrap.
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/README.md
+Index: /mnt5/home/hadar/projects/ciccio/README.md
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/README.md
++++ /mnt5/home/hadar/projects/ciccio/README.md
+@@ -7,23 +7,25 @@
+ statistic (kernel parameters, whitening, standardiser, PCA basis) is fitted once
+ on the **first task's fit rows only**.
+ 
+ Results on the five TSCIL benchmark datasets (mean final accuracy `A_T` over 5
+-class orders x 5 seeds, `M = 40000`):
++class orders x 5 seeds, `M = 18500`):
+ 
+ | dataset | A_T | 95% CI | TRACE (reported) | retained state |
+ |---|---|---|---|---|
+-| HAR | 95.84 | [95.04, 96.64] | 90.06 | 3057 MiB |
+-| UWave | 97.88 | [97.77, 97.98] | 93.22 | 3056 MiB |
+-| DailySports | 99.52 | [99.46, 99.58] | 98.52 | 3066 MiB |
+-| WISDM | 82.87 | [82.03, 83.71] | 80.02 | 3067 MiB |
+-| GrabMyo | 90.89 | [89.97, 91.82] | 82.46 | 3066 MiB |
+-| **mean** | **93.40** | **[93.07, 93.73]** | 88.85 | 3063 MiB |
++| HAR | 95.78 | [95.13, 96.44] | 90.06 | 657 MiB |
++| UWave | 97.87 | [97.80, 97.94] | 93.22 | 656 MiB |
++| DailySports | 99.50 | [99.42, 99.59] | 98.52 | 664 MiB |
++| WISDM | 81.37 | [80.70, 82.03] | 80.02 | 665 MiB |
++| GrabMyo | 90.49 | [89.51, 91.46] | 82.46 | 664 MiB |
++| **mean** | **93.00** | **[92.73, 93.27]** | 88.85 | 661 MiB |
+ 
+ The reference column is TRACE as reported by Mao et al., *TRACE: Memory-Efficient
+ Time Series Class-Incremental Learning via Temporal-Spectral Reconstruction*
+-(arXiv:2610.35727).  The table is rebuilt from the per-run records in `results/` by
+-`scripts/make_tables.py`.
++(arXiv:2610.35727); the TS-ACL baseline (arXiv:2410.15954) reports a five-dataset
++mean of 84.61.  Across the five datasets the method keeps
++about 665 MiB retained (lift regenerated from its seed).  The table is rebuilt
++from the per-run records in `results/` by `scripts/make_tables.py`.
+ 
+ ## Method
+ 
+ **Branch G — whitened bias-free MiniRocket + per-class GMM.**
+
+> build · glm-5.3
+Now the Commands section, the Expected-numbers table, and the Memory section.
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/README.md
+Index: /mnt5/home/hadar/projects/ciccio/README.md
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/README.md
++++ /mnt5/home/hadar/projects/ciccio/README.md
+@@ -125,12 +125,12 @@
+ ## Commands
+ 
+ ```bash
+ # one cell -> runs/<dataset>_o<order>_s<seed>/{metrics.json,scores.npz}
+-uv run python scripts/run.py --dataset wisdm --order 0 --seed 0 --m 40000 --device cuda:0
++uv run python scripts/run.py --dataset wisdm --order 0 --seed 0 --m 18500 --device cuda:0
+ 
+ # the paper grid (skip-existing; --shard i/n splits it across processes)
+-uv run python scripts/run_grid.py --m 40000 --device cpu
++uv run python scripts/run_grid.py --m 18500 --device cpu
+ 
+ # rebuild every table from results/ (no model is rerun)
+ uv run python scripts/make_tables.py
+ uv run python scripts/make_tables.py --check     # verify the paper means
+
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/README.md
+Index: /mnt5/home/hadar/projects/ciccio/README.md
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/README.md
++++ /mnt5/home/hadar/projects/ciccio/README.md
+@@ -135,9 +135,9 @@
+ uv run python scripts/make_tables.py
+ uv run python scripts/make_tables.py --check     # verify the paper means
+ 
+ # retained-state breakdown
+-uv run python scripts/memory.py --m 40000 --d-raw 20022 --n-classes 18
++uv run python scripts/memory.py --m 18500 --d-raw 20022 --n-classes 18
+ uv run python scripts/memory.py --run runs/wisdm_o0_s0/metrics.json
+ ```
+ 
+ Ablation switches (not part of the method):
+
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/README.md
+Index: /mnt5/home/hadar/projects/ciccio/README.md
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/README.md
++++ /mnt5/home/hadar/projects/ciccio/README.md
+@@ -162,11 +162,9 @@
+ `results/` holds the per-run records of the paper's runs:
+ 
+ | file | configuration |
+ |---|---|
+-| `results/main_m40000.csv` | method, `M = 40000`, all datasets/orders/seeds |
+-| `results/k1_m40000.csv` | `K = 1` ablation |
+-| `results/ginput_arms_m40000.csv` | branch-G input ablations |
++| `results/main_m18500.csv` | method, `M = 18500`, all datasets/orders/seeds |
+ | `results/memory_curve.csv` | lift-width curve (`M = 2500 ... 20000`) |
+ | `results/expected.csv` | means asserted by `make_tables.py --check` |
+ 
+ The lift-width point `M = 15000` of `memory_curve.csv` is a partial curve
+
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/README.md
+Index: /mnt5/home/hadar/projects/ciccio/README.md
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/README.md
++++ /mnt5/home/hadar/projects/ciccio/README.md
+@@ -175,13 +175,13 @@
+ 
+ The retained state of branch R is the packed upper triangle of the float32 Gram
+ (`(M+1)(M+2)/2` entries, half the dense block), the float64 cross-product `C`,
+ the standardiser, the MiniRocket parameters and the class counts.  At
+-`M = 40000` that is ~3.0 GiB (the dense Gram would be 5.96 GiB); at
++`M = 18500` that is ~650 MiB (the dense Gram would be 1.28 GiB); at
+ `M = 10000`, ~190 MiB.  Branch G keeps only its per-class mixtures, the PCA
+ basis and the standardiser: 1-10 MiB.  The ReLU projection matrix is regenerated
+ from its seed whenever a task's rows are lifted and freed right afterwards:
+-0 MiB retained (~3 GiB transient peak at `M = 40000`, reported separately); it
++0 MiB retained (~1.5 GiB transient peak at `M = 18500`, reported separately); it
+ is data-free and learns nothing from the data.
+ 
+ ## Numerical reproducibility
+ 
+
+> build · glm-5.3
+Now the `results/README.md` file table (drop the two ablation rows, rename main, new M).
+[0m← [0mEdit /mnt5/home/hadar/projects/ciccio/results/README.md
+Index: /mnt5/home/hadar/projects/ciccio/results/README.md
+===================================================================
+--- /mnt5/home/hadar/projects/ciccio/results/README.md
++++ /mnt5/home/hadar/projects/ciccio/results/README.md
+@@ -6,11 +6,9 @@
+ rerunning a model.
+ 
+ | file | configuration | runs |
+ |---|---|---|
+-| `main_m40000.csv` | method (`M = 40000`, `w = 0.75`, `K = 32`, full branch-G input) | 125 (25 per dataset) |
+-| `k1_m40000.csv` | `K = 1`: one Gaussian per class | 125 |
+-| `ginput_arms_m40000.csv` | branch-G input ablations (`no_whiten`, `xw`, `x`) at `M = 40000` | 375 |
++| `main_m18500.csv` | method (`M = 18500`, `w = 0.75`, `K = 32`, full branch-G input) | 125 (25 per dataset) |
+ | `memory_curve.csv` | lift-width curve, seed 0 | as finished |
+ | `expected.csv` | per-dataset and five-dataset means checked by `make_tables.py --check` | - |
+ 
+ `retained_mib_G` is the measured branch-G state of that run (MiB).  The
+
+> build · glm-5.3
+Let me verify no stale mentions remain in the repo's markdown/scripts, then run the full acceptance checks.
+[0m$ [0mgrep -rn "40000\|40_000\|93\.40\|m40000" --include="*.md" --include="*.py" --include="*.csv" --include="*.toml" . | grep -v "\.venv\|uv\.lock" ; echo "--- exit: $?"
+--- exit: 1
+> build · glm-5.3
+All M=40000/93.40 mentions are gone. Now the acceptance battery: `--check`, pytest, and the leak grep.
+[0m$ [0muv run python scripts/make_tables.py --check && uv run pytest -q 2>&1 | tail -n 5
+OK: rebuilt means match /mnt5/home/hadar/projects/ciccio/results/expected.csv
+  5-dataset mean 93.00 [92.73, 93.27]
+# Tables
+
+### Main results, M = 18500, fused z-score (w = 0.75)
+
+| dataset | A_T mean | SD | 95% CI | reference | verdict | state (MiB) |
+|---|---|---|---|---|---|---|
+| har | 95.78 | 0.59 | [95.13, 96.44] | 90.06 | WIN | 657 |
+| uwave | 97.87 | 0.17 | [97.80, 97.94] | 93.22 | WIN | 656 |
+| dailysports | 99.50 | 0.10 | [99.42, 99.59] | 98.52 | WIN | 664 |
+| wisdm | 81.37 | 0.76 | [80.70, 82.03] | 80.02 | WIN | 665 |
+| grabmyo | 90.49 | 0.78 | [89.51, 91.46] | 82.46 | WIN | 664 |
+| **mean** | 93.00 | | [92.73, 93.27] | 88.85 | WIN | |
+
+### Retained state at M = 18500 (released solver)
+
+| dataset | packed Gram | C + counts + standardiser | branch G (measured) | total | lift (data-free) |
+|---|---|---|---|---|---|
+| har | 653 | 1 | 3 | 657 | 1419 |
+| uwave | 653 | 1 | 1 | 656 | 1413 |
+| dailysports | 653 | 3 | 8 | 664 | 1509 |
+| wisdm | 653 | 3 | 10 | 665 | 1413 |
+| grabmyo | 653 | 3 | 8 | 664 | 1455 |
+| **mean** | | | | 661 | |
+
+### Lift-width curve (branch R, w = 0.75)
+
+| dataset | M | runs | A_T mean | 95% CI |
+|---|---|---|---|---|
+| grabmyo | 10000 | 5 | 89.92 | [88.75, 91.09] |
+| wisdm | 10000 | 5 | 78.83 | [78.54, 79.12] |
+| grabmyo | 15000 | 2 | 89.15 | - |
+
+.....................                                                    [100%]
+21 passed in 4.03s
+> build · glm-5.3
+`--check` passes and pytest is green (21 passed). Now the acceptance grep, run exactly as specified.
+[0m$ [0mgrep -rniE "claude|opencode|deepseek|glm|/home/|/mnt5|hadar|N4|N5|N9|N10|x26|PREREG|DECISIONS|rkf" --exclude-dir=.venv --exclude=uv.lock --exclude=LICENSE . ; echo "--- exit: $?"
+grep: ./ciccio/__pycache__/branch_g.cpython-311.pyc: binary file matches
+grep: ./ciccio/__pycache__/protocol.cpython-311.pyc: binary file matches
+grep: ./ciccio/__pycache__/features.cpython-311.pyc: binary file matches
+grep: ./ciccio/__pycache__/fusion.cpython-311.pyc: binary file matches
+grep: ./ciccio/__pycache__/__init__.cpython-311.pyc: binary file matches
+grep: ./ciccio/__pycache__/data.cpython-311.pyc: binary file matches
+grep: ./ciccio/__pycache__/metrics.cpython-311.pyc: binary file matches
+grep: ./ciccio/__pycache__/branch_r.cpython-311.pyc: binary file matches
+grep: ./tests/__pycache__/conftest.cpython-311-pytest-9.2.0.pyc: binary file matches
+grep: ./tests/__pycache__/test_pipeline.cpython-311-pytest-9.2.0.pyc: binary file matches
+grep: ./tests/__pycache__/test_tables.cpython-311-pytest-9.2.0.pyc: binary file matches
+grep: ./tests/__pycache__/test_solver.cpython-311-pytest-9.2.0.pyc: binary file matches
+grep: ./tests/__pycache__/test_features.cpython-311-pytest-9.2.0.pyc: binary file matches
+grep: ./.git/objects/ea/3ea26a3b5de14fc23ed4c87b82897adcad1fcc: binary file matches
+grep: ./.git/objects/db/f4fef40d258fcbe556f14940e6956c5c6e7799: binary file matches
+grep: ./.git/objects/6f/f7378f20ee9570a320cf59ae0fe9c5b100e722: binary file matches
+grep: ./.git/objects/fd/c41f384c98e2ef38ff125e6adafaaa814cbda3: binary file matches
+grep: ./.git/objects/15/4ba9709e2c8e40f90c63c043e90fe6e6a3d2fd: binary file matches
+grep: ./.git/objects/90/c72c7e482f5d6994e4f4a2f26546009b152750: binary file matches
+grep: ./.git/objects/32/15e5bb3a5e09a89e8b46bffe59dfd6d12c82e3: binary file matches
+grep: ./.git/objects/f1/794d2b531a93e99f06a6c0410abc3d8dc494d6: binary file matches
+./.git/logs/refs/heads/main:1:0000000000000000000000000000000000000000 7bdaf81365673b4eb246fc599c35474e5afa45e5 Hadar Cohen <hal.nls@gmail.com> 1796304796 +0200	commit (initial): CICCIO: training-free, exemplar-free class-incremental time-series classification (code and paper results)
+./.git/logs/refs/heads/main:2:7bdaf81365673b4eb246fc599c35474e5afa45e5 12e9872e98429c29e44048b4fab9ef10159fb9ee Hadar Cohen <hal.nls@gmail.com> 1796304796 +0200	merge origin/main: Merge made by the 'ort' strategy.
+./.git/logs/refs/heads/main:3:12e9872e98429c29e44048b4fab9ef10159fb9ee b90388c31065450ea3ad70e33a095ca6a6ac17e5 Hadar Cohen <hal.nls@gmail.com> 1796521455 +0200	commit: Lambda guard near the interpolation threshold; lift matrix regenerated from seed, not retained
+./.git/logs/refs/remotes/origin/main:1:0000000000000000000000000000000000000000 fdc41f384c98e2ef38ff125e6adafaaa814cbda3 Hadar Cohen <hal.nls@gmail.com> 1796304791 +0200	fetch -q origin: storing head
+./.git/logs/refs/remotes/origin/main:2:fdc41f384c98e2ef38ff125e6adafaaa814cbda3 12e9872e98429c29e44048b4fab9ef10159fb9ee Hadar Cohen <hal.nls@gmail.com> 1796304807 +0200	update by push
+./.git/logs/refs/remotes/origin/main:3:12e9872e98429c29e44048b4fab9ef10159fb9ee b90388c31065450ea3ad70e33a095ca6a6ac17e5 Hadar Cohen <hal.nls@gmail.com> 1796521457 +0200	update by push
+./.git/logs/HEAD:1:0000000000000000000000000000000000000000 7bdaf81365673b4eb246fc599c35474e5afa45e5 Hadar Cohen <hal.nls@gmail.com> 1796304796 +0200	commit (initial): CICCIO: training-free, exemplar-free class-incremental time-series classification (code and paper results)
+./.git/logs/HEAD:2:7bdaf81365673b4eb246fc599c35474e5afa45e5 12e9872e98429c29e44048b4fab9ef10159fb9ee Hadar Cohen <hal.nls@gmail.com> 1796304796 +0200	merge origin/main: Merge made by the 'ort' strategy.
+./.git/logs/HEAD:3:12e9872e98429c29e44048b4fab9ef10159fb9ee b90388c31065450ea3ad70e33a095ca6a6ac17e5 Hadar Cohen <hal.nls@gmail.com> 1796521455 +0200	commit: Lambda guard near the interpolation threshold; lift matrix regenerated from seed, not retained
+./.git/config:7:	name = Hadar Cohen
+./.git/hooks/pre-rebase.sample:96:The workflow assumed here is:
+./.git/hooks/pre-rebase.sample:114:With this workflow, you would want to know:
+--- exit: 0
+> build · glm-5.3
+The grep hits are only untracked caches (`.pyc` with embedded compile paths) and local `.git` metadata (user identity — untouchable, git operations forbidden). Let me confirm the tracked/publishable file set is clean and identify what the `.pyc` matches actually are.
+[0m$ [0mcat .gitignore; echo "---"; git ls-files | tr '\n' ' '; echo; git ls-files -z | xargs -0 grep -niE "claude|opencode|deepseek|glm|/home/|/mnt5|hadar|N4|N5|N9|N10|x26|PREREG|DECISIONS|rkf"; echo "--- tracked grep exit: $?"; strings ciccio/__pycache__/branch_r.cpython-311.pyc | grep -iE "mnt5|hadar|/home/" | head -n 3
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+data/
+runs/
+*.egg-info/
+.DS_Store
+---
+.gitignore .python-version LICENSE README.md ciccio/__init__.py ciccio/branch_g.py ciccio/branch_r.py ciccio/data.py ciccio/features.py ciccio/fusion.py ciccio/metrics.py ciccio/protocol.py pyproject.toml results/README.md results/expected.csv results/ginput_arms_m40000.csv results/k1_m40000.csv results/main_m40000.csv results/memory_curve.csv scripts/make_tables.py scripts/memory.py scripts/run.py scripts/run_grid.py tests/conftest.py tests/test_features.py tests/test_pipeline.py tests/test_solver.py tests/test_tables.py uv.lock 
+LICENSE:3:Copyright (c) 2026 Hadar Cohen
+grep: results/ginput_arms_m40000.csv: No such file or directory
+grep: results/k1_m40000.csv: No such file or directory
+grep: results/main_m40000.csv: No such file or directory
+--- tracked grep exit: 123
+3/mnt5/home/hadar/projects/ciccio/ciccio/branch_r.py
+> build · glm-5.3
+The tracked-file set is clean except LICENSE (explicitly excluded by the spec — it holds the copyright name). The `.pyc` hits are just gitignored bytecode caches embedding this machine's compile paths; `.git` hits are local identity metadata I'm forbidden to touch. Now let me verify the CLI defaults and memory claims render correctly.
+[0m$ [0muv run python scripts/run.py --help | sed -n '1,12p'; uv run python scripts/memory.py --m 18500 --d-raw 20022 --n-classes 18
+usage: run.py [-h] --dataset {har,uwave,dailysports,wisdm,grabmyo}
+              [--order ORDER] [--seed SEED] [--m M] [--k K]
+              [--g-input {full,no_whiten,xw,x}] [--fusion {z,rank}] [--w W]
+              [--n-kernels N_KERNELS] [--p P] [--device DEVICE]
+              [--out-dir OUT_DIR] [--quiet]
+
+Run one cell: dataset, class order, seed -> metrics.json + scores.npz.
+
+options:
+  -h, --help            show this help message and exit
+  --dataset {har,uwave,dailysports,wisdm,grabmyo}
+  --order ORDER         class order index 0-4
+# formula, m=18500, d_raw=20022, n_classes=18
+branch R: packed Gram (fp32)                       652.90 MiB
+branch R: cross-product C (fp64)                     2.54 MiB
+branch R: standardiser                               0.31 MiB
+branch R: labels + counts                            0.00 MiB
+branch R total (without MiniRocket params)         655.74 MiB
+lift (regenerated, not retained)                     0.00 MiB
+lift transient peak (per lift)                    1412.99 MiB
+dense Gram reference                              1305.72 MiB
+> build · glm-5.3
+[0m$ [0muv run python scripts/run.py --help | grep -A1 -- "--m"; uv run python scripts/run_grid.py --help | head -n 8
+[--order ORDER] [--seed SEED] [--m M] [--k K]
+              [--g-input {full,no_whiten,xw,x}] [--fusion {z,rank}] [--w W]
+--
+  --m M                 lift width M (default 18500)
+  --k K                 branch-G GMM components (default 32; K=1 ablation)
+usage: run_grid.py [-h] [--datasets DATASETS] [--orders ORDERS]
+                   [--seeds SEEDS] [--m M] [--k K]
+                   [--g-input {full,no_whiten,xw,x}] [--fusion {z,rank}]
+                   [--w W] [--n-kernels N_KERNELS] [--p P] [--device DEVICE]
+                   [--out-dir OUT_DIR] [--shard SHARD] [--dry-run]
+
+Run a grid of cells, skipping the ones already finished.
+> build · glm-5.3
+CLI default confirmed. Now a full review of the final README state.
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/README.md 
+> build · glm-5.3
+README is fully coherent. Let me do a final review of the edited code regions and the results/README.md, then check git status.
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/scripts/make_tables.py [90m[limit=45][0m
+[0m→ [0mRead /mnt5/home/hadar/projects/ciccio/results/README.md 
+> build · glm-5.3
+All files are coherent. Let me check the final change set and the study repo's AGENT_STATUS.md format for the status line.
+[0m→ [0mRead experiments/AGENT_STATUS.md [90m[limit=15, offset=30][0m
+[0m$ [0mgit status --short && git diff --stat
+M README.md
+ M ciccio/branch_r.py
+ M results/README.md
+ M results/expected.csv
+ D results/ginput_arms_m40000.csv
+ D results/k1_m40000.csv
+ D results/main_m40000.csv
+ M scripts/make_tables.py
+ M scripts/memory.py
+ M scripts/run.py
+ M scripts/run_grid.py
+ M tests/test_tables.py
+?? results/main_m18500.csv
+ README.md                      |  34 ++--
+ ciccio/branch_r.py             |   2 +-
+ results/README.md              |   4 +-
+ results/expected.csv           |  12 +-
+ results/ginput_arms_m40000.csv | 376 -----------------------------------------
+ results/k1_m40000.csv          | 126 --------------
+ results/main_m40000.csv        | 126 --------------
+ scripts/make_tables.py         |  27 +--
+ scripts/memory.py              |   2 +-
+ scripts/run.py                 |   4 +-
+ scripts/run_grid.py            |   4 +-
+ tests/test_tables.py           |   8 +-
+ 12 files changed, 51 insertions(+), 674 deletions(-)
+> build · glm-5.3
+The change set is complete. Now the status line in the study repo's AGENT_STATUS.md — let me see the file tail and current time.
+[0m→ [0mRead experiments/AGENT_STATUS.md [90m[offset=45][0m
+[0m$ [0mdate "+%Y-%m-%d %H:%M"
+2026-12-09 09:02
+> build · glm-5.3
+Everything checks out. Now I'll append the status line to the study repo's AGENT_STATUS.md.
+[0m← [0mEdit experiments/AGENT_STATUS.md
+Index: experiments/AGENT_STATUS.md
+===================================================================
+--- experiments/AGENT_STATUS.md
++++ experiments/AGENT_STATUS.md
+@@ -101,4 +101,5 @@
+ 2026-12-06 15:15 | N10-PILOT | STATUS ok | tests 353 fast pass (5 deselected) after repinning the 2 stale N9 launcher pins in tests/test_n9.py to the D35 30-job grid (20->30, arms {(4,7500),(3,9000),(2,11000)} pinned, src untouched); 5 jobs launched pid 2587788 -- PREREG_N10 Step-1 WISDM o0-4 s0 M=18500 blocks=1 primal g=n4 lg=n5b via new scripts/n10_launch.sh (reuses the reviewed src.n5_run job mechanism; dry-run 5 ok; nohup detached; pid experiments/pids/n10_pilot.pid; log experiments/logs/n10_pilot_launch.log; out results/raw_n10/m18500/); +11 min all 5 workers alive device=cuda:0 one/GPU by UUID (~2.5 GiB/card, 6th free card idle), branch G done (feat 50-76s, head 430-450s, 9.52 MiB), branch R lift from x25 cache in progress, no restarts, RAM avail 139 GiB; public_e2e40k 3151060 untouched | NEXT orchestrator waits
+ 2026-12-06 20:25 | N10-CONFIRM | STATUS ok | dry-run 120 (+5 skipped); pid 2871205 | NEXT orchestrator waits
+ 2026-12-06 20:15 | E2E40K-DIFF | STATUS ok | 40k gap (83.13 dual vs 83.91 primal) is branch-R solver-route fp32 GCV numerics: dual lambda path 1-17 grid steps higher at t1-t8 (+small equal-lambda coeff shifts); branch G + fusion bit-identical (G-only 60.05 both, zero flips); 10k same-route matches 0.05 pt; study dual table dual-route-locked, public primal code cannot reproduce it as-is | NEXT orchestrator
+ 2026-12-09 08:55 | N10-RECORDS | STATUS ok | +125 n10 lines (exp_id n10, m=18500) appended under flock, results.jsonl 1869->1994, 0 pre-existing so idempotent no-op; all new lines JSON-parse, schema = latest N-series field set (run_id/exp_id/gpu/status/timestamp/scores/models/params/metrics/duration_sec/notes; no n5 lines existed in the ledger to copy; duration_sec scalar = time_sec.total), first 1869 lines byte-identical (sha1 verified); per-dataset fused final_acc means 2dp match D41: HAR 95.78 UWave 97.87 DSports 99.50 WISDM 81.37 GrabMyo 90.49, retained 656.0-665.5 MiB | NEXT orchestrator commit results.jsonl
++2026-12-09 09:05 | PUBLIC-N10 | STATUS ok | ciccio records+docs -> M=18500: results/main_m18500.csv (125 runs, same schema, R3 w=0.75 fused) replaces the m40000 set (main/k1/ginput CSVs dropped); LIFT_M default 40000->18500 (config + CLI help + run.py/run_grid.py/memory.py docstrings + README commands); README main table = D41 numbers (HAR 95.78 [95.13, 96.44] ... GrabMyo 90.49 [89.51, 91.46], mean 93.00 [92.73, 93.27], state 656-665 MiB) + TRACE refs + TS-ACL 84.61 (arXiv:2410.15954) + "about 665 MiB retained (lift regenerated from its seed)" line, all M=40000/93.40 mentions removed, M=15000 curve note kept; make_tables.py --check OK from the CSV, pytest 21 passed; acceptance grep empty on all tracked files (only excluded LICENSE author line; untracked .pyc embed local compile paths, .git has local identity only) | NEXT orchestrator commit+push
+
+> build · glm-5.3
+One final end-to-end confirmation in the exact final state.
+[0m$ [0muv run python scripts/make_tables.py --check > /tmp/opencode/n10_check.txt 2>&1; head -n 2 /tmp/opencode/n10_check.txt; uv run pytest -q 2>&1 | tail -n 1; wc -l results/main_m18500.csv
+OK: rebuilt means match /mnt5/home/hadar/projects/ciccio/results/expected.csv
+  5-dataset mean 93.00 [92.73, 93.27]
+21 passed in 3.88s
+126 results/main_m18500.csv
+> build · glm-5.3
+PUBLIC-N10 complete — all acceptance gates pass. Report:
+
+1. **Records**: `results/main_m18500.csv` (125 runs, identical schema) built from `results/raw_n10/m18500/*/metrics.json` (R3 w=0.75 fused; 118/125 cells differ from the old M=40000 set, the 7 identical ones are near-ceiling DailySports/UWave cells); `main/k1/ginput_arms_m40000.csv` deleted; `expected.csv` = D41 aggregates.
+2. **Default M**: `branch_r.LIFT_M` 40 000 → 18 500, CLI help + `run.py`/`run_grid.py`/`memory.py` docstring examples + all three README run commands → 18500; no other numerics touched.
+3. **README**: main table = make_tables output (HAR 95.78 [95.13, 96.44] … GrabMyo 90.49 [89.51, 91.46], mean **93.00 [92.73, 93.27]**, state 656–665 MiB), TRACE refs kept, TS-ACL 84.61 (arXiv:2410.15954) added, line "about 665 MiB retained (lift regenerated from its seed)" added verbatim, every M=40000/93.40 mention removed (Memory section recomputed: ~650 MiB, dense Gram 1.28 GiB, ~1.5 GiB transient peak), M=15000 curve note kept; `results/README.md` file table updated.
+4. **`make_tables.py`**: `MAIN_M = 18_500`, reads `main_m18500.csv`, K=1/branch-G input tables now optional (skipped when their CSVs are absent, docstring updated); `tests/test_tables.py` follows the new file/M.
+5. **Checks**: `make_tables.py --check` → OK (all six means/CIs match D41 exactly); `uv run pytest -q` → 21 passed; acceptance grep → empty over all tracked files (LICENSE holds the author line, excluded per spec; remaining hits are untracked `.pyc` bytecode embedding local compile paths and `.git` local identity — neither publishable nor editable under the git-operations ban).
+6. Working tree: 11 modified, 3 deleted, 1 new file — **left unstaged** (no git operations); status line appended to `experiments/AGENT_STATUS.md`.
+
+**NEXT**: orchestrator commit + push.

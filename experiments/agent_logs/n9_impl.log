@@ -1,0 +1,2286 @@
+[0m
+> build · glm-5.3
+[0m→ [0mRead src/n5_primal.py 
+[0m→ [0mRead experiments/specs/n9_block_ensemble.md 
+> build · glm-5.3
+[0m→ [0mRead src/n5_run.py 
+> build · glm-5.3
+I've read the spec and the primal solver. Now let me read the supporting modules I'll need to touch or mirror: the lift/projection code, the branch-R driver (`x26_br`), the fusion rules, the N5 launcher (device policy), and the existing tests.
+[0m→ [0mRead scripts/n5_launch.sh 
+[0m→ [0mRead src/x2_probe.py 
+> build · glm-5.3
+Now the branch-R feature/driver code and the fusion rules:
+[0m→ [0mRead src/x26_br.py 
+> build · glm-5.3
+[0m→ [0mRead src/x26_rules.py 
+> build · glm-5.3
+Now the existing N5 tests (patterns + tiny-problem fixtures) and the status file:
+[0m→ [0mRead tests/test_n5.py 
+> build · glm-5.3
+[0m→ [0mRead tests/test_n5.py [90m[offset=1106][0m
+> build · glm-5.3
+Now let me look at the status file, HANDOFF, and check the current running jobs (to avoid interference):
+[0m→ [0mRead experiments/AGENT_STATUS.md 
+[0m$ [0mls experiments/pids/ 2>/dev/null; nvidia-smi --query-gpu=index,uuid,memory.used,utilization.gpu --format=csv,noheader 2>/dev/null | head -10; free -g | head -2
+agent_n8_diag.pid
+agent_public_repo.pid
+agent_public_resume.pid
+agent_r2_fix.pid
+anchor_agent.pid
+anchor_uwave.pid
+data.pid
+exec_loop.pid
+impl.pid
+job1_agent.pid
+job2_agent.pid
+job3_agent.pid
+_launch.py
+lit.pid
+n2_agent.pid
+n2dbg_agent.pid
+n2g_agent.pid
+n2_grabmyo.pid
+n2_har_o1_s1.pid
+n3w_agent.pid
+n3w.pid
+n4_agent.pid
+n4dbg_agent.pid
+n4_det.pid
+n4fin_agent.pid
+n4_frozen.pid
+n4.pid
+n4_reg_grabmyo.pid
+n4_reg_wisdm.pid
+n4_supervisor.pid
+n4_watchdog.pid
+n5b_gpu_ctrl_wisdm_o0_s1_m15000.pid
+n5b_gpu_wisdm_o0_s1_m15000.pid
+n5b_gpu_wisdm_o0_s2_m15000.pid
+n5b_gpu_wisdm_o0_s4_m15000.pid
+n5b_wisdm_o0_s1_m15000.pid
+n5b_wisdm_o0_s2_m15000.pid
+n5b_wisdm_o0_s4_m15000.pid
+n5b_wisdm_o4_s0_m10000.pid
+n5_dispatch_m15000.pid
+n5_fix_agent.pid
+n5_fix_diag_cuda.pid
+n5_fix_diag.pid
+n5_fix_e1b.pid
+n5_fix_e1b.start
+n5_fix_e2.pid
+n5_fix_e2.start
+n5_fix_t6detail.pid
+n5_m15000_raw_n5_prereg.pid
+n5_rank_dup_audit_g0.pid
+n5_rank_dup_audit_g1.pid
+n5_rank_dup_audit.pid
+n5_rank_wisdm_o0_s0_m10000_primal_gn4.pid
+n5_uwave_o2_s0_m20000_primal_gn4.pid
+n5_uwave_o3_s0_m20000_primal_gn4.pid
+n5_uwave_o4_s0_m20000_primal_gn4.pid
+n6.pid
+n7.pid
+n8_diag_wisdm_o0_s0.pid
+n8_diag_wisdm_o0_s0_rerun.pid
+n8_smoke_wisdm_o0_s0_noexact.pid
+n8_smoke_wisdm_o0_s0.pid
+paper.pid
+public_e2e40k.pid
+review_r1.pid
+sweep_c2.pid
+sweep_c3.pid
+sweep_n1.pid
+tables_fix.pid
+wisdm_F1_H1_o0_s0.pid
+wisdm_F1_H2K4_o0_s0.pid
+wisdm_F1_H2K8_o0_s0.pid
+wisdm_F1_H3_o0_s0.pid
+wisdm_F2_H1_o0_s0.pid
+wisdm_F2_H2K4_o0_s0.pid
+wisdm_F2_H2K8_o0_s0.pid
+wisdm_F2_H2K8_o1_s0.pid
+wisdm_F2_H2K8_o2_s0.pid
+wisdm_F2_H2K8_o3_s0.pid
+wisdm_F2_H2K8_o4_s0.pid
+wisdm_F2_H3_o0_s1.pid
+wisdm_F2_H3_o0_s2.pid
+wisdm_F2_H3_o0_s3.pid
+wisdm_F2_H3_o0_s4.pid
+wisdm_F2_H3_o1_s0.pid
+wisdm_F2_H3_o1_s1.pid
+wisdm_F2_H3_o1_s2.pid
+wisdm_F2_H3_o1_s3.pid
+wisdm_F2_H3_o1_s4.pid
+wisdm_F2_H3_o2_s0.pid
+wisdm_F2_H3_o2_s1.pid
+wisdm_F2_H3_o2_s2.pid
+wisdm_F2_H3_o2_s3.pid
+wisdm_F2_H3_o2_s4.pid
+wisdm_F2_H3_o3_s0.pid
+wisdm_F2_H3_o3_s1.pid
+wisdm_F2_H3_o3_s2.pid
+wisdm_F2_H3_o3_s3.pid
+wisdm_F2_H3_o3_s4.pid
+wisdm_F2_H3_o4_s0.pid
+wisdm_F2_H3_o4_s1.pid
+wisdm_F2_H3_o4_s2.pid
+wisdm_F2_H3_o4_s3.pid
+wisdm_F2_H3_o4_s4.pid
+wisdm_F3_H1_o0_s0.pid
+wisdm_F3_H2K4_o0_s0.pid
+wisdm_F3_H2K8_o0_s0.pid
+wisdm_F3_H3_o0_s0.pid
+x10_agent.pid
+x10b_agent.pid
+x10b.pid
+x10.pid
+x11_agent.pid
+x11.pid
+x12_agent.pid
+x12_arccos.pid
+x12_featcache.pid
+x12_lift.pid
+x12_ridge.pid
+x13_agent.pid
+x13_audit.pid
+x13_build_all_grabmyo.pid
+x13_build_base_grabmyo.pid
+x13_build_base_wisdm.pid
+x13_build_desc_grabmyo.pid
+x13_build_desc_wisdm.pid
+x13_build_spat_grabmyo.pid
+x13_build_spec_grabmyo.pid
+x13fix.pid
+x13_n1_all4_lift.pid
+x13_n1_all4_ridge.pid
+x13_n1_ppv_lift.pid
+x13_n1_ppvmax_lift.pid
+x13_n1_ppvmax_ridge.pid
+x13_n1_ppvmpv_lift.pid
+x13_n1_ppvmpv_ridge.pid
+x13_n1_ppv_ridge.pid
+x13_n2_spec_lift.pid
+x13_n2_spec_lift_rerun.pid
+x13_n2_spec_ridge.pid
+x13_n3_spat_lift.pid
+x13_n3_spat_lift_rerun.pid
+x13_n3_spat_ridge.pid
+x13_n4_ens2.pid
+x13_n4_ens4.pid
+x13_n4_ens8.pid
+x13_n4_width160k.pid
+x13_n4_width40k.pid
+x13_n4_width80k.pid
+x13_n5_lda1024.pid
+x13_n5_lda256.pid
+x13_n5_lda512.pid
+x13_n5_qda1024.pid
+x13_n5_qda256.pid
+x13_n5_qda512.pid
+x13_n6_bestpool_w160k.pid
+x13_n6_fbbp_w160k.pid
+x13_n6_fb_lift20k.pid
+x13_n6_fb_w160k.pid
+x13_wisdm_base_ens8.pid
+x13_wisdm_base_ppvmpv_w160k.pid
+x13_wisdm_base_w160k.pid
+x13_wisdm_desc_fbbp_w160k.pid
+x13_wisdm_desc_fb_w160k.pid
+x13_wisdm_w160k.pid
+x14_agent.pid
+x14_audit.pid
+x14_build_wisdm_x13base.pid
+x14_build_wisdm_x4q3.pid
+x14_gmyo_inc_pca.pid
+x14_gmyo_inc_rnd.pid
+x14_gmyo_x13base_pca_h5.pid
+x14_gmyo_x13base_pca.pid
+x14_gmyo_x13base_rnd.pid
+x14_gmyo_x4q3_pca_h5.pid
+x14_gmyo_x4q3_pca.pid
+x14_gmyo_x4q3_rnd_h5.pid
+x14_gmyo_x4q3_rnd.pid
+x14_wisdm_inc_pca.pid
+x14_wisdm_inc_rnd.pid
+x14_wisdm_x13base_pca.pid
+x14_wisdm_x13base_rnd_h5.pid
+x14_wisdm_x13base_rnd.pid
+x14_wisdm_x4q3_pca_h5.pid
+x14_wisdm_x4q3_pca.pid
+x14_wisdm_x4q3_rnd_h5.pid
+x14_wisdm_x4q3_rnd.pid
+x15_agent.pid
+x15.pid
+x16_agent.pid
+x16_build_grabmyo_fm.pid
+x16_build_grabmyo_fr.pid
+x16_build_wisdm_fm.pid
+x16_build_wisdm_fr.pid
+x16_dry.pid
+x16_fb1_p256.pid
+x16_fb1.pid
+x16_fb2_p256.pid
+x16_fb2.pid
+x16_sweep_grabmyo.pid
+x16_sweep_grabmyo_refine.pid
+x16_sweep_wisdm.pid
+x17_agent.pid
+x18_agent.pid
+x18_clean.pid
+x19_agent.pid
+x1_agent.pid
+x1.pid
+x20_agent.pid
+x21_agent.pid
+x21_A.pid
+x21_B.pid
+x21_C.pid
+x21_D.pid
+x21_E.pid
+x21_F.pid
+x21_gmmrest.pid
+x21_ridge_AB.pid
+x21_ridge_CD.pid
+x21_ridge_E.pid
+x22_agent.pid
+x22_gate.pid
+x22_grabmyo_o0.pid
+x22_heads_gpu2.pid
+x22_heads_gpu.pid
+x22_hg_cpu2.pid
+x22_hg_cpu.pid
+x22_hr_gpu.pid
+x22_mech.pid
+x22_wisdm_blocks.pid
+x22_wisdm_heads.pid
+x23_agent.pid
+x23_gmm_o0.pid
+x23_h3_o0.pid
+x24_agent.pid
+x24_gate.pid
+x24_order0.pid
+x25_agent.pid
+x26_agent.pid
+x26_grabmyo_o1_s0.pid
+x26_grabmyo_o2_s0.pid
+x26_grabmyo_o3_s0.pid
+x26_grabmyo_o4_s0.pid
+x26_order0_gpu.pid
+x26_order0.pid
+x26_orders14.pid
+x2_agent.pid
+x2.pid
+x3_agent.pid
+x3.pid
+x4_agent.pid
+x4.pid
+x5_agent.pid
+x5.pid
+x6_agent.pid
+x6.pid
+x7_agent.pid
+x7.pid
+x8_agent.pid
+x8.pid
+x9_agent.pid
+x9.pid
+x9_rest.pid
+x9_wisdm_o1.pid
+x9_wisdm_o2.pid
+x9_wisdm_o3.pid
+x9_wisdm_o4.pid
+Unable to determine the device handle for GPU0000:61:00.0: Unknown Error
+               total        used        free      shared  buff/cache   available
+Mem:             251         116          56           2          78         130
+> build · glm-5.3
+Let me check the HANDOFF, pyproject test config, and confirm how tests run:
+[0m→ [0mRead HANDOFF.md 
+[0m$ [0mgrep -n "pytest\|markers\|slow" pyproject.toml | head -20; ls tests/ | head -40
+10:    "pytest>=9.2.0",
+conftest.py
+__pycache__
+test_data.py
+test_features.py
+test_head.py
+test_make_tables.py
+test_n1.py
+test_n2.py
+test_n4.py
+test_n5.py
+test_n8.py
+test_x10.py
+test_x11.py
+test_x13.py
+test_x14.py
+test_x16.py
+test_x17_gmm_incr.py
+test_x18.py
+test_x19.py
+test_x1.py
+test_x20.py
+test_x21.py
+test_x22.py
+test_x23.py
+test_x24.py
+test_x25.py
+test_x26.py
+test_x2.py
+test_x3.py
+test_x4.py
+test_x5.py
+test_x6.py
+test_x7.py
+test_x8.py
+test_x9.py
+> build · glm-5.3
+[0m$ [0mgrep -rn "markers" pyproject.toml tests/conftest.py 2>/dev/null | head; grep -n "CACHE_ROOT" src/x25_feats.py | head -3
+25:under ``$X25_CACHE_ROOT`` (default ``/tmp/opencode/x25_cache``) so that several
+56:CACHE_ROOT = Path(os.environ.get("X25_CACHE_ROOT", "/tmp/opencode/x25_cache"))
+118:    return Path(root if root is not None else CACHE_ROOT) / \
+[0m$ [0mls results/ | head -30; ls results/raw_n9* 2>/dev/null; ls experiments/logs/ | grep -i n9 | head
+agg
+n4_det
+n4_posthoc
+n5_tables.json
+n5_tables.md
+raw
+raw_n2
+raw_n2_dry
+raw_n3w
+raw_n4
+raw_n4_dry
+raw_n5
+raw_n5_abcheck
+raw_n5b
+raw_n5b_cpu
+raw_n5b_ctrl
+raw_n5b_diag
+raw_n5_check
+raw_n5_dry
+raw_n5_e1b
+raw_n5_e2
+raw_n5_pack
+raw_n5_prereg
+raw_n5_rank
+raw_n5_rfix
+raw_n6
+raw_n6_sanity
+raw_n7
+raw_n7_sanity
+raw_n8
+> build · glm-5.3
+[0m$ [0mgrep -n -A8 "pytest" pyproject.toml | head -30
+10:    "pytest>=9.2.0",
+11-    "scikit-learn>=1.9.1",
+12-    "scipy>=1.17.1",
+13-    "xgboost>=3.2.0",
+14-]
+15-
+16-[project.optional-dependencies]
+17-baseline = [
+18-    "ipython>=9.19.1",
+> build · glm-5.3
+[0m$ [0mgrep -rn "slow" tests/conftest.py 2>/dev/null | head; grep -rn "pytest.mark.slow" tests/*.py | head -3
+tests/test_n2.py:414:@pytest.mark.slow
+tests/test_n4.py:133:@pytest.mark.slow
+tests/test_n4.py:164:@pytest.mark.slow
+> build · glm-5.3
+I have the full picture now. The plan:
+
+1. **`src/n5_primal.py`** (additive): `block_seeds()` (documented derivation, B=1 keeps the run seed), `BlockPrimalRidge` (B independent `PrimalLiftRidge` members), `memory_accounting_blocks()`, `run_br_blocks()` (mirrors `run_br_primal`, s_R = float64 mean of block scores).
+2. **`src/n5_run.py`** (additive, guarded by `blocks > 1` so the running N5 sweep workers are unaffected): `--blocks`, `pilot_grid_n9()` + `--gen-n9-grid`, `is_done`/`read_job_list`/`_spawn` tag/`job_summary` blocks gating.
+3. **`tests/test_n9.py`**, **`scripts/n9_launch.sh`**, dry-run + tiny smoke.
+
+Note the running jobs constraint: the N5 sweep supervisor spawns *fresh* `python -m src.n5_run` workers, so my edits must keep the blocks=1 path byte-identical — everything below is strictly guarded by `blocks > 1`.
+
+Starting with `src/n5_primal.py` — module docstring paragraph first:
+[0m✗ [0mEdit src/n5_primal.py failed
+[91m[1mError: [0mCould not find oldString in /mnt5/home/hadar/projects/minirocket-incremental-learning/src/n5_primal.py. It must match exactly, including whitespace and indentation.
+
+The closest lines in the file:
+119: the float64 ``eigh`` of :meth:`PrimalLiftRidge.solve`; it is freed right after
+120: the decomposition, so the peak RAM of a solve is the one above and what
+121: survives between two tasks is the packed array plus ``C`` and the counts.
+122: """
+> build · glm-5.3
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -118,8 +118,23 @@
+ **bit-identically** (upper triangle mirrored, no arithmetic), transiently, for
+ the float64 ``eigh`` of :meth:`PrimalLiftRidge.solve`; it is freed right after
+ the decomposition, so the peak RAM of a solve is the one above and what
+ survives between two tasks is the packed array plus ``C`` and the counts.
++
++N9 block ensemble (``experiments/specs/n9_block_ensemble.md``; default off).
++``blocks = B >= 2`` splits branch R into B independent lifts of width m (the
++*per-block* width -- the job's ``m``; the total lift width is ``B x m``), each
++with its own packed ``(G_b, C_b, counts_b)`` state and its own GCV lambda per
++task (the PREREG_N5b guard applies per block, unchanged), and with distinct
++data-free seeds from :func:`block_seeds` (``SeedSequence(seed).spawn(B)``;
++``B = 1`` keeps the run seed itself, so the single-lift path is untouched and
++bit-identical).  The branch score ``s_R`` is the float64 mean of the B block
++scores, summed in block order and divided by B; fusion is unchanged.  The
++retained state is the sum of the B packed Grams, C matrices and count vectors
++plus the shared standardiser / MiniRocket parameters
++(:func:`memory_accounting_blocks`).  :func:`run_br_blocks` mirrors
++:func:`run_br_primal` line by line and is used only for ``B >= 2``; ``B = 1``
++runs :func:`run_br_primal` as before.
+ """
+ 
+ from __future__ import annotations
+ 
+
+> build · glm-5.3
+Now insert the N9 section (seeds, ensemble class, accounting, run function) between `PrimalLiftRidge` and `run_br_primal`:
+[0m← [0mEdit src/n5_primal.py
+Index: src/n5_primal.py
+===================================================================
+--- src/n5_primal.py
++++ src/n5_primal.py
+@@ -814,8 +814,376 @@
+         return mib(self.d * self.d * self.gram_dtype.itemsize
+                    + self.C.nbytes + self.class_counts.nbytes)
+ 
+ 
++# --------------------------------------------------------------------------- #
++# N9: block-diagonal ridge ensemble (experiments/specs/n9_block_ensemble.md)
++# --------------------------------------------------------------------------- #
++def block_seeds(seed: int, blocks: int) -> list[int]:
++    """Distinct lift seeds of the B blocks, derived from the run seed.
++
++    Derivation (documented, deterministic, data-free):
++
++    * ``blocks == 1``: ``[seed]`` -- the pre-N9 single lift keeps the run
++      seed itself, so a B = 1 run is bit-identical to the current one.
++    * ``blocks >= 2``: block b lifts with
++
++          seed_b = SeedSequence(seed).spawn(blocks)[b].generate_state(
++              1, np.uint64)[0]
++
++      i.e. the b-th child of the numpy seed tree spawned from the run seed
++      contributes one uint64.  Spawned children are the canonical mechanism
++      for independent streams of one root seed (:meth:`numpy.random.SeedSequence.spawn`
++      hashes the run seed and a spawn key), so distinctness, determinism and
++      statistical independence of the B lifts are guaranteed by numpy, not by
++      an ad-hoc offset.
++    """
++    blocks = int(blocks)
++    assert blocks >= 1, blocks
++    if blocks == 1:
++        return [int(seed)]
++    children = np.random.SeedSequence(int(seed)).spawn(blocks)
++    return [int(c.generate_state(1, np.uint64)[0]) for c in children]
++
++
++class BlockPrimalRidge:
++    """B independent :class:`PrimalLiftRidge` blocks (N9; B = 1 is off-path).
++
++    Holds no lifted rows and no shared fitted array: block b owns its own
++    packed ``(G_b, C_b, counts_b)`` state, its own data-free projection
++    ``R_b`` (seed from :func:`block_seeds`) and its own GCV lambda per task
++    (the PREREG_N5b lambda guard applies per block, unchanged).  The
++    wrapper adds no arithmetic of its own: ``add_task`` / ``solve`` /
++    ``lift_blocks`` call the members' methods in block order, so a B-block
++    state is exactly B independent single-block states side by side, and a
++    B = 1 wrapper is its single member with the run seed.  The ensemble
++    score (mean of the B block scores, float64, block order) is formed by
++    :func:`run_br_blocks`, not here.
++    """
++
++    def __init__(self, in_dim: int, n_classes: int, m: int, seed: int,
++                 blocks: int = 1, grid=GCV_GRID, device="cpu",
++                 gram_dtype=STATE_DTYPE, eigh_device: str = "cpu",
++                 lambda_guard: str = "none"):
++        blocks = int(blocks)
++        assert blocks >= 1, blocks
++        self.blocks = blocks
++        self.in_dim = int(in_dim)
++        self.n_classes = int(n_classes)
++        self.m = int(m)
++        self.seed = int(seed)
++        self.d = self.m + 1
++        self.seeds = block_seeds(self.seed, blocks)
++        self.members = [
++            PrimalLiftRidge(self.in_dim, self.n_classes, self.m, s,
++                            grid=grid, device=device, gram_dtype=gram_dtype,
++                            eigh_device=eigh_device,
++                            lambda_guard=lambda_guard)
++            for s in self.seeds]
++        self.lambda_guard = str(self.members[0].lambda_guard)
++
++    # ---- lift / fold-in / solve (per block, in block order) -------------- #
++    def lift_blocks(self, Z: np.ndarray) -> list:
++        """Per-block lifts ``[relu(Z R_b), 1]`` of the same rows."""
++        return [mem.lift(Z) for mem in self.members]
++
++    def add_task(self, Z: np.ndarray, labels: np.ndarray,
++                 n_seen_after: int, return_rows: bool = False,
++                 chunk: int = GRAM_CHUNK) -> list:
++        """Fold one task's rows into every block; free them per block."""
++        return [mem.add_task(Z, labels, n_seen_after,
++                             return_rows=return_rows, chunk=chunk)
++                for mem in self.members]
++
++    def solve(self, grid=None, keep_eigh: bool = False) -> list:
++        """Per-block ``(lambda_b, W_b, diag_b)`` (own GCV, own guard)."""
++        return [mem.solve(grid=grid, keep_eigh=keep_eigh)
++                for mem in self.members]
++
++    # ---- accounting ------------------------------------------------------ #
++    def block_state_bytes(self) -> list[int]:
++        """Retained bytes (packed G_b + C_b + counts_b) of each block."""
++        return [int(mem.state_bytes()) for mem in self.members]
++
++    def block_state_mib(self) -> list[float]:
++        return [mib(b) for b in self.block_state_bytes()]
++
++    def state_bytes(self) -> int:
++        """Total retained bytes: the sum over blocks (no shared array)."""
++        return int(sum(self.block_state_bytes()))
++
++    def state_mib(self) -> float:
++        return mib(self.state_bytes())
++
++    def state_mib_dense(self) -> float:
++        """The pre-N5-PACK dense-Gram total, for reference."""
++        return mib(sum(mem.d * mem.d * mem.gram_dtype.itemsize
++                       + mem.C.nbytes + mem.class_counts.nbytes
++                       for mem in self.members))
++
++
++def memory_accounting_blocks(*, m: int, blocks: int, n_classes: int,
++                             d_raw: int, params=None,
++                             mean: np.ndarray | None = None,
++                             std: np.ndarray | None = None,
++                             mib_g_branch: float | None = None,
++                             rows_retained: int = 0,
++                             minirocket_mib: float | None = None,
++                             solver: str = "primal") -> dict:
++    """Retained-state accounting of one N9 block-ensemble run.
++
++    Same convention as :func:`memory_accounting`, with the per-block arrays
++    summed: ``mib_state_R`` = sum over blocks of (packed ``G_b`` + ``C_b`` +
++    the block's count vector) plus the **shared** standardiser / MiniRocket
++    parameters / ``Y^T Y`` bookkeeping, each counted once (fitted on task 0
++    once, shared by all blocks).  ``mib_G`` / ``mib_C`` are the sums over
++    blocks, ``block_mib`` is the per-block retained list and ``m`` is the
++    *per-block* width (``m_total = blocks * m``); the lift-weight reference
++    size equals one single lift of the total width (B matrices of
++    ``d_raw x m`` vs one of ``d_raw x (B m)``).  The dense reference sizes
++    are the per-block dense blocks summed, so the packing gain is visible
++    per block as in :func:`memory_accounting`.
++    """
++    m, blocks = int(m), int(blocks)
++    n_classes, d_raw = int(n_classes), int(d_raw)
++    assert blocks >= 1 and m > 0
++    d = m + 1
++    primal = str(solver) == "primal"
++    g_bytes_b = (gram_packed_size(d) if primal else d * d) * 4   # per block
++    g_dense_bytes_b = d * d * 4
++    c_bytes_b = d * n_classes * 8                          # per-block C
++    counts_bytes_b = n_classes * 8                         # per-block counts
++    if mean is not None and std is not None:
++        std_bytes = int(np.asarray(mean).nbytes) + int(np.asarray(std).nbytes)
++        std_source = "measured"
++    else:
++        std_bytes = 2 * d_raw * 8
++        std_source = "formula (2 x d_raw float64)"
++    mini = (minirocket_mib if minirocket_mib is not None
++            else (mib(params_nbytes(params)) if params is not None else None))
++    yty_bytes = n_classes * n_classes * 8      # Y^T Y bookkeeping (shared)
++    known = [mib(blocks * g_bytes_b), mib(blocks * c_bytes_b),
++             mib(std_bytes), mib(blocks * counts_bytes_b + yty_bytes)]
++    assert rows_retained >= 0
++    state = float(sum(known) + (mini or 0.0))
++    out = {
++        "solver": str(solver),
++        "gram_storage": GRAM_STORAGE if primal else "dense_fp32",
++        "blocks": blocks,
++        "m": m,                                    # per-block width
++        "m_total": blocks * m,                     # total lift width
++        "block_mib": [mib(g_bytes_b + c_bytes_b + counts_bytes_b)] * blocks,
++        "mib_G": mib(blocks * g_bytes_b),
++        "mib_C": mib(blocks * c_bytes_b),
++        "mib_standardizer": mib(std_bytes),
++        "mib_minirocket": mini,
++        "mib_labels_counts": mib(blocks * counts_bytes_b + yty_bytes),
++        "mib_state_R": float(state),
++        "mib_state_R_complete": bool(mini is not None),
++        "standardizer_source": std_source,
++        "minirocket_source": ("measured (fitted Params)" if params is not None
++                              else ("measured (cache)" if mini is not None
++                                    else "not measured on the dual route")),
++        "mib_lift_weights": mib(d_raw * (blocks * m) * 4),
++        "mib_G_branch": (None if mib_g_branch is None
++                         else float(mib_g_branch)),
++        "mib_total_state": (None if mib_g_branch is None
++                            else float(state + mib_g_branch)),
++        "mib_total_deployment": (None if mib_g_branch is None else
++                                 float(state + mib_g_branch
++                                       + mib(d_raw * (blocks * m) * 4))),
++        "mib_rows_retained": mib(int(rows_retained) * d * 4),
++        # N4's fields, kept, summed over blocks: the Gram as retained (packed
++        # per block on the primal route) and the dense per-block reference
++        "state_mib": mib(blocks * g_bytes_b),
++        "state_mib_dense": mib(blocks * g_dense_bytes_b),
++        "mib_G_dense": mib(blocks * g_dense_bytes_b),
++        "d": d, "n_classes": n_classes, "d_raw": d_raw,
++    }
++    assert out["mib_state_R"] > 0.0
++    assert out["state_mib"] <= out["state_mib_dense"]
++    return out
++
++
++def run_br_blocks(feats: dict, dataset: str, order: int, seed: int, m: int,
++                  blocks: int, device: str = "cpu", verbose: bool = True,
++                  erase_past_rows: bool = True,
++                  lambda_guard: str = "none") -> dict:
++    """One branch-R run with the block-diagonal ensemble (N9, B >= 2).
++
++    Mirrors :func:`run_br_primal` line by line on the same ``feats`` dict,
++    with B independent :class:`PrimalLiftRidge` blocks of width m (the job's
++    per-block width; total lift width = B x m, distinct seeds from
++    :func:`block_seeds`).  Per task, every block folds the same rows into
++    its own packed state (the erase happens only after all blocks folded),
++    solves with its own GCV lambda (guard per block) and scores the same
++    test rows; the branch score is the float64 mean of the B block scores,
++    accumulated in block order 0..B-1 and divided by B, so a B-block run is
++    exactly the elementwise mean of B single-block runs with the derived
++    seeds.  Fusion downstream is unchanged: ``scores`` has the same shape
++    and meaning as :func:`run_br_primal`'s.
++
++    The returned record keeps :func:`run_br_primal`'s keys with
++    ``lambdas`` task-major (per task the B block lambdas) and adds the
++    per-block fields ``blocks`` / ``m_total`` / ``block_seeds`` /
++    ``block_lambdas`` / ``block_lambda_idx`` (lambda_idx per task, per
++    block) / ``block_mib`` (retained MiB per block) and the block-major
++    ``gcv_diags`` (B x T); ``rss0_modes`` / ``dup_rows`` /
++    ``rank_deficient_evidence`` are shared (identical inputs and dimension
++    per block -- asserted, not assumed).  ``memory`` is
++    :func:`memory_accounting_blocks` with ``mib_state_R`` = the per-block
++    sums plus the shared task-0 components.
++    """
++    from src import x26_br as brmod
++
++    t_all = time.perf_counter()
++    blocks = int(blocks)
++    assert blocks >= 2, \
++        "blocks == 1 is run_br_primal (the bit-identical single-lift path)"
++    sp = feats["sp"]
++    Z_fit, Z_tst = feats["Z_fit"], feats["Z_tst"]
++    y_tr, y_te = feats["y_tr"], feats["y_te"]
++    tasks = sp["tasks"]
++    n_classes = int(sp["n_classes"])
++    T = len(tasks)
++    d_raw = int(Z_fit.shape[1])
++    assert len(tasks[0]) * T == n_classes
++    assert Z_fit.shape[0] == int(y_tr.size) and Z_tst.shape[0] == int(y_te.size)
++
++    pos = np.asarray(sp["pos_of_class"], dtype=np.int64)
++    fit_idx = [np.asarray(f, dtype=np.int64) for f in sp["fit_idx"]]
++    test_idx = [np.asarray(g, dtype=np.int64) for g in sp["test_idx"]]
++    labels_fit = brmod._arrival_labels(fit_idx, pos, y_tr, tasks)
++    flat_ids = [int(c) for c in sp["order"]]
++    n_test = int(y_te.size)
++    assert int(sum(g.size for g in test_idx)) == n_test
++    assert np.unique(np.concatenate(test_idx)).size == n_test
++
++    mem = BlockPrimalRidge(d_raw, n_classes, int(m), int(seed), blocks=blocks,
++                           grid=xh.GCV_GRID, device=device,
++                           lambda_guard=lambda_guard)
++    B = mem.blocks
++    # per task t: the B per-block lifts of task t's test rows (same total
++    # device memory as one single lift of width B*m)
++    test_phi = [mem.lift_blocks(Z_tst[test_idx[t]]) for t in range(T)]
++    del Z_tst
++
++    scores: list[np.ndarray | None] = [None] * T
++    seen_steps: list[np.ndarray] = []
++    lambdas: list[list[float]] = []            # task-major: B per task
++    block_lambdas = [[] for _ in range(B)]     # block-major: T per block
++    block_lambda_idx = [[] for _ in range(B)]
++    block_diags: list[list[dict]] = [[] for _ in range(B)]
++    rss0_modes: list[str] = []
++    tau = None
++    t0 = time.perf_counter()
++    for t in range(T):
++        rows_b = mem.add_task(Z_fit[fit_idx[t]], labels_fit[t],
++                              int(sp["n_seen"][t]), return_rows=(t == 0))
++        if erase_past_rows:
++            Z_fit[fit_idx[t]] = 0.0        # every block folded first
++        solved = mem.solve()
++        Wf = [torch.from_numpy(np.ascontiguousarray(
++                  W.astype(np.float32))).to(device) for _l, W, _d in solved]
++        n_seen_t = int(sp["n_seen"][t])
++        S_arr = np.zeros((n_test, n_seen_t), dtype=np.float64)
++        for s in range(t + 1):
++            acc = None
++            for b in range(B):
++                sc = (test_phi[s][b] @ Wf[b]).double().cpu().numpy()
++                assert sc.shape == (test_idx[s].size, n_seen_t)
++                acc = sc if acc is None else acc + sc
++            S_arr[test_idx[s], :] = acc / float(B)
++        order_ids = np.asarray(flat_ids[:n_seen_t], dtype=np.int64)
++        perm = np.argsort(order_ids, kind="stable")
++        assert np.array_equal(order_ids[perm], np.sort(order_ids))
++        scores[t] = np.ascontiguousarray(S_arr[:, perm])
++        seen_steps.append(order_ids[perm])
++        lam_t = [float(lam) for lam, _W, _d in solved]
++        lambdas.append(lam_t)
++        for b in range(B):
++            block_lambdas[b].append(lam_t[b])
++            block_lambda_idx[b].append(int(solved[b][2]["lambda_idx"]))
++            block_diags[b].append(solved[b][2])
++        # same rows, same width, same evidence -> identical mode per task
++        modes_t = [str(solved[b][2]["rss0_mode"]) for b in range(B)]
++        assert len(set(modes_t)) == 1, (t, modes_t)
++        rss0_modes.append(modes_t[0])
++        if t == 0:
++            fit0 = None
++            for b in range(B):
++                assert rows_b[b] is not None
++                f_b = (rows_b[b] @ Wf[b]).double().cpu().numpy()
++                fit0 = f_b if fit0 is None else fit0 + f_b
++            fit0 = fit0 / float(B)
++            tau = float(np.std(fit0))
++            assert tau > 0.0 and np.isfinite(tau)
++            del rows_b, fit0
++        del Wf, S_arr
++        if verbose:
++            moved = sum(1 for b in range(B)
++                        if solved[b][2].get("guard_bound"))
++            line = (f"[n9-br] {dataset} o{order} s{seed} B={B} m={m} "
++                    f"t{t + 1}/{T}: lambda {min(lam_t):.3g}..{max(lam_t):.3g} "
++                    f"n={mem.members[0].n_samples} "
++                    f"({time.perf_counter() - t0:.0f}s)")
++            if moved:
++                line += f" | n5b guard moved {moved}/{B}"
++            print(line, flush=True)
++    assert all(s is not None for s in scores)
++    sec_head = time.perf_counter() - t0
++    if erase_past_rows:
++        assert not np.any(Z_fit[np.concatenate(fit_idx)]), \
++            "pre-lift rows of a past task were not erased"
++    del test_phi
++
++    # per-block shared invariants (identical inputs, identical evidence)
++    dup_rows = [int(d["dup_rows_in_task"]) for d in block_diags[0]]
++    for b in range(1, B):
++        assert [int(d["dup_rows_in_task"]) for d in block_diags[b]] == \
++            dup_rows, "the data guard read different rows in a block"
++    rank_def = [bool(m_.rank_deficient_evidence) for m_ in mem.members]
++    assert len(set(rank_def)) == 1, rank_def
++
++    memory = memory_accounting_blocks(
++        m=m, blocks=B, n_classes=n_classes, d_raw=d_raw,
++        params=feats["params"], mean=feats["mean"], std=feats["std"],
++        rows_retained=0, solver="primal")
++    return {
++        "branch": "B-R", "dataset": str(dataset), "order": int(order),
++        "seed": int(seed), "device": str(device), "solver": "primal",
++        "lambda_guard": str(mem.lambda_guard),
++        "feature": "F2", "m": int(m), "blocks": B, "m_total": int(B * m),
++        "k": 1, "d_raw": d_raw,
++        "n_classes": n_classes, "n_fit": int(sum(f.size for f in fit_idx)),
++        "n_tst": n_test, "n_task0_fit": int(fit_idx[0].size),
++        "block_seeds": [int(s) for s in mem.seeds],
++        "retained_mib": mem.state_mib(), "state_bytes": mem.state_bytes(),
++        "gram_storage": GRAM_STORAGE, "state_mib_dense": mem.state_mib_dense(),
++        "lambdas": lambdas,                     # task-major (T x B)
++        "block_lambdas": block_lambdas,         # block-major (B x T)
++        "block_lambda_idx": block_lambda_idx,   # block-major (B x T)
++        "block_mib": mem.block_state_mib(),
++        "gcv_diags": block_diags,               # block-major (B x T)
++        "tau": tau,
++        "rank_deficient_evidence": rank_def[0],
++        "dup_rows": dup_rows,
++        "rss0_modes": rss0_modes,
++        "scores": scores,
++        "seen_steps": [list(map(int, s)) for s in seen_steps],
++        "val_scores": None, "val_seen": sorted(int(c) for c in tasks[0]),
++        "val_labels": [],
++        "tasks": [[int(c) for c in t_] for t_ in tasks],
++        "y_test": y_te, "g_accumulated": True,
++        "cache_hit": bool(feats["cache_hit"]),
++        "time_feat_sec": float(feats["sec_feat"]),
++        "time_head_sec": float(sec_head),
++        "time_sec": float(time.perf_counter() - t_all),
++        "memory": memory,
++        "status": "ok",
++    }
++
++
+ def run_br_primal(feats: dict, dataset: str, order: int, seed: int, m: int,
+                   device: str = "cpu", verbose: bool = True,
+                   erase_past_rows: bool = True,
+                   lambda_guard: str = "none") -> dict:
+
+> build · glm-5.3
+[0m$ [0mtimeout 120 uv run python -c "
+import numpy as np
+from src import n5_primal as n5p
+from src import x25_heads as xh
+
+print('seeds b1:', n5p.block_seeds(7, 1))
+print('seeds b2:', n5p.block_seeds(7, 2))
+print('seeds b4:', n5p.block_seeds(0, 4))
+
+# tiny drive: 3 tasks x 2 classes, fp32 production state
+rng = np.random.default_rng(7)
+n_classes, in_dim, m = 6, 12, 24
+centers = rng.standard_normal((n_classes, in_dim)) * 1.5
+Z = np.vstack([centers[c] + rng.standard_normal((12, in_dim)) for c in range(n_classes)]).astype(np.float32)
+y = np.concatenate([np.full(12, c) for c in range(n_classes)])
+
+ens = n5p.BlockPrimalRidge(in_dim, n_classes, m, 7, blocks=3, grid=xh.GCV_GRID, device='cpu', lambda_guard='n5b')
+plain = n5p.PrimalLiftRidge(in_dim, n_classes, m, 7, grid=xh.GCV_GRID, device='cpu', lambda_guard='n5b')
+e1 = n5p.BlockPrimalRidge(in_dim, n_classes, m, 7, blocks=1, grid=xh.GCV_GRID, device='cpu', lambda_guard='n5b')
+for t in range(3):
+    rows = np.arange(t*24, (t+1)*24)
+    n_seen = (t+1)*2
+    ens.add_task(Z[rows], y[rows], n_seen)
+    plain.add_task(Z[rows], y[rows], n_seen)
+    e1.add_task(Z[rows], y[rows], n_seen)
+    sol = ens.solve()
+    lam_p, W_p, d_p = plain.solve()
+    lam_e, W_e, d_e = e1.solve()[0]
+    assert lam_e == lam_p and np.array_equal(W_e, W_p) and d_e == d_p, 'B=1 member != plain'
+    print(f't{t}: lams', ['%.3g' % s[0] for s in sol], 'plain %.3g' % lam_p, 'bytes', ens.state_bytes(), '=', plain.state_bytes(), 'x', 3)
+print('block mib', ens.block_state_mib())
+print('OK')
+" 2>&1 | tail -8
+seeds b1: [7]
+seeds b2: [3386250816931739734, 4042502035264064771]
+seeds b4: [8668861027912758289, 4881901421217228719, 16452687389592421897, 13238389300853459902]
+t0: lams ['0.001', '0.316', '0.0316'] plain 0.01 bytes 7644 = 2548 x 3
+t1: lams ['10', '3.16', '1'] plain 5.62 bytes 7644 = 2548 x 3
+t2: lams ['5.62', '3.16', '5.62'] plain 3.16 bytes 7644 = 2548 x 3
+block mib [0.002429962158203125, 0.002429962158203125, 0.002429962158203125]
+OK
+> build · glm-5.3
+Core ensemble verified (distinct per-block lambdas, B=1 member == plain solver bitwise). Now the `src/n5_run.py` edits — docstring first:
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -26,8 +26,20 @@
+ N5 rule bit for bit (the guard fields and the ``lambda_guard`` record key
+ appear only when ``n5b`` is passed), so the running/queued sweep jobs are
+ unaffected.
+ 
++``--blocks B`` (default 1) splits branch R into B independent lifts of width
++``m`` each (N9, ``experiments/specs/n9_block_ensemble.md``; the ``--m``
++value is the *per-block* width, total lift width ``B x m``): distinct seeds
++from :func:`src.n5_primal.block_seeds`, one packed ridge state and one GCV
++lambda per block and task (the n5b guard applies per block), ``s_R`` = the
++float64 mean of the B block scores, fusion unchanged.  ``blocks == 1``
++keeps the single-lift path bit for bit and the ``blocks`` / ``m_total`` /
++``block_*`` record keys appear only when B > 1; the ensemble is
++primal-route only.  ``--gen-n9-grid`` writes the 20-job N9 pilot queue
++(WISDM + GrabMyo, orders 0-4, seed 0, B=4 m=7500 and B=8 m=5000, pinned
++``--g-input n4 --lambda-guard n5b``) that ``scripts/n9_launch.sh`` runs.
++
+ ``w`` is **fixed at 0.75** (``W_R3``) for every dataset and every ``M``: there
+ is no task-0 VAL selection step in N5.  The per-run branch score matrices are
+ still saved (``scores.npz``, float32 ``G_t*``/``R_t*``, as in N4) so every rule
+ can be re-fused offline.
+
+> build · glm-5.3
+Now the constants:
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -96,8 +96,16 @@
+ G_INPUTS = ("n4", "AB")          # PREREG_N7 adopted AB: MiniRocket sees [x]
+ G_INPUT = "AB"                   # default branch-G input arm
+ LAMBDA_GUARDS = ("none", "n5b")  # PREREG_N5b GCV lambda guard (default OFF)
+ LAMBDA_GUARD = "none"            # default: the PREREG_N5 rule, unchanged
++BLOCKS = 1                       # N9 block ensemble (default: single lift)
++# N9 pilot arms (experiments/specs/n9_block_ensemble.md): (B, per-block m).
++# B=4 m=7500 ~ 430 MiB packed Gram, B=8 m=5000 ~ 382 MiB, both memory-matched
++# to the single M=15000 arm (~429 MiB) whose seed-0 cells are the baseline.
++N9_ARMS = ((4, 7_500), (8, 5_000))
++N9_PILOT_DATASETS = ("grabmyo", "wisdm")   # the M-sensitive cells, N5 priority
++N9_PILOT_JOBS = 20               # 2 arms x 2 datasets x orders 0-4, seed 0
++N9_RESULTS_DIR = REPO_ROOT / "results" / "raw_n9"
+ DEFAULT_M = 10_000               # PREREG_N5 confirmatory arm
+ PREREG_M_CONFIRMATORY = 15_000   # PREREG_N5 confirmatory arm (125 runs)
+ PREREG_M_CURVE = (2_500, 5_000, 10_000, 20_000)   # exploratory curve points
+ PREREG_GRID_JOBS = 225           # 125 confirmatory + 100 curve (disclosed)
+
+> build · glm-5.3
+Now `pilot_grid_n9` (after `prereg_grid`) and the `job_summary` blocks tag:
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -531,8 +531,46 @@
+     assert len(keys) == len(jobs), "duplicate grid cell"
+     return jobs
+ 
+ 
++def pilot_grid_n9(base_out_dir: str | Path | None = None) -> list[dict]:
++    """The 20 N9 pilot jobs (``experiments/specs/n9_block_ensemble.md``).
++
++    WISDM + GrabMyo (the M-sensitive datasets), orders 0-4, seed 0, arms
++    ``E-4x7500`` (B=4, per-block m=7500) and ``E-8x5000`` (B=8, per-block
++    m=5000).  The arms and the pilot provenance are pinned here -- every
++    job is ``--solver primal --g-input n4 --lambda-guard n5b``, rule R3 --
++    so a bare ``--gen-n9-grid`` can never silently produce another arm
++    (the same protection ``scripts/n5_launch.sh`` gets from refusing to
++    start without ``--g-input``).  The single M=15000 seed-0 baseline comes
++    from the N5 records (no rerun, spec N9).
++
++    Queue order: arm-major (B=4 first), GrabMyo before WISDM (the N5
++    slowest-first priority), orders 0-4.  Every job carries an explicit
++    per-block ``m``, ``blocks`` and ``out_dir = <base>/b<B>_m<m>`` so the
++    arms never share a run directory, log or pid file; ``prio`` pins the
++    queue position (``dispatch`` honors it).
++    """
++    base = (N9_RESULTS_DIR if base_out_dir in (None, "")
++            else Path(base_out_dir))
++    jobs: list[dict] = []
++    for blocks, m in N9_ARMS:
++        for dataset in N9_PILOT_DATASETS:
++            for order in range(5):
++                jobs.append({
++                    "dataset": dataset, "order": int(order), "seed": 0,
++                    "m": int(m), "blocks": int(blocks), "solver": "primal",
++                    "g_input": "n4", "lambda_guard": "n5b",
++                    "rules": list(RULES), "prio": len(jobs),
++                    "out_dir": str(base / f"b{int(blocks)}_m{int(m)}"),
++                })
++    assert len(jobs) == N9_PILOT_JOBS, len(jobs)
++    keys = {(j["dataset"], j["order"], j["seed"], j["m"], j["blocks"])
++            for j in jobs}
++    assert len(keys) == len(jobs), "duplicate pilot cell"
++    return jobs
++
++
+ def job_summary(job: dict) -> str:
+     """One line describing a queued job (dry-run / grid previews)."""
+     out = (f"{job['dataset']} o{int(job['order'])} s{int(job['seed'])} "
+            f"m={int(job['m'])} {job.get('solver', 'primal')} "
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -576,8 +576,10 @@
+            f"m={int(job['m'])} {job.get('solver', 'primal')} "
+            f"g={job.get('g_input') or G_INPUT}")
+     if str(job.get("lambda_guard") or "none") != "none":
+         out += f" lg={job['lambda_guard']}"
++    if int(job.get("blocks") or 1) > 1:
++        out += f" b={int(job['blocks'])}"
+     return out
+ 
+ 
+ def _queue_order(jobs: list[dict]) -> list[dict]:
+
+> build · glm-5.3
+Now `read_job_list` validation and the `is_done` blocks gate:
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -477,8 +477,13 @@
+         if "lambda_guard" in job:
+             assert str(job["lambda_guard"]) in LAMBDA_GUARDS, job
+             assert str(job["lambda_guard"]) == "none" \
+                 or str(job.get("solver", "primal")) == "primal", job
++        if "blocks" in job:
++            # N9 block ensemble: B >= 2 is implemented on the primal route
++            assert int(job["blocks"]) >= 1, job
++            assert int(job["blocks"]) == 1 \
++                or str(job.get("solver", "primal")) == "primal", job
+     return jobs
+ 
+ 
+ def prereg_grid(base_out_dir: str | Path | None = None,
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -606,8 +606,9 @@
+     except (OSError, ValueError):
+         return False
+     return (r.get("status") == "ok"
+             and int(r.get("m", -1)) == int(job["m"])
++            and int(r.get("blocks") or 1) == int(job.get("blocks") or 1)
+             and str(r.get("solver")) == str(job["solver"])
+             and str(r.get("g_input") or "n4")
+             == str(job.get("g_input") or G_INPUT)
+             and str(r.get("lambda_guard") or "none")
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -665,8 +665,12 @@
+     # or overwrite each other's pidfile
+     tag = f"n5_{key}_m{job['m']}_{job['solver']}_g{g_input}"
+     if str(job.get("lambda_guard") or "none") != "none":
+         tag += f"_lg{job['lambda_guard']}"
++    if int(job.get("blocks") or 1) > 1:
++        # two jobs differing only in the N9 block count must not share a
++        # log or overwrite each other's pidfile either
++        tag += f"_b{int(job['blocks'])}"
+     log = LOG_DIR / f"{tag}.log"
+     pidfile = PID_DIR / f"{tag}.pid"
+     logfh = open(log, "a")
+     try:
+
+> build · glm-5.3
+Now the main `_run_job_impl` changes — blocks parsing first:
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -239,16 +239,21 @@
+     m = int(job["m"])
+     solver = str(job.get("solver") or "primal")
+     g_input = str(job.get("g_input") or G_INPUT)
+     lambda_guard = str(job.get("lambda_guard") or LAMBDA_GUARD)
++    blocks = int(job.get("blocks") or BLOCKS)
+     dry = bool(job.get("dry"))
+     assert dataset in DATASETS, dataset
+     assert solver in SOLVERS, solver
+     assert g_input in G_INPUTS, g_input
+     assert lambda_guard in LAMBDA_GUARDS, lambda_guard
+     assert solver == "primal" or lambda_guard == "none", (
+         "the n5b lambda guard is implemented on the primal route only "
+         f"(got solver={solver}, lambda_guard={lambda_guard})")
++    assert blocks >= 1, blocks
++    assert blocks == 1 or solver == "primal", (
++        "the N9 block ensemble is implemented on the primal route only "
++        f"(got solver={solver}, blocks={blocks})")
+     assert m > 0
+     want = tuple(job.get("rules") or RULES)
+     assert want == RULES, (
+         f"N5 fixes rule R3 with w = {W_R3} (got {want}); "
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -277,10 +277,11 @@
+     t_all = time.perf_counter()
+     if verbose:
+         guard_note = (f" lambda_guard={lambda_guard}"
+                       if lambda_guard != "none" else "")
++        blocks_note = f" blocks={blocks}" if blocks > 1 else ""
+         print(f"[n5] start {run_id(dataset, order, seed, dry)} m={m} "
+-              f"solver={solver} g_input={g_input} device={device}"
++              f"solver={solver} g_input={g_input}{blocks_note} device={device}"
+               f"{' (cpu_fallback)' if cpu_fallback else ''}{guard_note} "
+               f"-> {rdir}",
+               flush=True)
+ 
+
+> build · glm-5.3
+Now the branch-R dispatch (blocks > 1 → `run_br_blocks`, else the untouched call):
+[0m✗ [0mEdit src/n5_run.py failed
+[91m[1mError: [0mCould not find oldString in /mnt5/home/hadar/projects/minirocket-incremental-learning/src/n5_run.py. It must match exactly, including whitespace and indentation.
+
+The closest lines in the file:
+311:     else:
+312:         feats = brmod.features(dataset, order, seed, n_kernels,
+313:                                str(xf.CACHE_ROOT), device, batch=64,
+314:                                val_rows=None, verbose=verbose)
+315:         br = n5p.run_br_primal(feats, dataset, order, seed, m=m, device=device,
+316:                                verbose=verbose, lambda_guard=lambda_guard)
+317:         memory = dict(br["memory"])
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -311,10 +311,18 @@
+     else:
+         feats = brmod.features(dataset, order, seed, n_kernels,
+                                str(xf.CACHE_ROOT), device, batch=64,
+                                val_rows=None, verbose=verbose)
+-        br = n5p.run_br_primal(feats, dataset, order, seed, m=m, device=device,
+-                               verbose=verbose, lambda_guard=lambda_guard)
++        if blocks > 1:
++            # N9 block-diagonal ensemble: B independent lifts of width m,
++            # per-block state / GCV lambda, s_R = mean of the block scores
++            br = n5p.run_br_blocks(feats, dataset, order, seed, m=m,
++                                   blocks=blocks, device=device,
++                                   verbose=verbose,
++                                   lambda_guard=lambda_guard)
++        else:
++            br = n5p.run_br_primal(feats, dataset, order, seed, m=m, device=device,
++                                   verbose=verbose, lambda_guard=lambda_guard)
+         memory = dict(br["memory"])
+         memory["mib_G_branch"] = float(bg["retained_mib"])
+         memory["mib_total_state"] = float(
+             memory["mib_state_R"] + memory["mib_G_branch"])
+
+> build · glm-5.3
+Now the record fields. First, insert the block-aware field computations before the record dict:
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -350,8 +350,23 @@
+                                    w=W_R3)
+     summ = rules.summarize(preds, seen_steps, test_idx, y_test)
+     t_fuse = time.perf_counter() - t0
+ 
++    # branch-R lambda / rss0 / dup fields: flat per task for the single lift
++    # (blocks == 1, the pre-N9 shape), block-aware for the N9 ensemble (B >= 2:
++    # one lambda per block per task; the rss0 mode / dup evidence are shared)
++    if blocks == 1:
++        lambdas_out = [float(v) for v in br["lambdas"]]
++        rss0_out = (None if gcv_diags is None else
++                    [str(d["rss0_mode"]) for d in gcv_diags])
++        dup_out = (None if gcv_diags is None else
++                   [int(d["dup_rows_in_task"]) for d in gcv_diags])
++    else:
++        lambdas_out = [[float(v) for v in per_task]
++                       for per_task in br["lambdas"]]
++        rss0_out = [str(v) for v in br["rss0_modes"]]
++        dup_out = [int(v) for v in br["dup_rows"]]
++
+     record = {
+         "run_id": run_id(dataset, order, seed, dry), "exp_id": EXP_ID,
+         "dataset": dataset, "order": order, "seed": seed, "dry": dry,
+         "status": "ok", "device": str(device),
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -382,9 +382,9 @@
+         "class_order": [int(c) for c in np.asarray(tasks).ravel()],
+         "tasks": [[int(c) for c in t] for t in tasks],
+         "n_test": int(y_test.size),
+         "n_fit": int(br["n_fit"]), "n_task0_fit": int(br["n_task0_fit"]),
+-        "tau": br["tau"], "lambdas": [float(v) for v in br["lambdas"]],
++        "tau": br["tau"], "lambdas": lambdas_out,
+         "gcv_diags": gcv_diags,
+         "rules": {RULE: {
+             "final_acc": float(summ["final_acc"]),
+             "avg_inc_acc": float(summ["avg_inc_acc"]),
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -413,14 +413,13 @@
+                 "state_bytes": int(br["state_bytes"]),
+                 "gram_storage": str(br.get("gram_storage")
+                                     or memory["gram_storage"]),
+                 "d_raw": int(br["d_raw"]), "tau": br["tau"],
+-                "lambdas": [float(v) for v in br["lambdas"]],
++                "lambdas": lambdas_out,
+                 # N5-RANK: path of the rss0 term per task + the data guard
+-                "rss0_modes": (None if gcv_diags is None else
+-                               [str(d["rss0_mode"]) for d in gcv_diags]),
+-                "dup_rows": (None if gcv_diags is None else
+-                             [int(d["dup_rows_in_task"]) for d in gcv_diags]),
++                # (B >= 2: shared per task, asserted equal across blocks)
++                "rss0_modes": rss0_out,
++                "dup_rows": dup_out,
+                 "rank_deficient_evidence": (None if gcv_diags is None else
+                                             bool(br.get(
+                                                 "rank_deficient_evidence"))),
+                 "n_fit": int(br["n_fit"]), "n_tst": int(br["n_tst"]),
+
+> build · glm-5.3
+Now the N9 provenance block, right after the `lambda_guard` record addition:
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -443,8 +443,23 @@
+     if lambda_guard != "none":
+         # provenance of the PREREG_N5b amendment; absence means the N5 rule
+         # (every pre-amendment record and every default-flag run)
+         record["lambda_guard"] = lambda_guard
++    if blocks > 1:
++        # provenance of the N9 ensemble; absence means the single lift (as
++        # before).  Per block: lambda_idx per task and retained MiB; the
++        # full per-block GCV records are record["gcv_diags"] (B x T).
++        record["blocks"] = int(blocks)
++        record["m_total"] = int(m * blocks)
++        record["branches"]["B-R"].update({
++            "blocks": int(blocks), "m_total": int(m * blocks),
++            "block_seeds": [int(s) for s in br["block_seeds"]],
++            "block_lambdas": [[float(v) for v in per_block]
++                              for per_block in br["block_lambdas"]],
++            "block_lambda_idx": [[int(v) for v in per_block]
++                                 for per_block in br["block_lambda_idx"]],
++            "block_mib": [float(v) for v in br["block_mib"]],
++        })
+     rdir.mkdir(parents=True, exist_ok=True)
+     # scores first (atomic), then metrics.json (atomic): a crash in between
+     # leaves the run not-done, so is_done() never sees metrics without scores
+     tmp_scores = rdir / "scores.tmp.npz"
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -469,9 +469,9 @@
+     tmp.write_text(json.dumps(record, indent=2) + "\n")
+     tmp.replace(rdir / "metrics.json")
+     if verbose:
+         r3 = record["rules"][RULE]
+-        print(f"[n5] done {record['run_id']} m={m} {solver}: "
++        print(f"[n5] done {record['run_id']} m={m}{blocks_note} {solver}: "
+               f"A_T={r3['final_acc']:.2f} inc={r3['avg_inc_acc']:.2f} "
+               f"forget={r3['forgetting']:.2f} "
+               f"state={memory['mib_state_R']:.1f}+"
+               f"{memory['mib_G_branch']:.1f} MiB "
+
+> build · glm-5.3
+Now the CLI parser:
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -878,8 +878,21 @@
+                         "points with RSS/||Y||_F^2 < 1e-5 inadmissible "
+                         "when 0.8 <= n/(M+1) <= 1.25 (primal solver only); "
+                         "none (the default) keeps the pre-registered N5 "
+                         "rule unchanged")
++    p.add_argument("--blocks", type=int, default=BLOCKS,
++                   help="N9 block-diagonal ensemble: B independent lifts of "
++                        "width m (the --m value is the PER-BLOCK width, "
++                        "total lift width B*m), each with its own packed "
++                        "ridge state and GCV lambda per task; s_R = mean of "
++                        "the B block scores, fusion unchanged (default 1 = "
++                        "the single-lift N5 path, bit-identical; primal "
++                        "solver only)")
++    p.add_argument("--gen-n9-grid", default="",
++                   help="write the 20-job N9 pilot queue (WISDM+GrabMyo, "
++                        "orders 0-4, seed 0, B=4 m=7500 + B=8 m=5000, "
++                        "pinned --g-input n4 --lambda-guard n5b) to this "
++                        "JSON path, print it and exit")
+     p.add_argument("--out-dir", default=None,
+                    help="output tree, honored exactly in every mode; each run "
+                         "goes to <out-dir>/<dataset>_o<order>_s<seed> "
+                         "(default results/raw_n5/m<M>)")
+
+> build · glm-5.3
+Now the `main()` handlers — `--gen-n9-grid` first:
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -942,8 +942,16 @@
+     if args.ram_min_gib is not None:
+         global RAM_MIN_GIB
+         RAM_MIN_GIB = float(args.ram_min_gib)
+ 
++    if args.gen_n9_grid:                    # N9 pilot grid (launcher mode)
++        jobs = pilot_grid_n9(base_out_dir=args.out_dir)
++        path = Path(args.gen_n9_grid)
++        path.parent.mkdir(parents=True, exist_ok=True)
++        path.write_text(json.dumps({"jobs": jobs}, indent=1) + "\n")
++        _preview(jobs, f"N9 pilot grid {path}")
++        return 0
++
+     if args.gen_grid:                       # grid generator (launcher mode)
+         jobs = prereg_grid(base_out_dir=(args.out_dir or RESULTS_DIR),
+                            g_input=args.g_input)
+         path = Path(args.gen_grid)
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -967,8 +967,9 @@
+             job["m"] = int(job.get("m", m))
+             job.setdefault("solver", args.solver)
+             job.setdefault("g_input", args.g_input)
+             job.setdefault("lambda_guard", args.lambda_guard)
++            job.setdefault("blocks", int(args.blocks))
+             job.setdefault("rules", list(rules))
+             job.setdefault("out_dir", str(
+                 resolve_out_dir(args.out_dir, job["m"])))
+             job.setdefault("dry", False)
+@@ -981,8 +982,9 @@
+         job.setdefault("m", args.m if args.m is not None else DEFAULT_M)
+         job.setdefault("solver", args.solver)
+         job.setdefault("g_input", args.g_input)
+         job.setdefault("lambda_guard", args.lambda_guard)
++        job.setdefault("blocks", int(args.blocks))
+         job.setdefault("out_dir", str(resolve_out_dir(args.out_dir, job["m"])))
+         assert tuple(job["rules"]) == rules, job
+         run_job(job, verbose=True)
+         return 0
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -997,8 +997,9 @@
+         out_dir = resolve_out_dir(args.out_dir, m, DRY_RESULTS_DIR)
+         job = {"dataset": "har", "order": 0, "seed": 0, "m": int(m),
+                "solver": args.solver, "g_input": args.g_input,
+                "lambda_guard": args.lambda_guard,
++               "blocks": int(args.blocks),
+                "rules": list(rules), "dry": True,
+                "out_dir": str(out_dir)}
+         out = run_job(job, verbose=True)
+         print(f"[n5] dry-run ok -> "
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -1016,8 +1016,9 @@
+             job["m"] = int(job.get("m", m))
+             job.setdefault("solver", args.solver)
+             job.setdefault("g_input", args.g_input)
+             job.setdefault("lambda_guard", args.lambda_guard)
++            job.setdefault("blocks", int(args.blocks))
+             job.setdefault("rules", list(rules))
+             # --out-dir is honored verbatim (no second m<M> level); the default
+             # tree carries exactly one m<M> for the job's own width
+             job.setdefault("out_dir", str(
+
+> build · glm-5.3
+[0m← [0mEdit src/n5_run.py
+Index: src/n5_run.py
+===================================================================
+--- src/n5_run.py
++++ src/n5_run.py
+@@ -1040,9 +1040,9 @@
+ 
+     job = {"dataset": args.dataset, "order": int(args.order),
+            "seed": int(args.seed), "m": m, "solver": args.solver,
+            "g_input": args.g_input, "lambda_guard": args.lambda_guard,
+-           "rules": list(rules), "dry": False,
++           "blocks": int(args.blocks), "rules": list(rules), "dry": False,
+            "out_dir": str(base)}
+     run_job(job, verbose=True)
+     return 0
+ 
+
+> build · glm-5.3
+[93m[1m! [0mretrying (attempt 2): Rate limit exceeded. Please try again later.
+Verify the driver imports and the grid generator works end to end:
+[0m$ [0mtimeout 120 uv run python -c "
+import json
+from src import n5_run
+
+jobs = n5_run.pilot_grid_n9(base_out_dir='results/raw_n9')
+assert len(jobs) == 20, len(jobs)
+print('arms:', sorted({(j['blocks'], j['m']) for j in jobs}))
+print('datasets:', sorted({j['dataset'] for j in jobs}))
+print('first:', n5_run.job_summary(n5_run._queue_order(jobs)[0]))
+print('last :', n5_run.job_summary(n5_run._queue_order(jobs)[-1]))
+print('out dirs:', sorted({j['out_dir'] for j in jobs}))
+"
+arms: [(4, 7500), (8, 5000)]
+datasets: ['grabmyo', 'wisdm']
+first: grabmyo o0 s0 m=7500 primal g=n4 lg=n5b b=4
+last : wisdm o4 s0 m=5000 primal g=n4 lg=n5b b=8
+out dirs: ['results/raw_n9/b4_m7500', 'results/raw_n9/b8_m5000']
+> build · glm-5.3
+Composition is correct. Now the test file:
+[0m← [0mWrite tests/test_n9.py
+Created file successfully: tests/test_n9.py
+> build · glm-5.3
+Now the launcher script:
+[0m← [0mWrite scripts/n9_launch.sh
+Created file successfully: scripts/n9_launch.sh
+> build · glm-5.3
+[0m$ [0mchmod +x scripts/n9_launch.sh && timeout 600 uv run pytest tests/test_n9.py -q 2>&1 | tail -15
+def _patch_pipeline(monkeypatch):
+        """Replace the F2 feature build and branch G with synthetic blocks."""
+        from src import n5_ginput, x26_br, x26_rules
+    
+>       sp, _Z_fit, _Z_tst, y_tr, y_te = _feats()
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: too many values to unpack (expected 5)
+
+tests/test_n9.py:118: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_n9.py::test_blocks2_equals_average_of_two_single_block_runs
+FAILED tests/test_n9.py::test_state_accounting_is_the_sum_of_blocks - assert ...
+FAILED tests/test_n9.py::test_cli_blocks2_record_and_is_done - ValueError: to...
+FAILED tests/test_n9.py::test_cli_default_and_blocks1_records_identical - Val...
+4 failed, 11 passed in 6.80s
+> build · glm-5.3
+Two test-harness bugs (dict unpack). Fixing `_patch_pipeline`:
+[0m← [0mEdit tests/test_n9.py
+Index: tests/test_n9.py
+===================================================================
+--- tests/test_n9.py
++++ tests/test_n9.py
+@@ -114,9 +114,10 @@
+ def _patch_pipeline(monkeypatch):
+     """Replace the F2 feature build and branch G with synthetic blocks."""
+     from src import n5_ginput, x26_br, x26_rules
+ 
+-    sp, _Z_fit, _Z_tst, y_tr, y_te = _feats()
++    feats = _feats()
++    sp, y_tr, y_te = feats["sp"], feats["y_tr"], feats["y_te"]
+     calls = {"bg": []}
+ 
+     def fake_features(dataset, order, seed, n_kernels, cache_root, device,
+                       batch=64, val_rows=None, verbose=True):
+
+> build · glm-5.3
+[0m$ [0mtimeout 600 uv run pytest tests/test_n9.py::test_blocks2_equals_average_of_two_single_block_runs -q 2>&1 | tail -30
+T = len(rb["scores"])
+        assert T == len(r0["scores"]) == len(r1["scores"])
+        for t in range(T):
+            np.testing.assert_array_equal(
+                rb["scores"][t], (r0["scores"][t] + r1["scores"][t]) / 2)
+        assert rb["blocks"] == 2 and rb["m"] == M_BLOCK
+        assert rb["m_total"] == 2 * M_BLOCK
+        assert rb["block_seeds"] == seeds
+        assert rb["block_lambdas"][0] == r0["lambdas"]
+        assert rb["block_lambdas"][1] == r1["lambdas"]
+        assert rb["lambdas"] == [[r0["lambdas"][t], r1["lambdas"][t]]
+                                 for t in range(T)]
+>       assert rb["block_gcv_diags"][0] == r0["gcv_diags"]
+               ^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'block_gcv_diags'
+
+tests/test_n9.py:241: KeyError
+----------------------------- Captured stdout call -----------------------------
+[n9-br] toy o0 s7 B=2 m=24 t1/3: lambda 17.8..31.6 n=24 (0s)
+[n9-br] toy o0 s7 B=2 m=24 t2/3: lambda 56.2..56.2 n=48 (0s)
+[n9-br] toy o0 s7 B=2 m=24 t3/3: lambda 100..100 n=72 (0s)
+[n5-br] toy o0 s3386250816931739734 t1/3: lambda=31.62 n=24 (0s)
+[n5-br] toy o0 s3386250816931739734 t2/3: lambda=56.23 n=48 (0s)
+[n5-br] toy o0 s3386250816931739734 t3/3: lambda=100 n=72 (0s)
+[n5-br] toy o0 s4042502035264064771 t1/3: lambda=17.78 n=24 (0s)
+[n5-br] toy o0 s4042502035264064771 t2/3: lambda=56.23 n=48 (0s)
+[n5-br] toy o0 s4042502035264064771 t3/3: lambda=100 n=72 (0s)
+=========================== short test summary info ============================
+FAILED tests/test_n9.py::test_blocks2_equals_average_of_two_single_block_runs
+1 failed in 4.16s
+> build · glm-5.3
+The record key is `gcv_diags` (block-major) — my test used a stale name. Fixing:
+[0m← [0mEdit tests/test_n9.py
+Index: tests/test_n9.py
+===================================================================
+--- tests/test_n9.py
++++ tests/test_n9.py
+@@ -237,10 +237,10 @@
+     assert rb["block_lambdas"][0] == r0["lambdas"]
+     assert rb["block_lambdas"][1] == r1["lambdas"]
+     assert rb["lambdas"] == [[r0["lambdas"][t], r1["lambdas"][t]]
+                              for t in range(T)]
+-    assert rb["block_gcv_diags"][0] == r0["gcv_diags"]
+-    assert rb["block_gcv_diags"][1] == r1["gcv_diags"]
++    assert rb["gcv_diags"][0] == r0["gcv_diags"]
++    assert rb["gcv_diags"][1] == r1["gcv_diags"]
+     assert rb["rss0_modes"] == [d["rss0_mode"] for d in r0["gcv_diags"]]
+     assert rb["dup_rows"] == [d["dup_rows_in_task"] for d in r0["gcv_diags"]]
+     assert rb["rank_deficient_evidence"] == \
+         r0["rank_deficient_evidence"] == r1["rank_deficient_evidence"]
+
+> build · glm-5.3
+[0m$ [0mtimeout 600 uv run pytest tests/test_n9.py -q 2>&1 | tail -25
+assert rec["state_mib"] == pytest.approx(mem["mib_G"])
+        assert np.isfinite(rec["rules"]["R3"]["final_acc"])
+        assert isinstance(rec["lambdas"][0], list)   # B entries per task
+        z = np.load(rdir / "scores.npz")
+>       assert {k for k in z.files} == {"G_t0", "G_t1", "R_t0", "R_t1"}
+E       AssertionError: assert {'G_t0', 'G_t...R_t1', 'R_t2'} == {'G_t0', 'G_t...R_t0', 'R_t1'}
+E         
+E         Extra items in the left set:
+E         'R_t2'
+E         'G_t2'
+E         Use -v to get more diff
+
+tests/test_n9.py:396: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[n5] start har_o0_s0_dry m=16 solver=primal g_input=AB blocks=2 device=cpu lambda_guard=n5b -> /tmp/pytest-of-hadar/pytest-1003/test_cli_blocks2_record_and_is0/b2/har_o0_s0_dry
+[n9-br] har o0 s0 B=2 m=16 t1/3: lambda 17.8..31.6 n=24 (0s)
+[n9-br] har o0 s0 B=2 m=16 t2/3: lambda 56.2..56.2 n=48 (0s)
+[n9-br] har o0 s0 B=2 m=16 t3/3: lambda 100..100 n=72 (0s)
+[n5] done har_o0_s0_dry m=16 blocks=2 primal: A_T=20.83 inc=18.40 forget=0.00 state=0.0+1.0 MiB peak_rss=273 MiB (0s)
+[n5] dry-run ok -> /tmp/pytest-of-hadar/pytest-1003/test_cli_blocks2_record_and_is0/b2/har_o0_s0_dry/metrics.json
+=========================== short test summary info ============================
+FAILED tests/test_n9.py::test_blocks2_equals_average_of_two_single_block_runs
+FAILED tests/test_n9.py::test_state_accounting_is_the_sum_of_blocks - assert ...
+FAILED tests/test_n9.py::test_cli_blocks2_record_and_is_done - AssertionError...
+3 failed, 12 passed in 9.80s
+> build · glm-5.3
+One test expectation wrong (my synthetic pipeline has 3 tasks, not 2). Let me see the other two failures in detail:
+[0m$ [0mtimeout 600 uv run pytest tests/test_n9.py::test_blocks2_equals_average_of_two_single_block_runs tests/test_n9.py::test_state_accounting_is_the_sum_of_blocks -q 2>&1 | grep -B5 "Error\|assert" | head -40
+lambda_guard="n5b")
+        r1 = n5p.run_br_primal(_feats(), "toy", 0, seeds[1], m=M_BLOCK,
+                               device="cpu", erase_past_rows=False,
+                               lambda_guard="n5b")
+        T = len(rb["scores"])
+        assert T == len(r0["scores"]) == len(r1["scores"])
+        for t in range(T):
+            np.testing.assert_array_equal(
+                rb["scores"][t], (r0["scores"][t] + r1["scores"][t]) / 2)
+        assert rb["blocks"] == 2 and rb["m"] == M_BLOCK
+        assert rb["m_total"] == 2 * M_BLOCK
+        assert rb["block_seeds"] == seeds
+        assert rb["block_lambdas"][0] == r0["lambdas"]
+        assert rb["block_lambdas"][1] == r1["lambdas"]
+        assert rb["lambdas"] == [[r0["lambdas"][t], r1["lambdas"][t]]
+                                 for t in range(T)]
+        assert rb["gcv_diags"][0] == r0["gcv_diags"]
+        assert rb["gcv_diags"][1] == r1["gcv_diags"]
+        assert rb["rss0_modes"] == [d["rss0_mode"] for d in r0["gcv_diags"]]
+        assert rb["dup_rows"] == [d["dup_rows_in_task"] for d in r0["gcv_diags"]]
+        assert rb["rank_deficient_evidence"] == \
+            r0["rank_deficient_evidence"] == r1["rank_deficient_evidence"]
+        assert rb["seen_steps"] == r0["seen_steps"] == r1["seen_steps"]
+        assert rb["tau"] > 0.0 and np.isfinite(rb["tau"])
+        # the guard fields are per block per task (out of band on the toy)
+>       for block in rb["block_gcv_diags"]:
+                     ^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'block_gcv_diags'
+
+tests/test_n9.py:250: KeyError
+--
+                               device="cpu", erase_past_rows=True)
+        r0 = n5p.run_br_primal(_feats(), "toy", 0, seeds[0], m=M_BLOCK,
+                               device="cpu", erase_past_rows=False)
+        r1 = n5p.run_br_primal(_feats(), "toy", 0, seeds[1], m=M_BLOCK,
+                               device="cpu", erase_past_rows=False)
+        assert rb["state_bytes"] == r0["state_bytes"] + r1["state_bytes"]
+        assert rb["retained_mib"] == pytest.approx(
+            r0["retained_mib"] + r1["retained_mib"])
+        assert rb["block_mib"] == [r0["retained_mib"], r1["retained_mib"]]
+> build · glm-5.3
+[0m$ [0mgrep -n "block_gcv_diags\|G_t0" tests/test_n9.py
+250:    for block in rb["block_gcv_diags"]:
+396:    assert {k for k in z.files} == {"G_t0", "G_t1", "R_t0", "R_t1"}
+> build · glm-5.3
+[0m← [0mEdit tests/test_n9.py
+Index: tests/test_n9.py
+===================================================================
+--- tests/test_n9.py
++++ tests/test_n9.py
+@@ -246,9 +246,9 @@
+         r0["rank_deficient_evidence"] == r1["rank_deficient_evidence"]
+     assert rb["seen_steps"] == r0["seen_steps"] == r1["seen_steps"]
+     assert rb["tau"] > 0.0 and np.isfinite(rb["tau"])
+     # the guard fields are per block per task (out of band on the toy)
+-    for block in rb["block_gcv_diags"]:
++    for block in rb["gcv_diags"]:
+         for d in block:
+             assert set(GUARD_KEYS) <= set(d)
+             assert d["guard_band"] is False
+     # seen_steps / scores shape exactly as the single-block run's
+
+> build · glm-5.3
+[0m← [0mEdit tests/test_n9.py
+Index: tests/test_n9.py
+===================================================================
+--- tests/test_n9.py
++++ tests/test_n9.py
+@@ -392,9 +392,10 @@
+     assert rec["state_mib"] == pytest.approx(mem["mib_G"])
+     assert np.isfinite(rec["rules"]["R3"]["final_acc"])
+     assert isinstance(rec["lambdas"][0], list)   # B entries per task
+     z = np.load(rdir / "scores.npz")
+-    assert {k for k in z.files} == {"G_t0", "G_t1", "R_t0", "R_t1"}
++    assert {k for k in z.files} == {f"{b}_t{t}" for b in ("G", "R")
++                                    for t in range(T)}
+ 
+     # is_done gates on blocks (absence reads as 1 on both sides)
+     base = {"dataset": "har", "order": 0, "seed": 0, "m": 16,
+             "solver": "primal", "g_input": "AB", "rules": ["R3"],
+
+> build · glm-5.3
+[0m$ [0mtimeout 600 uv run pytest tests/test_n9.py -q 2>&1 | tail -20
+E         
+E         comparison failed
+E         Obtained: 0.00714874267578125
+E         Expected: 0.00476837158203125 ± 4.8e-09
+
+tests/test_n9.py:307: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[n9-br] toy o0 s7 B=2 m=24 t1/3: lambda 17.8..31.6 n=24 (0s)
+[n9-br] toy o0 s7 B=2 m=24 t2/3: lambda 56.2..56.2 n=48 (0s)
+[n9-br] toy o0 s7 B=2 m=24 t3/3: lambda 100..100 n=72 (0s)
+[n5-br] toy o0 s3386250816931739734 t1/3: lambda=31.62 n=24 (0s)
+[n5-br] toy o0 s3386250816931739734 t2/3: lambda=56.23 n=48 (0s)
+[n5-br] toy o0 s3386250816931739734 t3/3: lambda=100 n=72 (0s)
+[n5-br] toy o0 s4042502035264064771 t1/3: lambda=17.78 n=24 (0s)
+[n5-br] toy o0 s4042502035264064771 t2/3: lambda=56.23 n=48 (0s)
+[n5-br] toy o0 s4042502035264064771 t3/3: lambda=100 n=72 (0s)
+=========================== short test summary info ============================
+FAILED tests/test_n9.py::test_blocks2_equals_average_of_two_single_block_runs
+FAILED tests/test_n9.py::test_state_accounting_is_the_sum_of_blocks - assert ...
+2 failed, 13 passed in 7.19s
+> build · glm-5.3
+[0m→ [0mRead tests/test_n9.py [90m[offset=295, limit=30][0m
+> build · glm-5.3
+The `state_mib_dense` expectation in my test only counted the dense Gram, but the field (like `PrimalLiftRidge.state_mib_dense`) includes C + counts per block. Fixing, then checking the other failure:
+[0m← [0mEdit tests/test_n9.py
+Index: tests/test_n9.py
+===================================================================
+--- tests/test_n9.py
++++ tests/test_n9.py
+@@ -303,10 +303,12 @@
+     assert mem["block_mib"] == [pytest.approx(
+         (packed + d * n_classes * 8 + n_classes * 8) / 2 ** 20)] * 2
+     assert mem["state_mib"] == mem["mib_G"]
+     assert mem["state_mib_dense"] == mem["mib_G_dense"]
++    # rb["state_mib_dense"] keeps PrimalLiftRidge's meaning: the per-block
++    # dense Gram + C + counts, summed over blocks
+     assert rb["state_mib_dense"] == pytest.approx(
+-        2 * d * d * 4 / 2 ** 20)
++        2 * (d * d * 4 + d * n_classes * 8 + n_classes * 8) / 2 ** 20)
+     # the single lift at the same total width keeps the cross-block terms,
+     # and its lift-weight size is the B small ones summed
+     single = n5p.memory_accounting(m=2 * M_BLOCK, n_classes=n_classes,
+                                    d_raw=d_raw, params=feats["params"],
+
+> build · glm-5.3
+[0m$ [0mtimeout 600 uv run pytest tests/test_n9.py::test_blocks2_equals_average_of_two_single_block_runs -q 2>&1 | grep -A8 "line\|Error" | head -40
+tests/test_n9.py:253: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[n9-br] toy o0 s7 B=2 m=24 t1/3: lambda 17.8..31.6 n=24 (0s)
+[n9-br] toy o0 s7 B=2 m=24 t2/3: lambda 56.2..56.2 n=48 (0s)
+[n9-br] toy o0 s7 B=2 m=24 t3/3: lambda 100..100 n=72 (0s)
+[n5-br] toy o0 s3386250816931739734 t1/3: lambda=31.62 n=24 (0s)
+[n5-br] toy o0 s3386250816931739734 t2/3: lambda=56.23 n=48 (0s)
+[n5-br] toy o0 s3386250816931739734 t3/3: lambda=100 n=72 (0s)
+[n5-br] toy o0 s4042502035264064771 t1/3: lambda=17.78 n=24 (0s)
+> build · glm-5.3
+[0m→ [0mRead tests/test_n9.py [90m[limit=10, offset=248][0m
+> build · glm-5.3
+The toy at t1 has n=24, d=25 → n/d = 0.96, which is *inside* the guard band — my "out of band" assumption was wrong. Making the test verify the band rule instead:
+[0m← [0mEdit tests/test_n9.py
+Index: tests/test_n9.py
+===================================================================
+--- tests/test_n9.py
++++ tests/test_n9.py
+@@ -245,13 +245,16 @@
+     assert rb["rank_deficient_evidence"] == \
+         r0["rank_deficient_evidence"] == r1["rank_deficient_evidence"]
+     assert rb["seen_steps"] == r0["seen_steps"] == r1["seen_steps"]
+     assert rb["tau"] > 0.0 and np.isfinite(rb["tau"])
+-    # the guard fields are per block per task (out of band on the toy)
++    # the guard fields are per block per task; the band follows n/d_b per
++    # task (the toy's first task sits inside the band, the rest outside)
+     for block in rb["gcv_diags"]:
+         for d in block:
+             assert set(GUARD_KEYS) <= set(d)
+-            assert d["guard_band"] is False
++            assert d["guard_band"] == bool(
++                n5p.GUARD_BAND[0] <= d["n"] / (M_BLOCK + 1)
++                <= n5p.GUARD_BAND[1])
+     # seen_steps / scores shape exactly as the single-block run's
+     for t in range(T):
+         assert rb["scores"][t].shape == r0["scores"][t].shape
+ 
+
+> build · glm-5.3
+[0m$ [0mtimeout 600 uv run pytest tests/test_n9.py -q 2>&1 | tail -4
+...............                                                          [100%]
+15 passed in 7.90s
+> build · glm-5.3
+All 15 pass. Now the critical regression check — `tests/test_n5.py` (the bit-identity guard for the untouched default path), then the full fast suite:
+[0m$ [0mtimeout 900 uv run pytest tests/test_n5.py -q 2>&1 | tail -4
+..................................                                       [100%]
+34 passed in 91.96s (0:01:31)
+> build · glm-5.3
+[0m$ [0mtimeout 900 uv run pytest -m 'not slow' -q 2>&1 | tail -4
+Command moved to the background (shell ID: sh_248d18961001OBqVdFb5rhzdS7).
+PID: 1932889
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_248d18961001OBqVdFb5rhzdS7.out
+
+The command did not finish within its timeout of 120 seconds and was moved to the background. Do not start another copy while it is running.
+> build · glm-5.3
+The full suite runs in the background (~2-3 min expected). Meanwhile, verify the launcher dry-run (job list redirected to /tmp so the repo stays untouched):
+[0m$ [0mmkdir -p /tmp/opencode/n9_dry && timeout 300 bash scripts/n9_launch.sh --dry-run --jobs /tmp/opencode/n9_dry/jobs_n9_pilot.json 2>&1 | head -22
+[n9] writing pilot job list -> /tmp/opencode/n9_dry/jobs_n9_pilot.json
+[n5] N9 pilot grid /tmp/opencode/n9_dry/jobs_n9_pilot.json: 20 jobs
+[n5]     1. grabmyo o0 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]     2. grabmyo o1 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]     3. grabmyo o2 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]     4. grabmyo o3 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]     5. grabmyo o4 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]     6. wisdm o0 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]     7. wisdm o1 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]     8. wisdm o2 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]     9. wisdm o3 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]    10. wisdm o4 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]    11. grabmyo o0 s0 m=5000 primal g=n4 lg=n5b b=8
+[n5]    12. grabmyo o1 s0 m=5000 primal g=n4 lg=n5b b=8
+[n5] job list /tmp/opencode/n9_dry/jobs_n9_pilot.json: 20 jobs
+[n5]     1. grabmyo o0 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]     2. grabmyo o1 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]     3. grabmyo o2 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]     4. grabmyo o3 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]     5. grabmyo o4 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]     6. wisdm o0 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]     7. wisdm o1 s0 m=7500 primal g=n4 lg=n5b b=4
+> build · glm-5.3
+[0m$ [0mtimeout 300 bash scripts/n9_launch.sh --dry-run --jobs /tmp/opencode/n9_dry/jobs_n9_pilot.json 2>&1 | tail -6; ls results/raw_n9 2>/dev/null || echo "repo results/raw_n9 NOT created (clean)"; grep -c '"dataset"' /tmp/opencode/n9_dry/jobs_n9_pilot.json
+[n5]     8. wisdm o2 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]     9. wisdm o3 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]    10. wisdm o4 s0 m=7500 primal g=n4 lg=n5b b=4
+[n5]    11. grabmyo o0 s0 m=5000 primal g=n4 lg=n5b b=8
+[n5]    12. grabmyo o1 s0 m=5000 primal g=n4 lg=n5b b=8
+[n9] dry-run: nothing launched (would write results/raw_n9, log experiments/logs/n9_pilot_raw_n9_launch.log)
+repo results/raw_n9 NOT created (clean)
+20
+> build · glm-5.3
+Dry-run verified: 20 jobs, correct queue order, nothing launched, repo clean. Now check the feature cache for the smoke cell (UWave o0 s0):
+[0m$ [0mls /tmp/opencode/x25_cache/ 2>/dev/null | head; ls /tmp/opencode/x25_cache/ | grep -i uwave | head -5
+wisdm_o0_s0_dry_600
+wisdm_o0_s0_full_10000
+wisdm_o0_s1_full_10000
+wisdm_o0_s2_full_10000
+wisdm_o0_s3_full_10000
+wisdm_o0_s4_full_10000
+wisdm_o1_s0_full_10000
+wisdm_o1_s1_full_10000
+wisdm_o1_s2_full_10000
+wisdm_o1_s3_full_10000
+> build · glm-5.3
+[0m$ [0mls /tmp/opencode/x25_cache/ | grep -c full; ls /tmp/opencode/x25_cache/ | grep uwave | head -6; ls /tmp/opencode/x25_cache/uwave_o0_s0_full_10000/ 2>/dev/null
+25
+> build · glm-5.3
+Only WISDM cells are in the x25 cache; UWave features will be built in memory (expected a few CPU minutes). Launching the smoke now in the background (CPU only, so the 4 GPU reruns are untouched) while the test suite finishes:
+[0m$ [0mmkdir -p results/raw_n9_smoke experiments/logs experiments/pids
+X26_DEVICE=cpu CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=8 nohup timeout 1500 uv run python -m src.n5_run --dataset uwave --order 0 --seed 0 --m 400 --blocks 2 --g-input n4 --lambda-guard n5b --out-dir results/raw_n9_smoke/b2_m400 --verbose > experiments/logs/n9_smoke_uwave_o0_s0.log 2>&1 &
+echo $! > experiments/pids/n9_smoke_uwave_o0_s0.pid
+cat experiments/pids/n9_smoke_uwave_o0_s0.pid
+1935723
+> build · glm-5.3
+While both run, verify my footprint matches the allowed file set:
+[0m$ [0mgit status --short
+M DECISIONS.md
+ M experiments/AGENT_STATUS.md
+ M pitch/.pitch.tex.swp
+ M src/n5_primal.py
+ M src/n5_run.py
+ M tests/test_n5.py
+?? PROMPTS/n5b_gpu.md
+?? PROMPTS/n5b_impl.md
+?? PROMPTS/n9_impl.md
+?? PROMPTS/public_update.md
+?? experiments/agent_logs/n5_analysis.log
+?? experiments/agent_logs/n5b_diag.log
+?? experiments/agent_logs/n5b_footprint.log
+?? experiments/agent_logs/n5b_gpu.log
+?? experiments/agent_logs/n5b_impl.log
+?? experiments/agent_logs/n9_impl.log
+?? experiments/agent_logs/public_e2e40k.log
+?? experiments/agent_logs/public_update.log
+?? experiments/specs/n9_block_ensemble.md
+?? results/n5_tables.json
+?? results/n5_tables.md
+?? results/raw_n5_prereg/m10000/dailysports_o0_s0/
+?? results/raw_n5_prereg/m10000/dailysports_o1_s0/
+?? results/raw_n5_prereg/m10000/dailysports_o2_s0/
+?? results/raw_n5_prereg/m10000/dailysports_o3_s0/
+?? results/raw_n5_prereg/m10000/dailysports_o4_s0/
+?? results/raw_n5_prereg/m10000/har_o0_s0/
+?? results/raw_n5_prereg/m10000/har_o1_s0/
+?? results/raw_n5_prereg/m10000/har_o2_s0/
+?? results/raw_n5_prereg/m10000/har_o3_s0/
+?? results/raw_n5_prereg/m10000/har_o4_s0/
+?? results/raw_n5_prereg/m10000/uwave_o0_s0/
+?? results/raw_n5_prereg/m10000/uwave_o1_s0/
+?? results/raw_n5_prereg/m10000/uwave_o2_s0/
+?? results/raw_n5_prereg/m10000/uwave_o3_s0/
+?? results/raw_n5_prereg/m10000/uwave_o4_s0/
+?? results/raw_n5_prereg/m15000/dailysports_o0_s0/
+?? results/raw_n5_prereg/m15000/dailysports_o0_s1/
+?? results/raw_n5_prereg/m15000/dailysports_o0_s2/
+?? results/raw_n5_prereg/m15000/dailysports_o0_s3/
+?? results/raw_n5_prereg/m15000/dailysports_o0_s4/
+?? results/raw_n5_prereg/m15000/dailysports_o1_s0/
+?? results/raw_n5_prereg/m15000/dailysports_o1_s1/
+?? results/raw_n5_prereg/m15000/dailysports_o1_s2/
+?? results/raw_n5_prereg/m15000/dailysports_o1_s3/
+?? results/raw_n5_prereg/m15000/dailysports_o1_s4/
+?? results/raw_n5_prereg/m15000/dailysports_o2_s0/
+?? results/raw_n5_prereg/m15000/dailysports_o2_s1/
+?? results/raw_n5_prereg/m15000/dailysports_o2_s2/
+?? results/raw_n5_prereg/m15000/dailysports_o2_s3/
+?? results/raw_n5_prereg/m15000/dailysports_o2_s4/
+?? results/raw_n5_prereg/m15000/dailysports_o3_s0/
+?? results/raw_n5_prereg/m15000/dailysports_o3_s1/
+?? results/raw_n5_prereg/m15000/dailysports_o3_s2/
+?? results/raw_n5_prereg/m15000/dailysports_o3_s3/
+?? results/raw_n5_prereg/m15000/dailysports_o3_s4/
+?? results/raw_n5_prereg/m15000/dailysports_o4_s0/
+?? results/raw_n5_prereg/m15000/dailysports_o4_s1/
+?? results/raw_n5_prereg/m15000/dailysports_o4_s2/
+?? results/raw_n5_prereg/m15000/dailysports_o4_s3/
+?? results/raw_n5_prereg/m15000/dailysports_o4_s4/
+?? results/raw_n5_prereg/m15000/grabmyo_o0_s2/
+?? results/raw_n5_prereg/m15000/grabmyo_o0_s3/
+?? results/raw_n5_prereg/m15000/grabmyo_o0_s4/
+?? results/raw_n5_prereg/m15000/grabmyo_o1_s0/
+?? results/raw_n5_prereg/m15000/grabmyo_o1_s1/
+?? results/raw_n5_prereg/m15000/grabmyo_o1_s2/
+?? results/raw_n5_prereg/m15000/grabmyo_o1_s3/
+?? results/raw_n5_prereg/m15000/grabmyo_o1_s4/
+?? results/raw_n5_prereg/m15000/grabmyo_o2_s0/
+?? results/raw_n5_prereg/m15000/grabmyo_o2_s1/
+?? results/raw_n5_prereg/m15000/grabmyo_o2_s2/
+?? results/raw_n5_prereg/m15000/grabmyo_o2_s3/
+?? results/raw_n5_prereg/m15000/grabmyo_o2_s4/
+?? results/raw_n5_prereg/m15000/grabmyo_o3_s0/
+?? results/raw_n5_prereg/m15000/grabmyo_o3_s1/
+?? results/raw_n5_prereg/m15000/grabmyo_o3_s2/
+?? results/raw_n5_prereg/m15000/grabmyo_o3_s3/
+?? results/raw_n5_prereg/m15000/grabmyo_o3_s4/
+?? results/raw_n5_prereg/m15000/grabmyo_o4_s0/
+?? results/raw_n5_prereg/m15000/grabmyo_o4_s1/
+?? results/raw_n5_prereg/m15000/grabmyo_o4_s2/
+?? results/raw_n5_prereg/m15000/grabmyo_o4_s3/
+?? results/raw_n5_prereg/m15000/grabmyo_o4_s4/
+?? results/raw_n5_prereg/m15000/har_o0_s0/
+?? results/raw_n5_prereg/m15000/har_o0_s1/
+?? results/raw_n5_prereg/m15000/har_o0_s2/
+?? results/raw_n5_prereg/m15000/har_o0_s3/
+?? results/raw_n5_prereg/m15000/har_o0_s4/
+?? results/raw_n5_prereg/m15000/har_o1_s0/
+?? results/raw_n5_prereg/m15000/har_o1_s1/
+?? results/raw_n5_prereg/m15000/har_o1_s2/
+?? results/raw_n5_prereg/m15000/har_o1_s3/
+?? results/raw_n5_prereg/m15000/har_o1_s4/
+?? results/raw_n5_prereg/m15000/har_o2_s0/
+?? results/raw_n5_prereg/m15000/har_o2_s1/
+?? results/raw_n5_prereg/m15000/har_o2_s2/
+?? results/raw_n5_prereg/m15000/har_o2_s3/
+?? results/raw_n5_prereg/m15000/har_o2_s4/
+?? results/raw_n5_prereg/m15000/har_o3_s0/
+?? results/raw_n5_prereg/m15000/har_o3_s1/
+?? results/raw_n5_prereg/m15000/har_o3_s2/
+?? results/raw_n5_prereg/m15000/har_o3_s3/
+?? results/raw_n5_prereg/m15000/har_o3_s4/
+?? results/raw_n5_prereg/m15000/har_o4_s0/
+?? results/raw_n5_prereg/m15000/har_o4_s1/
+?? results/raw_n5_prereg/m15000/har_o4_s2/
+?? results/raw_n5_prereg/m15000/har_o4_s3/
+?? results/raw_n5_prereg/m15000/har_o4_s4/
+?? results/raw_n5_prereg/m15000/uwave_o0_s0/
+?? results/raw_n5_prereg/m15000/uwave_o0_s1/
+?? results/raw_n5_prereg/m15000/uwave_o0_s2/
+?? results/raw_n5_prereg/m15000/uwave_o0_s3/
+?? results/raw_n5_prereg/m15000/uwave_o0_s4/
+?? results/raw_n5_prereg/m15000/uwave_o1_s0/
+?? results/raw_n5_prereg/m15000/uwave_o1_s1/
+?? results/raw_n5_prereg/m15000/uwave_o1_s2/
+?? results/raw_n5_prereg/m15000/uwave_o1_s3/
+?? results/raw_n5_prereg/m15000/uwave_o1_s4/
+?? results/raw_n5_prereg/m15000/uwave_o2_s0/
+?? results/raw_n5_prereg/m15000/uwave_o2_s1/
+?? results/raw_n5_prereg/m15000/uwave_o2_s2/
+?? results/raw_n5_prereg/m15000/uwave_o2_s3/
+?? results/raw_n5_prereg/m15000/uwave_o2_s4/
+?? results/raw_n5_prereg/m15000/uwave_o3_s0/
+?? results/raw_n5_prereg/m15000/uwave_o3_s1/
+?? results/raw_n5_prereg/m15000/uwave_o3_s2/
+?? results/raw_n5_prereg/m15000/uwave_o3_s3/
+?? results/raw_n5_prereg/m15000/uwave_o3_s4/
+?? results/raw_n5_prereg/m15000/uwave_o4_s0/
+?? results/raw_n5_prereg/m15000/uwave_o4_s1/
+?? results/raw_n5_prereg/m15000/uwave_o4_s2/
+?? results/raw_n5_prereg/m15000/uwave_o4_s3/
+?? results/raw_n5_prereg/m15000/uwave_o4_s4/
+?? results/raw_n5_prereg/m15000/wisdm_o0_s0/
+?? results/raw_n5_prereg/m15000/wisdm_o0_s1/
+?? results/raw_n5_prereg/m15000/wisdm_o0_s2/
+?? results/raw_n5_prereg/m15000/wisdm_o0_s3/
+?? results/raw_n5_prereg/m15000/wisdm_o0_s4/
+?? results/raw_n5_prereg/m15000/wisdm_o1_s0/
+?? results/raw_n5_prereg/m15000/wisdm_o1_s1/
+?? results/raw_n5_prereg/m15000/wisdm_o1_s2/
+?? results/raw_n5_prereg/m15000/wisdm_o1_s3/
+?? results/raw_n5_prereg/m15000/wisdm_o1_s4/
+?? results/raw_n5_prereg/m15000/wisdm_o2_s0/
+?? results/raw_n5_prereg/m15000/wisdm_o2_s1/
+?? results/raw_n5_prereg/m15000/wisdm_o2_s2/
+?? results/raw_n5_prereg/m15000/wisdm_o2_s3/
+?? results/raw_n5_prereg/m15000/wisdm_o2_s4/
+?? results/raw_n5_prereg/m15000/wisdm_o3_s0/
+?? results/raw_n5_prereg/m15000/wisdm_o3_s1/
+?? results/raw_n5_prereg/m15000/wisdm_o3_s2/
+?? results/raw_n5_prereg/m15000/wisdm_o3_s3/
+?? results/raw_n5_prereg/m15000/wisdm_o3_s4/
+?? results/raw_n5_prereg/m15000/wisdm_o4_s0/
+?? results/raw_n5_prereg/m15000/wisdm_o4_s1/
+?? results/raw_n5_prereg/m15000/wisdm_o4_s2/
+?? results/raw_n5_prereg/m15000/wisdm_o4_s3/
+?? results/raw_n5_prereg/m15000/wisdm_o4_s4/
+?? results/raw_n5_prereg/m20000/
+?? results/raw_n5_prereg/m2500/
+?? results/raw_n5_prereg/m5000/
+?? results/raw_n5b/
+?? results/raw_n5b_cpu/
+?? results/raw_n5b_diag/
+?? scripts/n5_tables.py
+?? scripts/n5b_diag.py
+?? scripts/n9_launch.sh
+?? tests/test_n9.py
+> build · glm-5.3
+My footprint is exactly the allowed set (`src/n5_primal.py`, `src/n5_run.py`, new `tests/test_n9.py`, `scripts/n9_launch.sh`). `tests/test_n5.py` shows as modified but I never touched it — checking it's pre-existing work:
+[0m$ [0mgit diff --stat tests/test_n5.py src/n5_primal.py src/n5_run.py 2>/dev/null | tail -5
+src/n5_primal.py | 504 ++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ src/n5_run.py    | 216 ++++++++++++++++++++++--
+ tests/test_n5.py | 354 +++++++++++++++++++++++++++++++++++++-
+ 3 files changed, 1050 insertions(+), 24 deletions(-)
+> build · glm-5.3
+`tests/test_n5.py` carries pre-existing uncommitted N5b work (guard tests, per AGENT_STATUS line 85) — not mine, untouched. Let me peek at the smoke log once:
+[0m$ [0mtail -5 experiments/logs/n9_smoke_uwave_o0_s0.log 2>/dev/null; ps -p 1935723 -o pid,etime,stat 2>/dev/null | tail -1
+[n5] start uwave_o0_s0 m=400 solver=primal g_input=n4 blocks=2 device=cpu lambda_guard=n5b -> results/raw_n9_smoke/b2_m400/uwave_o0_s0
+1935723       00:15 S
+> build · glm-5.3
+Both background jobs are in flight:
+
+- **Fast test suite** (`pytest -m 'not slow'`): running, expect ~340+15 tests.
+- **Smoke**: started correctly — `uwave_o0_s0 m=400 blocks=2 g_input=n4 lambda_guard=n5b device=cpu`, currently in branch G (features built in memory; the x25 cache has no UWave cell).
+
+So far completed: N9 ensemble implemented additively in `src/n5_primal.py` (seed derivation documented, B packed states, per-block GCV+guard, float64 mean-of-block-scores), driver plumbing in `src/n5_run.py` (all gated on `blocks > 1` so the running N5 sweep's fresh workers keep the exact old path — `tests/test_n5.py` 34/34 green confirms bit-identity), 15 new `tests/test_n9.py` tests green, launcher dry-run shows the 20 pilot jobs (grabmyo B=4 first, correct arms/out-dirs, nothing launched, repo tree clean).
+
+I'll report when the suite and the smoke finish.
+[90mwaiting for 1 background job[0m
+> build · glm-5.3
+Full fast suite: **353 passed, 5 deselected** (338 pre-existing + 15 new N9 tests). Now checking the smoke:
+[0m$ [0mtail -6 experiments/logs/n9_smoke_uwave_o0_s0.log 2>/dev/null; ps -p 1935723 -o pid,etime,stat 2>/dev/null | tail -1
+[n5] start uwave_o0_s0 m=400 solver=primal g_input=n4 blocks=2 device=cpu lambda_guard=n5b -> results/raw_n9_smoke/b2_m400/uwave_o0_s0
+1935723       04:52 S
+> build · glm-5.3
+Suite is green (353 passed). The smoke is still in branch G at ~5 min (CPU MiniRocket build, bounded at 25 min total). Setting up a bounded background wait so I'm notified the moment it exits:
+[0m$ [0mtimeout 1260 bash -c 'while kill -0 $(cat experiments/pids/n9_smoke_uwave_o0_s0.pid) 2>/dev/null; do sleep 15; done; echo "smoke process exited"'
+Command moved to the background (shell ID: sh_248d87f0c001IeC5jt7ly75TC3).
+PID: 1940441
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_248d87f0c001IeC5jt7ly75TC3.out
+> build · glm-5.3
+While waiting, verify the pilot arms hit the spec's memory targets (430/382 MiB vs the 429 MiB single M=15000 arm):
+[0m$ [0mtimeout 120 uv run python -c "
+from src import n5_primal as n5p
+
+single = n5p.memory_accounting(m=15000, n_classes=18, d_raw=2725, solver='primal')
+print(f'single  M=15000 (wisdm n_cls=18): mib_G {single[\"mib_G\"]:.1f}  state_R {single[\"mib_state_R\"]:.1f} (std/mini est.)')
+for blocks, m in ((4, 7500), (8, 5000)):
+    mem = n5p.memory_accounting_blocks(m=m, blocks=blocks, n_classes=18, d_raw=2725, solver='primal')
+    print(f'B={blocks} x m={m}: mib_G {mem[\"mib_G\"]:.1f}  state_R {mem[\"mib_state_R\"]:.1f}  block_mib {mem[\"block_mib\"][0]:.1f} x {blocks}  lift_weights {mem[\"mib_lift_weights\"]:.1f}')
+"
+single  M=15000 (wisdm n_cls=18): mib_G 429.2  state_R 431.3 (std/mini est.)
+B=4 x m=7500: mib_G 429.3  state_R 433.5  block_mib 108.4 x 4  lift_weights 311.9
+B=8 x m=5000: mib_G 381.7  state_R 387.2  block_mib 48.4 x 8  lift_weights 415.8
+> build · glm-5.3
+Memory accounting matches the spec exactly: **B=4×m=7500 → 429.3 MiB** Gram (≈ the single M=15000's 429.2 MiB, memory-matched), **B=8×m=5000 → 381.7 MiB** (spec's ~382).
+
+Everything that doesn't depend on the smoke is done:
+- `src/n5_primal.py` + `src/n5_run.py`: N9 block ensemble, strictly `blocks > 1`-gated
+- `tests/test_n9.py`: 15/15 green; full fast suite **353 passed, 5 deselected**; `test_n5.py` 34/34 (default path bit-identical)
+- `scripts/n9_launch.sh`: dry-run verified — 20 jobs, correct arms/queue/out-dirs, nothing launched
+
+Waiting on the smoke (UWave o0 s0, B=2, m=400, CPU, in branch G) — the bounded waiter will notify me when it exits, and then I'll write the report + status line.
+> build · glm-5.3
+[0m$ [0mtail -20 experiments/logs/n9_smoke_uwave_o0_s0.log; ls results/raw_n9_smoke/b2_m400/uwave_o0_s0/ 2>/dev/null
+[n5] start uwave_o0_s0 m=400 solver=primal g_input=n4 blocks=2 device=cpu lambda_guard=n5b -> results/raw_n9_smoke/b2_m400/uwave_o0_s0
+[x26-bg] features uwave: d_raw=1764 n_dilations=21 428s
+[x26-bg] uwave o0 s0 t1/4 scores (3582, 2)
+[x26-bg] uwave o0 s0 t2/4 scores (3582, 4)
+[x26-bg] uwave o0 s0 t3/4 scores (3582, 6)
+[x26-bg] uwave o0 s0 t4/4 scores (3582, 8)
+[x26-bg] uwave o0 s0: feat=428s head=8s mib=1.40
+> build · glm-5.3
+The smoke was killed by **my own 1500 s bound**, not a code failure: branch G finished (428 s), but UWave has no F2 cache, so branch R was rebuilding MiniRocket features in memory when SIGTERM arrived (no traceback, no partial run dir — the write is atomic at the end). Checking for a cached cell to make the smoke fast:
+[0m$ [0mgrep -n "CACHE\|cache_root\|def dev_split\|class\|DIR" src/featcache.py 2>/dev/null | head -15; ls /tmp/opencode/x25_cache/wisdm_o0_s0_full_10000/ 2>/dev/null
+13:            classic EMG features + channel covariance tangent features, each
+19:            x4 classic + covariance extras, standardised (x10b.build_features).
+74:CACHE_VERSION = 1
+78:SPLIT_DESC = "per-class 80/10/10, np.random.default_rng(seed), all classes"
+88:def dev_split(dataset: str, seed: int, dry: bool):
+92:    n_classes = int(DATASETS[dataset]["n_classes"])
+94:    fit_idx, _early, val_idx = split_indices(y_tr, list(range(n_classes)),
+104:        test_idx = np.flatnonzero(np.isin(y_te, np.arange(n_classes)))
+114:        "n_classes": n_classes,
+198:    return (Path(cfg["cache_root"]) / "features" / features
+218:        "version": CACHE_VERSION,
+227:        "n_classes": int(blocks["n_classes"]),
+336:        "cache_root": str(Path(args.cache_root).resolve()),
+F1_fit.npy
+F1_test.npy
+F2_fit.npy
+F2_test.npy
+F3_fit.npy
+F3_test.npy
+meta.json
+params.npz
+split.json
+y_fit.npy
+y_test.npy
+> build · glm-5.3
+[0m$ [0mtimeout 60 uv run python -c "
+import json
+from src import featcache, n2_method as n2
+print('featcache root cfg:', featcache.CFG['cache_root'] if hasattr(featcache, 'CFG') else 'see below')
+" 2>/dev/null || grep -n "cache_root" src/featcache.py | head -5; ls results/featcache/features 2>/dev/null | head; ls results/featcache 2>/dev/null | head -5
+featcache root cfg: see below
+> build · glm-5.3
+[0m$ [0mgrep -rn "X26_FEATCACHE\|featcache_root\|FEATCACHE" src/x26_bg.py src/n5_ginput.py src/featcache.py 2>/dev/null | head -8
+(no output)
+> build · glm-5.3
+[0m$ [0mgrep -n "cache" src/x26_bg.py | head -10
+32:from src import featcache
+86:    blocks = featcache.dev_split(dataset, seed, dry=False)
+> build · glm-5.3
+[0m→ [0mRead src/featcache.py [90m[limit=45, offset=180][0m
+> build · glm-5.3
+[0m$ [0mgrep -n "cache_root\|CACHE_ROOT\|add_argument" src/featcache.py | head -8; timeout 60 uv run python -c "
+from src import featcache
+import inspect
+src = inspect.getsource(featcache.build_parser) if hasattr(featcache, 'build_parser') else ''
+print(src[:600])"
+54:    parser.add_argument("--threads", type=int, default=None)
+198:    return (Path(cfg["cache_root"]) / "features" / features
+316:    p.add_argument("--dataset", default="grabmyo")
+317:    p.add_argument("--features", default="x4q3", choices=FEATURE_SETS)
+318:    p.add_argument("--seed", type=int, default=0)
+319:    p.add_argument("--threads", type=int, default=16)
+320:    p.add_argument("--cache-root", default=str(REPO_ROOT / "cache"))
+321:    p.add_argument("--dry-run", action="store_true")
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--dataset", default="grabmyo")
+    p.add_argument("--features", default="x4q3", choices=FEATURE_SETS)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--threads", type=int, default=16)
+    p.add_argument("--cache-root", default=str(REPO_ROOT / "cache"))
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--force", action="store_true", help="rebuild ignoring cache")
+    return p
+> build · glm-5.3
+[0m$ [0mls cache/features 2>/dev/null; ls cache/features/*/ 2>/dev/null | head -12
+rocket
+rocket_env
+x10b
+x13_all
+x13_base
+x13_desc
+x13_spat
+x13_spec
+x16_fm
+x16_fr
+x2p4
+x4q1
+x4q3
+cache/features/rocket/:
+grabmyo_s0_dry
+
+cache/features/rocket_env/:
+grabmyo_s0_dry
+
+cache/features/x10b/:
+grabmyo_s0_dry
+
+cache/features/x13_all/:
+grabmyo_s0
+> build · glm-5.3
+The old featcache root only holds x-series features. Let me check whether the killed run left a branch-G cache (that would make a rerun fast):
+[0m$ [0msed -n 80,110p src/x26_bg.py
+verbose: bool = True) -> dict:
+    """One B-G run: per-step test scores (and task-0 VAL scores)."""
+    t_all = time.perf_counter()
+    dataset = str(dataset)
+    order, seed = int(order), int(seed)
+    assert dataset in n2.DATASETS
+    blocks = featcache.dev_split(dataset, seed, dry=False)
+    y_fit = np.asarray(blocks["y_fit"], dtype=np.int64)
+    y_val = np.asarray(blocks["y_val"], dtype=np.int64)
+    y_tst = np.asarray(blocks["y_tst"], dtype=np.int64)
+    n_classes = int(blocks["n_classes"])
+    _order, tasks = n2.dataset_tasks(dataset, order)
+    assert len(tasks) * len(tasks[0]) == n_classes, (tasks, n_classes)
+    assert np.unique(y_fit).size == n_classes
+
+    feats = build_features(blocks, dataset, order, seed, n_kernels=n_kernels,
+                           p=p, device=device, batch=batch, verbose=verbose)
+    del blocks
+    Z = feats["Z"]
+    assert Z["tst"].shape[0] == y_tst.size
+
+    mix = n2.PerClassMix(n_classes, "A", seed, max_iter=max_iter, device="cpu")
+    seen: list[int] = []
+    scores: list[np.ndarray] = []
+    t0 = time.perf_counter()
+    for tcs in tasks:
+        for c in tcs:
+            sel = y_fit == int(c)
+            assert sel.sum() > 0
+            mix.fit_class(int(c), Z["fit"][sel])
+            seen.append(int(c))
+> build · glm-5.3
+[0m$ [0mgrep -n "def build_features" -A 30 src/x26_bg.py | head -45
+40:def build_features(blocks: dict, dataset: str, order_idx: int, seed: int,
+41-                   n_kernels: int = n2.N_KERNELS, p: int = n2.P_PCA,
+42-                   device: str = "cpu", batch: int = 64,
+43-                   verbose: bool = True) -> dict:
+44-    """The n2 feature front end with the fast (identical) conv of x26_rocket."""
+45-    y_fit = np.asarray(blocks["y_fit"], dtype=np.int64)
+46-    order, tasks = n2.dataset_tasks(dataset, order_idx)
+47-    tasks0 = tasks[0]
+48-    rows0 = n2.task0_rows(y_fit, tasks0)
+49-
+50-    t0 = time.perf_counter()
+51-    norm = n2.normalized_blocks(blocks, dataset)
+52-    W, mu = n2.fit_whitening(norm["X_fit"], y_fit, rows0, tasks0)
+53-    chans = n2.whitened_channels(norm, W, mu)
+54-    del norm
+55-    params = mr.fit_params(chans["fit"][rows0], n_kernels=int(n_kernels),
+56-                           seed=int(seed))
+57-    raw = {s: xr.mpv0(chans[s], params, device=device, batch=batch)
+58-           for s in SPLITS}
+59-    del chans
+60-    d_raw = int(raw["fit"].shape[1])
+61-    Z, frozen = n2.project_blocks(raw, rows0, y_fit, tasks0, p)
+62-    del raw
+63-    sec = time.perf_counter() - t0
+64-    assert Z["fit"].shape[1] == int(p)
+65-    if verbose:
+66-        print(f"[x26-bg] features {dataset}: d_raw={d_raw} "
+67-              f"n_dilations={params.n_dilations} {sec:.0f}s", flush=True)
+68-    return {
+69-        "Z": Z, "frozen": frozen, "rows0": rows0, "tasks": tasks,
+70-        "class_order": order, "d_raw": d_raw, "p": int(p),
+> build · glm-5.3
+Branch G builds in memory (no cache) — the rerun repeats its ~430 s, then F2 (~10-15 min CPU). Relaunching the smoke with a 45-min bound:
+[0m$ [0mX26_DEVICE=cpu CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=8 nohup timeout 2700 uv run python -m src.n5_run --dataset uwave --order 0 --seed 0 --m 400 --blocks 2 --g-input n4 --lambda-guard n5b --out-dir results/raw_n9_smoke/b2_m400 --verbose > experiments/logs/n9_smoke_uwave_o0_s0.log 2>&1 &
+echo $! > experiments/pids/n9_smoke_uwave_o0_s0.pid
+cat experiments/pids/n9_smoke_uwave_o0_s0.pid
+1959984
+> build · glm-5.3
+[0m$ [0mtimeout 2760 bash -c 'while kill -0 $(cat experiments/pids/n9_smoke_uwave_o0_s0.pid) 2>/dev/null; do sleep 20; done; echo "smoke rerun exited"'
+Command moved to the background (shell ID: sh_248ec087a001L87lbeXM40Rk9f).
+PID: 1960082
+Output is streaming to: /home/hadar/.local/share/opencode/shell/b71f5301ec766c50f541aefa2ac44c17c7a69ca2/sh_248ec087a001L87lbeXM40Rk9f.out
+> build · glm-5.3
+Smoke rerun is in flight (pid 1959984, 45-min bound, waiter attached). The first attempt died to my own 25-min SIGTERM during UWave's uncached F2 feature build — no code failure, no partial artifacts (writes are atomic). Everything else is complete and verified; I'll write the report + status line as soon as the smoke finishes.
+> build · glm-5.3
+[0m$ [0mtail -15 experiments/logs/n9_smoke_uwave_o0_s0.log; ls results/raw_n9_smoke/b2_m400/uwave_o0_s0/ 2>/dev/null
+[n5] start uwave_o0_s0 m=400 solver=primal g_input=n4 blocks=2 device=cpu lambda_guard=n5b -> results/raw_n9_smoke/b2_m400/uwave_o0_s0
+[x26-bg] features uwave: d_raw=1764 n_dilations=21 14s
+[x26-bg] uwave o0 s0 t1/4 scores (3582, 2)
+[x26-bg] uwave o0 s0 t2/4 scores (3582, 4)
+[x26-bg] uwave o0 s0 t3/4 scores (3582, 6)
+[x26-bg] uwave o0 s0 t4/4 scores (3582, 8)
+[x26-bg] uwave o0 s0: feat=14s head=4s mib=1.40
+[x26-br] built F2 in memory (203s)
+[n9-br] uwave o0 s0 B=2 m=400 t1/4: lambda 10..31.6 n=152 (1s)
+[n9-br] uwave o0 s0 B=2 m=400 t2/4: lambda 31.6..31.6 n=318 (2s)
+[n9-br] uwave o0 s0 B=2 m=400 t3/4: lambda 56.2..56.2 n=488 (2s)
+[n9-br] uwave o0 s0 B=2 m=400 t4/4: lambda 56.2..56.2 n=641 (3s)
+[n5] done uwave_o0_s0 m=400 blocks=2 primal: A_T=97.67 inc=98.74 forget=0.42 state=1.2+1.4 MiB peak_rss=2960 MiB (225s)
+metrics.json
+scores.npz
+> build · glm-5.3
+Smoke complete: **A_T = 97.67** (uwave o0 s0, B=2×m=400, CPU, 225 s). Extracting the record fields for the report:
+[0m$ [0mtimeout 60 uv run python -c "
+import json
+rec = json.load(open('results/raw_n9_smoke/b2_m400/uwave_o0_s0/metrics.json'))
+br = rec['branches']['B-R']; mem = rec['memory']
+print('run_id', rec['run_id'], 'status', rec['status'], 'device', rec['device'])
+print('m', rec['m'], 'blocks', rec['blocks'], 'm_total', rec['m_total'], 'rule R3 A_T', rec['rules']['R3']['final_acc'])
+print('block_seeds', br['block_seeds'])
+print('block_lambda_idx', br['block_lambda_idx'])
+print('block_lambdas', [[round(v, 4) for v in b] for b in br['block_lambdas']])
+print('block_mib', [round(v, 6) for v in br['block_mib']])
+print('mib_G', round(mem['mib_G'], 4), 'mib_state_R', round(mem['mib_state_R'], 4), 'mib_total_state', round(mem['mib_total_state'], 4), 'lift_weights', round(mem['mib_lift_weights'], 4))
+print('tau', round(rec['tau'], 5), 'n_tasks', rec['n_tasks'])
+print('guard per task x block:', [[ (d['guard_band'], d['guard_bound']) for d in blk] for blk in rec['gcv_diags']])
+print('rss0_modes', br['rss0_modes'], 'dup_rows', br['dup_rows'])
+"
+run_id uwave_o0_s0 status ok device cpu
+m 400 blocks 2 m_total 800 rule R3 A_T 97.67478641991693
+block_seeds [8668861027912758289, 4881901421217228719]
+block_lambda_idx [[18, 18, 19, 19], [16, 18, 19, 19]]
+block_lambdas [[31.6228, 31.6228, 56.2341, 56.2341], [10.0, 31.6228, 56.2341, 56.2341]]
+block_mib [0.332005, 0.332005]
+mib_G 0.6149 mib_state_R 1.2455 mib_total_state 2.642 lift_weights 61.1023
+tau 0.4924 n_tasks 4
+guard per task x block: [[(False, False), (False, False), (True, False), (False, False)], [(False, False), (False, False), (True, False), (False, False)]]
+rss0_modes ['zero-identity', 'zero-identity', 'x9-stable', 'x9-stable'] dup_rows [0, 0, 0, 0]
+> build · glm-5.3
+Everything verified. Appending the report + status line to `experiments/AGENT_STATUS.md`:
+[0m$ [0mdate "+%Y-%m-%d %H:%M"
+2026-12-06 03:20
+> build · glm-5.3
+[0m← [0mEdit experiments/AGENT_STATUS.md
+Index: experiments/AGENT_STATUS.md
+===================================================================
+--- experiments/AGENT_STATUS.md
++++ experiments/AGENT_STATUS.md
+@@ -83,4 +83,15 @@
+ 2026-12-05 06:07 | N5B-DIAG | STATUS ok | CONFIRMED: dup-guard(t5)-switched x9-stable difference form RSS_0 hits fp32 noise floor at n~M (df->n, n-df~100) so edge GCV ~ n*noise/1e4 wins grid; band n/M[0.8,1.25] edge cells: m15000 wisdm_o0_s1/s2/s4 t8 (A_T 43.24/38.36/38.41) + m10000 wisdm_o4_s0 t5 (78.82, recovered t6); 681 edge picks total, all low edge, N4 m40000 252 picks max n/M 0.163 (band rule leaves N4 + 425/429 N5 picks unchanged); full per-lambda curves BLOCKED: eigh d=15001 ~2-8 h each at nice 10 under load 78 (5-cell last-task replay ~10x over 3 h budget), replay tool dry-validated (3/3 idx, R 6e-8, A_T exact) -> rerun when node frees or authorize GPU | NEXT orchestrator
+ 2026-12-05 06:15 | N5B-FOOT | STATUS ok | A(6e-7): 12 wisdm picks (m5000 1, m10000 3, m15000 8; floors 1e-6/1e-5 identical -- flagged <=1.65e-7 vs unflagged min 2.29e-5), N4 hit NOT decidable from records (chosen-point rss absent; N4 dual difference path has no zero-identity exemption; at-risk 252 low-edge picks), m15000 rerun 8 cells (o0_s1/s2/s4 final-task A_T-direct + o2_s0/s1/s3, o3_s0/s3 early-task, A_T 79.6-81.9); B: 4 wisdm picks (m15000 3 + m10000 1, subset of A), N4 hit n (0 tasks, max n/d 0.163), m15000 rerun 3 cells (o0_s1/s2/s4) | NEXT orchestrator
+ 2026-12-05 15:26 | N5B-IMPL | STATUS ok | tests 338 passed (5 deselected); --lambda-guard {none,n5b} default none in src/n5_primal.py+src/n5_run.py (n5b: band 0.8<=n/(M+1)<=1.25, inadmissible RSS/||Y||_F^2<1e-5, tie rule kept, fallback logged; per-task guard_band/guard_bound/guard_fallback/n_inadmissible/guard_lambda_idx_orig in metrics.json gcv_diags, run key lambda_guard only when n5b; guard-off dry-run bit-identical to historical A_T 93.22, records identical beyond timings); 4 reruns launched pids 1328912 1328913 1328914 1328915 (experiments/pids/n5b_wisdm_o0_s{1,2,4}_m15000.pid, n5b_wisdm_o4_s0_m10000.pid) out results/raw_n5b, all alive nice 10 CPU ~30 min (m10000 in branch-R eigh, m15000 in branch G, RAM 121 GiB free) | NEXT orchestrator waits
+ 2026-12-06 00:24 | N5B-GPU | STATUS ok | GPU uuid: s1+ctrl on GPU-7d513fa3-4201 (original s1 card, free); s2/s4 originals GPU-acdb7bbc-75c8/GPU-69e42c2d-27a4 held by running M=20000 sweep -> healthy 2080 Ti GPU-d54a30ae-7b4d (same model, per task fallback); device via X26_DEVICE=cuda:0 CUDA_VISIBLE_DEVICES=<uuid> gpu/.venv worker env (src.n5_run.py has no --device flag; identical to original sweep worker spawn, metrics will record cuda:0/cpu_fallback=false); 3+1 runs pids 1794100 (s1 n5b) 1794101 (ctrl s1 none, expect 43.24) 1794102 (s2 n5b) 1794103 (s4 n5b) -> results/raw_n5b/m15000 + results/raw_n5b_ctrl/m15000, pids experiments/pids/n5b_gpu_*.pid, logs experiments/logs/n5b_gpu_*.log; CPU reruns kept at results/raw_n5b_cpu/m15000; +11 min all 4 alive device=cuda:0, branch-G feat 13-15s, branch-R eigh loop, 4264 MiB/card of 11 GiB, sweep 3 jobs + its cards untouched, RAM 130 GiB free, ~3-5 h/cell | NEXT orchestrator waits
++
++N9-IMPL report (2026-12-06)
++1. Additive, default bit-identical. src/n5_primal.py: block_seeds (B=1 keeps the run seed; B>=2: seed_b = SeedSequence(seed).spawn(B)[b] uint64, derivation documented), BlockPrimalRidge (B independent PrimalLiftRidge members, no shared fitted array), memory_accounting_blocks (mib_state_R = sum of per-block packed G+C+counts + shared standardiser/MiniRocket counted once), run_br_blocks (mirrors run_br_primal; erase only after all blocks folded; s_R = float64 mean of the B block scores in block order; per-block GCV, n5b guard per block, shared rss0-mode/dup invariants asserted).
++2. src/n5_run.py: --blocks (default 1; job key; blocks>1 gated everywhere: record blocks/m_total/block_seeds/block_lambdas/block_lambda_idx/block_mib + block-major gcv_diags; is_done/read_job_list/_spawn tag _b<B>/job_summary; primal-only assert); pilot_grid_n9 + --gen-n9-grid (20 jobs pinned g_input n4 + lambda_guard n5b: wisdm+grabmyo o0-4 s0, B=4 m=7500 -> results/raw_n9/b4_m7500, B=8 m=5000 -> b8_m5000, grabmyo-first queue).
++3. scripts/n9_launch.sh: device policy identical to n5_launch.sh (GPU-by-UUID per-device probe, RAM wait 28 GiB + 24/40 GiB dispatch guard, nohup supervisor with bounded restarts, per-run pid files, no pkill anywhere); --dry-run verified: prints 20 jobs + first 12 in queue order, writes only the job list, nothing launched. Pilot NOT launched.
++4. tests/test_n9.py (15, fast): B=1 wrapper == plain PrimalLiftRidge bit for bit and default record == --blocks 1 record (no new keys); B=2 == elementwise mean of two single-block runs with the derived seeds (scores, per-task lambdas, full per-block GCV diags exact; production erase ordering covered; guard fields per block); state accounting = sum of blocks with shared components once and single-at-total-width keeping the cross terms; no row buffers per block, packed triangle only; grid composition/queue, CLI plumbing, is_done gating, log/pid names, dual refusal, launcher dry-run.
++5. Suites: tests/test_n9 15 passed; full fast suite 353 passed, 5 deselected (~7 min), incl. test_n5 34/34 -> the running N5 sweep's freshly spawned workers keep the exact blocks=1 path (records unchanged). First smoke attempt died to my own 25-min SIGTERM inside uwave's uncached F2 feature build (no traceback, no partial artifacts; not a code failure).
++6. Smoke (uwave o0 s0, B=2, m=400, CPU, --g-input n4 --lambda-guard n5b, 225 s): A_T 97.6748, inc 98.74, forget 0.42; per-block lambdas differ (t1: 31.6 vs 10.0, own GCV); guard band hit per block at t3 (n/d 1.217, no binding); mib_state_R 1.25 MiB = 2 x 0.332 (G) + shared; out results/raw_n9_smoke/b2_m400/uwave_o0_s0/, log experiments/logs/n9_smoke_uwave_o0_s0.log, pid experiments/pids/n9_smoke_uwave_o0_s0.pid.
++7. Arm memory (accounting, wisdm n_cls=18): B=4 x m=7500 Gram 429.3 MiB (single M=15000: 429.2 — memory-matched), B=8 x m=5000 381.7 MiB (spec: ~430/~382); eigh cost B(M/B)^3, about half a single M=15000 run per spec.
++8. Out of scope, flagged: the spec's "lift regeneration" (R regenerated per task, freed) is not in this task's Do list and says "applied in the public repo"; NOT done here. Running jobs (N5 sweep tail, 4 n5b GPU reruns) untouched; no git operations.
++2026-12-06 03:20 | N9-IMPL | STATUS ok | tests 353 fast (15 new n9, test_n5 34/34 bit-identical default); dry-run 20 (nothing launched); smoke A_T 97.67 (uwave o0 s0 B=2 m=400 CPU, 225 s) | NEXT orchestrator review
+
+> build · glm-5.3
+Task complete. Final report:
+
+---
+
+**N9-IMPL report (<= 12 lines)**
+
+1. `src/n5_primal.py` (additive): `block_seeds` — B=1 keeps the run seed (bit-identical); B≥2: `seed_b = SeedSequence(seed).spawn(B)[b]` uint64, derivation documented. `BlockPrimalRidge` (B independent `PrimalLiftRidge` members), `memory_accounting_blocks` (`mib_state_R` = sum of per-block packed G+C+counts + shared standardiser/MiniRocket once), `run_br_blocks` (mirrors `run_br_primal`; erase after all blocks fold; s_R = float64 mean of B block scores in block order; per-block GCV with the n5b guard).
+2. `src/n5_run.py` (additive, all gated on `blocks > 1`): `--blocks` (default 1), per-block records (`block_seeds`/`block_lambdas`/`block_lambda_idx`/`block_mib`, block-major `gcv_diags`), `is_done`/`read_job_list`/`_spawn` tag/`job_summary` gating, primal-only assert; `pilot_grid_n9` + `--gen-n9-grid` (20 jobs, arms pinned `g_input n4` + `lambda_guard n5b`, `results/raw_n9/b{B}_m{m}/`, grabmyo-first queue).
+3. `scripts/n9_launch.sh`: device policy identical to the N5 launcher (GPU-by-UUID probe, RAM guard, nohup supervisor, per-run pids, no `pkill`), skip-existing incl. blocks; `--dry-run` prints **20 jobs** + first 12 in queue order, writes only the job list, nothing launched. **Pilot NOT launched.**
+4. `tests/test_n9.py` (15, fast, all green): B=1 wrapper == plain solver bit for bit; default record == `--blocks 1` record (no new keys); **B=2 == elementwise mean of two single-block runs with the derived seeds** (scores, lambdas, full per-block GCV diags exact; erase ordering covered); state = sum of blocks (shared components once; single-at-total-width keeps cross terms); no row buffers per block; grid/CLI/is_done/log-names/dual-refusal/launcher dry-run.
+5. Suites: **353 passed, 5 deselected** (fast), incl. `test_n5` 34/34 — the running N5 sweep's freshly spawned workers keep the exact blocks=1 path. First smoke attempt died to my own 25-min SIGTERM inside UWave's uncached F2 build (no partial artifacts; not a code failure).
+6. Smoke (uwave o0 s0, B=2, m=400, CPU, `--g-input n4 --lambda-guard n5b`, 225 s): **A_T 97.67** (inc 98.74), per-block lambdas differ (t1: 31.6 vs 10.0), guard band hit per block at t3 (n/d 1.217, no binding), state 2×0.332 MiB G + shared → `results/raw_n9_smoke/b2_m400/`, log `experiments/logs/n9_smoke_uwave_o0_s0.log`.
+7. Arm memory: B=4×m=7500 Gram **429.3 MiB** (= single M=15000's 429.2 — memory-matched), B=8×m=5000 **381.7 MiB** (spec ~430/~382); eigh cost B(M/B)³ ≈ half a single M=15000 run.
+8. Flagged: the spec's "lift regeneration" note is not in this task's Do list ("applied in the public repo") — not done here. Running jobs untouched; no git operations.
+
+`2026-12-06 03:20 | N9-IMPL | STATUS ok | tests 353 fast (15 new n9, test_n5 34/34 bit-identical default); dry-run 20 (nothing launched); smoke A_T 97.67 (uwave o0 s0 B=2 m=400 CPU, 225 s) | NEXT orchestrator review`
