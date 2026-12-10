@@ -7,7 +7,7 @@ We use the five datasets of the TSCIL benchmark \citep{qiao2024tscil} with its o
 Each dataset is evaluated over 5 class orders $\times$ 5 seeds (25 runs). For order index $o$ the class permutation is
 NumPy's \texttt{RandomState} seeded with $1234+o$. Within each task, training data is split per class into 80\% fit, 10\% early-stop and
 10\% validation. The heads are fitted on the 80\% fit split only. The official test split is used for evaluation only.
-Inputs use the benchmark's per-sample normalisation (LayerNorm over channels for HAR and DailySports, InstanceNorm over time for UWave, identity for WISDM), except GrabMyo, where we use identity instead of the TSCIL default LayerNorm.
+Inputs use the benchmark's per-sample normalisation (LayerNorm over channels for HAR and DailySports, InstanceNorm over time for UWave, identity for WISDM), except GrabMyo, where we use identity instead of the TSCIL default LayerNorm. This is a deviation from the benchmark protocol on one dataset; it was chosen in exploratory runs before the pre-registered grids, and we have not re-run the main grid with LayerNorm (Section~\ref{sec:limitations}).
 
 \begin{table*}[t]
 \centering

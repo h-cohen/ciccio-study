@@ -71,7 +71,7 @@ where $y_i$ is the one-hot label over the classes seen so far. A new task adds i
 past row is revisited. The prediction weights are $B_t(\lambda)=(G_t+\lambda I)^{-1}C_t$, which equals the ridge solution on all data seen up to task $t$
 (a forgetting-free recursion in the sense of ACIL \citep{zhuang2022acil}). $G_t$ is symmetric and is stored as a packed triangle. The score is
 $s_R(x;c)=\varphi(x)^\top B_t(\lambda)_{\cdot c}$.
-The lift width sets the retained memory, quadratic in $M$. We choose $M$ so that every dataset's final number of training rows $n$ is away from $M$ (rows$/M$ outside $[0.8,1.25]$); the main $M=18{,}500$ satisfies this.
+The lift width sets the retained memory, quadratic in $M$. We choose $M$ so that every dataset's final number of training rows $n$ is away from $M$ (rows$/M$ outside $[0.8,1.25]$); the main $M=18{,}500$ satisfies this. This is a heuristic guard against the interpolation threshold, where exact GCV can be unstable (Section~\ref{sec:matched}), and not a principled fix.
 
 \paragraph{Regularisation by exact GCV.}
 The ridge strength $\lambda$ is re-chosen at every task over the grid $\mathrm{logspace}(-3,7,41)$ by minimising the generalised cross-validation criterion

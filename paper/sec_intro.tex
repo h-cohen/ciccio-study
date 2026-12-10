@@ -2,9 +2,8 @@
 \label{sec:intro}
 
 Class-incremental learning (CIL) for time series receives new classes in sequential tasks and must classify among
-all classes seen so far, without task identity at test time \citep{qiao2024tscil}. Wearable sensing and
-human-activity recognition are typical settings. There, data cannot always be retained and the model runs on
-constrained devices. Recent TSCIL methods freeze a convolutional encoder after training it on the first task.
+all classes seen so far, without task identity at test time \citep{qiao2024tscil}. Human-activity
+recognition is a typical setting, where past data cannot always be retained. Recent TSCIL methods freeze a convolutional encoder after training it on the first task.
 They then attach a light head: per-class autoencoders in TRACE \citep{mao2026trace}, or an analytic
 recursive ridge head on a random expansion in TS-ACL \citep{li2024tsacl}.
 

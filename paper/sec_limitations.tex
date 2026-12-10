@@ -3,17 +3,16 @@
 
 \paragraph{Memory.} The main configuration retains about 665\,MiB, above TRACE (about 9\,MiB) and TS-ACL (about 525\,MiB). A 441\,MiB configuration is below TS-ACL and still beats it, but not TRACE's memory (Section~\ref{sec:memscale}). At $M=5{,}000$ the retained state is 50--58\,MiB (Section~\ref{sec:lowmem}), still about six times TRACE and with WISDM below TRACE. We do not claim memory efficiency relative to TRACE.
 
-\paragraph{Compute.} GrabMyo is by far the slowest dataset (branch R dominates; about 37\,GB of RAM per run on CPU).
-
 \paragraph{Baselines.} TRACE and TS-ACL numbers are taken from the TRACE paper and were not re-run in our environment. Differences in hardware or implementation are not controlled.
 
 \paragraph{Fusion weight.} The weight $w=0.75$ is the value selected on task-0 validation rows (Section~\ref{sec:method}), fixed for all datasets and not tuned per dataset. The validation rows cannot separate $0.75$ from $1$.
 
 
+\paragraph{Development on the benchmarks.} The mixture size, PCA dimension, envelope, EMG and covariance features, and lift width were developed on the five evaluated datasets in exploratory runs before the pre-registered grids; pre-registration fixes the evaluation of a frozen configuration, not this dependence, and we have no held-out dataset. The GrabMyo input normalisation (identity instead of LayerNorm) was chosen in the same way and deviates from the protocol on the dataset that drives the gap to TS-ACL; we did not re-run the main grid with LayerNorm. The rows$/M$ rule for $M$ is a heuristic against the interpolation threshold (Section~\ref{sec:matched}), not a principled regularisation fix.
+
 \section{Conclusion}
 \label{sec:conclusion}
 
-A training-free, exemplar-free pair of closed-form heads on random-kernel features exceeds the trained state of the art on every TSCIL benchmark under the TRACE protocol,
-with a five-dataset mean of 93.00 [92.73, 93.27] against 88.85 (TRACE) and 84.61 (TS-ACL) at a lift width of 18{,}500 (about 665\,MiB). The generative and discriminative heads fail on different datasets, and score
-standardisation fuses them without per-dataset tuning. Memory is set by one parameter, the lift width: at 441\,MiB, below TS-ACL, the method still beats TS-ACL and TRACE on the five-dataset mean.
-TRACE's 9\,MiB remains far smaller, and closing that gap is the main open issue.
+A training-free, exemplar-free pair of closed-form heads on random-kernel features beats the trained state of the art on every TSCIL benchmark under the TRACE protocol:
+93.00 [92.73, 93.27] against 88.85 (TRACE) and 84.61 (TS-ACL) at 665\,MiB. The ridge head alone already beats TRACE on the mean; the generative head matters most on GrabMyo, and fusion covers both without per-dataset tuning.
+Memory is set by the lift width. TRACE's 9\,MiB remains far smaller, and closing that gap is the main open issue.

@@ -1,8 +1,7 @@
 \section{Memory}
 \label{sec:memory}
 
-TRACE's authors state the problem directly: ``While mathematically robust, maintaining such massive covariance matrices demands hundreds of megabytes of persistent memory,
-rendering them intractable for resource-constrained edge architectures'' \citep{mao2026trace}. \method{} is closed-form and exemplar-free, its memory set by one parameter, the lift width $M$; it beats TS-ACL at lower memory.
+TRACE's authors note that analytic heads keep covariance matrices of hundreds of megabytes \citep{mao2026trace}, and \method{} does as well. It is closed-form and exemplar-free, and its memory is set by one parameter, the lift width $M$. We report the retained state, make no claim of memory efficiency relative to TRACE, and do not position the method for memory-limited devices.
 
 Branch R retains the Gram matrix $G\in\R^{(M+1)\times(M+1)}$, stored as a packed symmetric fp32 triangle with $(M{+}1)(M{+}2)/2$ entries, plus $C$ and the class counts. Branch G retains the per-class mixtures, PCA and standardiser (1.4--9.5\,MiB by dataset).
 The random lift matrix is data-free and regenerated from its seed, so it is not retained. For the main configuration $M=18{,}500$ the retained state is about 665\,MiB.
@@ -23,18 +22,11 @@ where the gain with $M$ is largest (71.05 to 82.23).
 
 \subsection{Memory-matched comparison with TS-ACL}
 \label{sec:matched}
-A pre-registered comparison (125 runs) uses $M=15{,}000$, which retains 441\,MiB, at most the 525.68\,MiB of TS-ACL. Table~\ref{tab:matched} shows that its five-dataset mean is 91.96 [89.44, 94.47],
+A pre-registered comparison (125 runs) uses $M=15{,}000$, which retains 441\,MiB, at most the 525.68\,MiB of TS-ACL. Table~\ref{tab:matched} (Appendix~\ref{app:tables}) shows that its five-dataset mean is 91.96 [89.44, 94.47],
 above TS-ACL (84.61) with the CI lower bound above it, and above TRACE (88.85) on the mean. Per dataset the CI lower bound is above TRACE on HAR, UWave, DailySports and GrabMyo.
 WISDM is the exception, 76.37 with a wide interval [64.77, 87.98]. At $M=15{,}000$ the roughly 14.5k WISDM training rows are close to $M$, the interpolation threshold, where GCV selection of $\lambda$ is numerically fragile in some runs.
 This is why the main configuration keeps rows$/M$ away from 1 (Section~\ref{sec:branchR}). The curve value of 80.97 in Table~\ref{tab:curve} is seed 0 only, so it differs from the 125-run mean.
 
-\begin{table*}[t]
-\centering
-\caption{Memory-matched comparison, $M=15{,}000$ (441\,MiB), 125 runs. TS-ACL retains 525.68\,MiB.}
-\label{tab:matched}
-\small
-\input{tab_matched.tex}
-\end{table*}
 
 \subsection{Low-memory configuration}
 \label{sec:lowmem}

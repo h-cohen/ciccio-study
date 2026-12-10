@@ -23,7 +23,7 @@ We do not report TRACE or TS-ACL incremental metrics, since we did not re-run th
 Table~\ref{tab:branch} reports each branch alone. Branch G alone is weak on WISDM (59.52) and HAR (82.40), and branch R alone is weak on GrabMyo
 (73.92, 8.5 points below TRACE). The branches fail on different datasets. Fusion lifts GrabMyo from 73.92 (R) to 90.49, and the five-dataset mean from 89.96 (R) and 84.45 (G) to 93.00.
 Fusion is not free: it costs 1.05 points on HAR and 0.39 on WISDM relative to R alone, and is within 0.1 of R on UWave and DailySports.
-Fusion lets one configuration cover all five datasets. Branch G alone exceeds TRACE only on UWave and GrabMyo, and branch R alone on HAR, UWave, DailySports and WISDM.
+The ridge head alone already exceeds TRACE on the five-dataset mean (89.96 against 88.85), so most of the fusion gain of 3.04 points comes from GrabMyo (+16.6); on the other four datasets fusion changes accuracy by $-1.05$ to $+0.08$ points relative to R. Fusion lets one configuration cover all five datasets. Branch G alone exceeds TRACE only on UWave and GrabMyo, and branch R alone on HAR, UWave, DailySports and WISDM.
 \begin{table}[t]
 \centering
 \caption{Branch-only versus fused final accuracy $A_T$ (\%) mean over 25 runs. ``G only'' is $w=1$, ``R only'' is $w=0$.}

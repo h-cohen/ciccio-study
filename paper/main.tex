@@ -43,7 +43,7 @@ without storing past samples and without forgetting. Current state-of-the-art me
 convolutional encoder on the first task. We show that a pure closed-form method on frozen random kernels
 can exceed them under the standard protocol. \method{} fuses a generative head, a per-class Gaussian mixture on MiniRocket features
 that captures within-class multimodality, with a discriminative head, an exact recursive ridge classifier on a random ReLU lift
-that learns the decision boundary. The two heads fail on different datasets, and their fusion covers both.
+that learns the decision boundary. The ridge head alone already beats TRACE on four of five datasets (mean 89.96); it is weak on GrabMyo, where the generative head is strong, and fusion lifts GrabMyo by 16.6 points.
 All shared statistics are fitted on the first task or are data-free; no exemplars are stored.
 Under the TRACE protocol (5 class orders $\times$ 5 seeds), one configuration reaches 93.00 [92.73, 93.27] final accuracy on the five-dataset mean,
 against 88.85 for TRACE and 84.61 for TS-ACL, with each dataset's 95\,\% CI above the TRACE value.
@@ -129,4 +129,12 @@ AI assistants were used to help implement and run the experiments and to draft a
 \caption{Per-class final accuracy at $M=18{,}500$ (mean over 25 runs per dataset) of branch G alone ($w=1$), branch R alone ($w=0$) and the fusion ($w=0.75$), on the official test rows.}
 \label{fig:perclass}
 \end{figure*}
+
+\begin{table*}[h]
+\centering
+\caption{Memory-matched comparison, $M=15{,}000$ (441\,MiB), 125 runs. TS-ACL retains 525.68\,MiB.}
+\label{tab:matched}
+\small
+\input{tab_matched.tex}
+\end{table*}
 \end{document}
