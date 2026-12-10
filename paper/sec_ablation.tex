@@ -1,33 +1,40 @@
 \section{Ablations and Sensitivity}
 \label{sec:ablation}
 
-All ablations in this section were run at $M=40{,}000$; the reference row is the full method at that width. Table~\ref{tab:ablation} summarises the ablations of branch G and of the fusion rule. Only the stated component changes; branch R and the fusion weight are unchanged.
-The $K{=}1$ and input ablations were pre-registered and run on the full 125-run grid.
+All ablations are run at the main width $M=18{,}500$ on the full 125-run grid and were pre-registered. Table~\ref{tab:ablation} summarises the ablations of branch G and of the fusion rule. Only the stated component changes; branch R and the fusion weight are unchanged.
 
 \begin{table*}[t]
 \centering
-\caption{Ablations at $M=40{,}000$. Fused $A_T$ (\%), mean over 25 runs, $w=0.75$.}
+\caption{Ablations at $M=18{,}500$. Fused $A_T$ (\%), mean over 25 runs, $w=0.75$.}
 \label{tab:ablation}
 \small
 \input{tab_ablation.tex}
 \end{table*}
 
 \paragraph{Per-class multimodality is essential.}
-Replacing the 32-component mixture by one Gaussian per class (quadratic discriminant analysis in the PCA space) lowers the five-dataset mean from the full-method reference 93.40 to 88.28 [87.89, 88.67],
-below TRACE (88.85). The loss is concentrated on GrabMyo (90.89 to 67.38) and WISDM (82.87 to 79.71). On HAR and UWave the $K{=}1$ variant is slightly higher
-(96.68 and 98.14), so the benefit of the mixture is not uniform. Branch G alone drops from 84.45 to 73.43.
+Replacing the 32-component mixture by one Gaussian per class (quadratic discriminant analysis in the PCA space) lowers the five-dataset mean from 93.00 to 87.61 [87.26, 87.96],
+below TRACE (88.85). The loss is concentrated on GrabMyo (90.49 to 66.03) and WISDM (81.37 to 77.81). On HAR and UWave the $K{=}1$ variant is slightly higher
+(96.64 and 98.10), so the benefit of the mixture is not uniform.
 A plausible reason for the GrabMyo and WISDM losses is that their classes are multimodal: recordings of one class come from different subjects, and one Gaussian
 must cover all of them with a single broad covariance. Its density then overlaps with other classes, while a mixture gives each subject-like mode its own component.
-On HAR and UWave a class has few fitting rows (UWave has 806 training rows in total), so the extra components of the mixture are estimated from little data and bring no gain.
-We did not test either explanation directly.
+On HAR and UWave a class has few fitting rows, so extra components are estimated from little data and bring no gain.
+Neither explanation was tested directly.
 
 \paragraph{Simpler generative inputs cost little.}
-Removing task-0 whitening gives 93.13, using the whitened channels $x_w$ only gives 93.02, and using the raw normalised channels $x$ only gives 92.93, against 93.40 for the full input stack at this width.
-All three simpler variants still exceed TRACE on every dataset. The drop of 0.27--0.47 points is mostly on GrabMyo (88.57--89.59 against 90.89).
-We keep the full stack as the main configuration because it has the highest mean; the simpler variants may suit settings in which whitening or additional channels are expensive.
+Removing task-0 whitening gives 92.74, using the whitened channels $x_w$ only gives 92.58, and using the raw normalised channels $x$ only gives 92.50, against 93.00 for the full input stack.
+All three simpler variants still exceed TRACE on every dataset (on WISDM by 0.67--1.10 points). The drop of 0.26--0.50 points is mostly on GrabMyo (88.12--89.13 against 90.49).
+
+\paragraph{Score fusion beats rank fusion.}
+Fusing ranks instead of $z$-scores gives 89.27 [88.97, 89.56], 3.73 points below the full method and only 0.42 above TRACE. It is worse on every dataset, by 9.4 points on GrabMyo and 6.6 on WISDM.
 
 \paragraph{Sensitivity to the fusion weight.}
-Table~\ref{tab:wsens} and Figure~\ref{fig:wsens} show accuracy as a function of $w$. The five-dataset mean is at least 92.93 for every $w\in[0.50,0.80]$, which is above TRACE (88.85).
-It peaks at 93.44 at $w=0.70$, which is 0.04 above the value at the setting used. At the extremes the mean falls to 90.77 ($w=0$, R only) and 84.45 ($w=1$, G only).
-The best $w$ differs by dataset: GrabMyo prefers a high weight on G (best at 0.85), while HAR, DailySports and WISDM prefer a lower one.
+Table~\ref{tab:wsens} and Figure~\ref{fig:wsens} show accuracy as a function of $w$. The five-dataset mean is at least 92.40 for every $w\in[0.50,0.80]$, which is above TRACE (88.85).
+It peaks at 93.02 at $w=0.70$, 0.02 above the value at the setting used. At the extremes the mean falls to 89.96 ($w=0$, R only) and 84.45 ($w=1$, G only).
+The best $w$ differs by dataset: GrabMyo prefers a high weight on G (best at 0.85--0.90), while HAR, DailySports and WISDM prefer a lower one.
 
+\paragraph{When each head fails.}
+Figure~\ref{fig:perclass} (Appendix~\ref{app:tables}) shows per-class final accuracy of each head alone and of the fusion, averaged over the 25 runs per dataset.
+On GrabMyo, G beats R by at least 5 points on 14 of 16 classes, so G carries the dataset; on WISDM, R beats G by at least 5 points on 14 of 18 classes (G is below 50\,\% on classes 3 to 11), so R carries it.
+On HAR, UWave and DailySports G never beats R by 5 points.
+The fusion follows the stronger head on most classes. It is at least 2 points below it on HAR class 0, WISDM classes 6 and 7, and GrabMyo classes 0, 4 and 9, which is the cost of one fixed $w$.
+This is descriptive and does not test the account in Section~\ref{sec:why}.

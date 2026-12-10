@@ -1,16 +1,18 @@
-% Sources: full = n4_report.md; K=1 = n6_report.md; inputs = n7_report.md; rank fusion = n4_posthoc.md sec. B.
-% All rows: fused A_T at w = 0.75, 25 runs per dataset. 5-mean CI = t(df=4) over 5 order means (rank fusion: CI not reported).
+% Sources: full row = results/raw_n10/m18500 (PREREG_N10, 125 runs, D41); all ablations +
+% rank fusion = experiments/reports/n11_ablation.md (PREREG_N11/N11b, M = 18,500; rank fusion is a
+% re-fusion of the stored scores). All rows: fused A_T (%), mean over 25 runs, w = 0.75;
+% 5-mean [95% CI] = t(df = 4) over the five order-level means.
 \begin{tabular}{lcccccc}
 \toprule
 Variant & HAR & UWave & DSports & WISDM & GrabMyo & 5-mean [95\% CI] \\
 \midrule
-Full (\method{}) & 95.84 & 97.88 & 99.52 & 82.87 & 90.89 & 93.40 [93.07, 93.73] \\
+Full (\method{}) & 95.78 & 97.87 & 99.50 & 81.37 & 90.49 & 93.00 [92.73, 93.27] \\
 \midrule
-G with $K{=}1$                       & 96.68 & 98.14 & 99.50 & 79.71 & 67.38 & 88.28 [87.89, 88.67] \\
-G input: raw $x$ only                & 96.29 & 97.94 & 99.54 & 82.33 & 88.57 & 92.93 [92.70, 93.16] \\
-G input: no whitening                & 96.24 & 97.77 & 99.53 & 82.62 & 89.51 & 93.13 [92.80, 93.47] \\
-G input: $x_w$ only        & 95.64 & 97.95 & 99.53 & 82.38 & 89.59 & 93.02 [92.76, 93.28] \\
-Rank fusion    & 84.61 & 95.03 & 96.78 & 66.20 & 89.86 & 86.49 \\
+G with $K{=}1$                       & 96.64 & 98.10 & 99.48 & 77.81 & 66.03 & 87.61 [87.26, 87.96] \\
+G input: raw $x$ only                & 96.25 & 97.92 & 99.53 & 80.69 & 88.12 & 92.50 [92.32, 92.68] \\
+G input: no whitening                & 96.15 & 97.77 & 99.52 & 81.12 & 89.12 & 92.74 [92.45, 93.02] \\
+G input: $x_w$ only        & 95.54 & 97.94 & 99.52 & 80.79 & 89.13 & 92.58 [92.43, 92.74] \\
+Rank fusion    & 94.89 & 97.53 & 98.02 & 74.79 & 81.11 & 89.27 [88.97, 89.56] \\
 \midrule
 TRACE (reference)                    & 90.06 & 93.22 & 98.52 & 80.02 & 82.46 & 88.85 \\
 \bottomrule

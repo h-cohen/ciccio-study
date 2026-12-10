@@ -11,9 +11,8 @@ TRACE retains about 9\,MiB and TS-ACL about 525\,MiB \citep{mao2026trace}. The r
 \subsection{Memory scaling with lift width}
 \label{sec:memscale}
 Table~\ref{tab:curve} and Figure~\ref{fig:curve} give the accuracy-memory curve (seed 0, 5 class orders). Retained memory grows quadratically in $M$, while accuracy saturates:
-the five-dataset mean rises from 90.25 at 22\,MiB to 92.88 at 441\,MiB and 93.16 at 776\,MiB. Already at $M=2{,}500$ (22\,MiB, about 2.4 times TRACE) the mean is above TRACE (88.85), and from $M=5{,}000$ (58\,MiB) it is above both baselines on every dataset except WISDM,
+the five-dataset mean rises from 90.25 at 22\,MiB to 92.88 at 441\,MiB and 93.16 at 776\,MiB. Already at $M=2{,}500$ (22\,MiB, about 2.4 times TRACE) the mean is above TRACE (88.85), and from $M=5{,}000$ (58\,MiB) it is above both baselines on every dataset except WISDM (Section~\ref{sec:lowmem}),
 where the gain with $M$ is largest (71.05 to 82.23).
-Frequent-Directions sketches of the Gram did not beat simply using a smaller $M$ at equal memory.
 
 \begin{figure*}[t]
 \centering
@@ -36,3 +35,10 @@ This is why the main configuration keeps rows$/M$ away from 1 (Section~\ref{sec:
 \small
 \input{tab_matched.tex}
 \end{table*}
+
+\subsection{Low-memory configuration}
+\label{sec:lowmem}
+A second pre-registered confirmatory run (125 runs) uses $M=5{,}000$. Its retained state is 50.0--58.5\,MiB by dataset (Table~\ref{tab:lowmem} in Appendix~\ref{app:tables}), about 6 times TRACE and 9 to 10 times less than TS-ACL.
+The five-dataset mean is 91.38 [91.04, 91.73], above TRACE (88.85) and TS-ACL (84.61); HAR, UWave, DailySports and GrabMyo have CI lower bounds above TRACE.
+It loses on WISDM: 75.01 [73.80, 76.22] against 80.02, a deficit of 5.01 points. Branch G does not depend on $M$, and the loss comes from branch R, whose WISDM accuracy falls from 81.76 at $M=18{,}500$ to 73.58 here.
+The 5-of-5 result needs the larger width.

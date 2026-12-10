@@ -40,5 +40,5 @@ are fitted on task-0 data only or are data-free.
         better than rank fusion (Section~\ref{sec:ablation}).
   \item An explicit memory accounting. The main configuration retains about 665\,MiB, far above TRACE (about 9\,MiB), and we state this as the open question.
         Memory is set by the lift width $M$: at $M=15{,}000$ \method{} retains 441\,MiB, less than TS-ACL (525\,MiB), and still beats TS-ACL and TRACE on the five-dataset mean (pre-registered, 125 runs).
-        On the accuracy-memory curve (seed 0), even $M=2{,}500$ (22\,MiB) gives a five-dataset mean of 90.25, above TRACE's 88.85, although WISDM stays below TRACE at that width (Section~\ref{sec:memory}).
+        At $M=5{,}000$ (50--58\,MiB, pre-registered, 125 runs) the five-dataset mean is 91.38, above TRACE by 2.53 points, although WISDM falls 5.0 points below TRACE at that width (Section~\ref{sec:lowmem}).
 \end{itemize}

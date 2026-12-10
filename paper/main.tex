@@ -47,7 +47,7 @@ that learns the decision boundary. The two heads fail on different datasets, and
 All shared statistics are fitted on the first task or are data-free; no exemplars are stored.
 Under the TRACE protocol (5 class orders $\times$ 5 seeds), one configuration reaches 93.00 [92.73, 93.27] final accuracy on the five-dataset mean,
 against 88.85 for TRACE and 84.61 for TS-ACL, with each dataset's 95\,\% CI above the TRACE value.
-Memory is set by the lift width: a 441\,MiB configuration already beats both baselines on the mean.
+Memory is set by the lift width: a 441\,MiB configuration already beats both baselines on the mean, and a 50--58\,MiB configuration beats TRACE on the mean but not on WISDM.
 The main configuration retains about 665\,MiB, far above the 9\,MiB of TRACE, and closing this gap is the open question.
 \end{abstract}
 
@@ -85,7 +85,7 @@ AI assistants were used to help implement and run the experiments and to draft a
 
 \begin{table}[h]
 \centering
-\caption{Fusion-weight sensitivity at $M=40{,}000$. Mean $A_T$ over 25 runs; the bold row is the setting used.}
+\caption{Fusion-weight sensitivity at $M=18{,}500$. Mean $A_T$ over 25 runs; the bold row is the setting used.}
 \label{tab:wsens}
 \small
 \resizebox{\columnwidth}{!}{\input{tab_wsens.tex}}
@@ -94,7 +94,7 @@ AI assistants were used to help implement and run the experiments and to draft a
 \begin{figure*}[h]
 \centering
 \includegraphics[width=0.85\textwidth]{fig_wsens.png}
-\caption{Fusion-weight sensitivity at $M=40{,}000$ (25 runs per dataset; data in Table~\ref{tab:wsens}). Left: five-dataset mean with TRACE and TS-ACL. Right: per dataset. Dashed orange: the fixed $w=0.75$.}
+\caption{Fusion-weight sensitivity at $M=18{,}500$ (25 runs per dataset; data in Table~\ref{tab:wsens}). Left: five-dataset mean with TRACE and TS-ACL. Right: per dataset. Dashed orange: the fixed $w=0.75$.}
 \label{fig:wsens}
 \end{figure*}
 
@@ -114,4 +114,19 @@ AI assistants were used to help implement and run the experiments and to draft a
 \resizebox{\columnwidth}{!}{\input{tab_curve.tex}}
 \end{table}
 
+
+\begin{table*}[h]
+\centering
+\caption{Low-memory configuration, $M=5{,}000$ (125 runs): final accuracy $A_T$ (\%) with 95\,\% CI and retained state, against TRACE and TS-ACL. $\Delta$ is the difference to TRACE.}
+\label{tab:lowmem}
+\small
+\input{tab_lowmem.tex}
+\end{table*}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_perclass.pdf}
+\caption{Per-class final accuracy at $M=18{,}500$ (mean over 25 runs per dataset) of branch G alone ($w=1$), branch R alone ($w=0$) and the fusion ($w=0.75$), on the official test rows.}
+\label{fig:perclass}
+\end{figure*}
 \end{document}
