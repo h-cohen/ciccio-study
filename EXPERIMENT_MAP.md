@@ -60,3 +60,8 @@ run records in `experiments/results.jsonl` (exp_id in parentheses) or `results/r
 | N5 | memory scaling M (`PREREG_N5.md` draft) | not launched | — | — | after review r2 |
 | N9 | `experiments/specs/n9_block_ensemble.md` | stopped (D36) | seed-0 pilot | best 2x11000 WISDM 80.19 < 80.52 adopt bar | not adopted |
 | N10 | `PREREG_N10.md` | done, confirmatory | n10 (125), `results/raw_n10/m18500/` | **WIN 5/5**; mean 93.00 [92.73, 93.27]; 656-666 MiB | main paper result (D41) |
+| N11a | `PREREG_N11.md` w sensitivity at main width | done, descriptive | re-fusion of `results/raw_n10/m18500` | peak 93.02 at w=0.70, 93.00 at 0.75; >= 92.40 on [0.50, 0.80]; w=0 89.96, w=1 84.45 | w stays 0.75 (D42); `experiments/reports/n11_wsens.md` |
+| N11b | `PREREG_N11.md` branch-G ablations at M=18500 | done, confirmatory | `results/raw_n11/{K1,A,B,AB,rank}` (125/arm, ledger 124) | K=1 87.61; no whitening 92.74; x_w 92.58; raw x 92.50; rank 89.27 — all hurt; agrees with M=40000 | no method change (D42) |
+| N11c | `PREREG_N11.md` per-class head diagnostic | done, descriptive | stored N10 final-task scores | G carries GrabMyo (14/16 classes >= +5); R carries WISDM (14/18); fused >= 2 pt low on HAR c0, WISDM c6/c7, GrabMyo c0/c4/c9 | `experiments/reports/n11_perclass.md`, `paper/fig_perclass.pdf` |
+| N12 | `PREREG_N12.md` low memory M=5000 | done, confirmatory | n12 (125), `results/raw_n12/m5000/` | H1 PASS: mean 91.38 [91.04, 91.73] +2.53 vs TRACE; H2 4/5, **WISDM 75.01 LOSS -5.01**; 50.0-58.5 MiB | M=18500 stays main; low-memory variant reported as 4/5 (D43) |
+| N13 | Speech Commands direction (other session) | not this track | — | — | N11 ID clash -> renamed (D42) |

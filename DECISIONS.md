@@ -272,3 +272,28 @@ HAR 95.78 [95.13, 96.44], UWave 97.87 [97.80, 97.94], DailySports 99.50 [99.42, 
 GrabMyo 90.49 [89.51, 91.46]: H1 WIN on all five vs TRACE. H2: 5-dataset mean 93.00 [92.73, 93.27], WIN vs TRACE
 88.85 and TS-ACL 84.61. Retained state (mib_total_state) 656-666 MiB (above TS-ACL ~525; M=15000 at 441 MiB stays the
 memory-matched point). Wall-clock times not reported (shared node, concurrent load). Paper placeholders filled.
+
+## D42 — 2026-12-10: N11 main-width analyses at M=18500; paper ablations move to the main width
+N11 (`PREREG_N11.md`) re-analyses the frozen N10 scores at the main width; test data is used for evaluation only.
+(a) w sweep: sanity 125/125 exact; 5-mean peaks 93.02 at w=0.70 vs 93.00 at the frozen w=0.75, >= 92.40 on
+[0.50, 0.80]; w=0 89.96, w=1 84.45. w stays 0.75 (not re-selected on test). (b) Branch-G ablations, 125 runs per
+arm, alignment check 5/5: K=1 87.61 [87.26, 87.96] (below TRACE), no whitening 92.74, x_w only 92.58, raw x only
+92.50, rank fusion 89.27 [88.97, 89.56]; every arm hurts on the 5-dataset mean (paired CI excludes 0). Same
+substance as the M=40000 rows, so no disagreement to report and no method change. (c) Per-class diagnostic: branch G
+carries GrabMyo (G >= +5 pt on 14/16 classes), branch R carries WISDM (R >= +5 pt on 14/18); fusion sits >= 2 pt
+below the better head on HAR c0, WISDM c6/c7, GrabMyo c0/c4/c9 — reported descriptively. Consequences: paper
+ablation and w tables are now at M=18500 (commit 55d7814); M=40000 rows are labelled superseded. Process notes: the
+N11b grid was launched by the review agent (reviewer overstep; within the authorized analysis, no new decision
+authority exercised); the N11 ID clashed with another session's Speech Commands work, which was renamed N13.
+
+## D43 — 2026-12-10: N12 verdicts at M=5000 (low-memory variant, 125/125 runs)
+`PREREG_N12.md`: H1 PASS — mean 91.38 [91.04, 91.73], +2.53 vs TRACE 88.85, +6.77 vs TS-ACL 84.61. H2 4/5 —
+HAR 95.62, UWave 97.81, DailySports 99.27, GrabMyo 89.19 WIN; WISDM 75.01, -5.01 LOSS (the pre-declared likely
+loss). Retained state 50.0-58.5 MiB (vs 656-666 at M=18500, TS-ACL 525). Post-hoc branch decomposition: branch G is
+exactly width-independent; branch R drives the WISDM loss (R-only 73.58 at M=5000 vs 81.76 at M=18500, so no fusion
+weight recovers 80.02). Consequences: M=18500 stays the main result; the low-memory variant is reported as 4/5 with
+WISDM below TRACE; no tuning at M=5000 without user authorization. Recording caveats (documented in the report):
+`results/raw_n12/m5000/*/metrics.json` says `exp_id = "n5"` (ledger `results.jsonl` says `n12`, which is
+authoritative); `git_hash` is not uniform across the 125 runs (numeric effect none — seed 0 is bit-identical to the
+old N5 M=5000 cells); results.jsonl holds 124/125 lines for each N11b recomputation arm (the `har_o0_s0`
+alignment-check cell was not appended; content coverage complete).
