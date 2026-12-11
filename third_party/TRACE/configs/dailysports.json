@@ -1,0 +1,4 @@
+{
+  "input_normalization": "layer",
+  "dropout": 0.3
+}

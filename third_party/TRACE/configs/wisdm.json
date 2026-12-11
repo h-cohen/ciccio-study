@@ -1,0 +1,4 @@
+{
+  "input_normalization": "none",
+  "dropout": 0.3
+}

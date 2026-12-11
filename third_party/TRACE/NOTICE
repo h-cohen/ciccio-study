@@ -1,0 +1,19 @@
+TRACE: Temporal-Spectral Reconstruction for Adaptive Class Expansion
+
+This release contains the TRACE learner and a minimal training and evaluation
+framework. The CNN block structure and channel LayerNorm implementation in
+trace_cil/models.py are adapted from the Apache-2.0-licensed TSCIL framework:
+https://github.com/zqiao11/TSCIL
+
+The upstream CNN source acknowledges AdaTime:
+https://github.com/emadeldeen24/AdaTime
+That provenance is preserved here. No comparative learning algorithms from
+either repository are included in this release.
+
+Modifications: temporal-spectral input construction; multi-scale pooled
+features; frozen initial-task statistics; independent deterministic class
+autoencoders; reconstruction-based inference; standalone task/data interfaces,
+training, evaluation and checkpoint handling. Research orchestration and
+historical evaluation metadata have been removed.
+
+The Apache License, Version 2.0 is included in LICENSE.

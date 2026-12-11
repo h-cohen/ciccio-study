@@ -1,0 +1,4 @@
+{
+  "input_normalization": "instance",
+  "dropout": 0.0
+}
