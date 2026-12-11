@@ -1,7 +1,9 @@
 """Tests for the TRACE TSCIL package (official release + our adapter)."""
 
+import hashlib
 import json
 from pathlib import Path
+import subprocess
 
 import numpy as np
 import pytest
@@ -9,11 +11,41 @@ import torch
 
 from trace_cil import OFFICIAL_COMMIT, TRACE, Task, TraceConfig
 from trace_cil import official
+from trace_cil.benchmark_metrics import benchmark_metrics
 from trace_cil.memory import retained_state
-from trace_cil.run import evaluate, make_config, run_stream, seed_everything
-from trace_cil.tscil import benchmark_order, build_tasks, evaluation_split
+from trace_cil.run import _parse, build_record, evaluate, make_config, run_stream, seed_everything
+from trace_cil.tscil import (DATASETS, benchmark_order, build_tasks,
+                             build_tasks_from_arrays, development_pool,
+                             evaluation_split, split_summary, task_sizes)
 
 REPO = Path(__file__).resolve().parents[1]
+
+# SHA256 of the 21 files of the authors' release at commit aac8815
+# (``git ls-files`` of the vendored tree; build artifacts excluded).
+VENDORED_SHA256 = {
+    ".gitignore": "5d80b9dedbb328196057ff7c216116788c774727a7cf5bf398acb83841b122c5",
+    "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "NOTICE": "e0836e0f8d20a9909038728537cf9cb4a30c24017e5fcb4643c5ed560b8e734f",
+    "README.md": "f32b43b7e875d4d4e292ff655c2918e847421161b9aabc6bae733f932b31c5ac",
+    "configs/dailysports.json": "eb9db88d61695feb4b7f6404a7bc5df1e7e0320d27b155281b06d5576aa021a9",
+    "configs/grabmyo.json": "eb9db88d61695feb4b7f6404a7bc5df1e7e0320d27b155281b06d5576aa021a9",
+    "configs/har.json": "f6139c1263c7e37c333d6cdff8ed53a061bb2e6caaa403dc3056f9a3b29efe5f",
+    "configs/uwave.json": "6bf760df3b20ef44aea440057e4bd20e0da6b55e4afc704437de8f9ff8fb744f",
+    "configs/wisdm.json": "4437b39694e8b251fc902d32c93249a235ceded3053d8f489dd9737b3c0ba9eb",
+    "predict.py": "b2444ba107c47dee744ecb111072700037c2417178e33e350fb40441607bf93e",
+    "pyproject.toml": "b667c68ad61c8e14e4697956e68fdc730ec34224d184abf04c5b97a0fd0f7579",
+    "requirements.txt": "776bef6a7d3558000fbd2d280a77464b93d29b834e1e188b7db39e327c93cafb",
+    "tests/test_trace.py": "2b3f5f629d215c37b52ae276fdf6b59cb4788ed30545fa02df440345e6ef6466",
+    "tools/convert_processed.py": "4fbabf94896a1ea1cbd8c131c1e024c17614a83a72cc48b1e4086220651c7d6c",
+    "trace_cil/__init__.py": "137967c56b07035ca7f447c9b1551c1ea67d362cfe64ec7d8eb2cbb1b562b5cc",
+    "trace_cil/cli.py": "1676adea57538dcb89f8a266a994e580cb4b849370ceed0620465d5eaf950545",
+    "trace_cil/data.py": "fdd07c0fd3666c6eda1b7dc6dc8e20fa23a07c656e92a5f44d422811dd36097b",
+    "trace_cil/learner.py": "18d78521d2ddda23ffd47897c0efb95717172181a561b252265592a06fb8a462",
+    "trace_cil/metrics.py": "11801130e196a1a217c7d1b32ac8a15fb8ca9973a8e2c53706bf159bc61bb1ec",
+    "trace_cil/models.py": "bff9de9e10d7bda42c4bb7cc4c3568f073cc43469df715de36dfdfca8cb99dff",
+    "train.py": "548ba1c65a42b202bfd417cc307c998e02e7ed21acaf46980f75c3e68c7750b0",
+}
+VENDORED_ARTIFACTS = ("__pycache__", ".pytest_cache")
 
 
 # --------------------------------------------------------------------- helpers
@@ -62,14 +94,43 @@ def fitted():
     return tasks, X, y, outcome
 
 
-# ----------------------------------------------------------------- shapess/AE
-def test_vendored_release_is_present_and_unmodified():
-    for name in ("trace_cil/models.py", "trace_cil/learner.py", "trace_cil/data.py",
-                 "trace_cil/metrics.py", "LICENSE", "NOTICE"):
-        assert (REPO / "third_party" / "TRACE" / name).is_file(), name
-    assert len(OFFICIAL_COMMIT) == 40
+# ----------------------------------------------------------------- provenance
+def _vendored_files() -> set[str]:
+    root = official.VENDOR_DIR
+    return {p.relative_to(root).as_posix() for p in root.rglob("*")
+            if p.is_file() and not set(p.relative_to(root).parts) & set(VENDORED_ARTIFACTS)}
 
 
+def test_vendored_release_matches_pinned_sha256():
+    """The vendored tree must be the release bytes, file for file."""
+    root = official.VENDOR_DIR
+    assert (root / "LICENSE").is_file() and len(OFFICIAL_COMMIT) == 40
+    assert _vendored_files() == set(VENDORED_SHA256)
+    for relative, digest in VENDORED_SHA256.items():
+        actual = hashlib.sha256((root / relative).read_bytes()).hexdigest()
+        assert actual == digest, relative
+    # provenance of the files, not just their count
+    for name in ("trace_cil/learner.py", "trace_cil/models.py", "trace_cil/data.py",
+                 "trace_cil/metrics.py", "trace_cil/cli.py", "configs/har.json"):
+        assert name in VENDORED_SHA256
+    assert len(VENDORED_SHA256) == 21
+
+
+def test_vendored_build_artifacts_are_not_tracked():
+    """``__pycache__``/``.pytest_cache`` must not be in the index (upstream ignores them)."""
+    if not (REPO / ".git").exists() or not _git_available():
+        pytest.skip("not a git checkout")
+    result = subprocess.run(["git", "ls-files", "third_party/TRACE"],
+                            cwd=REPO, capture_output=True, text=True, check=True)
+    tracked = {line for line in result.stdout.splitlines() if line}
+    assert tracked == {f"third_party/TRACE/{name}" for name in VENDORED_SHA256}
+
+
+def _git_available() -> bool:
+    return subprocess.run(["git", "--version"], capture_output=True).returncode == 0
+
+
+# ----------------------------------------------------------------- shapes / AE
 def test_feature_shapes_and_ae_size():
     cnn = official.TemporalSpectralCNN(3)
     x = torch.randn(4, 32, 3)
@@ -149,6 +210,34 @@ def test_at_and_matrix_on_toy_stream(fitted):
     assert stage_masked["row"] == pytest.approx(matrix[-1])
 
 
+def test_benchmark_metrics_match_main_repo_formulas():
+    """final_acc / avg_inc_acc / forgetting as ``src/x25_heads.py:424-438``."""
+    matrix = [[90.0], [80.0, 70.0], [95.0, 60.0, 75.0]]  # task 0 improves over stage 1
+    pooled = [90.0, 75.0, 80.0]
+    m = benchmark_metrics(matrix, pooled)
+    assert m["final_acc"] == pytest.approx((95.0 + 60.0 + 75.0) / 3)
+    assert m["avg_inc_acc"] == pytest.approx(np.mean(pooled))
+    # max over stages j..T-2 (penultimate row), so an improving task is negative
+    assert m["per_task_forgetting"] == pytest.approx([-5.0, 10.0])
+    assert m["forgetting"] == pytest.approx(2.5)
+    # upstream's max runs through the final row and would give 0 + 10 -> 5
+    assert official.continual_metrics(matrix)["final_forgetting"] == pytest.approx(5.0)
+    # padded square input is accepted too and gives the same numbers
+    padded = np.zeros((3, 3))
+    for t, row in enumerate(matrix):
+        padded[t, :t + 1] = row
+    assert benchmark_metrics(padded, pooled)["forgetting"] == pytest.approx(2.5)
+
+
+def test_run_stream_reports_both_metric_blocks(fitted):
+    _, _, _, outcome = fitted
+    bench = outcome["benchmark_metrics"]
+    assert bench["final_acc"] == pytest.approx(
+        outcome["metrics"]["final_average_accuracy"])
+    assert bench["acc_per_task"] == [s["pooled_accuracy"] for s in outcome["stages"]]
+    assert len(bench["per_task_forgetting"]) == len(outcome["accuracy_matrix"]) - 1
+
+
 def test_deterministic_stream():
     torch.set_num_threads(1)
     tasks, X, y = toy_stream()
@@ -194,25 +283,202 @@ def test_benchmark_orders_and_split_sizes():
 
 
 def _development_arrays(name):
-    from trace_cil.tscil import development_pool
-
     return development_pool(name)
 
 
-def test_predictions_use_only_seen_classes(fitted):
+def test_dev_pool_option_is_explicit_and_reported():
+    """``official`` pools x_val (release-faithful); ``train_only`` matches the baselines."""
+    assert split_summary("har", 0, 0, "official")["development_samples"] == 7352
+    assert split_summary("har", 0, 0, "train_only")["development_samples"] == 6616
+    assert split_summary("uwave", 0, 0, "official")["development_samples"] == 896
+    assert split_summary("uwave", 0, 0, "train_only")["development_samples"] == 806
+    # datasets without a shipped validation split are identical under both
+    for name in ("wisdm", "dailysports", "grabmyo", "speech_logmel"):
+        a = split_summary(name, 0, 0, "official")["development_samples"]
+        b = split_summary(name, 0, 0, "train_only")["development_samples"]
+        assert a == b, name
+    assert build_tasks("har", 0, 0, dev_pool="train_only")[1]["dev_pool"] == "train_only"
+    with pytest.raises(ValueError, match="dev_pool"):
+        development_pool("har", dev_pool="everything")
+
+
+def test_ledger_row_uses_main_repo_schema():
+    """``method`` + ``final_acc``/``avg_inc_acc``/``forgetting``; upstream block kept."""
+    matrix = [[90.0], [80.0, 70.0], [95.0, 60.0, 75.0]]
+    pooled = [90.0, 75.0, 80.0]
+    outcome = {
+        "accuracy_matrix": matrix,
+        "metrics": official.continual_metrics(matrix),
+        "benchmark_metrics": benchmark_metrics(matrix, pooled),
+        "stages": [{"pooled_accuracy": value} for value in pooled],
+        "retained": {"total_mib": 6.1, "backbone_mib": 1.4, "per_class_ae_mib": 0.5853},
+    }
+    info = dict(classes_per_task=2, task_sizes=[2, 2, 1], n_tasks=3, n_classes=5,
+                class_order=[0, 1, 2, 3, 4], development_samples=100, dev_pool="official")
+    row = build_record(dataset="speech_logmel", order=0, seed=0, info=info,
+                       config=make_config(official.dataset_config("har")), device="cpu",
+                       outcome=outcome, duration=1.23, exp_id="trace_val", notes="unit",
+                       run_id="speech_logmel_trace_o0_s0")
+    assert row["method"] == "trace" and row["run_id"] == "speech_logmel_trace_o0_s0"
+    assert set(row["metrics"]) >= {"final_acc", "avg_inc_acc", "forgetting"}
+    assert row["metrics"]["final_acc"] == pytest.approx(76.6667, abs=1e-4)
+    assert row["metrics"]["avg_inc_acc"] == pytest.approx(81.6667, abs=1e-4)
+    assert row["metrics"]["forgetting"] == pytest.approx(2.5)
+    upstream = row["metrics"]["upstream_metrics"]
+    assert set(upstream) == {"A_T", "avg_incremental", "forgetting", "backward_transfer",
+                             "final_old_task_accuracy", "final_current_task_accuracy"}
+    assert json.dumps(row, allow_nan=False)  # no NaN/inf anywhere
+
+
+def test_existing_ledger_rows_follow_the_schema():
+    """Every ``trace_val`` row is readable by the main-repo tables."""
+    ledger = REPO / "experiments" / "results.jsonl"
+    rows = [json.loads(line) for line in ledger.read_text().splitlines() if line.strip()]
+    trace_rows = [row for row in rows if row.get("exp_id") == "trace_val"]
+    assert len(trace_rows) >= 13
+    for row in trace_rows:
+        assert row["method"] == "trace", row["run_id"]
+        metrics = row["metrics"]
+        assert set(metrics) >= {"final_acc", "avg_inc_acc", "forgetting", "upstream_metrics"}
+        assert isinstance(metrics["final_acc"], float)
+        assert isinstance(metrics["avg_inc_acc"], float)
+        assert isinstance(metrics["forgetting"], float)
+        upstream = metrics["upstream_metrics"]
+        # A_T and final_acc are the same statistic
+        assert upstream["A_T"] == pytest.approx(metrics["final_acc"], abs=1e-3)
+        assert row["params"]["dev_pool"] == "official"
+        assert sum(row["params"]["task_sizes"]) == row["params"]["n_classes"]
+
+
+def test_predictions_follow_the_reconstruction_rule(fitted):
+    """Independent recomputation of ``argmin_k (1/d)||h - A_k(h)||^2``."""
     tasks, X, y, outcome = fitted
     model = outcome["model"]
     scores, labels = model.score(X)
+    manual = _manual_scores(model, X)
+    assert labels == [0, 1, 2, 3]
+    assert np.allclose(manual, scores.numpy(), atol=1e-5)
     pred = np.asarray(labels)[scores.argmin(1).numpy()]
+    assert (pred == np.asarray(labels)[manual.argmin(1)]).all()
     assert set(np.unique(pred)) <= set(labels)
-    acc = float((pred == y).mean() * 100)
-    assert acc == pytest.approx(model_acc(model, X, y), rel=1e-6)
 
 
-def model_acc(model, X, y):
-    scores, labels = model.score(X)
-    pred = np.asarray(labels)[scores.argmin(1).numpy()]
-    return float((pred == np.asarray(y)).mean() * 100)
+def test_unseen_classes_are_never_predicted():
+    """A model fitted on one task may only answer with its two seen labels."""
+    torch.set_num_threads(1)
+    tasks, X, y = toy_stream()
+    seed_everything(0, 0)
+    model = TRACE(3, toy_config(), "cpu")
+    model.fit_task(tasks[0][1])
+    scores, labels = model.score(X)  # queries from all four classes
+    assert labels == [0, 1]
+    assert tuple(scores.shape) == (len(X), 2)
+    predicted = set(np.asarray(labels)[scores.argmin(1).numpy()].tolist())
+    assert predicted == {0, 1}
+    torch.testing.assert_close(torch.as_tensor(_manual_scores(model, X)),
+                               scores, rtol=0, atol=1e-5)
+
+
+def _manual_scores(model, X) -> np.ndarray:
+    """MSE per seen class, recomputed from the frozen backbone/AEs in float64."""
+    with torch.no_grad():
+        raw = model.backbone(torch.as_tensor(np.asarray(X), dtype=torch.float32))
+        z = (raw - model.feature_mean) / model.feature_scale
+        columns = [((z.double() - model.class_models[str(label)](z).double()) ** 2).mean(-1)
+                   for label in model.classes]
+    return torch.stack(columns, dim=1).numpy()
+
+
+# ------------------------------------------------- dataset-agnostic interface
+def test_build_tasks_from_arrays_is_generic():
+    """Unknown (N, L, C) arrays + a class order are enough to build a stream."""
+    rng = np.random.default_rng(0)
+    n_per_class, n_classes = 40, 5
+    X = rng.standard_normal((n_per_class * n_classes, 24, 2)).astype(np.float32)
+    y = np.repeat(np.arange(n_classes), n_per_class).astype(np.int64)
+    order = [4, 0, 3, 1, 2]
+    tasks, info = build_tasks_from_arrays(X, y, X[:10], y[:10], order, seed=0,
+                                          classes_per_task=2, name="toy5")
+    # 5 = 2 + 2 + 1: the trailing remainder is merged, never a 1-class task
+    assert [classes for classes, _ in tasks] == [[4, 0], [3, 1, 2]]
+    assert info["task_sizes"] == [2, 3] and info["n_tasks"] == 2
+    assert info["n_classes"] == 5 and info["development_samples"] == len(y)
+    for classes, task in tasks:
+        assert len(task.x_fit) == len(task.y_fit) > 0
+        assert set(task.y_fit.tolist()) == set(classes)
+        assert set(task.y_early.tolist()) == set(classes)
+        assert task.x_fit.shape[1:] == (24, 2)
+    # explicit sizes are honoured; a bad order or sizes are rejected
+    _, info = build_tasks_from_arrays(X, y, X[:10], y[:10], order, 0,
+                                      task_sizes=[3, 2], order_idx=1)
+    assert info["task_sizes"] == [3, 2] and info["order"] == 1
+    with pytest.raises(ValueError, match="class order"):
+        build_tasks_from_arrays(X, y, X[:10], y[:10], [0, 1, 2, 3, 3], 0)
+    with pytest.raises(ValueError, match="task_sizes"):
+        build_tasks_from_arrays(X, y, X[:10], y[:10], order, 0, task_sizes=[2, 2])
+    # a test class missing from the pool is rejected
+    with pytest.raises(ValueError, match="absent"):
+        build_tasks_from_arrays(X, y, X[:10], np.array([0, 1, 2, 3, 4, 7, 0, 1, 2, 3]), order, 0)
+
+
+def test_speech_logmel_registration_matches_split_file():
+    tasks, info = build_tasks("speech_logmel", 0, 0)
+    root = REPO / "data" / "processed" / "speech_logmel"
+    meta = json.loads((root / "meta.json").read_text())
+    split = json.loads((root / "split_o0_s0.json").read_text())
+    assert info["n_classes"] == 35 and info["n_tasks"] == 17
+    assert info["task_sizes"] == meta["task_sizes"] == [2] * 16 + [3]
+    assert info["class_order"] == [int(c) for c in np.random.RandomState(1234).permutation(35)]
+    assert info["class_order"] == split["order"]
+    assert [list(classes) for classes, _ in tasks] == split["tasks"]
+    # development pool = x_train only (the dataset ships no official validation split)
+    X_pool, y_pool = development_pool("speech_logmel")
+    assert X_pool.shape == (meta["n_pool"], meta["length"], meta["channels"])
+    assert info["development_samples"] == meta["n_pool"]
+    assert development_pool("speech_logmel", "train_only")[0].shape == X_pool.shape
+    X_test, y_test = evaluation_split("speech_logmel")
+    assert X_test.shape == (meta["n_test"], meta["length"], meta["channels"])
+    assert set(np.unique(y_test)) == set(np.unique(y_pool))
+    # TRACE's per-class rule: 80% fit + 10% merged + 10% early stop
+    for label, sizes in info["split_sizes"].items():
+        total = int((y_pool == label).sum())
+        assert sizes["fit"] + sizes["early"] == total
+        assert sizes["early"] == int(0.1 * total)
+    for classes, task in tasks:
+        assert sorted(set(task.y_fit.tolist())) == sorted(classes)
+        assert sorted(set(task.y_early.tolist())) == sorted(classes)
+
+
+def test_config_injection_lives_outside_vendored_tree():
+    local = official.LOCAL_CONFIG_DIR
+    assert local == REPO / "trace_cil" / "configs"
+    assert official.VENDOR_DIR not in local.parents
+    profile = official.dataset_config("speech_logmel")
+    assert profile == json.loads((local / "speech_logmel.json").read_text())
+    assert profile == {"input_normalization": "layer", "dropout": 0.0}
+    cfg = make_config(profile)
+    assert cfg.input_normalization == "layer" and cfg.dropout == 0.0
+    # the five benchmark datasets keep using the release's own profiles
+    for name in ("har", "uwave", "dailysports", "wisdm", "grabmyo"):
+        assert official.dataset_config(name) == json.loads(
+            (official.CONFIG_DIR / f"{name}.json").read_text())
+    with pytest.raises(FileNotFoundError):
+        official.dataset_config("not_a_dataset")
+
+
+def test_cli_surface():
+    assert "speech_logmel" in DATASETS and DATASETS["speech_logmel"]["n_classes"] == 35
+    assert task_sizes("speech_logmel") == [2] * 16 + [3]
+    args = _parse(["--dataset", "speech_logmel", "--out-dir", "runs/x"])
+    assert args.dev_pool == "official" and args.dataset == "speech_logmel"
+    assert args.run_id is None
+    assert _parse(["--dataset", "har", "--out-dir", "runs/x", "--dev-pool", "train_only",
+                   "--record-results", "--exp-id", "splm",
+                   "--run-id", "speech_logmel_trace_o0_s0"]).run_id == "speech_logmel_trace_o0_s0"
+    with pytest.raises(SystemExit):
+        _parse(["--dataset", "har", "--out-dir", "runs/x", "--dev-pool", "both"])
+    with pytest.raises(SystemExit):
+        _parse(["--dataset", "not-a-dataset", "--out-dir", "runs/x"])
 
 
 def test_dataset_profiles_match_release():

@@ -1,11 +1,13 @@
-"""TSCIL driver for TRACE: fit the stream, evaluate A_T, record the run.
+"""TSCIL driver for TRACE: fit the stream, evaluate the official test split, record the run.
 
-    python -m trace_cil.run --dataset har --order 0 --seed 0 --out-dir runs/har_o0_s0 \
-        [--device cuda|cpu] [--record-results --exp-id trace_val]
+    python -m trace_cil.run --dataset har --order 0 --seed 0 --out-dir runs/har_o0_s0 \\
+        [--device cuda|cpu] [--dev-pool official|train_only] \\
+        [--record-results --exp-id trace_val]
 
 The learner itself is the authors' vendored reference implementation
 (``third_party/TRACE``); this module only supplies TSCIL tasks, deterministic
-seeding, the official test-set evaluation, memory accounting and the ledger row.
+seeding, the official test-set evaluation, both metric blocks (main-repo schema
+plus the release's own), memory accounting and the ledger row.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ import time
 import numpy as np
 
 from . import memory
+from .benchmark_metrics import benchmark_metrics, pooled_steps_from_stages
 from .official import OFFICIAL_COMMIT, TRACE, TraceConfig, continual_metrics, dataset_config
 from .tscil import DATASETS, build_tasks, evaluation_split
 
@@ -107,6 +110,7 @@ def run_stream(tasks, X_test, y_test, input_channels: int, config: TraceConfig,
     return {
         "accuracy_matrix": matrix,
         "metrics": final,
+        "benchmark_metrics": benchmark_metrics(matrix, pooled_steps_from_stages(stages)),
         "stages": stages,
         "model": model,
         "retained": memory.retained_state(model),
@@ -135,12 +139,21 @@ def record(results_path: Path, row: dict) -> None:
 
 def build_record(*, dataset: str, order: int, seed: int, info: dict, config: TraceConfig,
                  device: str, outcome: dict, duration: float, exp_id: str,
-                 notes: str, status: str = "ok") -> dict:
+                 notes: str, status: str = "ok", run_id: str | None = None) -> dict:
+    """One ledger row.
+
+    ``metrics`` follows the main repository's schema (``final_acc`` /
+    ``avg_inc_acc`` / ``forgetting``, ``src/x25_heads.py:424-438``) so TRACE and
+    the MiniRocket/ridge baselines can sit in one table.  The release's own
+    task-equal metrics are kept verbatim under ``upstream_metrics``.
+    """
     final = outcome["metrics"]
+    bench = outcome["benchmark_metrics"]
     retained = outcome["retained"]
     return {
-        "run_id": f"{dataset}_o{order}_s{seed}",
+        "run_id": run_id or f"{dataset}_o{order}_s{seed}",
         "exp_id": exp_id,
+        "method": "trace",
         "timestamp": _dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
         "gpu": _gpu_uuid(device),
         "models": {"impl": "opencode-go/deepseek-v4.1-flash#high", "review": None},
@@ -149,26 +162,33 @@ def build_record(*, dataset: str, order: int, seed: int, info: dict, config: Tra
             "order": int(order),
             "seed": int(seed),
             "classes_per_task": info["classes_per_task"],
+            "task_sizes": info["task_sizes"],
             "n_tasks": info["n_tasks"],
             "n_classes": info["n_classes"],
             "class_order": info["class_order"],
             "development_samples": info["development_samples"],
+            "dev_pool": info["dev_pool"],
             "device": device,
             "impl": f"official TRACE vendored {OFFICIAL_COMMIT[:7]}",
             "config": {k: v for k, v in asdict(config).items()},
         },
         "metrics": {
-            "A_T": round(float(final["final_average_accuracy"]), 4),
-            "avg_incremental": round(float(final["average_incremental_accuracy"]), 4),
-            "forgetting": round(float(final["final_forgetting"]), 4),
-            "backward_transfer": round(float(final["backward_transfer"]), 4),
-            "final_old_task_accuracy": (None if final["final_old_task_accuracy"] is None
-                                        else round(float(final["final_old_task_accuracy"]), 4)),
-            "final_current_task_accuracy": round(float(final["final_current_task_accuracy"]), 4),
+            "final_acc": round(float(bench["final_acc"]), 4),
+            "avg_inc_acc": round(float(bench["avg_inc_acc"]), 4),
+            "forgetting": round(float(bench["forgetting"]), 4),
             "pooled_final_accuracy": round(float(outcome["stages"][-1]["pooled_accuracy"]), 4),
             "memory_mib": retained["total_mib"],
             "backbone_mib": retained["backbone_mib"],
             "per_class_ae_mib": retained["per_class_ae_mib"],
+            "upstream_metrics": {
+                "A_T": round(float(final["final_average_accuracy"]), 4),
+                "avg_incremental": round(float(final["average_incremental_accuracy"]), 4),
+                "forgetting": round(float(final["final_forgetting"]), 4),
+                "backward_transfer": round(float(final["backward_transfer"]), 4),
+                "final_old_task_accuracy": (None if final["final_old_task_accuracy"] is None
+                                            else round(float(final["final_old_task_accuracy"]), 4)),
+                "final_current_task_accuracy": round(float(final["final_current_task_accuracy"]), 4),
+            },
         },
         "duration_sec": round(duration, 3),
         "status": status,
@@ -185,12 +205,17 @@ def _parse(argv=None):
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--dev-pool", choices=("official", "train_only"), default="official",
+                        help="development pool: shipped x_val folded into x_train "
+                             "(default, as the release) or x_train only "
+                             "(same data as the MiniRocket baselines)")
     parser.add_argument("--config", type=Path, help="JSON with TraceConfig overrides")
     parser.add_argument("--max-tasks", type=int, help="stop after N tasks (debug)")
     parser.add_argument("--dry-run", action="store_true",
                         help="one task, minimal epochs, no ledger row")
     parser.add_argument("--record-results", action="store_true")
     parser.add_argument("--exp-id", default="trace_val")
+    parser.add_argument("--run-id", help="ledger run_id (default <dataset>_o<O>_s<S>)")
     parser.add_argument("--results-file", type=Path, default=Path(DEFAULT_RESULTS))
     parser.add_argument("--notes", default="official TRACE (vendored aac8815)")
     return parser.parse_args(argv)
@@ -207,7 +232,7 @@ def main(argv=None) -> int:
         device = "cpu"
 
     started = time.time()
-    tasks, info = build_tasks(args.dataset, args.order, args.seed)
+    tasks, info = build_tasks(args.dataset, args.order, args.seed, dev_pool=args.dev_pool)
     X_test, y_test = evaluation_split(args.dataset)
     torch_seed = seed_everything(args.order, args.seed)
 
@@ -234,6 +259,7 @@ def main(argv=None) -> int:
             "test_samples": int(len(y_test)),
             "accuracy_matrix": outcome["accuracy_matrix"],
             "metrics": outcome["metrics"],
+            "benchmark_metrics": outcome["benchmark_metrics"],
             "pooled_final_accuracy": outcome["stages"][-1]["pooled_accuracy"],
         },
         "retained_state": outcome["retained"],
@@ -243,16 +269,17 @@ def main(argv=None) -> int:
     (args.out_dir / "metrics.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
 
     final = outcome["metrics"]
-    print(f"{args.dataset} o{args.order} s{args.seed}: A_T={final['final_average_accuracy']:.2f}% "
-          f"avg_inc={final['average_incremental_accuracy']:.2f}% "
-          f"forgetting={final['final_forgetting']:.2f} "
+    bench = outcome["benchmark_metrics"]
+    print(f"{args.dataset} o{args.order} s{args.seed}: final_acc={bench['final_acc']:.2f}% "
+          f"avg_inc_acc={bench['avg_inc_acc']:.2f}% forgetting={bench['forgetting']:.2f} "
+          f"[upstream A_T={final['final_average_accuracy']:.2f}%] "
           f"memory={outcome['retained']['total_mib']:.2f} MiB "
           f"({duration:.1f}s, {device})", flush=True)
 
     if args.record_results and not args.dry_run:
         row = build_record(dataset=args.dataset, order=args.order, seed=args.seed, info=info,
                            config=config, device=device, outcome=outcome, duration=duration,
-                           exp_id=args.exp_id, notes=args.notes)
+                           exp_id=args.exp_id, notes=args.notes, run_id=args.run_id)
         record(args.results_file, row)
         (args.out_dir / "run.json").write_text(json.dumps(row, indent=2, allow_nan=False) + "\n")
     return 0

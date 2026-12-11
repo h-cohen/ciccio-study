@@ -7,6 +7,9 @@ experiments/pids/
 # third-party code, keep only the provenance note
 third_party/*
 !third_party/README.md
+# vendored TRACE release: source files are tracked verbatim, build artifacts never
+third_party/TRACE/.pytest_cache/
+third_party/TRACE/**/__pycache__/
 
 # python
 .venv/

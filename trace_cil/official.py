@@ -63,18 +63,31 @@ FeatureAE = models.FeatureAE
 TemporalSpectralCNN = models.TemporalSpectralCNN
 continual_metrics = metrics.continual_metrics
 
-# Per-dataset input normalization / dropout profiles shipped with the release.
+# Per-dataset input normalization / dropout profiles.
+# ``CONFIG_DIR`` is the release's own directory (read-only); datasets that are
+# not part of the release supply a profile in ``trace_cil/configs/`` instead, so
+# adding a dataset never touches the vendored tree.
 CONFIG_DIR = VENDOR_DIR / "configs"
+LOCAL_CONFIG_DIR = Path(__file__).resolve().parent / "configs"
 
 
 def dataset_config(name: str) -> dict:
-    """Return the release's per-dataset profile (normalization + dropout)."""
+    """Return the input-normalization/dropout profile for ``name``.
+
+    Resolution order: ``trace_cil/configs/<name>.json`` (our datasets), then the
+    release's ``configs/<name>.json`` (the five benchmark datasets).  Keeping the
+    local directory outside ``third_party/`` is what makes a new dataset a
+    registration instead of an edit of the vendored code.
+    """
     import json
 
-    path = CONFIG_DIR / f"{name}.json"
-    if not path.is_file():
-        raise FileNotFoundError(f"no vendored TRACE profile for dataset {name!r}: {path}")
-    return json.loads(path.read_text())
+    for directory in (LOCAL_CONFIG_DIR, CONFIG_DIR):
+        path = directory / f"{name}.json"
+        if path.is_file():
+            return json.loads(path.read_text())
+    raise FileNotFoundError(
+        f"no TRACE profile for dataset {name!r}: looked in {LOCAL_CONFIG_DIR} and {CONFIG_DIR}"
+    )
 
 
 def source_note() -> str:
@@ -93,4 +106,6 @@ __all__ = [
     "VENDOR_DIR",
     "OFFICIAL_REPO",
     "OFFICIAL_COMMIT",
+    "CONFIG_DIR",
+    "LOCAL_CONFIG_DIR",
 ]
